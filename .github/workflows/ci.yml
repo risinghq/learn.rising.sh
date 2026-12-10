@@ -109,7 +109,8 @@ jobs:
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [check, integration, git-floor, git-macos]
+    # The Git course jobs test `rising`, which the site does not ship.
+    needs: [check, integration]
     runs-on: ubuntu-latest
     environment: production
     permissions:
