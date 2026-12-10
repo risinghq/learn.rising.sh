@@ -18,8 +18,11 @@ class ChecksHook(BuildHookInterface):
             return
         prefix = "src/rising" if self.target_name == "sdist" else "rising"
         include = build_data["force_include"]
-        for check in sorted(exercises.glob("*/*/check.py")):
-            include[str(check)] = f"{prefix}/checks/{check.relative_to(exercises)}"
+        for name in ("check.py", "starter.py"):
+            for item in sorted(exercises.glob(f"*/*/{name}")):
+                include[str(item)] = f"{prefix}/checks/{item.relative_to(exercises)}"
         for manifest in sorted(courses.glob("*/course.toml")):
-            for item in (manifest, manifest.parent / "exercises"):
-                include[str(item)] = f"{prefix}/courses/{item.relative_to(courses)}"
+            for name in ("course.toml", "exercises", "lessons", "figures"):
+                item = manifest.parent / name
+                if item.exists():
+                    include[str(item)] = f"{prefix}/courses/{item.relative_to(courses)}"

@@ -12,7 +12,7 @@ execution. This document says what each folder holds and where a request goes.
 | `site/`        | The static site: the shell, what the courses share and one folder per course. [Detail](#site)       |
 | `lessons_src/` | The lessons of each course as Python code, one folder per course, and the program that builds them. |
 | `exercises/`   | The code exercises: starter code, solution and cases of each.                                       |
-| `courses/`     | The terminal courses, solved with `rising` in the learner's shell ([cli.md](cli.md)).               |
+| `courses/`     | The local courses, read and solved with `rising` on the learner's machine ([cli.md](cli.md)).       |
 | `qgcheck/`     | The exercise grader: runs a learner's code and returns the result of each case.                     |
 | `runner/`      | The runner image (`server.py`, `sandbox.py`) and the Worker (`worker/`).                            |
 | `editor/`      | The package that bundles `site/player/editor.js` and copies KaTeX and Pyodide to `site/vendor/`.    |

@@ -177,7 +177,7 @@ run = "uv run pytest -n auto tests/runner_test.py"
 [tasks."test:courses"]
 description = "Create and check every terminal exercise through the installed `rising`; GIT_COURSE_SOLUTIONS also applies the private solutions"
 wait_for = ["test:py"]
-run = "bash courses/git/test.sh"
+run = ["bash courses/git/test.sh", "bash courses/computational-physics/test.sh"]
 
 [tasks.test]
 description = "Run every test that needs no service, network or secret"
