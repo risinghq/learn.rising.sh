@@ -66,6 +66,8 @@ describe.skipIf(!hasUv)("rising", () => {
         "sync",
         "--locked",
         "--no-editable",
+        "--extra",
+        "web",
         "--project",
         path.join(ROOT, "cli"),
         "--reinstall-package",

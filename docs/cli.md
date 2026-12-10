@@ -8,18 +8,22 @@ the site uses, and talks to the Worker's [routes](accounts.md#command-line).
 ## Run it
 
 It needs [uv](https://docs.astral.sh/uv/). `uv` fetches the Python the package
-needs (3.15 or later) and the course libraries on the first run.
+needs (3.15 or later) on the first run.
 
 ```sh
-uvx --from ./cli rising --help
+uvx --from './cli[web]' rising --help
 ```
 
-From a clone of the repository, `./cli` is the folder. Without a clone, point
-`--from` at the repository and keep `#subdirectory=cli` at the end of its URL.
-`uvx` caches the package: add `--refresh` to get the newest exercises.
+From a clone of the repository, `./cli` is the folder. Without a clone, use
+`--from 'rising[web] @ git+<repository URL>#subdirectory=cli'`. `uvx` caches the
+package: add `--refresh` to get the newest exercises.
 
-Every command prints in Spanish. `rising login` uses `https://learn.rising.sh`
-unless `--url` or the `RISING_URL` variable names another site. Only `https` is
+The `web` extra installs the libraries that grade the web courses. The terminal
+courses need none of them, so `uv tool install` of `./cli` is enough for those.
+
+Commands print in Spanish, except what a terminal course prints, which follows
+the course's language. `rising login` uses `https://learn.rising.sh` unless
+`--url` or the `RISING_URL` variable names another site. Only `https` is
 accepted, except for `localhost`, `127.0.0.1` and `::1`.
 
 ## Commands
@@ -75,6 +79,40 @@ older than an exercise says it does not know it. Update `rising` to grade it.
 self-reported: the Worker's daily caps bound it and nothing verifies it. The
 same exercise earns XP once per UTC day.
 
+## Terminal courses
+
+A terminal course is solved in the learner's shell, not in a file of code. It
+lives in `courses/<slug>/`:
+
+| Path                      | Contents                                                            |
+| ------------------------- | ------------------------------------------------------------------- |
+| `course.toml`             | `title`, `lang` (`en` or `es`), `min_git` and the modules in order. |
+| `exercises/<id>-<name>/`  | `readme.md`, `hints.md`, `setup.sh` and `check.sh`.                 |
+| `exercises/lib.sh`        | What the scripts share.                                             |
+| `modules/`, `teaching.md` | The reading material and the guide for whoever runs the course.     |
+| `test.sh`                 | Creates and checks every exercise through the installed `rising`.   |
+
+`setup.sh TARGET` creates the exercise in `TARGET`. `check.sh` runs inside it
+and exits 0 when it is solved. The folder's name says which exercise it holds,
+so nothing is written into the learner's repository. Setup is deterministic.
+
+| Command                        | What it does                                               |
+| ------------------------------ | ---------------------------------------------------------- |
+| `rising list <course>`         | Prints every exercise and which are solved.                |
+| `rising pull <course>/<id>`    | Creates the exercise in the current folder.                |
+| `rising next <course>`         | Creates the first unsolved exercise.                       |
+| `rising show`, `rising hint`   | Print the statement or the hints.                          |
+| `rising test`                  | Checks the exercise and records it as solved.              |
+| `rising watch`                 | Checks again after every change.                           |
+| `rising reset [<course>/<id>]` | Creates the exercise again, discarding the learner's work. |
+
+`<course>` may be left out when there is only one terminal course. Progress is
+kept in the user's state folder and is not sent to the site: it earns no XP.
+
+The solutions are private. `GIT_COURSE_SOLUTIONS` points `courses/git/test.sh`
+at a folder of `<id>.sh` files; CI unpacks it from the
+`GIT_COURSE_SOLUTIONS_TGZ` secret. `mise run test:courses` runs the test.
+
 ## Develop it
 
 `mise run test:worker` runs the end-to-end test
@@ -83,5 +121,6 @@ same exercise earns XP once per UTC day.
 The test skips itself when `uv` is missing.
 
 The package builds with hatch. [`cli/hatch_build.py`](../cli/hatch_build.py)
-copies every `exercises/*/*/check.py` into the wheel, so build it from a full
-checkout of the repository.
+copies every `exercises/*/*/check.py` and each terminal course's `course.toml`
+and `exercises/` into the wheel, so build it from a full checkout of the
+repository.
