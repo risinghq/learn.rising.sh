@@ -3,6 +3,8 @@ bun = "1.4.3"
 gitleaks = "8.30.1"
 node = "26.12.0"
 python = "3.15.0"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
 uv = "0.13.3"
 
 [env]
@@ -46,6 +48,13 @@ run = "oxfmt --check"
 [tasks."lint:secrets"]
 description = "Scan the working tree for secrets with gitleaks"
 run = "gitleaks dir . --no-banner --redact"
+
+[tasks."lint:sh"]
+description = "Check the shell scripts of the terminal courses with shellcheck and shfmt"
+run = [
+  "shellcheck courses/*/test.sh courses/*/exercises/lib.sh courses/*/exercises/*/*.sh",
+  "shfmt --diff courses",
+]
 
 [tasks.lint]
 description = "Run every lint check"
@@ -165,9 +174,22 @@ run = "uv run python tools/verify.py"
 description = "Build the runner image and run the runner tests against it, one container per physical core (needs Docker)"
 run = "uv run pytest -n auto tests/runner_test.py"
 
+[tasks."test:courses"]
+description = "Create and check every terminal exercise through the installed `rising`; GIT_COURSE_SOLUTIONS also applies the private solutions"
+wait_for = ["test:py"]
+run = "bash courses/git/test.sh"
+
 [tasks.test]
 description = "Run every test that needs no service, network or secret"
-depends = ["test:py", "test:ui", "test:tools", "test:worker", "test:lessons", "test:walkthrough"]
+depends = [
+  "test:py",
+  "test:ui",
+  "test:tools",
+  "test:worker",
+  "test:lessons",
+  "test:walkthrough",
+  "test:courses",
+]
 
 [tasks."generate:lessons"]
 description = "Rewrite site/<course>/lessons/*/lesson.json and site/<course>/course.json of every course from lessons_src"

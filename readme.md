@@ -10,6 +10,10 @@ There are two courses, both in Spanish: **Qiskit**, on quantum computing, with
 project exercises that grow part by part, and **Física computacional**, on
 numerical methods, by simulating oscillators, pendulums and planets.
 
+A third course, [**Git**](courses/git/modules/00-setup.md), is in English and
+runs in your own terminal through the [`rising`](docs/cli.md#terminal-courses)
+command.
+
 ## Install
 
 You need [mise](https://mise.jdx.dev/). It installs the tool versions that

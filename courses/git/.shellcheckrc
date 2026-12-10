@@ -1,0 +1,5 @@
+shell=bash
+# Exercise scripts source exercises/lib.sh through a path built at run time.
+disable=SC1091
+# "test && pass || fail" is safe here because pass() always returns 0.
+disable=SC2015

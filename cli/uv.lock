@@ -867,14 +867,21 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "platformdirs" },
+    { name = "qgcheck" },
+]
+
+[package.optional-dependencies]
+web = [
     { name = "qgcheck", extra = ["courses"] },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "platformdirs" },
-    { name = "qgcheck", extras = ["courses"], directory = "../qgcheck" },
+    { name = "qgcheck", directory = "../qgcheck" },
+    { name = "qgcheck", extras = ["courses"], marker = "extra == 'web'", directory = "../qgcheck" },
 ]
+provides-extras = ["web"]
 
 [[package]]
 name = "rustworkx"

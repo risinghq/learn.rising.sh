@@ -4,6 +4,7 @@ import os
 import shutil
 import tempfile
 from importlib import resources
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,12 @@ def run(exercise: str, code: str) -> dict[str, Any]:
     if not check.is_file():
         raise ApiError(
             0, "unknown_exercise", f"Esta versión de rising no conoce {exercise}. Actualiza rising."
+        )
+    if find_spec("qiskit") is None:
+        raise ApiError(
+            0,
+            "no_libraries",
+            "Faltan las librerías de los cursos web. Instala rising con su extra `web`.",
         )
     with tempfile.TemporaryDirectory(prefix="rising-") as work:
         target = Path(work) / exercise

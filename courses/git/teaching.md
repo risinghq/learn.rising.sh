@@ -1,0 +1,192 @@
+# Teaching the course
+
+This guide is for whoever runs the course. Participants read the modules and run
+`rising`. They do not need this file.
+
+## Before the course
+
+- Ask participants to finish [module 0](modules/00-setup.md) at home. The first
+  session starts with everyone running `rising list git`. Nobody upgrades
+  `rising` until the course ends.
+- Solve every challenge yourself on the machine you will project from. The
+  solutions are not published, so the checker is the only answer key in the
+  repository.
+- Open the deck for each module at <https://talks.rising.sh/git-bootcamp/>.
+  Press P to open the presenter window, which shows the speaker notes, the next
+  slide and a timer. Put the other window on the projector. The
+  [keys](https://github.com/risinghq/talks.rising.sh/blob/master/docs/presenting.md)
+  work in both windows.
+- Clone git v2.53.0 for module 6 and challenge 08:
+  `git clone --depth 1 --branch v2.53.0 https://github.com/git/git ~/git-source`.
+
+## Timetable
+
+Two sessions of 4 hours. Each theory block ends with its exercises, then a
+challenge. The last slide of each deck lists them. Participants start with
+`rising pull git/M.1` and move on with `rising next git`. Challenges not done in
+class become homework.
+
+### Session 1
+
+| Time | Block                                                   | Material     |
+| ---- | ------------------------------------------------------- | ------------ |
+| 0:00 | Check the setup; everyone runs `rising list git`        | module 0     |
+| 0:15 | Three places, add -p, messages, pull requests           | module 1     |
+| 0:45 | Exercises                                               | 1.1 to 1.5   |
+| 1:10 | Open `.git`: blob, tree, commit, refs, with live Python | module 2     |
+| 1:55 | Break                                                   |              |
+| 2:05 | Exercises                                               | 2.1 to 2.3   |
+| 2:20 | Challenge 01 in pairs                                   | challenge 01 |
+| 2:50 | Branches as files, merge, conflicts with zdiff3         | module 3     |
+| 3:25 | Exercises                                               | 3.1 to 3.4   |
+| 3:50 | Wrap-up; homework: challenges 10, 02, 04, 05 and 09     |              |
+
+### Session 2
+
+| Time | Block                                                        | Material     |
+| ---- | ------------------------------------------------------------ | ------------ |
+| 0:00 | Review challenges 04, 05 and 09; rebase and force-with-lease | module 3     |
+| 0:30 | reset read in `builtin/reset.c`, reflog, fsck, bisect        | module 4     |
+| 1:10 | Exercises                                                    | 4.1 to 4.4   |
+| 1:30 | Challenge 03                                                 | challenge 03 |
+| 1:55 | Break                                                        |              |
+| 2:05 | Large data, notebooks, tags for papers                       | module 5     |
+| 2:35 | Exercises                                                    | 5.1 and 5.2  |
+| 2:45 | Challenge 07                                                 | challenge 07 |
+| 3:10 | From a command to its C function, GIT_TRACE, git grep        | module 6     |
+| 3:35 | Challenge 08                                                 | challenge 08 |
+| 3:55 | Wrap-up; homework: challenge 06                              |              |
+
+## In the room
+
+- Project a large terminal and type the commands live. The modules are the
+  reference that participants keep.
+- In module 2, open an object with Python before you explain the format. The
+  question "what is in this file?" pulls people in more than the answer.
+- During a challenge, answer with a question. "Which reflog still holds that
+  commit?" teaches more than dictating the command.
+- Send a stuck participant to `rising hint` before you step in. The hints point
+  at the tool, not at the answer.
+- `rising test` prints one line per condition. Ask the participant to read the
+  failing line aloud before you look at their screen.
+
+## Challenges
+
+Each section lists the mistakes participants make most often and a question that
+moves them forward without giving the answer away.
+
+### 01 commit-by-hand
+
+Usual mistakes:
+
+- `git hash-object` without `-w`. The hash is right but the object is not in
+  `.git/objects`.
+- Building the `data` tree by hand. `git write-tree` builds subtrees from paths
+  with a slash in the index.
+- Stopping after `git commit-tree`. The commit exists, but `main` does not point
+  to it.
+
+Ask: "Run `git cat-file -t` on that hash. What did you just make, and what
+points to it?"
+
+### 02 object-in-python
+
+Usual mistakes:
+
+- Hashing the content without the `blob SIZE\0` header.
+- Writing the size as bytes of an integer. It is decimal text.
+- Hashing the compressed bytes. The hash is of the uncompressed bytes.
+
+Ask: "Decompress an object that git wrote. Do your bytes start the same way?"
+
+### 03 reflog-rescue
+
+Usual mistakes:
+
+- Looking for `experiment` in its own reflog, which `branch -D` deleted.
+- Resetting `main` to the wrong reflog entry after moving `HEAD` a few more
+  times while searching.
+
+Ask: "While you were on `experiment`, which ref moved every time you committed?
+Where is that recorded?"
+
+### 04 conflict
+
+Usual mistakes:
+
+- Taking one side whole with `--ours` or `--theirs`. The checker wants both
+  intentions.
+- Losing the constant `G`, which only one side added.
+- Committing with conflict markers still in the file.
+
+Ask: "What did the base have, and what did each side change from it?"
+
+### 05 clean-rebase
+
+Usual mistakes:
+
+- Rebasing `main` onto `rk4` and so moving `main`.
+- `git reset --hard main` where `--soft` was meant. The work of `rk4` leaves the
+  working tree. The reflog still has it.
+- Keeping a squash message that lists the old `wip` lines.
+
+Ask: "Which of the three places does `reset --soft` change, and which does it
+leave alone?"
+
+### 06 bisect
+
+Usual mistakes:
+
+- Swapping `good` and `bad`.
+- Writing down the last commit bisect tested, not the one it names as the first
+  bad commit.
+- Leaving the bisect running. The checker refuses until `git bisect reset`.
+
+Ask: "How many steps did it take? How does that compare with log2(40)?"
+
+### 07 large-data
+
+Usual mistakes:
+
+- Deleting the files in a new commit. They stay in every older commit.
+- Forgetting `refs/original/` after `filter-branch`. It still reaches the old
+  commits.
+- Rewriting the history but not committing the `.gitignore`.
+
+Ask: "After you deleted the file, why does `git count-objects -vH` show the same
+size?"
+
+### 08 read-the-source
+
+Usual mistakes:
+
+- Answering from memory or a blog post instead of the v2.53.0 source.
+- Stopping at the declaration of a variable instead of the line that gives it
+  its value.
+- Writing a number where the question asks for the name of a constant.
+
+Ask: "Show me the line where that value is set."
+
+### 09 shared-remote
+
+Usual mistakes:
+
+- Trusting `git status`, which says "ahead 1" until a fetch shows Grace's
+  commits.
+- `git pull` without `--rebase` when `pull.rebase` is not set. The merge commit
+  fails the check.
+- Rebasing `fit` onto `main` before taking Grace's commit, then pushing with
+  `--force`. Her commit is gone from the server.
+
+Ask: "Which commits does the server have that your clone has not seen yet?"
+
+### 10 split-commits
+
+Usual mistakes:
+
+- `git add .` or `git commit -a`, which take the print and `notes.txt`.
+- Answering `y` to the first hunk without splitting it, which stages the print
+  with the fix.
+- Committing `period()` first. The order of the two commits is part of the task.
+
+Ask: "Before you commit, what does `git diff --staged` show?"

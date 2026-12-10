@@ -3,7 +3,11 @@ name = "rising"
 version = "0.1.0"
 description = "Write rising.sh exercises in your editor, grade them on your machine and earn XP"
 requires-python = ">=3.15"
-dependencies = ["platformdirs", "qgcheck[courses]"]
+dependencies = ["platformdirs", "qgcheck"]
+
+[project.optional-dependencies]
+# What the exercises of the web courses import. Terminal courses do not need it.
+web = ["qgcheck[courses]"]
 
 [project.scripts]
 rising = "rising.cli:main"
@@ -15,7 +19,7 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/rising"]
 
-# Adds the check.py of every exercise to the package (hatch_build.py).
+# Adds the web checks and the terminal courses to the package (hatch_build.py).
 [tool.hatch.build.hooks.custom]
 
 [tool.uv.sources]

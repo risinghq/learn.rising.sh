@@ -7,7 +7,7 @@ import time
 import zoneinfo
 from pathlib import Path
 
-from rising import exercise, grade, store
+from rising import exercise, grade, local, store
 from rising.client import ApiError, Client
 
 DEFAULT_URL = "https://learn.rising.sh"
@@ -67,6 +67,13 @@ def logout(_: argparse.Namespace) -> int:
 
 
 def pull(args: argparse.Namespace) -> int:
+    if local.is_local(args.exercise):
+        course, name, target = local.locate(args.exercise)
+        if args.force:
+            local.reset(course, name, target)
+        else:
+            local.start(course, name, target)
+        return 0
     if not exercise.ID.fullmatch(args.exercise):
         raise ApiError(
             0, "bad_id", "El ejercicio se escribe lección/ejercicio, como p1-quickstart/ghz."
@@ -98,7 +105,65 @@ def graded() -> tuple[str, dict[str, object]]:
 
 
 def test(_: argparse.Namespace) -> int:
+    if not store.load_workspace() and (found := local.here()):
+        return local.check(*found)
     return 0 if graded()[1]["passed"] else 1
+
+
+def only_course(slug: str | None) -> local.Course:
+    """The course named, else the one around this directory, else the only one there is."""
+    courses = local.courses()
+    if slug is None:
+        if found := local.here():
+            return found[0]
+        if len(courses) == 1:
+            return next(iter(courses.values()))
+    if slug in courses:
+        return courses[slug]
+    raise ApiError(0, "unknown_course", f"Elige un curso: {', '.join(courses)}.")
+
+
+def list_(args: argparse.Namespace) -> int:
+    if args.course is None and len(local.courses()) > 1 and not local.here():
+        for slug, course in local.courses().items():
+            print(f"{slug:<12} {course.title}")
+        return 0
+    local.listing(only_course(args.course))
+    return 0
+
+
+def next_(args: argparse.Namespace) -> int:
+    course = only_course(args.course)
+    name = local.next_unsolved(course)
+    if name is None:
+        print(course.text("done"))
+        return 0
+    # Inside an exercise's directory, the next one goes beside it.
+    found = local.here()
+    base = found[2].parent if found else Path.cwd()
+    local.start(course, name, base / name)
+    return 0
+
+
+def show(args: argparse.Namespace) -> int:
+    course, name, _ = local.locate(args.exercise)
+    local.show(course, name, "readme.md")
+    return 0
+
+
+def hint(args: argparse.Namespace) -> int:
+    course, name, _ = local.locate(args.exercise)
+    local.show(course, name, "hints.md")
+    return 0
+
+
+def reset(args: argparse.Namespace) -> int:
+    local.reset(*local.locate(args.exercise))
+    return 0
+
+
+def watch(args: argparse.Namespace) -> int:
+    return local.watch(*local.locate(args.exercise))
 
 
 def local_zone() -> str | None:
@@ -169,6 +234,24 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("submit", help="comprueba tu código y registra el XP").set_defaults(
         run=submit
     )
+    for verb, run, text in (
+        ("list", list_, "lista los ejercicios de un curso de terminal"),
+        ("next", next_, "crea el primer ejercicio sin resolver"),
+    ):
+        one = commands.add_parser(verb, help=text)
+        one.add_argument("course", metavar="curso", nargs="?")
+        one.set_defaults(run=run)
+    for verb, run, text in (
+        ("show", show, "muestra el enunciado"),
+        ("hint", hint, "muestra las pistas"),
+        ("watch", watch, "comprueba cada vez que cambia algo"),
+        ("reset", reset, "borra tu trabajo y lo crea de nuevo"),
+    ):
+        one = commands.add_parser(verb, help=text)
+        one.add_argument(
+            "exercise", metavar="curso/id", nargs="?", help="sin esto, el de esta carpeta"
+        )
+        one.set_defaults(run=run)
     commands.add_parser("status", help="tu racha, tu XP y el tablero").set_defaults(run=status)
     return root
 
