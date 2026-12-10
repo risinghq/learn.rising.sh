@@ -91,10 +91,19 @@ fi
 # watch checks again after a change and stops when the exercise passes.
 if [ -n "$solutions" ]; then
 	(cd 1.1-three-places && "$rising" reset >/dev/null)
-	(cd 1.1-three-places && timeout 60 "$rising" watch) >"$work/watch" 2>&1 &
+	# macOS has no `timeout`, so both waits count their own seconds.
+	(cd 1.1-three-places && exec "$rising" watch) >"$work/watch" 2>&1 &
 	watcher=$!
-	until command grep -q '^Watching' "$work/watch" 2>/dev/null; do sleep 0.2; done
+	for _ in $(seq 150); do
+		command grep -q '^Watching' "$work/watch" 2>/dev/null && break
+		sleep 0.2
+	done
 	(cd 1.1-three-places && bash "$solutions/1.1.sh") >/dev/null 2>&1
+	for _ in $(seq 150); do
+		kill -0 "$watcher" 2>/dev/null || break
+		sleep 0.2
+	done
+	kill "$watcher" 2>/dev/null || true
 	if wait "$watcher" && command grep -qF 'Solved.' "$work/watch"; then
 		echo "ok   watch passes after the change"
 	else
