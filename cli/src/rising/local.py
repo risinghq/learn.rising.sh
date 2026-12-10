@@ -1,9 +1,10 @@
-"""Terminal courses: exercises that live in a directory on the learner's machine.
+"""Local courses: exercises that live in a directory on the learner's machine.
 
 A course is a folder with `course.toml` and `exercises/`. An exercise folder holds `readme.md`,
-`hints.md`, `setup.sh TARGET`, which creates the learner's directory, and `check.sh`, which runs
-inside it and exits 0 when the exercise is solved. A learner's directory is named after its
-exercise, which is how a command knows what it holds.
+`hints.md` and one of two kinds of work. A shell exercise has `setup.sh TARGET`, which creates
+the learner's directory, and `check.sh`, which runs inside it and exits 0 when the exercise is
+solved. A Python exercise has `source`, the `lesson/exercise` whose starter and checks it uses.
+A learner's directory is named after its exercise, which is how a command knows what it holds.
 """
 
 import os
@@ -21,6 +22,7 @@ from pathlib import Path
 
 import platformdirs
 
+from rising import grade
 from rising.client import ApiError
 
 # The wheel installs courses as plain files, so bash can run their scripts from this path.
@@ -210,10 +212,27 @@ def run_script(course: Course, name: str, script: str, cwd: Path, *args: str) ->
     ).returncode
 
 
+def source_of(course: Course, name: str) -> str | None:
+    """The web exercise a Python exercise takes its starter and checks from."""
+    try:
+        return (course.path(name) / "source").read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return None
+
+
+def code_file(name: str) -> str:
+    """The file a learner edits: "1.1-leapfrog" has "leapfrog.py"."""
+    return f"{name.split('-', 1)[1]}.py"
+
+
 def create(course: Course, name: str, target: Path) -> None:
     if target.exists():
         raise ApiError(0, "exists", course.text("exists", target=target, ref=course.ref(name)))
-    if run_script(course, name, "setup.sh", target.parent, str(target)) != 0:
+    if source := source_of(course, name):
+        target.mkdir(parents=True)
+        starter = resources.files("rising") / "checks" / source / "starter.py"
+        (target / code_file(name)).write_text(starter.read_text(encoding="utf-8"), encoding="utf-8")
+    elif run_script(course, name, "setup.sh", target.parent, str(target)) != 0:
         raise ApiError(0, "setup_failed", course.text("failed", name=name))
 
 
@@ -235,7 +254,16 @@ def show(course: Course, name: str, file: str) -> None:
 def check(course: Course, name: str, target: Path) -> int:
     if not target.is_dir():
         raise ApiError(0, "missing", course.text("missing", target=target, ref=course.ref(name)))
-    status = run_script(course, name, "check.sh", target)
+    if source := source_of(course, name):
+        try:
+            code = (target / code_file(name)).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            raise ApiError(0, "no_file", f"No se encontró {code_file(name)}.") from None
+        result = grade.run(source, code)
+        grade.show(result)
+        status = 0 if result["passed"] else 1
+    else:
+        status = run_script(course, name, "check.sh", target)
     if status == 0:
         mark_solved(course, name)
         if next_unsolved(course):

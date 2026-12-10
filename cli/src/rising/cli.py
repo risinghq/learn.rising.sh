@@ -4,10 +4,11 @@ import argparse
 import os
 import sys
 import time
+import webbrowser
 import zoneinfo
 from pathlib import Path
 
-from rising import exercise, grade, local, store
+from rising import exercise, grade, local, reader, store
 from rising.client import ApiError, Client
 
 DEFAULT_URL = "https://learn.rising.sh"
@@ -157,6 +158,20 @@ def hint(args: argparse.Namespace) -> int:
     return 0
 
 
+def read(args: argparse.Namespace) -> int:
+    course = only_course(args.course)
+    folder = local.COURSES / course.slug
+    if not (folder / "lessons").is_dir():
+        raise ApiError(0, "no_lessons", f"{course.slug} todavía no tiene lecciones para leer.")
+    with reader.server(folder, course.title, course.lang, args.port) as pages:
+        url = f"http://127.0.0.1:{pages.server_port}/"
+        print(f"{course.title}: {url}\nCtrl+C termina.")
+        if not args.no_browser:
+            webbrowser.open(url)
+        pages.serve_forever()
+    return 0
+
+
 def reset(args: argparse.Namespace) -> int:
     local.reset(*local.locate(args.exercise))
     return 0
@@ -234,6 +249,11 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("submit", help="comprueba tu código y registra el XP").set_defaults(
         run=submit
     )
+    one = commands.add_parser("read", help="abre las lecciones de un curso en tu navegador")
+    one.add_argument("course", metavar="curso", nargs="?")
+    one.add_argument("--port", type=int, help=f"por defecto {reader.PORT}")
+    one.add_argument("--no-browser", action="store_true", help="solo muestra la dirección")
+    one.set_defaults(run=read)
     for verb, run, text in (
         ("list", list_, "lista los ejercicios de un curso de terminal"),
         ("next", next_, "crea el primer ejercicio sin resolver"),

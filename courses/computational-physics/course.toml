@@ -1,0 +1,6 @@
+title = "Física computacional"
+lang = "es"
+
+[[modules]]
+title = "Parte I · Integrar el movimiento"
+exercises = ["1.1-leapfrog", "1.2-euler-roto"]

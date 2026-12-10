@@ -21,7 +21,8 @@ def run(exercise: str, code: str) -> dict[str, Any]:
         raise ApiError(
             0, "unknown_exercise", f"Esta versión de rising no conoce {exercise}. Actualiza rising."
         )
-    if find_spec("qiskit") is None:
+    # Only the Qiskit lessons, `p1-…` to `p10-…`, need more than the base install.
+    if exercise.startswith("p") and find_spec("qiskit") is None:
         raise ApiError(
             0,
             "no_libraries",

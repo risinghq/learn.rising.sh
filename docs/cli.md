@@ -18,13 +18,14 @@ From a clone of the repository, `./cli` is the folder. Without a clone, use
 `--from 'rising[web] @ git+<repository URL>#subdirectory=cli'`. `uvx` caches the
 package: add `--refresh` to get the newest exercises.
 
-The `web` extra installs the libraries that grade the web courses. The terminal
-courses need none of them, so `uv tool install` of `./cli` is enough for those.
+The `web` extra installs the libraries that grade the web courses. The
+[local courses](#local-courses) need none of them, so `uv tool install` of
+`./cli` is enough for those.
 
-Commands print in Spanish, except what a terminal course prints, which follows
-the course's language. `rising login` uses `https://learn.rising.sh` unless
-`--url` or the `RISING_URL` variable names another site. Only `https` is
-accepted, except for `localhost`, `127.0.0.1` and `::1`.
+Commands print in Spanish, except what a local course prints, which follows the
+course's language. `rising login` uses `https://learn.rising.sh` unless `--url`
+or the `RISING_URL` variable names another site. Only `https` is accepted,
+except for `localhost`, `127.0.0.1` and `::1`.
 
 ## Commands
 
@@ -79,22 +80,42 @@ older than an exercise says it does not know it. Update `rising` to grade it.
 self-reported: the Worker's daily caps bound it and nothing verifies it. The
 same exercise earns XP once per UTC day.
 
-## Terminal courses
+## Local courses
 
-A terminal course is solved in the learner's shell, not in a file of code. It
+A local course is read and solved on the learner's machine, with no account. It
 lives in `courses/<slug>/`:
 
-| Path                      | Contents                                                            |
-| ------------------------- | ------------------------------------------------------------------- |
-| `course.toml`             | `title`, `lang` (`en` or `es`), `min_git` and the modules in order. |
-| `exercises/<id>-<name>/`  | `readme.md`, `hints.md`, `setup.sh` and `check.sh`.                 |
-| `exercises/lib.sh`        | What the scripts share.                                             |
-| `modules/`, `teaching.md` | The reading material and the guide for whoever runs the course.     |
-| `test.sh`                 | Creates and checks every exercise through the installed `rising`.   |
+| Path                      | Contents                                                                                |
+| ------------------------- | --------------------------------------------------------------------------------------- |
+| `course.toml`             | `title`, `lang` (`en` or `es`), `min_git` for Git, and the modules in order.            |
+| `lessons/*.md`            | The pages `rising read` serves, in file name order.                                     |
+| `figures/*.js`            | The interactive figures of those pages.                                                 |
+| `exercises/<id>-<name>/`  | `readme.md`, `hints.md`, and either `setup.sh` and `check.sh` or `source`.              |
+| `exercises/lib.sh`        | What the shell scripts share.                                                           |
+| `modules/`, `teaching.md` | The Git course's reading material and the guide for whoever runs it.                    |
+| `test.sh`                 | Checks that every exercise fails and then passes, through a freshly installed `rising`. |
 
-`setup.sh TARGET` creates the exercise in `TARGET`. `check.sh` runs inside it
-and exits 0 when it is solved. The folder's name says which exercise it holds,
-so nothing is written into the learner's repository. Setup is deterministic.
+There are two kinds of exercise.
+
+- A shell exercise has `setup.sh TARGET`, which creates it in `TARGET`, and
+  `check.sh`, which runs inside it and exits 0 when it is solved. Setup is
+  deterministic.
+- A Python exercise has `source`, a file that names `<lesson>/<exercise>` under
+  [`exercises/`](../exercises). `pull` copies its starter, and `test` grades the
+  file with `qgcheck`.
+
+The folder's name says which exercise it holds, so nothing else is written into
+it.
+
+### read
+
+`rising read <course>` serves the lessons on `127.0.0.1` and opens the browser.
+It takes `--port` (8137, or a free one when that is taken) and `--no-browser`.
+It needs no network: the server turns `$…$` and `$$…$$` into MathML, and a
+`figure` code block that holds `<name>` loads `figures/<name>.js`, which draws
+into the element `figure-<name>`.
+
+### Exercises
 
 | Command                        | What it does                                               |
 | ------------------------------ | ---------------------------------------------------------- |
@@ -106,12 +127,13 @@ so nothing is written into the learner's repository. Setup is deterministic.
 | `rising watch`                 | Checks again after every change.                           |
 | `rising reset [<course>/<id>]` | Creates the exercise again, discarding the learner's work. |
 
-`<course>` may be left out when there is only one terminal course. Progress is
-kept in the user's state folder and is not sent to the site: it earns no XP.
+`<course>` may be left out when there is only one local course. Progress is kept
+in the user's state folder and is not sent to the site: it earns no XP.
 
-The solutions are private. `GIT_COURSE_SOLUTIONS` points `courses/git/test.sh`
-at a folder of `<id>.sh` files; CI unpacks it from the
-`GIT_COURSE_SOLUTIONS_TGZ` secret. `mise run test:courses` runs the test.
+The Git solutions are private. `GIT_COURSE_SOLUTIONS` points
+`courses/git/test.sh` at a folder of `<id>.sh` files; CI unpacks it from the
+`GIT_COURSE_SOLUTIONS_TGZ` secret. `mise run test:courses` runs every course's
+test.
 
 ## Develop it
 
@@ -121,6 +143,6 @@ at a folder of `<id>.sh` files; CI unpacks it from the
 The test skips itself when `uv` is missing.
 
 The package builds with hatch. [`cli/hatch_build.py`](../cli/hatch_build.py)
-copies every `exercises/*/*/check.py` and each terminal course's `course.toml`
-and `exercises/` into the wheel, so build it from a full checkout of the
-repository.
+copies every `exercises/*/*/check.py` and `starter.py`, and each local course's
+`course.toml`, `exercises/`, `lessons/` and `figures/`, into the wheel, so build
+it from a full checkout of the repository.
