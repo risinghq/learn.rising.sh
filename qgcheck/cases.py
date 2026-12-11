@@ -2,9 +2,8 @@
 
 `Channel` is what a case's `learner.<name>` talks to. It sends a request to wherever the code runs
 and returns the value, or fails as the case would. The server's job reaches the learner's process
-over a socket (`qgcheck.job.Host`); the browser calls the code in its own interpreter
-(`qgcheck.browser.LocalHost`). Both go through `qgcheck.wire`, so a value that is not data fails
-the same way in both, and a message shows the same text.
+over a socket (`qgcheck.job.Host`). Values go through `qgcheck.wire`, so a value that is not data
+fails with a clear message.
 """
 
 from collections.abc import Callable, Sequence

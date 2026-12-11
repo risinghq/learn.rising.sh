@@ -1,4 +1,4 @@
-"""Tests for the exercise format, the grader and what build.py publishes.
+"""Tests for the exercise format and the grader.
 
     uv run pytest tests/exercises_test.py
 
@@ -10,9 +10,7 @@ import ast
 import collections
 import contextlib
 import functools
-import importlib.util
 import io
-import json
 import os
 import re
 import resource
@@ -21,8 +19,7 @@ import sys
 import tempfile
 import textwrap
 import types
-from collections.abc import Iterable, Iterator, Mapping
-from copy import deepcopy
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -30,11 +27,8 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT), str(ROOT / "lessons_src"), str(ROOT / "runner")]
+sys.path[:0] = [str(ROOT)]
 os.environ.setdefault("MPLBACKEND", "Agg")
-
-import build  # noqa: E402
-import sizing  # noqa: E402
 
 import qgcheck  # noqa: E402
 from qgcheck import learner, spec  # noqa: E402
@@ -47,16 +41,6 @@ UNTIMED = 300
 def grade(exercise_id: str, code: str, **options: Any) -> dict[str, Any]:
     return qgcheck.grade(exercise_id, code, **{"timeout": UNTIMED, **options})
 
-
-def load_tool(name: str, filename: str) -> types.ModuleType:
-    tool = importlib.util.spec_from_file_location(name, ROOT / "tools" / filename)
-    assert tool and tool.loader
-    module = importlib.util.module_from_spec(tool)
-    tool.loader.exec_module(module)
-    return module
-
-
-exercises_tool = load_tool("exercises_tool", "exercises.py")
 
 REAL = spec.all_ids()
 
@@ -1027,10 +1011,10 @@ MUTANTS = [
 ]
 
 
-# The `basic` runner instance gives each job 1/4 of a vCPU for TIMEOUT seconds.
-# Keep 40% of that budget as margin for host variability.
+# A solution must finish well inside a quarter of one CPU for TIMEOUT seconds, so it grades
+# quickly on a modest laptop. Keep 40% of that budget as margin for host variability.
 # This measure assumes the compiled bytecode installed by `mise run install`.
-CPU_BUDGET_S = TIMEOUT * float(sizing.TYPES["basic"][0])
+CPU_BUDGET_S = TIMEOUT * 0.25
 CPU_SHARE = 0.6
 
 # Scale the limit by the current slowdown of a fixed reference job under the graded-job environment.
@@ -1116,28 +1100,9 @@ def test_solution_passes_within_the_cpu_budget(exercise_id: str) -> None:
     cpu, limit = measure_against_limit(exercise_id, read(exercise_id, "solution.py"))
     assert cpu <= limit, (
         f"The solution used {cpu:.2f} s of CPU; the limit is {limit:.2f} s: {CPU_SHARE:.0%} of "
-        f"the {CPU_BUDGET_S} s the runner allows, scaled by how much slower this host runs the "
+        f"the {CPU_BUDGET_S} s budget, scaled by how much slower this host runs the "
         "reference job now than when idle."
     )
-
-
-PUBLISHED = exercises_tool.published()
-
-
-def test_every_exercise_is_in_a_lesson() -> None:
-    assert set(PUBLISHED) == set(REAL)
-
-
-@pytest.mark.parametrize("exercise_id", REAL)
-def test_hints_that_cases_name_exist(exercise_id: str) -> None:
-    assert exercises_tool.hint_problems(exercise_id, len(PUBLISHED[exercise_id]["hints"])) == []
-
-
-@pytest.mark.parametrize("exercise_id", REAL)
-def test_solution_needs_what_its_lesson_declares(exercise_id: str) -> None:
-    needs = PUBLISHED[exercise_id]["needs"]
-    solution = read(exercise_id, "solution.py")
-    assert exercises_tool.needs_problems(exercise_id, needs, solution, timeout=UNTIMED) == []
 
 
 def unnamed_inputs(exercise_id: str, result: dict[str, Any]) -> list[str]:
@@ -1154,9 +1119,6 @@ def test_starter_fails(exercise_id: str) -> None:
     starter = read(exercise_id, "starter.py")
     result = grade(exercise_id, starter)
     assert result["error"] is None and not result["passed"] and failed(result)
-    kind = PUBLISHED[exercise_id].get("kind", "write")
-    solution = read(exercise_id, "solution.py")
-    assert exercises_tool.starter_problems(starter, solution, result, kind) == []
     assert unnamed_inputs(exercise_id, result) == []
 
 
@@ -1692,206 +1654,10 @@ def write_exercise(
     (d / "check.py").write_text(check, encoding="utf-8")
 
 
-def lesson_with(*blocks: dict[str, Any]) -> dict[str, Any]:
-    return dict(id="leccion", beats=[dict(id="paso", scene=list(blocks))])
-
-
-def exercise_block(eid: str) -> dict[str, Any]:
-    return dict(
-        type="exercise", exercise=eid, prompt="Haz x.", level=2, needs="qiskit", hints=["pista"]
-    )
-
-
 @pytest.fixture
-def fixture_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+def fixture_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("QG_EXERCISES", str(tmp_path))
-    build.ERRORS.clear()
-    yield tmp_path
-    build.ERRORS.clear()
-
-
-def test_build_publishes_only_public_fields(fixture_dir: Path) -> None:
-    write_exercise(fixture_dir, "leccion/uno", solution=f"x = 1  # {SECRET_SOLUTION}\n")
-    les = lesson_with(
-        dict(type="box", kind="idea", title="t", body=[exercise_block("leccion/uno")])
-    )
-    build.publish_exercises(les, set(), "server")
-    assert build.ERRORS == []
-    published = json.dumps(les, ensure_ascii=False)
-    assert (
-        SECRET_SOLUTION not in published
-        and SECRET_HIDDEN not in published
-        and "test_hidden" not in published
-    )
-    blk = les["beats"][0]["scene"][0]["body"][0]
-    assert blk["starter"] == "x = 0" and blk["cases"] == ["x vale uno"]
-    assert (
-        blk["prompt"] == "Haz x."
-        and blk["hints"] == ["pista"]
-        and blk["level"] == 2
-        and blk["needs"] == "qiskit"
-    )
-    assert set(blk) == {"type", "exercise", "prompt", "level", "needs", "hints", "starter", "cases"}
-
-
-def test_browser_course_publishes_the_check_but_never_the_solution(fixture_dir: Path) -> None:
-    write_exercise(fixture_dir, "leccion/uno", solution=f"x = 1  # {SECRET_SOLUTION}\n")
-    block = dict(exercise_block("leccion/uno"), needs="python")
-    les = lesson_with(dict(type="box", kind="idea", title="t", body=[block]))
-    build.publish_exercises(les, set(), "browser")
-    assert build.ERRORS == []
-    blk = les["beats"][0]["scene"][0]["body"][0]
-    assert blk["runs"] == "browser" and "test_hidden" in blk["check"]
-    assert SECRET_SOLUTION not in json.dumps(les, ensure_ascii=False)
-
-
-def test_build_rejects_a_broken_exercise_reference(fixture_dir: Path) -> None:
-    write_exercise(fixture_dir, "leccion/uno")
-    write_exercise(fixture_dir, "otra/dos")
-    (fixture_dir / "leccion" / "uno" / "check.py").write_text(
-        "def test_only_hidden():\n    pass\n", encoding="utf-8"
-    )
-    seen: set[str] = set()
-    for eid in ("leccion/uno", "leccion/uno", "otra/dos", "leccion/falta", "Leccion/Mal"):
-        build.publish_exercises(lesson_with(exercise_block(eid)), seen, "server")
-    text = "\n".join(build.ERRORS)
-    assert "leccion/uno has no @visible case" in text
-    assert "otra/dos must be in exercises/leccion/" in text
-    assert "leccion/falta has no starter.py, solution.py, check.py" in text
-    assert "invalid exercise id" in text
-    assert "leccion/uno is repeated" in text
-
-
-def test_qiskit_builder_rejects_a_project_exercise_in_the_wrong_lesson(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    qiskit_source = build.source_dir("qiskit")
-    monkeypatch.syspath_prepend(str(qiskit_source))
-    lessons = deepcopy(build.load_lessons(qiskit_source))
-    source = lessons["p5-hello-world"]
-    target = lessons["p8-app-functions"]
-
-    def take(blocks: list[dict[str, Any]]) -> dict[str, Any] | None:
-        for index, block in enumerate(blocks):
-            if block.get("exercise") == "p5-rest/hito5-uso":
-                return blocks.pop(index)
-            for key in ("items", "body"):
-                children = block.get(key)
-                if isinstance(children, list):
-                    moved = take([child for child in children if isinstance(child, dict)])
-                    if moved is not None:
-                        children.remove(moved)
-                        return moved
-        return None
-
-    moved = None
-    for beat in source["beats"]:
-        moved = take(beat["scene"])
-        if moved is not None:
-            beat["actions"] = [action for action in beat["actions"] if action.get("id") != "e2"]
-            break
-    assert moved is not None
-    target["beats"][0]["scene"].append(moved)
-    monkeypatch.setattr(build, "load_lessons", lambda _source: lessons)
-    monkeypatch.setattr(sys, "argv", ["build.py", "qiskit", "--check"])
-    build.ERRORS.clear()
-    try:
-        with pytest.raises(SystemExit) as error:
-            build.main("qiskit")
-        assert "p5-rest/hito5-uso" in str(error.value)
-        assert "must be in exercises/p8-app-functions/" in str(error.value)
-    finally:
-        build.ERRORS.clear()
-
-
-def test_exercise_rejects_unknown_level_and_needs() -> None:
-    from lib import Exercise
-
-    with pytest.raises(ValueError):
-        Exercise("a/b", "p", level=4)
-    with pytest.raises(ValueError):
-        Exercise("a/b", "p", level=1, needs="gpu")
-
-
-def test_tool_accepts_a_sound_exercise(fixture_dir: Path) -> None:
-    write_exercise(fixture_dir, "leccion/uno")
-    assert exercises_tool.problems("leccion/uno", "qiskit") == []
-
-
-def test_tool_flags_a_failing_solution(fixture_dir: Path) -> None:
-    write_exercise(fixture_dir, "leccion/uno", solution="x = 2\n")
-    assert any(
-        "solution.py does not pass: x vale uno: x debería valer 1" in p
-        for p in exercises_tool.problems("leccion/uno", "qiskit")
-    )
-
-
-def test_tool_flags_a_starter_that_is_already_solved(fixture_dir: Path) -> None:
-    write_exercise(fixture_dir, "leccion/uno", starter="x = 1\n")
-    assert "starter.py already passes every case" in exercises_tool.problems(
-        "leccion/uno", "qiskit"
-    )
-
-
-def test_tool_flags_a_starter_that_crashes(fixture_dir: Path) -> None:
-    write_exercise(fixture_dir, "leccion/uno", starter="x = 1 / 0\n")
-    assert any(
-        "starter.py fails to run: ZeroDivisionError" in p
-        for p in exercises_tool.problems("leccion/uno", "qiskit")
-    )
-
-
-FIX_SOLUTION = "a = 1\nb = 2\nx = a + b - 2\n"
-FIX_ONLY_HIDDEN = (
-    "from qgcheck import learner, visible\n\n\n"
-    "@visible('x existe')\n"
-    "def test_shown():\n    assert learner.x is not None, 'falta x'\n\n\n"
-    "def test_hidden():\n    assert learner.x == 1, 'x debería valer 1'\n"
-)
-
-
-@pytest.mark.parametrize(
-    "starter,check,expected",
-    [
-        pytest.param("a = 1\nb = 2\nx = a + b - 3\n", "", None, id="a bug to find"),
-        pytest.param(
-            "a = 1\nb = 2\nx = 0  # ✏️ tu código aquí\n", "", "✏️ placeholder", id="placeholder"
-        ),
-        pytest.param("x = 0\n", "", "keeps", id="empty rewrite"),
-        pytest.param(
-            "a = 1\nb = 2\nx = a + b - 3\n",
-            FIX_ONLY_HIDDEN,
-            "fails no case the learner sees",
-            id="bug only a hidden case sees",
-        ),
-    ],
-)
-def test_tool_judges_a_fix_it_starter(
-    fixture_dir: Path, starter: str, check: str, expected: str | None
-) -> None:
-    write_exercise(fixture_dir, "leccion/uno", solution=FIX_SOLUTION, starter=starter, check=check)
-    found = exercises_tool.problems("leccion/uno", "python", kind="fix")
-    assert found == [] if expected is None else any(expected in p for p in found), found
-    # A write-kind exercise has no such rule.
-    assert exercises_tool.problems("leccion/uno", "python") == []
-
-
-def test_tool_flags_needs_that_does_not_match_the_solution(fixture_dir: Path) -> None:
-    write_exercise(fixture_dir, "leccion/uno", solution="import qiskit_aer\nx = 1\n")
-    write_exercise(fixture_dir, "leccion/dos")
-    assert any(
-        'needs="qiskit" but solution.py needs qiskit_aer' in p
-        for p in exercises_tool.problems("leccion/uno", "qiskit")
-    )
-    assert exercises_tool.problems("leccion/uno", "aer") == []
-    assert 'needs="aer" but solution.py passes without qiskit_aer' in exercises_tool.problems(
-        "leccion/dos", "aer"
-    )
-    assert exercises_tool.problems("leccion/dos", "python") == []
-    assert any(
-        'needs="python" but solution.py needs qiskit or qiskit_aer' in p
-        for p in exercises_tool.problems("leccion/uno", "python")
-    )
+    return tmp_path
 
 
 HINTED_CHECK = (
@@ -1912,84 +1678,3 @@ def test_grade_reports_the_hint_each_case_names(fixture_dir: Path) -> None:
         ("caso oculto 1", 1),
         ("caso oculto 2", None),
     ]
-
-
-def test_tool_flags_a_hint_the_exercise_does_not_have(fixture_dir: Path) -> None:
-    write_exercise(fixture_dir, "leccion/uno", check=HINTED_CHECK)
-    assert exercises_tool.problems("leccion/uno", "qiskit", hints=2) == []
-    assert exercises_tool.problems("leccion/uno", "qiskit", hints=1) == [
-        "test_shown names hint 2 and the exercise has 1"
-    ]
-
-
-def test_tool_reports_a_malformed_declared_id(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    monkeypatch.setattr(exercises_tool, "declared", lambda: {"Mal/ID": "qiskit"})
-    monkeypatch.setattr(sys, "argv", ["exercises.py"])
-    with pytest.raises(SystemExit) as stop:
-        exercises_tool.main()
-    assert stop.value.code == 1
-    assert "invalid exercise id" in capsys.readouterr().out
-
-
-@pytest.fixture
-def server() -> Iterator[str]:
-    import threading
-    from functools import partial
-    from http.server import ThreadingHTTPServer
-
-    serve = load_tool("serve_tool", "serve.py")
-    handler = type("Quiet", (serve.Handler,), {"log_message": lambda *a: None})
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(handler, directory=str(ROOT / "site")))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{srv.server_address[1]}"
-    srv.shutdown()
-
-
-def post(
-    base: str,
-    body: dict[str, Any],
-    content_type: str = "application/json",
-    host: str | None = None,
-) -> tuple[int, dict[str, Any]]:
-    import urllib.error
-    import urllib.request
-
-    req = urllib.request.Request(
-        base + "/run",
-        data=json.dumps(body).encode(),
-        method="POST",
-        headers={"Content-Type": content_type, **({"Host": host} if host else {})},
-    )
-    try:
-        with urllib.request.urlopen(req) as resp:
-            return resp.status, json.load(resp)
-    except urllib.error.HTTPError as err:
-        return err.code, json.load(err)
-
-
-def test_server_grades_the_solution_and_a_wrong_answer(server: str) -> None:
-    solution = (ROOT / "exercises" / "p1-quickstart" / "ghz" / "solution.py").read_text(
-        encoding="utf-8"
-    )
-    status, ok = post(server, {"exercise": "p1-quickstart/ghz", "code": solution, "mode": "check"})
-    assert (status, ok["passed"]) == (200, True)
-    status, bad = post(
-        server, {"exercise": "p1-quickstart/ghz", "code": "def ghz(n):\n    return 1\n"}
-    )
-    assert status == 200 and not bad["passed"]
-
-
-def test_server_serves_the_site_and_rejects_bad_requests(server: str) -> None:
-    import urllib.request
-
-    assert b"<title>" in urllib.request.urlopen(server + "/qiskit/lesson.html").read()
-    assert post(server, {"exercise": "../x", "code": ""})[0] == 400
-    assert (
-        post(server, {"exercise": "p1-quickstart/ghz", "code": ""}, content_type="text/plain")[0]
-        == 403
-    )
-    assert (
-        post(server, {"exercise": "p1-quickstart/ghz", "code": ""}, host="evil.example")[0] == 403
-    )

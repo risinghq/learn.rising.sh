@@ -29,7 +29,7 @@ HELPER_MODULES = {
     "operator": "qiskit.quantum_info",
 }
 # Qiskit functions that import scipy.stats on first use. Preloading it keeps the checker and the
-# learner's process from importing it each (0.5 s of CPU in the runner).
+# learner's process from importing it each (0.5 s of CPU).
 USES_SCIPY_STATS = {"random_unitary", "random_hermitian", "random_quantum_channel", "QuantumVolume"}
 
 

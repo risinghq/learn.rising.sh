@@ -10,7 +10,7 @@ from typing import Any
 
 from qgcheck import grade
 
-from rising.client import ApiError
+from rising.errors import CliError
 
 TIMEOUT = 30
 
@@ -18,13 +18,12 @@ TIMEOUT = 30
 def run(exercise: str, code: str) -> dict[str, Any]:
     check = resources.files("rising") / "checks" / exercise / "check.py"
     if not check.is_file():
-        raise ApiError(
-            0, "unknown_exercise", f"Esta versión de rising no conoce {exercise}. Actualiza rising."
+        raise CliError(
+            "unknown_exercise", f"Esta versión de rising no conoce {exercise}. Actualiza rising."
         )
     # Only the Qiskit lessons, `p1-…` to `p10-…`, need more than the base install.
     if exercise.startswith("p") and find_spec("qiskit") is None:
-        raise ApiError(
-            0,
+        raise CliError(
             "no_libraries",
             "Faltan las librerías de los cursos web. Instala rising con su extra `web`.",
         )

@@ -2,64 +2,56 @@
 
 # learn.rising.sh
 
-learn.rising.sh is a set of courses where you learn by writing and running code.
-Lessons are narrated and animated, with exercises you run on the page, and your
-progress is kept per account.
+Courses where you learn by writing and running code, on your own machine. You
+install one tool, `rising`, and pick a course. Lessons open in your browser.
+Exercises are files you edit in your own editor, and `rising` checks them. It
+needs no account and no network once installed. Your progress stays on your
+machine.
 
-There are two courses, both in Spanish: **Qiskit**, on quantum computing, with
-project exercises that grow part by part, and **Física computacional**, on
-numerical methods, by simulating oscillators, pendulums and planets.
-
-A third course, [**Git**](courses/git/lessons/00-setup.md), is in English and
-runs in your own terminal through the [`rising`](docs/cli.md#local-courses)
-command. `rising read <course>` serves the lessons of `git`,
-`computational-physics` or `qiskit` from your machine.
+| Course                  | Language | Subject                                                                |
+| ----------------------- | -------- | ---------------------------------------------------------------------- |
+| `git`                   | English  | Git in a terminal, from daily use to reading its source.               |
+| `computational-physics` | Spanish  | Numerical methods: oscillators, pendulums and planets.                 |
+| `qiskit`                | Spanish  | Quantum computing with Qiskit, with a project that grows part by part. |
 
 ## Install
+
+You need [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv tool install "rising[web] @ git+https://github.com/risinghq/learn.rising.sh#subdirectory=cli"
+```
+
+## Use
+
+```sh
+rising read git          # lessons, in your browser
+rising next git          # creates the first unsolved exercise here
+rising test              # checks it
+rising watch             # checks again after every save
+```
+
+[docs/cli.md](docs/cli.md) lists every command.
+
+The site at <https://learn.rising.sh> is a free read-only copy of the lessons,
+with the install command. It runs no code.
+
+## Develop
 
 You need [mise](https://mise.jdx.dev/). It installs the tool versions that
 `mise.toml` pins.
 
 ```sh
 mise run install
-```
-
-This installs the Python and JavaScript dependencies, the browser the tests
-drive and the original Qiskit guides.
-
-## Run
-
-```sh
-mise run serve
-```
-
-This serves the courses at <http://localhost:8810/> and grades your code
-exercises on your machine, without accounts. It needs no internet.
-
-A project milestone opens its code exercises in the relevant Qiskit lesson.
-
-## Check
-
-```sh
 mise run check
 ```
 
-This runs the linters, the type checks, the tests and the build check. It
-changes no tracked file. When one task fails, the others still run to the end,
-so one run shows every failure. `mise run fix` applies the safe fixes and the
-format.
+`check` runs the linters, the type checks and the tests. It changes no tracked
+file. When one task fails, the others still run to the end. `mise run fix`
+applies the safe fixes and the format.
 
-`mise run test:integration` also builds the runner image and needs Docker, so
-`check` does not run it.
-
-## Deploy
-
-```sh
-mise run deploy
-```
-
-This publishes your own copy on Cloudflare. [docs/deploy.md](docs/deploy.md)
-lists the accounts and values it needs first.
+`mise run build:site` writes the read-only copy into `web/dist`.
+`mise run deploy` builds it for the current commit and publishes it.
 
 ## More
 

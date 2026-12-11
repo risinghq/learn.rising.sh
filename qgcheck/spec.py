@@ -1,8 +1,8 @@
-"""Locate an exercise in exercises/ and read from check.py the cases and what build.py publishes.
+"""Locate an exercise in exercises/ and read the cases from its check.py.
 
 exercises/<lesson>/<exercise>/ holds starter.py (what the learner sees), solution.py (the
-reference) and check.py (the cases). Only starter.py and the names of the visible cases reach
-site/.
+reference) and check.py (the cases). The learner sees starter.py and the names of the visible
+cases only.
 """
 
 import importlib.util

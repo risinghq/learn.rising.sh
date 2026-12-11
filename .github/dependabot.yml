@@ -2,9 +2,7 @@ version: 2
 updates:
   - package-ecosystem: bun
     directories:
-      - /
-      - /editor
-      - /runner/worker
+      - /web
     schedule:
       interval: weekly
     cooldown:
@@ -23,6 +21,7 @@ updates:
   - package-ecosystem: uv
     directories:
       - /
+      - /cli
     schedule:
       interval: weekly
     cooldown:
@@ -30,20 +29,6 @@ updates:
     groups:
       minor-and-patch:
         update-types:
-          - minor
-          - patch
-
-  - package-ecosystem: docker
-    directories:
-      - /runner
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
-    groups:
-      all:
-        update-types:
-          - major
           - minor
           - patch
 
