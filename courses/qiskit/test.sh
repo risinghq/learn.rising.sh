@@ -47,6 +47,8 @@ export -f one
 # shellcheck disable=SC2016
 xargs -P "$(nproc)" -I{} bash -c 'one "$1"' _ {} <<<"$folders" || status=1
 
+MPLBACKEND=Agg "$work/env/bin/python" "$course/../outputs.py" "$course"/lessons/*.md || status=1
+
 "$rising" read qiskit --no-browser --port 0 >"$work/url" &
 server=$!
 for _ in $(seq 150); do

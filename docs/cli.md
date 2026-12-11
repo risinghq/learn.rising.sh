@@ -95,6 +95,11 @@ lives in `courses/<slug>/`:
 | `modules/`, `teaching.md` | The Git course's reading material and the guide for whoever runs it.                    |
 | `test.sh`                 | Checks that every exercise fails and then passes, through a freshly installed `rising`. |
 
+In the Python courses, `test.sh` also runs `courses/outputs.py`: the `python`
+blocks of a lesson run in order as one program, and a `text` block right after
+one must hold what it prints. Mark a block `python no-run` when it needs an
+account or a QPU.
+
 There are two kinds of exercise.
 
 - A shell exercise has `setup.sh TARGET`, which creates it in `TARGET`, and
