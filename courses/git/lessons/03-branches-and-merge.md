@@ -130,13 +130,17 @@ team uses one convention.
 
 ## Exercises
 
-- 3.1: bring `main` up to a branch with a fast-forward.
-- 3.2: merge two branches that changed different files.
-- 3.3: save a commit made on a detached `HEAD`.
-- 3.4: rebase a branch onto `main`.
+```exercise
+3.1
+3.2
+3.3
+3.4
+```
 
 ## Challenges
 
-- 04: a conflict between two versions of physical constants.
-- 05: clean up a branch full of "wip" commits and put it on top of `main`.
-- 09: publish your work after a colleague pushed to the same branches.
+```exercise
+04
+05
+09
+```

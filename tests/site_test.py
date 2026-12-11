@@ -50,3 +50,10 @@ def test_every_lesson_becomes_a_page_with_the_revision(dist: Path) -> None:
 def test_figures_are_copied_next_to_their_course(dist: Path) -> None:
     for figure in sorted((ROOT / "courses").glob("*/figures/*.js")):
         assert (dist / figure.parent.parent.name / "figures" / figure.name).is_file()
+
+
+def test_exercise_cards_carry_the_command_and_no_status_on_the_public_copy(dist: Path) -> None:
+    html = (dist / "git" / "01-everyday-git.html").read_text(encoding="utf-8")
+    assert "rising pull git/1.1" in html
+    assert 'class="state"' not in html
+    assert "/status.json" not in html
