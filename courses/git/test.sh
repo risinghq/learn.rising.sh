@@ -137,7 +137,8 @@ done
 url=$(command grep -o 'http://[^ ]*' "$work/url")
 for file in "$course"/lessons/*.md; do
 	lesson=$(basename "$file" .md)
-	if curl -fsS "$url$lesson" >/dev/null; then
+	# The oldest-git CI image has no curl.
+	if "$work/env/bin/python" -c 'import sys, urllib.request as r; r.urlopen(sys.argv[1])' "$url$lesson"; then
 		echo "ok   read serves $lesson"
 	else
 		echo "FAIL read: $lesson"
