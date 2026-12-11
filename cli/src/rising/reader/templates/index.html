@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_parts.html" import tally %}
+
+{% block nav %}<a href="{{ home }}">rising</a>{% endblock %}
+
+{% block main %}
+<h1>{{ course }}</h1>
+<p class="lead">{{ summary }}</p>
+{% if meter %}<progress id="meter" max="{{ meter.max }}" value="{{ meter.value }}"></progress>{% endif %}
+<p><a class="cta" href="{{ target }}">{{ label }}</a></p>
+<div class="units">
+  {% for unit in units %}
+  <section{% if unit.group %} data-group="{{ unit.group }}"{% endif %}>
+    <h2><span>{{ unit.title }}</span>{{ tally(unit.tally) }}</h2>
+    <ol class="lessons">
+      {% for lesson in unit.lessons %}
+      <li{% if lesson.group %} data-group="{{ lesson.group }}"{% endif %}>
+        <span><span class="n">{{ lesson.number }}</span><a href="{{ lesson.url }}">{{ lesson.title }}</a></span>
+        {{ tally(lesson.tally) }}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -65,6 +65,12 @@ def test_figures_are_copied_next_to_their_course(dist: Path) -> None:
         assert (dist / figure.parent.parent.name / "figures" / figure.name).is_file()
 
 
+def test_the_public_copy_ships_the_reader_assets(dist: Path) -> None:
+    assert "--accent" in (dist / "static" / "style.css").read_text(encoding="utf-8")
+    assert (dist / "static" / "copy.js").is_file()
+    assert (dist / "static" / "live.js").is_file()
+
+
 def test_exercise_steps_carry_the_command_and_no_status_on_the_public_copy(dist: Path) -> None:
     html = "".join(
         page.read_text(encoding="utf-8")

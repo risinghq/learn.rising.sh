@@ -16,6 +16,18 @@ read-only copy of the lessons. No server holds accounts, progress or code.
 | `tests/`     | Tests of the exercises, the grader and the site builder.                                     |
 | `stubs/`     | Types of `qiskit` and `qiskit_aer` for mypy.                                                 |
 
+The reader in `cli/src/rising/reader/` keeps one concern per file:
+
+| Part         | Concern                                                                  |
+| ------------ | ------------------------------------------------------------------------ |
+| `syllabus`   | What a course contains: lessons, steps, exercises, units. No HTML.       |
+| `markdown`   | Lesson Markdown to HTML, with math as MathML.                            |
+| `view`       | What each page shows (words, progress, links), as data for a template.   |
+| `templates/` | The markup, as Jinja templates.                                          |
+| `static/`    | The stylesheet and scripts, shared by `rising read` and the public copy. |
+| `text.toml`  | Every word the reader shows, by language.                                |
+| `server`     | The local HTTP server. `rising.site` writes the same pages as files.     |
+
 Each part has its own document:
 
 | Part                     | Document                     |
