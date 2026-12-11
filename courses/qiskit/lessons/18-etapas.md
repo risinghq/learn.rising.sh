@@ -121,9 +121,9 @@ final es incluso más corto que el original. Los pases cambian con el nivel:
 
 Los bucles de los niveles 1 y 2 repiten mientras el tamaño o la profundidad
 sigan bajando; el nivel 3 además se queda con el mejor punto que haya visto.
-Dentro del bucle se comprueba que todo siga en las puertas base. `VF2PostLayout`,
-que busca un layout con menos error, ya se aplica desde el nivel 1 al terminar
-el routing; el nivel 3 lo repite después de optimizar.
+Dentro del bucle se comprueba que todo siga en las puertas base.
+`VF2PostLayout`, que busca un layout con menos error, ya se aplica desde el
+nivel 1 al terminar el routing; el nivel 3 lo repite después de optimizar.
 
 ### Antes de ejecutar, apuesta
 
