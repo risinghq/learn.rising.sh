@@ -85,15 +85,15 @@ same exercise earns XP once per UTC day.
 A local course is read and solved on the learner's machine, with no account. It
 lives in `courses/<slug>/`:
 
-| Path                      | Contents                                                                                |
-| ------------------------- | --------------------------------------------------------------------------------------- |
-| `course.toml`             | `title`, `lang` (`en` or `es`), `min_git` for Git, and the modules in order.            |
-| `lessons/*.md`            | The pages `rising read` serves, in file name order.                                     |
-| `figures/*.js`            | The interactive figures of those pages.                                                 |
-| `exercises/<id>-<name>/`  | `readme.md`, `hints.md`, and either `setup.sh` and `check.sh` or `source`.              |
-| `exercises/lib.sh`        | What the shell scripts share.                                                           |
-| `modules/`, `teaching.md` | The Git course's reading material and the guide for whoever runs it.                    |
-| `test.sh`                 | Checks that every exercise fails and then passes, through a freshly installed `rising`. |
+| Path                     | Contents                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `course.toml`            | `title`, `lang` (`en` or `es`), `min_git` for Git, and the modules in order.            |
+| `lessons/*.md`           | The pages `rising read` serves, in file name order.                                     |
+| `figures/*.js`           | The interactive figures of those pages.                                                 |
+| `exercises/<id>-<name>/` | `readme.md`, `hints.md`, and either `setup.sh` and `check.sh` or `source`.              |
+| `exercises/lib.sh`       | What the shell scripts share.                                                           |
+| `teaching.md`            | The Git course's guide for whoever runs it.                                             |
+| `test.sh`                | Checks that every exercise fails and then passes, through a freshly installed `rising`. |
 
 In the Python courses, `test.sh` also runs `courses/outputs.py`: the `python`
 blocks of a lesson run in order as one program, and a `text` block right after
