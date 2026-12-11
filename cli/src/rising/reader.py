@@ -112,8 +112,15 @@ border:1px solid var(--line)}
 code{font:.9em ui-monospace,monospace}
 :not(pre)>code{padding:.1em .3em;border-radius:.25rem;background:var(--soft)}
 math[display=block]{margin:1rem 0;overflow-x:auto}
-aside{margin:1rem 0;padding:.6rem 1rem;border-left:4px solid var(--line);background:var(--soft);
-font-size:.95rem}
+aside{margin:0 0 1rem;color:var(--muted);font-size:.85rem}
+.cards{display:grid;gap:.8rem;margin:1.5rem 0}
+.card{display:grid;gap:.2rem;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:.6rem;
+text-decoration:none;color:var(--text)}
+.card:hover{border-color:var(--accent)}
+.card strong{font-size:1.15rem;color:var(--accent)}
+.card small{color:var(--muted)}
+.steps{padding-left:1.2rem}
+.steps pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .eyebrow{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .lead{color:var(--muted)}
 .cta,.btn{display:inline-block;padding:.6rem 1.2rem;border-radius:.5rem;font:inherit;
@@ -238,8 +245,32 @@ def heading(line: str) -> str:
     return line.lstrip("# ").strip()
 
 
+def unnumbered(title: str) -> str:
+    """A title without its leading "3. ": the page shows its own position."""
+    return re.sub(r"^\d+\.\s+", "", title)
+
+
 def title_of(lesson: Path) -> str:
-    return heading(lesson.read_text(encoding="utf-8").splitlines()[0])
+    return unnumbered(heading(lesson.read_text(encoding="utf-8").splitlines()[0]))
+
+
+PULL_LINE = re.compile(r"^(rising pull .*|cd \S+)\n?", re.MULTILINE)
+TEST_PARAGRAPH = re.compile(r"\n*Run `rising test`[^\n]*(\n[^\n]+)*\s*\Z")
+
+
+def without_commands(task: str) -> str:
+    """The task text without the pull and test steps the panel already shows. A readme ends
+    with `rising pull ...`, `cd ...` and a "Run `rising test`" paragraph; the panel prints them
+    once, with the folder to enter."""
+    task = TEST_PARAGRAPH.sub("\n", task)
+    return re.sub(r"```sh\n\s*```\n*", "", re.sub(r"```sh\n.*?```", _strip_pull, task, flags=re.S))
+
+
+def _strip_pull(block: re.Match[str]) -> str:
+    text = block.group(0)
+    if "rising pull" not in text:
+        return text
+    return PULL_LINE.sub("", text)
 
 
 def short(name: str) -> str:
@@ -274,6 +305,8 @@ def sections(text: str) -> list[tuple[str, str]]:
         body = "\n".join(chunk[1:])
         if chunk and EXERCISE_BLOCK.sub("", body).strip():
             title = heading(chunk[0])
+            if begin == 0:
+                title = unnumbered(title)
             found.append((title, f"# {title}\n{body}"))
     return found
 
@@ -464,7 +497,7 @@ class Pages:
                     f"{self.tally(names)}</li>"
                 )
             units += (
-                f"<section{self.group(unit_names)}><h2><span>{html.escape(unit)}</span>"
+                f"<section{self.group(unit_names)}><h2><span>{html.escape(unnumbered(unit))}</span>"
                 f'{self.tally(unit_names)}</h2><ol class="lessons">{rows}</ol></section>'
             )
         summary = self.text("units", lessons=len(self.lessons), exercises=len(self.names))
@@ -500,7 +533,7 @@ class Pages:
 
     def exercise_panel(self, name: str) -> str:
         render = markdown(self.base)
-        task = render.render("\n".join(self.exercise_file(name, "readme.md")[1:]))
+        task = render.render(without_commands("\n".join(self.exercise_file(name, "readme.md")[1:])))
         hints = "\n".join(self.exercise_file(name, "hints.md")[1:])
         hint = ""
         if hints.strip():
@@ -508,7 +541,7 @@ class Pages:
                 f"<details><summary>{self.text('hints')}</summary>"
                 f"<div>{render.render(hints)}</div></details>"
             )
-        pull = f"rising pull {self.course.name}/{short(name)}"
+        pull = f"rising pull {self.course.name}/{short(name)}\ncd {name}"
         return (
             f'<section class="panel" data-ex="{html.escape(name)}" data-state="{self.state(name)}">'
             f'<span class="eyebrow">{self.text("exercise", id=short(name))}</span> {self.pill(name)}'
