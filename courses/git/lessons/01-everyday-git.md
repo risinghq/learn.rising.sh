@@ -91,15 +91,19 @@ where it goes.
 Each exercise is one short task that `rising test` checks. `rising next git`
 creates the first one you have not solved.
 
-- 1.1: commit one staged change, unstage another and discard a third.
-- 1.2: commit one of two changes in a file with `git add -p`.
-- 1.3: answer three questions from `git log`.
-- 1.4: replace a `wip` message with one that says what and why.
-- 1.5: ignore generated files and remove them from the repository.
+```exercise
+1.1
+1.2
+1.3
+1.4
+1.5
+```
 
 Then push a repository of your own to GitHub as private, and open a pull request
 from a branch.
 
-## Challenges
+## Challenge
 
-- 10: split an afternoon of uncommitted work into two commits with `git add -p`.
+```exercise
+10
+```

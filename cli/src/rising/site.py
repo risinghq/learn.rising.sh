@@ -58,13 +58,13 @@ def home(courses: list[tuple[str, str]], revision: str) -> str:
         f'<li><a href="/{slug}/">{html.escape(title)}</a></li>' for slug, title in courses
     )
     body = (
-        "<h1>rising</h1>"
+        "<main><h1>rising</h1>"
         "<p>Cursos que corren en tu máquina, sin cuenta y sin conexión. "
         "Aquí puedes leer las lecciones; los ejercicios se hacen en tu editor.</p>"
         f"<ul>{items}</ul>"
         "<h2>Instala rising</h2>"
         f"<pre><code>{html.escape(INSTALL)}\nrising read git</code></pre>"
-        "<p>Necesitas <a href='https://docs.astral.sh/uv/'>uv</a>.</p>"
+        "<p>Necesitas <a href='https://docs.astral.sh/uv/'>uv</a>.</p></main>"
     )
     return page("rising", body, "es", stamp)
 

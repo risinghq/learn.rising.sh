@@ -122,5 +122,6 @@ path the code really takes.
 
 ## Challenge
 
-- 08: answer four questions by reading the v2.53.0 source. The checker does not
-  store the answers in plain text.
+```exercise
+08
+```

@@ -143,10 +143,13 @@ opens a conversation that "this is wrong" closes.
 
 ## Exercises
 
-- 5.1: mark the commit behind a paper with an annotated tag.
-- 5.2: find the commit and the release that made an old result.
+```exercise
+5.1
+5.2
+```
 
 ## Challenge
 
-- 07: a colleague committed 3 MB of data and a compiled binary. Remove them from
-  the whole history and make sure it does not happen again.
+```exercise
+07
+```

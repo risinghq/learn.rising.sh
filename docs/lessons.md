@@ -53,6 +53,13 @@ needs. Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 
 - A figure is a `figure` block that holds a name. `figures/<name>.js` draws into
   the element `figure-<name>`. Use one only where moving something teaches.
+- An exercise card is an `exercise` block that holds one id per line, as
+  `rising pull` takes it (`1.3` or `03`). End the lesson, or the section that
+  teaches the idea, with the exercises that practise it. The card shows the
+  exercise's title, the command that creates it and, in `rising read`, whether
+  it is solved. A lesson that names an unknown id fails to render. The course
+  home's Continue button opens the lesson whose block holds the first unsolved
+  exercise.
 - In the Python courses, `courses/outputs.py` runs the `python` blocks of a
   lesson in order as one program, and a `text` block right after one must hold
   what it prints. Mark a block `python no-run` when it needs an account or a

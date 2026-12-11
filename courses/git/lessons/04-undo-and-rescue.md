@@ -133,13 +133,16 @@ commits each candidate reaches and picks the one closest to half.
 
 ## Exercises
 
-- 4.1: squash three commits into one with `git reset --soft`.
-- 4.2: move a commit made on `main` to a new branch.
-- 4.3: undo a shared commit with `git revert`.
-- 4.4: restore one file from an old commit with `git restore --source`.
+```exercise
+4.1
+4.2
+4.3
+4.4
+```
 
 ## Challenges
 
-- 03: someone deleted a branch with a week of work and moved `main` back.
-  Recover both.
-- 06: use `git bisect` to find the commit that broke a simulation.
+```exercise
+03
+06
+```

@@ -209,11 +209,15 @@ find .git/objects -type f
 
 ## Exercises
 
-- 2.1: read a blob, a tree and a commit with `git cat-file -p`.
-- 2.2: find which files share a blob, and whether a rename makes a new one.
-- 2.3: create a branch with `git update-ref`.
+```exercise
+2.1
+2.2
+2.3
+```
 
 ## Challenges
 
-- 01: a commit without `git add` or `git commit`.
-- 02: write `git hash-object -w` in Python.
+```exercise
+01
+02
+```
