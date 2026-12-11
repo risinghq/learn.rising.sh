@@ -43,11 +43,13 @@ and `--no-browser`. It needs no network: the server turns `$…$` and `$$…$$` 
 MathML, and a `figure` code block that holds `<name>` loads `figures/<name>.js`,
 which draws into the element `figure-<name>`.
 
-The course home shows the count of solved exercises, a Continue button and each
-module's exercises with their state. Every page polls `/status.json`
-(`{"solved": [...]}`, read from the file `rising test` and `rising watch` write)
-every two seconds, so a card turns solved while the learner works in the editor.
-The public copy has no progress and shows no states.
+The course home shows a progress bar, a Continue button to the first unsolved
+exercise, and the lessons grouped by unit with a solved tally each. A lesson is
+a path of steps at `/<lesson>/<n>`: short readings, then its exercises. Every
+page polls `/status.json` (`{"solved": [...]}`, read from the file `rising test`
+and `rising watch` write) every two seconds, so a step turns solved while the
+learner works in the editor. The public copy has no progress and shows no
+states.
 
 ### Exercises
 

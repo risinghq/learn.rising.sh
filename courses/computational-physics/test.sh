@@ -46,7 +46,12 @@ done
 url=$(command grep -o 'http://[^ ]*' "$work/url")
 for file in "$course"/lessons/*.md; do
 	lesson=$(basename "$file" .md)
-	page=$(curl -fsS "$url$lesson") || page=
+	# A lesson is a path of steps: join them until the server has no more.
+	page=
+	for step in $(seq 1 40); do
+		part=$(curl -fsS "$url$lesson/$step") || break
+		page+=$part
+	done
 	figure=$(command grep -A1 '^```figure' "$file" | sed -n 2p)
 	if command grep -q '<math' <<<"$page" && command grep -q "figures/$figure.js" <<<"$page" &&
 		curl -fsS "${url}figures/$figure.js" >/dev/null; then
