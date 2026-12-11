@@ -1,5 +1,6 @@
 title = "Física computacional"
 lang = "es"
+summary = "Integra el movimiento en Python: Euler, leapfrog, el péndulo y las órbitas de Kepler."
 
 [[modules]]
 title = "Parte I · Integrar el movimiento"

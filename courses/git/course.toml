@@ -1,5 +1,6 @@
 title = "Git"
 lang = "en"
+summary = "Git for people who do research: commits, branches, undo and rescue, and what is inside the repository."
 # Module 0's merge.conflictStyle=zdiff3 needs 2.37, and CI tests the course on 2.39.
 min_git = "2.39"
 

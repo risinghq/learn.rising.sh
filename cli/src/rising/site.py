@@ -12,6 +12,7 @@ import html
 import shutil
 import sys
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
 
 from rising.reader import Pages, page
@@ -38,7 +39,7 @@ def write(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def build_course(folder: Path, out: Path, revision: str) -> tuple[str, str]:
+def build_course(folder: Path, out: Path, revision: str) -> Card:
     manifest = tomllib.loads((folder / "course.toml").read_text(encoding="utf-8"))
     slug, lang = folder.name, manifest["lang"]
     stamp = f'<meta name="revision" content="{html.escape(revision)}">'
@@ -49,22 +50,45 @@ def build_course(folder: Path, out: Path, revision: str) -> tuple[str, str]:
         write(out / slug / stem / f"{number}.html", pages.step(stem, number))
     for figure in pages.figures:
         write(out / slug / "figures" / figure.name, figure.read_text(encoding="utf-8"))
-    return slug, manifest["title"]
-
-
-def home(courses: list[tuple[str, str]], revision: str) -> str:
-    stamp = f'<meta name="revision" content="{html.escape(revision)}">'
-    items = "".join(
-        f'<li><a href="/{slug}/">{html.escape(title)}</a></li>' for slug, title in courses
+    card = Card(
+        slug, manifest["title"], manifest["summary"], lang, len(pages.lessons), len(pages.names)
     )
+    return card
+
+
+@dataclass(frozen=True)
+class Card:
+    slug: str
+    title: str
+    summary: str
+    lang: str
+    lessons: int
+    exercises: int
+
+
+def card_html(card: Card) -> str:
+    tongue = " · en inglés" if card.lang == "en" else ""
+    return (
+        f'<a class="card" href="/{card.slug}/"><strong>{html.escape(card.title)}</strong>'
+        f"<span>{html.escape(card.summary)}</span>"
+        f"<small>{card.lessons} lecciones · {card.exercises} ejercicios{tongue}</small></a>"
+    )
+
+
+def home(courses: list[Card], revision: str) -> str:
+    stamp = f'<meta name="revision" content="{html.escape(revision)}">'
+    first = courses[0].slug if courses else "git"
     body = (
         "<main><h1>rising</h1>"
-        "<p>Cursos que corren en tu máquina, sin cuenta y sin conexión. "
-        "Aquí puedes leer las lecciones; los ejercicios se hacen en tu editor.</p>"
-        f"<ul>{items}</ul>"
-        "<h2>Instala rising</h2>"
-        f"<pre><code>{html.escape(INSTALL)}\nrising read git</code></pre>"
-        "<p>Necesitas <a href='https://docs.astral.sh/uv/'>uv</a>.</p></main>"
+        "<p class='lead'>Cursos que corren en tu máquina, sin cuenta y sin conexión. "
+        "Lees cada lección, haces los ejercicios en tu editor y rising los corrige.</p>"
+        f"<div class='cards'>{''.join(card_html(card) for card in courses)}</div>"
+        "<h2>Empieza en dos pasos</h2>"
+        "<ol class='steps'><li>Instala rising. Necesitas "
+        "<a href='https://docs.astral.sh/uv/'>uv</a>."
+        f"<pre><code>{html.escape(INSTALL)}</code></pre></li>"
+        f"<li>Abre un curso.<pre><code>rising read {first}</code></pre></li></ol>"
+        "<p class='help'>Esta página es una copia de solo lectura de los cursos.</p></main>"
     )
     return page("rising", body, "es", stamp)
 
