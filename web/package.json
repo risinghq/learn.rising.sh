@@ -1,0 +1,13 @@
+{
+  "name": "learn-site",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "26.6.7",
+    "cf": "1.0.0-rc.7",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "typescript": "7.0.2",
+    "wrangler": "4.171.0"
+  }
+}

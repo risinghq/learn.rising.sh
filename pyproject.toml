@@ -25,21 +25,6 @@ dev = [
     "pytest-xdist>=3.8.0",
     "ruff>=0.17.3",
 ]
-tools = [
-    "edge-tts",
-    "playwright",
-]
-
-runner = [
-    "qiskit",
-    "qiskit-aer",
-    "qiskit-ibm-runtime",
-    "matplotlib",
-    "pylatexenc",
-    "qiskit-addon-obp>=0.3.0",
-    "qiskit-addon-utils~=0.4.0",
-]
-
 [tool.uv]
 package = false
 
@@ -48,7 +33,7 @@ pytest-xdist = { git = "https://github.com/pytest-dev/pytest-xdist", rev = "9243
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["exercises", "muestras", "tests/mutants"]
+extend-exclude = ["exercises", "tests/mutants"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "B", "I", "UP", "SIM", "RUF"]
@@ -57,10 +42,9 @@ allowed-confusables = ["×", "−", "–", "‘", "’", "′"]
 
 [tool.mypy]
 strict = true
-# A course folder has its own `plan` and `parte*` modules, so mise runs mypy once per folder.
-files = ["qgcheck", "runner", "tools", "tests", "lessons_src/lib.py", "lessons_src/build.py"]
-exclude = ["tests/mutants/", "runner/worker/"]
-mypy_path = ["stubs", "runner", "lessons_src", "tools", "tests"]
+files = ["qgcheck", "tests"]
+exclude = ["tests/mutants/"]
+mypy_path = ["stubs", "tests"]
 explicit_package_bases = true
 
 [tool.pytest.ini_options]

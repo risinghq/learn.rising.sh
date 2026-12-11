@@ -11,7 +11,7 @@ it the case is hidden: the learner sees only "caso oculto" and the `assert` mess
 must not reveal the case data. `@hint(2)` links the case to hint 2 of the exercise (the first is 1).
 If the case fails, the learner sees that hint next to it. What the learner wrote is read with
 `learner.<name>` inside the case, not when the file is imported. This module does not import qiskit
-until a helper is called, so build.py can read the cases without it.
+until a helper is called, so the cases can be listed without it.
 
 The learner's code runs in another process and only data travels: numbers, strings, lists, tuples,
 dictionaries, bytes, NumPy arrays, `Statevector`, `Operator`, `SparsePauliOp` and `QuantumCircuit`.
@@ -36,7 +36,7 @@ from typing import Any, Protocol
 def grade(*args: Any, **kwargs: Any) -> dict[str, Any]:
     """Grade a learner's code in a separate process: see `qgcheck.runner.grade`.
 
-    The runner is imported when called, so the browser, which has no processes, can import this module.
+    The runner is imported when called, so importing this module stays cheap.
     """
     from qgcheck.runner import grade as run
 

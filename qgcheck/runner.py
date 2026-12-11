@@ -13,11 +13,10 @@ The result:
 `mode="check"` also runs the cases of check.py. With `block` the named modules cannot be
 imported in the learner's process.
 
-`grade` launches `python -m qgcheck.job`, the same job the runner (runner/server.py) launches with
-uid, memory and network limits. `timeout` counts from the start of the process, libraries
-included. Here the job runs as your user, without those limits: it keeps the learner's interpreter
-apart from the caller's, and is not a security isolation. Whoever exposes this on a network must
-use the runner, in a container with no network.
+`grade` launches `python -m qgcheck.job`. `timeout` counts from the start of the process,
+libraries included. The job runs as your user, without memory or network limits: it keeps the
+learner's interpreter apart from the caller's, and is not a security isolation. The learner runs
+their own code on their own machine; never expose this on a network.
 """
 
 import contextlib
@@ -81,8 +80,8 @@ def font_cache() -> Path:
     """The directory where local jobs keep matplotlib's font list.
 
     A job's own directory is empty, so every job would scan the host's fonts again: 0.5 s of CPU
-    with a few hundred system fonts, more than the rest of a plot. The runner's container has no
-    system fonts, so there the scan is short and each job keeps its own directory.
+    with a few hundred system fonts, more than the rest of a plot. Jobs share
+    one cache directory per user.
     """
     cache = Path(tempfile.gettempdir()) / f"qgcheck-matplotlib-{os.getuid()}"
     cache.mkdir(mode=0o700, exist_ok=True)

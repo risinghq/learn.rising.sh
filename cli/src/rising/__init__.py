@@ -1,1 +1,1 @@
-"""The `rising` command: grade rising.sh exercises on your machine and earn XP."""
+"""The `rising` command: read rising.sh courses and grade their exercises on your machine."""

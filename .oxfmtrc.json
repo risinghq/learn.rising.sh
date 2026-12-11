@@ -1,15 +1,10 @@
 {
-  "$schema": "./runner/worker/node_modules/oxfmt/configuration_schema.json",
+  "$schema": "./web/node_modules/oxfmt/configuration_schema.json",
   "printWidth": 80,
   "proseWrap": "always",
   "ignorePatterns": [
-    "site/qiskit/lessons/**",
-    "site/qiskit/course.json",
-    "site/computational-physics/lessons/**",
-    "site/computational-physics/course.json",
-    "site/vendor/**",
-    "content/**",
     ".cache/**",
+    "web/dist/**",
     "**/bun.lock",
     "**/*.html",
     "**/*.css",

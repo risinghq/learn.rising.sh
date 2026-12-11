@@ -1,170 +1,80 @@
-# Lessons and code exercises
+# Courses and lessons
 
-A lesson is a sequence of steps with voice, subtitles, animations, code and
-questions. It is written in Python (`lessons_src/<course>/`), turned into JSON
-and played by `site/player/engine.ts`, the same player for every course. Every
-course has code exercises ([exercises.md](exercises.md)).
+A course is a folder under `courses/`. Its lessons are Markdown pages. Its
+exercises are files the learner edits and `rising` checks
+([exercises.md](exercises.md)). Every course has the same shape.
 
-## From the source to the browser
+## A course
 
 ```text
-lessons_src/<course>/plan.py + parte*.py -> build.py <course> -> lesson.json (and course.json)
-lesson.json -> tts.py -> audio/<step>.mp3 + timings.json
-lesson.json + timings.json + audio -> engine.ts
+courses/<slug>/
+  course.toml
+  lessons/NN-name.md
+  figures/<name>.js
+  exercises/<id>-<name>/
+  test.sh
 ```
 
-- A course is `site/<slug>/` and its source `lessons_src/<slug>/`, with the
-  dashes of the slug written as underscores (`computational_physics`). See
-  [Add a course](#add-a-course).
-- `plan.py` defines `PARTS`: the units (`n`, `title`, `desc`), the order of
-  their lessons, and for each lesson `(id, title)`. A lesson id belongs to one
-  course. `GUIDES` is optional and lists unlocked reference lessons outside the
-  path. The Qiskit plan adds a third element, the original guides that each
-  lesson covers; a guide appears in exactly one lesson across both lists.
-- `parte*.py` define `LESSONS`, the list of lessons of each part, with the
-  functions of `lessons_src/lib.py`: `lesson()`, `beat()`, the blocks (`Code`,
-  `Out`, `Plot`, `Circ`, `Hist`…), the actions (`A`) and the questions
-  (`choice`, `numeric`, `reveal`, `predict`, `reflect`). The blocks `Circ` and
-  `Hist` draw Qiskit circuits and counts; a course that does not use Qiskit
-  leaves them out.
-- `hooks.py` is optional. If a course has it, `build.py` calls `check()`, which
-  fails the build with a message, and `references(sources)`, which returns lines
-  to add to the lesson's practice list. Only the Qiskit course has one: it
-  checks that every guide of the Qiskit/documentation index is in the plan and
-  links each lesson to its guides.
-- `build.py <course>` joins the plan with the lessons and writes the JSON of
-  `site/<course>/`. It numbers path sections following `plan.PARTS` and marks
-  guide sections as unnumbered. It completes each `Exercise` block with what the
-  site can show from `exercises/`. `course.json` adds up the minutes: the
-  duration from `timings.json` if it exists, or an estimate by words if not,
-  plus 45 seconds per question. It checks that no `[[name]]` mark repeats in a
-  narration and that every action points at a mark and an object that exist. It
-  fails if a lesson in the plan has no module, if a module defines a lesson that
-  the plan does not mention, or if a lesson id is already in another course.
-- `tts.py` reads `lesson.json`. For each step it applies `pronunciacion.py` to
-  the `say` text, synthesizes `audio/<step>.mp3` with Edge TTS and measures its
-  duration with `ffprobe`. `timings.json` holds per step `dur` (seconds),
-  `marks` (the second at which the word after each `[[mark]]` starts) and `cues`
-  (the subtitles with their start second). `content/<id>.cache.json` holds per
-  clip the hash of what was said and the time of each word, so a clip that did
-  not change is not synthesized again.
-- `engine.ts` loads `lesson.json` and `timings.json`, plays the audio of each
-  step and fires each action of `actions` at the second of its mark. The
-  subtitles come from `cues`. `?beat=N` shows the final state of step N without
-  audio.
+| Path                     | Contents                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `course.toml`            | `title`, `lang` (`en` or `es`), `min_git` for Git, and the modules in order.            |
+| `lessons/*.md`           | The pages `rising read` serves, in file name order.                                     |
+| `figures/*.js`           | The interactive figures of those pages. The Git course has none.                        |
+| `exercises/<id>-<name>/` | `readme.md`, `hints.md`, and either `setup.sh` and `check.sh` or `source`.              |
+| `exercises/lib.sh`       | What the Git course's shell scripts share.                                              |
+| `teaching.md`            | The Git course's guide for whoever runs it.                                             |
+| `test.sh`                | Checks that every exercise fails and then passes, through a freshly installed `rising`. |
 
-To regenerate after editing a lesson of the computational physics course:
+`course.toml` lists the modules, each with a `title` and the `exercises` that
+follow its lessons:
 
-```sh
-uv run python lessons_src/build.py computational-physics
-uv run python lessons_src/build.py computational-physics --tts
+```toml
+title = "Física computacional"
+lang = "es"
+
+[[modules]]
+title = "Osciladores"
+exercises = ["1.1-leapfrog", "1.2-euler-roto"]
 ```
 
-For the Qiskit course:
+There are two kinds of exercise.
 
-```sh
-uv run python tools/fetch_docs.py
-uv run python lessons_src/build.py qiskit
-uv run python lessons_src/build.py qiskit --tts
-```
+- A shell exercise has `setup.sh TARGET`, which creates it in `TARGET`, and
+  `check.sh`, which runs inside it and exits 0 when it is solved. Setup is
+  deterministic.
+- A Python exercise has `source`, a file that names `<lesson>/<exercise>` under
+  [`exercises/`](../exercises). `pull` copies its starter, and `test` grades the
+  file with `qgcheck`.
 
-`mise run generate:lessons` builds every course. `--check` writes nothing and
-fails if the JSON on disk differs from what the source generates. `--tts` needs
-a network (Edge TTS) and `ffprobe`, which comes with ffmpeg; Edge TTS can refuse
-requests for a while after many in a row, and running the command again
-continues where it stopped.
+## Write a lesson
 
-`fetch_docs.py` downloads the original guides to `.cache/qiskit-docs`, at the
-version `tools/qiskit-docs.commit` pins (only needed the first time). To update
-the guides, change the hash in `qiskit-docs.commit`, run `fetch_docs.py` and fix
-the Qiskit `plan.py` until `build.py qiskit` passes.
+A lesson is one Markdown file. It opens with a title and says what the learner
+needs. Formulas are `$…$` and `$$…$$`. Code is a fenced block.
+
+- A figure is a `figure` block that holds a name. `figures/<name>.js` draws into
+  the element `figure-<name>`. Use one only where moving something teaches.
+- In the Python courses, `courses/outputs.py` runs the `python` blocks of a
+  lesson in order as one program, and a `text` block right after one must hold
+  what it prints. Mark a block `python no-run` when it needs an account or a
+  QPU.
+- Write the user-facing text in the course's language, in plain sentences.
+
+`rising read <course>` shows the result with no build step.
 
 ## Add a course
 
-The platform code does not change.
+1. Create `courses/<slug>/` with `course.toml` and `lessons/`.
+2. Add the exercises and a `test.sh` like the one of an existing course.
+3. Add the test to `test:courses` in `mise.toml`.
 
-1. Create `lessons_src/<slug>/` with a `plan.py` and at least one `parte*.py`.
-2. Create `site/<slug>/` with a copy of the `lesson.html` of an existing course.
-   It links the shared theme, account menu and player, and calls the platform
-   routes by their absolute path (`/api/me`, `/run`).
-3. Add an entry to `site/courses.json` with `slug` (the folder name), `title`
-   and `outcome`, the sentence that tells the learner what they will be able to
-   do. `source` (`label`, `url`, `license`) and `note` are optional. The catalog
-   and the path page count the lessons and draw the units from
-   `site/<slug>/course.json`, which `build.py` writes.
-4. Add the course to `generate:lessons` and `build:lessons` in `mise.toml`, then
-   run `uv run python lessons_src/build.py <slug>`.
-5. Run `mise run generate:app`. It prerenders the catalog card and
-   `site/<slug>/index.html`, the path page, and adds the course's `course.json`
-   to the offline cache.
+The site and the package pick the course up from the folder.
 
-A course that has a project adds `site/<slug>/project.json`
-([the project](#the-spin-chain-project)).
+## The read-only site
 
-## Charts
-
-`Plot` draws axes and curves. A curve is a formula in `x` (`expr`) or a list of
-`[x, y]` points (`pts`) that the player joins with straight lines in the order
-given, so it can loop like an orbit. A lesson that teaches a simulation computes
-its `pts` in the lesson source with the same method the lesson explains, and
-`A("curve", id, at=, i=)` draws curve `i` as the narration reaches its mark.
-
-## Programs in `tools/`
-
-| Program                                              | Function                                                                                                 |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `fetch_docs.py`                                      | Downloads `docs/guides` of Qiskit/documentation to `.cache/qiskit-docs`.                                 |
-| `extract.py`                                         | Converts those guides to plain text in `.cache/qiskit-docs/text`.                                        |
-| `tts.py`                                             | Synthesizes the narration of a lesson and writes `timings.json`.                                         |
-| `pronunciacion.py`                                   | Dictionary that rewrites English acronyms and names so the voice reads them well.                        |
-| `verify.py`                                          | Runs the Python of the lessons of every course, except `norun`, and compares the `Out(…, check=True)`.   |
-| `exercises.py`                                       | Runs the solution and the starter code of each exercise with `qgcheck` and checks its `needs`.           |
-| `serve.py`                                           | Serves `site/` locally and answers `POST /run`.                                                          |
-| `dashboard.ts`                                       | The operator dashboard ([accounts.md](accounts.md#where-learners-get-stuck)).                            |
-| `playtest.ts`, `seektest.ts`, `shot.ts`, `review.ts` | Playwright tests and screenshots of a lesson served on port 8810. The lesson id says which course opens. |
-
-The `.ts` programs run with Bun: `bun tools/shot.ts <lesson> <beats>`, for
-example `bun tools/shot.ts f1-euler-leapfrog 4,5 laptop`.
-`bun tools/review.ts --course computational-physics` reviews every lesson of a
-course.
-
-## The cycle of a lesson
-
-Each lesson leads the learner to act and to reflect, not only to watch:
-
-1. **Predict.** Before seeing a result, the learner bets an answer (`predict`).
-   The bet does not change afterwards.
-2. **Watch.** The narrated animation.
-3. **Do.** A [code exercise](exercises.md) that is checked on the page.
-4. **Reflect.** Open questions (`reflect`). The text is saved in the browser
-   (`<course>:reflect`) and shows when the learner returns.
-5. **Recap.** The summary of the lesson.
-
-## Project exercises
-
-The Qiskit course's Ising project uses the same code exercises as the rest of
-the course. Each milestone contributes three exercises, with level 1 for
-reproduction, level 2 for modification and level 3 for creation. The runner
-checks visible and hidden cases, so the learner gets the same verdicts locally
-and in the lesson.
-
-Project exercises live beside the lesson that introduces them under
-`exercises/<lesson>/`. They are ordinary `starter.py`, `solution.py` and
-`check.py` folders. The project track links to the lesson rather than opening a
-separate local program.
-
-## The spin chain project
-
-One experiment grows unit by unit in the Qiskit course: the magnetization of an
-Ising spin chain after a sudden change of the field. The titles and descriptions
-of the milestones are in `site/qiskit/project.json` (`title`, `tagline` and
-`milestones`, each with `n`, `part`, `title`, `desc`, `lesson` and `exercise`).
-The path page shows the current milestone above the units and saves milestone
-state in `qiskit:hitos`. Account setup is explained in the relevant lesson; the
-graded work runs through the exercises.
-
-## Spaced review
-
-The path page of a course with a finished lesson has a review card that opens
-the drill session, `/<course>/repaso/` ([drills.md](drills.md#the-session)). The
-answers are in `<course>:repaso`, for example `qiskit:repaso`.
+`python -m rising.site COURSES_DIR OUT_DIR REVISION` renders every course as
+static files: a home page with the list of courses and the install command,
+`<course>/index.html`, `<course>/<lesson>.html` and `<course>/figures/`. Every
+page carries `<meta name="revision" content="REVISION">`. `mise run build:site`
+runs it into `web/dist`, and `mise run deploy` publishes that folder
+([architecture.md](architecture.md#the-read-only-site)). The pages show the
+lessons and run no exercise.
