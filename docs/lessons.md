@@ -53,13 +53,18 @@ needs. Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 
 - A figure is a `figure` block that holds a name. `figures/<name>.js` draws into
   the element `figure-<name>`. Use one only where moving something teaches.
-- An exercise card is an `exercise` block that holds one id per line, as
-  `rising pull` takes it (`1.3` or `03`). End the lesson, or the section that
-  teaches the idea, with the exercises that practise it. The card shows the
-  exercise's title, the command that creates it and, in `rising read`, whether
-  it is solved. A lesson that names an unknown id fails to render. The course
-  home's Continue button opens the lesson whose block holds the first unsolved
-  exercise.
+- The reader cuts a lesson at its `##` headings. Each section is one step, a
+  short page to read. Keep a section to one idea. The exercises of the lesson
+  follow as one step each, so the learner reads a little, then does a task.
+- A lesson names its exercises in an `exercise` block that holds one id per
+  line, as `rising pull` takes it (`1.3` or `03`). The block shows nothing. A
+  lesson without a block owns the exercises it mentions as `<course>/<id>`. An
+  exercise belongs to the first lesson that names it, and a test fails when a
+  lesson names an unknown id, or no lesson names an exercise. The exercise step
+  shows the task (`readme.md`), the `rising pull` and `rising test` commands,
+  the hints (`hints.md`) and, in `rising read`, whether it is solved. The course
+  home groups lessons into the modules of `course.toml`, and its Continue button
+  opens the first unsolved exercise.
 - In the Python courses, `courses/outputs.py` runs the `python` blocks of a
   lesson in order as one program, and a `text` block right after one must hold
   what it prints. Mark a block `python no-run` when it needs an account or a
@@ -80,8 +85,9 @@ The site and the package pick the course up from the folder.
 
 `python -m rising.site COURSES_DIR OUT_DIR REVISION` renders every course as
 static files: a home page with the list of courses and the install command,
-`<course>/index.html`, `<course>/<lesson>.html` and `<course>/figures/`. Every
-page carries `<meta name="revision" content="REVISION">`. `mise run build:site`
-runs it into `web/dist`, and `mise run deploy` publishes that folder
+`<course>/index.html`, `<course>/<lesson>/<n>.html` (one per step) and
+`<course>/figures/`. Every page carries
+`<meta name="revision" content="REVISION">`. `mise run build:site` runs it into
+`web/dist`, and `mise run deploy` publishes that folder
 ([architecture.md](architecture.md#the-read-only-site)). The pages show the
 lessons and run no exercise.

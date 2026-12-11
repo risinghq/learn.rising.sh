@@ -1,4 +1,5 @@
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -39,12 +40,24 @@ def test_home_lists_every_course_and_the_install_command(dist: Path) -> None:
         assert f'href="/{course.name}/"' in home
 
 
-def test_every_lesson_becomes_a_page_with_the_revision(dist: Path) -> None:
+def test_every_lesson_becomes_steps_with_the_revision(dist: Path) -> None:
     for course in COURSES:
         for lesson in sorted((course / "lessons").glob("*.md")):
-            html = (dist / course.name / f"{lesson.stem}.html").read_text(encoding="utf-8")
-            assert META in html
+            first = dist / course.name / lesson.stem / "1.html"
+            assert META in first.read_text(encoding="utf-8")
         assert META in (dist / course.name / "index.html").read_text(encoding="utf-8")
+
+
+def test_every_exercise_is_a_step_of_some_lesson(dist: Path) -> None:
+    for course in COURSES:
+        manifest = tomllib.loads((course / "course.toml").read_text(encoding="utf-8"))
+        names = [name for module in manifest["modules"] for name in module["exercises"]]
+        pages = "".join(
+            page.read_text(encoding="utf-8") for page in (dist / course.name).glob("*/*.html")
+        )
+        for name in names:
+            short = name.split("-", 1)[0]
+            assert f'data-ex="{name}"' in pages, f"{course.name}/{short} is in no lesson"
 
 
 def test_figures_are_copied_next_to_their_course(dist: Path) -> None:
@@ -52,8 +65,11 @@ def test_figures_are_copied_next_to_their_course(dist: Path) -> None:
         assert (dist / figure.parent.parent.name / "figures" / figure.name).is_file()
 
 
-def test_exercise_cards_carry_the_command_and_no_status_on_the_public_copy(dist: Path) -> None:
-    html = (dist / "git" / "01-everyday-git.html").read_text(encoding="utf-8")
+def test_exercise_steps_carry_the_command_and_no_status_on_the_public_copy(dist: Path) -> None:
+    html = "".join(
+        page.read_text(encoding="utf-8")
+        for page in (dist / "git" / "01-everyday-git").glob("*.html")
+    )
     assert "rising pull git/1.1" in html
-    assert 'class="state"' not in html
+    assert 'class="state" data-state' not in html
     assert "/status.json" not in html

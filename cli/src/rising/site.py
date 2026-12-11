@@ -2,7 +2,7 @@
 
     python -m rising.site COURSES_DIR OUT_DIR REVISION
 
-Each course gets `/<slug>/` with its lessons and figures, drawn by the same code `rising read`
+Each course gets `/<slug>/` with its steps (`/<slug>/<lesson>/<n>`) and figures, drawn by the same code `rising read`
 serves. Every page links to the install instructions, because the exercises run only on the
 learner's machine. `REVISION` goes in a `<meta name="revision">` on the home page and on each
 course page, which is how a deploy check knows the new files are live.
@@ -45,8 +45,8 @@ def build_course(folder: Path, out: Path, revision: str) -> tuple[str, str]:
     banner = f"<aside>{BANNER[lang].format(slug=slug)} <a href='/'>{LINK[lang]}</a></aside>"
     pages = Pages(folder, manifest["title"], lang, f"/{slug}/", head=stamp, banner=banner)
     write(out / slug / "index.html", pages.index())
-    for lesson in pages.lessons:
-        write(out / slug / f"{lesson.stem}.html", pages.lesson(lesson.stem))
+    for stem, number in pages.sequence():
+        write(out / slug / stem / f"{number}.html", pages.step(stem, number))
     for figure in pages.figures:
         write(out / slug / "figures" / figure.name, figure.read_text(encoding="utf-8"))
     return slug, manifest["title"]

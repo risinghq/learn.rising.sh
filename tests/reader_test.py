@@ -21,11 +21,31 @@ SCENARIO = textwrap.dedent(
         with urllib.request.urlopen(base + path) as response:
             return response.read().decode()
 
-    assert "Next: Commit part of a file" in get("")
+    home = get("")
+    assert "Continue: Commit part of a file" in home
+    assert 'value="1"' in home and "1/" in home
     assert json.loads(get("status.json")) == {"solved": ["1.1-three-places"]}
     solved.add("1.2-commit-part-of-a-file")
     assert "1.2-commit-part-of-a-file" in json.loads(get("status.json"))["solved"]
-    assert 'data-state="done"' in get("01-everyday-git")
+
+    # The exercise step shows the task, the commands, the hints and its state.
+    from rising.reader import Pages
+    pages = Pages(Path("courses/git"), "Git", "en", solved=lambda: set(solved))
+    number = next(
+        i for i, step in enumerate(pages.plan["01-everyday-git"], 1) if step.exercise == "1.1-three-places"
+    )
+    step = get(f"01-everyday-git/{number}")
+    assert "rising pull git/1.1" in step and "rising test" in step and "Hints" in step
+    assert 'class="panel" data-ex="1.1-three-places" data-state="done"' in step
+    assert "Next" in step
+    assert get("01-everyday-git") == get("01-everyday-git/1")
+    for bad in ("01-everyday-git/0", "01-everyday-git/999", "nope/1", "01-everyday-git/x"):
+        try:
+            get(bad)
+        except urllib.error.HTTPError as error:
+            assert error.code == 404
+        else:
+            raise AssertionError(bad)
     """
 )
 
