@@ -28,6 +28,18 @@ The reader in `cli/src/rising/reader/` keeps one concern per file:
 | `text.toml`  | Every word the reader shows, by language.                                |
 | `server`     | The local HTTP server. `rising.site` writes the same pages as files.     |
 
+The commands in `cli/src/rising/` do the same:
+
+| Part       | Concern                                                                 |
+| ---------- | ----------------------------------------------------------------------- |
+| `cli`      | Argument parsing and one function per command. No logic of its own.     |
+| `course`   | The installed courses, and which exercise a name or a folder refers to. |
+| `exercise` | Creating, showing, checking and resetting one exercise.                 |
+| `watch`    | Checking again when the exercise's folder changes.                      |
+| `progress` | Which exercises are solved. The only code that writes the state file.   |
+| `messages` | What the commands print, by language, from `messages.toml`.             |
+| `grade`    | Runs a Python exercise's checks and prints the result.                  |
+
 Each part has its own document:
 
 | Part                     | Document                     |

@@ -6,28 +6,30 @@ import webbrowser
 from functools import partial
 from pathlib import Path
 
-from rising import local, reader
+from rising import course as catalog
+from rising import exercise, progress, reader
+from rising import watch as watching
 from rising.errors import CliError
 
 
 def pull(args: argparse.Namespace) -> int:
-    course, name, target = local.locate(args.exercise)
+    course, name, target = catalog.locate(args.exercise)
     if args.force:
-        local.reset(course, name, target)
+        exercise.reset(course, name, target)
     else:
-        local.start(course, name, target)
+        exercise.start(course, name, target)
     return 0
 
 
 def test(_: argparse.Namespace) -> int:
-    return local.check(*local.locate(None))
+    return exercise.check(*catalog.locate(None))
 
 
-def only_course(slug: str | None) -> local.Course:
+def only_course(slug: str | None) -> catalog.Course:
     """The course named, else the one around this directory, else the only one there is."""
-    courses = local.courses()
+    courses = catalog.courses()
     if slug is None:
-        if found := local.here():
+        if found := catalog.here():
             return found[0]
         if len(courses) == 1:
             return next(iter(courses.values()))
@@ -37,46 +39,46 @@ def only_course(slug: str | None) -> local.Course:
 
 
 def list_(args: argparse.Namespace) -> int:
-    if args.course is None and len(local.courses()) > 1 and not local.here():
-        for slug, course in local.courses().items():
+    if args.course is None and len(catalog.courses()) > 1 and not catalog.here():
+        for slug, course in catalog.courses().items():
             print(f"{slug:<12} {course.title}")
         return 0
-    local.listing(only_course(args.course))
+    exercise.listing(only_course(args.course))
     return 0
 
 
 def next_(args: argparse.Namespace) -> int:
     course = only_course(args.course)
-    name = local.next_unsolved(course)
+    name = progress.next_unsolved(course)
     if name is None:
         print(course.text("done"))
         return 0
     # Inside an exercise's directory, the next one goes beside it.
-    found = local.here()
+    found = catalog.here()
     base = found[2].parent if found else Path.cwd()
-    local.start(course, name, base / name)
+    exercise.start(course, name, base / name)
     return 0
 
 
 def show(args: argparse.Namespace) -> int:
-    course, name, _ = local.locate(args.exercise)
-    local.show(course, name, "readme.md")
+    course, name, _ = catalog.locate(args.exercise)
+    exercise.show(course, name, "readme.md")
     return 0
 
 
 def hint(args: argparse.Namespace) -> int:
-    course, name, _ = local.locate(args.exercise)
-    local.show(course, name, "hints.md")
+    course, name, _ = catalog.locate(args.exercise)
+    exercise.show(course, name, "hints.md")
     return 0
 
 
 def read(args: argparse.Namespace) -> int:
     course = only_course(args.course)
-    folder = local.COURSES / course.slug
+    folder = catalog.COURSES / course.slug
     if not (folder / "lessons").is_dir():
         raise CliError("no_lessons", f"{course.slug} todavía no tiene lecciones para leer.")
-    progress = partial(local.solved, course)
-    with reader.server(folder, course.title, course.lang, args.port, progress) as pages:
+    solved = partial(progress.solved, course)
+    with reader.server(folder, course.title, course.lang, args.port, solved) as pages:
         url = f"http://127.0.0.1:{pages.server_port}/"
         print(f"{course.title}: {url}\nCtrl+C termina.")
         if not args.no_browser:
@@ -86,12 +88,12 @@ def read(args: argparse.Namespace) -> int:
 
 
 def reset(args: argparse.Namespace) -> int:
-    local.reset(*local.locate(args.exercise))
+    exercise.reset(*catalog.locate(args.exercise))
     return 0
 
 
 def watch(args: argparse.Namespace) -> int:
-    return local.watch(*local.locate(args.exercise))
+    return watching.watch(*catalog.locate(args.exercise))
 
 
 def parser() -> argparse.ArgumentParser:
