@@ -35,6 +35,8 @@ for dir in "$course"/exercises/*/; do
 	echo "ok   $name"
 done
 
+MPLBACKEND=Agg "$work/env/bin/python" "$course/../outputs.py" "$course"/lessons/*.md || status=1
+
 "$rising" read computational-physics --no-browser --port 0 >"$work/url" &
 server=$!
 for _ in $(seq 150); do
