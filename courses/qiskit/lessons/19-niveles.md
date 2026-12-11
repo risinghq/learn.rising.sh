@@ -13,14 +13,15 @@ Necesitas la lección anterior: las seis etapas y `generate_preset_pass_manager`
 | 0 · ninguna | traducción + `TrivialLayout` + los SWAP necesarios, sin optimizar; para caracterizar el hardware   |
 | 1 · ligera  | Trivial → VF2/Sabre · `InverseCancellation` · puertas de un qubit                                  |
 | 2 · media   | `ConsolidateBlocks` + `TwoQubitPeepholeOptimization` · `CommutativeCancellation` (**por defecto**) |
-| 3 · alta    | los del 2 iterados hasta el mínimo · `VF2PostLayout`                                               |
+| 3 · alta    | los del 2, todos en bucle hasta el mínimo · `VF2PostLayout` otra vez al final                      |
 
 El nivel 0 sirve cuando quieres ejecutar exactamente lo que escribiste. Desde el
 nivel 2 el transpilador consolida bloques de dos qubits y los re-sintetiza con
 la descomposición KAK, y quita las puertas que no pueden cambiar el resultado,
 como las equivalentes a la identidad o las diagonales justo antes de medir. El
-nivel 3 repite la optimización hasta su mejor punto y puede volver a elegir el
-layout con `VF2PostLayout`.
+nivel 3 repite la optimización hasta su mejor punto. `VF2PostLayout` mejora el
+layout después del routing desde el nivel 1; el nivel 3 lo aplica una vez más al
+final.
 
 El valor por defecto no hay que creérselo: se lee en la propia función:
 
@@ -117,7 +118,7 @@ print(isa.layout.initial_index_layout()[:2])
 ```
 
 Para elegir buenos qubits, `plot_error_map(backend)` dibuja el chip con sus
-errores; necesita Graphviz instalado.
+errores; necesita seaborn (`pip install seaborn`) y, en algunos chips, Graphviz.
 
 ## Métodos de cada etapa
 
@@ -176,11 +177,12 @@ generate_preset_pass_manager(
 Si la memoria falla, la firma real se puede imprimir:
 
 ```python
-print(list(inspect.signature(generate_preset_pass_manager).parameters))
+parametros = inspect.signature(generate_preset_pass_manager).parameters
+print([p for p in parametros if not p.startswith("_")])
 ```
 
 ```text
-['optimization_level', 'backend', 'target', 'basis_gates', 'coupling_map', 'initial_layout', 'layout_method', 'routing_method', 'translation_method', 'scheduling_method', 'approximation_degree', 'seed_transpiler', 'unitary_synthesis_method', 'unitary_synthesis_plugin_config', 'hls_config', 'init_method', 'optimization_method', 'dt', 'qubits_initially_zero', '_skip_target']
+['optimization_level', 'backend', 'target', 'basis_gates', 'coupling_map', 'initial_layout', 'layout_method', 'routing_method', 'translation_method', 'scheduling_method', 'approximation_degree', 'seed_transpiler', 'unitary_synthesis_method', 'unitary_synthesis_plugin_config', 'hls_config', 'init_method', 'optimization_method', 'dt', 'qubits_initially_zero']
 ```
 
 Una regla importante: lo que fijas a mano, el transpilador no lo cambia.

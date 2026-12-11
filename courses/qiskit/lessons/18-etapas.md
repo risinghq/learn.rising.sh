@@ -35,6 +35,10 @@ vecinos y el 4 solo tiene uno. El circuito es una estrella: el qubit virtual `a`
 hace una `cx` con cada uno de los otros tres. Elige un qubit físico para `a`;
 los demás virtuales van a los físicos libres más cercanos.
 
+En código, esa asignación se fija con el argumento `initial_layout` de
+`generate_preset_pass_manager`: una lista cuyo elemento `i` es el qubit físico
+del virtual `i`.
+
 ```figure
 18-etapas
 ```
@@ -108,16 +112,18 @@ La etapa de optimización pelea contra la profundidad que añadieron el layout, 
 routing y la traducción, combinando o eliminando puertas. A veces el circuito
 final es incluso más corto que el original. Los pases cambian con el nivel:
 
-| Nivel | Pases de optimización                                                  |
-| ----- | ---------------------------------------------------------------------- |
-| 0     | ninguno                                                                |
-| 1     | `Optimize1qGatesDecomposition` y `InverseCancellation`, en bucle       |
-| 2     | `TwoQubitPeepholeOptimization` y `CommutativeCancellation`, en bucle   |
-| 3     | los del 2 iterados hasta el mínimo, y `VF2PostLayout` revisa el layout |
+| Nivel | Pases de optimización                                                                                                                    |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | ninguno                                                                                                                                  |
+| 1     | en bucle: `Optimize1qGatesDecomposition` e `InverseCancellation`                                                                         |
+| 2     | `TwoQubitPeepholeOptimization` una vez; en bucle: `RemoveIdentityEquivalent`, `Optimize1qGatesDecomposition` y `CommutativeCancellation` |
+| 3     | en bucle: todos los del nivel 2, también el peephole; al final, `VF2PostLayout`                                                          |
 
-Los bucles repiten mientras el tamaño o la profundidad sigan bajando; el nivel 3
-además guarda el mejor punto y luego puede mejorar el layout. Al final comprueba
-que todo esté en las puertas base.
+Los bucles de los niveles 1 y 2 repiten mientras el tamaño o la profundidad
+sigan bajando; el nivel 3 además se queda con el mejor punto que haya visto.
+Dentro del bucle se comprueba que todo siga en las puertas base.
+`VF2PostLayout`, que busca un layout con menos error, ya se aplica desde el
+nivel 1 al terminar el routing; el nivel 3 lo repite después de optimizar.
 
 ### Antes de ejecutar, apuesta
 
@@ -149,8 +155,8 @@ for level in range(4):
 
 Como el routing es estocástico, estos números cambian con la semilla, y aun con
 semilla fija pueden variar un poco de un ordenador a otro: las heurísticas no
-tienen por qué dar el mismo circuito en todas partes. En la máquina donde se
-escribió esto salían 62, 50, 26 y 26.
+tienen por qué dar el mismo circuito en todas partes. Lo que importa es la
+diferencia entre niveles.
 
 Las tablas de esta página no son decorativas: las etapas se pueden inspeccionar.
 Cada una es un `PassManager` que a su vez contiene controladores con condiciones
@@ -209,8 +215,11 @@ pm = generate_preset_pass_manager(
 print(pm.run(ghz).count_ops())
 ```
 
-Verás una instrucción `delay` entre las puertas del resultado: son los tiempos
-de espera insertados.
+```text
+OrderedDict({'delay': 7, 'cx': 4, 'rz': 2, 'sx': 1})
+```
+
+Las instrucciones `delay` son los tiempos de espera insertados.
 
 **Piensa.** Transpilas el mismo circuito dos veces, sin fijar semilla, y
 obtienes profundidades distintas. ¿Por qué?

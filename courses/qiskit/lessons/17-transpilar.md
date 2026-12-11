@@ -97,9 +97,11 @@ isa2 = transpile(qc, backend, optimization_level=2)
 print(sorted(isa.count_ops()))
 ```
 
-La salida debería ser `['cz', 'rz', 'sx']`: solo puertas base del chip. El
-transpilador es heurístico, así que algún detalle de un circuito transpilado
-puede variar entre máquinas, pero aquí solo pueden salir puertas de la base.
+```text
+['cz', 'rz', 'sx']
+```
+
+Solo quedan puertas base del chip.
 
 **Piensa.** Tienes que transpilar 10 000 circuitos pequeños lo más rápido
 posible y la calidad no es crítica. ¿Qué nivel eliges?
