@@ -75,21 +75,10 @@ for pasos in range(1, 11):
     print(pasos, pm.run(trotter(6, pasos)).depth())
 ```
 
-```text
-1 45
-2 58
-3 74
-4 90
-5 106
-6 122
-7 138
-8 154
-9 170
-10 186
-```
-
-Cada paso suma unas 16 capas transpiladas para una cadena de 6 espines. Con un
-presupuesto de 150 caben 7 pasos; el octavo ya se pasa.
+El primer paso ronda 45 capas y cada paso suma unas 16 transpiladas para una
+cadena de 6 espines, así que con un presupuesto de 150 caben unos 7 pasos; el
+octavo ya se pasa. Las cifras concretas pueden variar una capa arriba o abajo
+según la máquina: el transpilador es heurístico.
 
 ## Tu turno
 

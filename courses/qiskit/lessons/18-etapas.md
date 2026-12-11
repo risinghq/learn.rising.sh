@@ -129,8 +129,8 @@ nivel 0, ¿cuántas CNOT tendrá el resultado?
 <details>
 <summary>Resultado</summary>
 
-62, más de cuatro veces las que escribiste. Con el nivel 1 salen 50, y con los
-niveles 2 y 3 solo 26.
+Un número bastante más alto que las que escribiste: ronda 62. Con el nivel 1
+sale algo cerca de 50, y con los niveles 2 y 3 suele quedar en unas 26.
 
 </details>
 
@@ -147,15 +147,10 @@ for level in range(4):
     print(level, pm.run(ghz).count_ops()["cx"])
 ```
 
-```text
-0 62
-1 50
-2 26
-3 26
-```
-
-Como el routing es estocástico, estos números cambian con la semilla. Para
-resultados reproducibles, fija `seed_transpiler`.
+Como el routing es estocástico, estos números cambian con la semilla, y aun con
+semilla fija pueden variar un poco de un ordenador a otro: las heurísticas no
+tienen por qué dar el mismo circuito en todas partes. En la máquina donde se
+escribió esto salían 62, 50, 26 y 26.
 
 Las tablas de esta página no son decorativas: las etapas se pueden inspeccionar.
 Cada una es un `PassManager` que a su vez contiene controladores con condiciones
@@ -214,9 +209,8 @@ pm = generate_preset_pass_manager(
 print(pm.run(ghz).count_ops())
 ```
 
-```text
-OrderedDict({'delay': 7, 'cx': 4, 'rz': 2, 'sx': 1})
-```
+Verás una instrucción `delay` entre las puertas del resultado: son los tiempos
+de espera insertados.
 
 **Piensa.** Transpilas el mismo circuito dos veces, sin fijar semilla, y
 obtienes profundidades distintas. ¿Por qué?

@@ -37,8 +37,8 @@ trivial pone los qubits uno, dos, tres... en línea sobre el chip. ¿Cuántos
 <details>
 <summary>Resultado</summary>
 
-22. Con el nivel 1, `VF2Layout` y `SabreLayout` encuentran un layout casi en
-    anillo: solo 2 SWAP.
+Veintipico. Con el nivel 1, `VF2Layout` y `SabreLayout` encuentran un layout
+casi en anillo: quedan un par de SWAP, muchos menos que con el nivel 0.
 
 </details>
 
@@ -54,11 +54,6 @@ coupling_map = target.build_coupling_map()
 for level in (0, 1):
     pm = generate_preset_pass_manager(level, coupling_map=coupling_map, seed_transpiler=12345)
     print(level, pm.run(qc).count_ops()["swap"])
-```
-
-```text
-0 22
-1 2
 ```
 
 ## Instrucciones soportadas
@@ -174,9 +169,8 @@ qc.cx(0, 2)
 print(sorted(transpile(qc, MiBackend()).count_ops()))
 ```
 
-```text
-['cz', 'rz', 'sx']
-```
+El resultado usa solo las puertas base que declaraste en el `Target`: `cz`, `rz`
+y `sx`.
 
 La `cx` une los qubits 0 y 2, que no son vecinos en la cadena: el transpilador
 los coloca en dos físicos contiguos, así que no hacen falta SWAP, y traduce la

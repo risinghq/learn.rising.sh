@@ -54,7 +54,8 @@ resultado?
 3. Con los niveles 0 y 1 salen 6: la unitaria y el SWAP se traducen por
    separado, a tres cada uno. Con los niveles 2 y 3 se fusionan en un solo
    bloque de dos qubits, y cualquier unitaria de dos qubits se puede hacer con
-   tres puertas de entrelazamiento como máximo.
+   tres puertas de entrelazamiento como máximo. Las cifras pueden variar un poco
+   entre máquinas; lo que no cambia es el límite de tres en los niveles 2 y 3.
 
 </details>
 
@@ -75,13 +76,6 @@ for level in range(4):
     print(level, pm.run(qc).count_ops()["ecr"])
 ```
 
-```text
-0 6
-1 6
-2 3
-3 3
-```
-
 Subir de nivel no siempre cambia algo, pero aquí sí.
 
 ## Grado de aproximación
@@ -95,10 +89,6 @@ pm = generate_preset_pass_manager(
     optimization_level=3, approximation_degree=0.99, backend=backend, seed_transpiler=12345
 )
 print(pm.run(qc).count_ops()["ecr"])
-```
-
-```text
-2
 ```
 
 Con esta unitaria y un grado de 0,99, el nivel 3 usa solo dos ECR. La fidelidad
@@ -216,8 +206,9 @@ duraciones y los errores del backend.
 ideal. El ejemplo: el algoritmo de Grover con un oráculo que marca
 $|111\rangle$, que idealmente sale con probabilidad $0{,}78$.
 
-Transpilado para `FakeTorino`, el nivel 0 necesita 21 CZ y el nivel 3 solo 12.
-La tercera versión añade desacoplamiento dinámico sobre la del nivel 3.
+Transpilado para `FakeTorino`, el nivel 0 necesita una veintena de CZ y el nivel
+3 una docena. La tercera versión añade desacoplamiento dinámico sobre la del
+nivel 3.
 
 ```python
 from qiskit.circuit.library import grover_operator, DiagonalGate, XGate
@@ -247,10 +238,6 @@ circuits.append(dd.run(circuits[1]))
 print([c.count_ops()["cz"] for c in circuits])
 ```
 
-```text
-[21, 12, 12]
-```
-
 ## Fidelidad de Hellinger
 
 Para comparar distribuciones se usa la fidelidad de Hellinger: 1 es perfecto.
@@ -271,16 +258,10 @@ for res in result:
     print(f"{hellinger_fidelity(probs, ideal):.3f}")
 ```
 
-```text
-0.920
-0.994
-0.991
-```
-
-El nivel 0 llega a 0,92 y el nivel 3 a 0,994: menos puertas, menos error. Con
-desacoplamiento dinámico, 0,991: en este simulador no mejora, porque su modelo
-de ruido no incluye los efectos que el desacoplamiento corrige, como la diafonía
-entre qubits. En hardware real suele ayudar.
+El nivel 0 llega a unos 0,92 y el nivel 3 a unos 0,99: menos puertas, menos
+error. Con desacoplamiento dinámico queda parecido: en este simulador no mejora,
+porque su modelo de ruido no incluye los efectos que el desacoplamiento corrige,
+como la diafonía entre qubits. En hardware real suele ayudar.
 
 La moraleja: una misma configuración puede ayudar a un circuito y perjudicar a
 otro. Revisa siempre los circuitos transpilados antes de gastar tiempo de

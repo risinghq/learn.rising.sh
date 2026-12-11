@@ -37,9 +37,8 @@ circuit.cx(1, 0)
 print(sorted(translate.run(circuit).count_ops()))
 ```
 
-```text
-['rx', 'rxx', 'ry']
-```
+Las dos `cx` se consolidan y re-sintetizan: sale algo como
+`['rx', 'rxx', 'ry']`.
 
 ## Un pass manager por etapas
 

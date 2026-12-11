@@ -298,12 +298,8 @@ for nivel in range(4):
     print(nivel, pm.run(qc).depth())
 ```
 
-```text
-0 126
-1 95
-2 75
-3 74
-```
+Verás algo como 126, 95, 75 y 74: los dos últimos niveles apenas se diferencian
+en esta cadena, y pueden dar una capa más o menos según la máquina.
 
 ## Tu turno
 
