@@ -5,7 +5,7 @@ This guide is for whoever runs the course. Participants read the modules and run
 
 ## Before the course
 
-- Ask participants to finish [module 0](modules/00-setup.md) at home. The first
+- Ask participants to finish [module 0](lessons/00-setup.md) at home. The first
   session starts with everyone running `rising list git`. Nobody upgrades
   `rising` until the course ends.
 - Solve every challenge yourself on the machine you will project from. The

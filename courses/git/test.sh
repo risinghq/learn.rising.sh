@@ -12,7 +12,8 @@ course=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$course/../..
 exercises=$course/exercises
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+server=
+trap 'kill $server 2>/dev/null || true; rm -rf "$work"' EXIT
 solutions=${GIT_COURSE_SOLUTIONS:-}
 
 uv venv --quiet "$work/env"
@@ -123,6 +124,23 @@ for id in 03 06 1.3 1.4 2.3 3.1 3.2 3.3 3.4 4.1 4.2 4.3 4.4 5.1 5.2; do
 		echo "ok   setup $id is deterministic"
 	else
 		echo "FAIL setup $id gave $a and $b"
+		status=1
+	fi
+done
+
+"$rising" read git --no-browser --port 0 >"$work/url" &
+server=$!
+for _ in $(seq 150); do
+	[ -s "$work/url" ] && break
+	sleep 0.2
+done
+url=$(command grep -o 'http://[^ ]*' "$work/url")
+for file in "$course"/lessons/*.md; do
+	lesson=$(basename "$file" .md)
+	if curl -fsS "$url$lesson" >/dev/null; then
+		echo "ok   read serves $lesson"
+	else
+		echo "FAIL read: $lesson"
 		status=1
 	fi
 done
