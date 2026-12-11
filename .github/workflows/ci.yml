@@ -106,6 +106,10 @@ jobs:
           restore-keys: integration-${{ runner.os }}-
       - run: uv sync --locked --compile-bytecode
       - run: mise run test:integration
+      # The deploy job runs this build first. A pull request must fail here.
+      - name: Build the Worker as the deploy does
+        working-directory: runner/worker
+        run: bun install --frozen-lockfile && bunx cf build
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
