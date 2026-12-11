@@ -10,6 +10,11 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # cf reads the build output wrangler writes, so the two move together.
+      cf:
+        patterns:
+          - cf
+          - wrangler
       minor-and-patch:
         update-types:
           - minor
