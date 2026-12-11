@@ -17,8 +17,9 @@ Necesitas las lecciones anteriores de esta unidad.
 El primero se elige con los argumentos que terminan en `method`; el segundo, con
 `unitary_synthesis_method`, y el tercero con `hls_config`.
 
-Varios plugins de terceros forman parte del ecosistema de Qiskit; se instalan
-con `pip`, por ejemplo `qiskit-toqm` para el routing.
+También hay plugins de terceros, que se instalan con `pip`. Antes de instalar
+uno, comprueba que sea compatible con tu versión de Qiskit: algunos se han
+quedado en versiones antiguas.
 
 ## Ver qué plugins hay
 
@@ -331,8 +332,7 @@ Los otros dos son `qiskit/4.20` y `qiskit/4.21`. Y los tres del hito:
 - Se crean con una subclase y un entry point en `pyproject.toml`.
 - Los pases de IA mejoran routing y síntesis: `AIRouting`, `AI*Synthesis`,
   `Collect*`, `generate_ai_pass_manager`.
-- Con esto termina la transpilación; en la siguiente unidad, las primitivas y la
-  simulación.
+- Solo queda el repaso de la unidad; la siguiente trata del ruido.
 
 Para seguir por tu cuenta:
 

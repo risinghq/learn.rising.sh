@@ -169,8 +169,11 @@ qc.cx(0, 2)
 print(sorted(transpile(qc, MiBackend()).count_ops()))
 ```
 
-El resultado usa solo las puertas base que declaraste en el `Target`: `cz`, `rz`
-y `sx`.
+```text
+['cz', 'rz', 'sx']
+```
+
+El resultado usa solo puertas base que declaraste en el `Target`.
 
 La `cx` une los qubits 0 y 2, que no son vecinos en la cadena: el transpilador
 los coloca en dos físicos contiguos, así que no hacen falta SWAP, y traduce la
