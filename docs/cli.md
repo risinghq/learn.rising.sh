@@ -18,9 +18,9 @@ From a clone of the repository, `./cli` is the folder. Without a clone, use
 `--from 'rising[web] @ git+<repository URL>#subdirectory=cli'`. `uvx` caches the
 package: add `--refresh` to get the newest exercises.
 
-The `web` extra installs the libraries that grade the web courses. The
-[local courses](#local-courses) need none of them, so `uv tool install` of
-`./cli` is enough for those.
+The `web` extra installs the libraries that grade the web courses and the local
+Qiskit course. The other [local courses](#local-courses) need none of them, so
+`uv tool install` of `./cli` is enough for those.
 
 Commands print in Spanish, except what a local course prints, which follows the
 course's language. `rising login` uses `https://learn.rising.sh` unless `--url`
