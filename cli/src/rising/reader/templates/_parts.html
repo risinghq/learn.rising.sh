@@ -1,0 +1,14 @@
+{# A pill that counts exercises. `data-state` and the "tally" class let live.js update it. #}
+{% macro tally(pill) %}
+{% if pill %}
+<span class="{{ 'tally ' if pill.live }}state"{% if pill.state %} data-state="{{ pill.state }}"{% endif %}>{{ pill.text }}</span>
+{% endif %}
+{% endmacro %}
+
+{# A command with a button that copies it. #}
+{% macro command(text, label) %}
+<div class="cmd">
+  <pre tabindex="0"><code>{{ text }}</code></pre>
+  <button class="btn" data-copy="{{ text }}">{{ label }}</button>
+</div>
+{% endmacro %}

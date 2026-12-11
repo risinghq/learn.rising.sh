@@ -1,0 +1,459 @@
+/* The reader's stylesheet. One file for the learner's machine and the public copy. */
+
+/* Theme */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #fff;
+  --text: #1d2021;
+  --muted: #5f6670;
+  --line: #d9dde3;
+  --soft: #f4f6f8;
+  --accent: #0b6b5c;
+  --accent-text: #fff;
+  --ok: #1b7a43;
+  --ok-bg: #e3f4ea;
+
+  /* The two methods the physics figures compare. */
+  --euler: #b83d0c;
+  --leapfrog: #0b7285;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171a;
+    --text: #e6e8ea;
+    --muted: #9aa3ad;
+    --line: #2b3138;
+    --soft: #1c2024;
+    --accent: #4cc3ad;
+    --accent-text: #0b1f1b;
+    --ok: #6fd49a;
+    --ok-bg: #16301f;
+    --euler: #ff922b;
+    --leapfrog: #3bc9db;
+  }
+}
+
+/* Page */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.05rem/1.7 system-ui, sans-serif;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 6rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+h1 {
+  margin: 0.3rem 0 1rem;
+  font-size: 2rem;
+}
+
+h2 {
+  margin-top: 2.5rem;
+}
+
+p,
+li {
+  max-width: 70ch;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lead,
+.help {
+  color: var(--muted);
+}
+
+/* Top bar */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem max(1rem, calc(50% - 22rem));
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 0.95rem;
+}
+
+.bar a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bar span {
+  color: var(--muted);
+}
+
+/* The note on the public copy */
+
+.banner {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Code and math */
+
+pre {
+  overflow-x: auto;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--soft);
+}
+
+code {
+  font: 0.9em ui-monospace, monospace;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.3em;
+  border-radius: 0.25rem;
+  background: var(--soft);
+}
+
+math[display="block"] {
+  margin: 1rem 0;
+  overflow-x: auto;
+}
+
+/* Buttons and status */
+
+.cta,
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn {
+  background: transparent;
+  color: var(--accent);
+}
+
+.cta,
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.state {
+  display: inline-block;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.state[data-state="done"] {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+progress {
+  width: 100%;
+  height: 0.6rem;
+  accent-color: var(--accent);
+}
+
+/* Home of the public copy */
+
+.cards {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--accent);
+}
+
+.card strong {
+  color: var(--accent);
+  font-size: 1.15rem;
+}
+
+.card small {
+  color: var(--muted);
+}
+
+.install {
+  padding-left: 1.2rem;
+}
+
+.install pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Course home */
+
+.units section {
+  margin-top: 2rem;
+}
+
+.units h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.lessons {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  list-style: none;
+}
+
+.lessons li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: none;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.lessons li:first-child {
+  border-top: 0;
+}
+
+.lessons a {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.lessons .n {
+  margin-right: 0.6rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A lesson step */
+
+.rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0 0 1rem;
+}
+
+.rail a {
+  width: 1.6rem;
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--line);
+}
+
+.rail a[data-kind="exercise"] {
+  border: 1px solid var(--accent);
+  background: var(--soft);
+}
+
+.rail a[data-state="done"] {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+.rail a[aria-current] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+/* An exercise step */
+
+.panel {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--soft);
+}
+
+.panel[data-state="done"] {
+  border-color: var(--ok);
+}
+
+.panel h2 {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.panel p {
+  margin: 0.3rem 0;
+}
+
+.panel .help {
+  font-size: 0.95rem;
+}
+
+.cmd {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+
+.cmd pre {
+  flex: 1;
+  margin: 0;
+}
+
+.cmd .btn {
+  padding: 0.2rem 0.8rem;
+}
+
+.win {
+  display: none;
+  margin: 1rem 0;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.panel[data-state="done"] ~ .win {
+  display: block;
+}
+
+details {
+  margin: 0.6rem 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+summary {
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details > div {
+  padding: 0 1rem;
+}
+
+/* Figures: the scripts in a course's figures/ folder draw into these. */
+
+input[type="range"] {
+  width: 100%;
+}
+
+.plots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.plots figure {
+  flex: 1 1 17rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.plots svg {
+  width: 100%;
+  height: 19rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+}
+
+svg * {
+  fill: none;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.axis {
+  stroke: #8885;
+}
+
+.exact {
+  stroke: #888;
+  stroke-dasharray: 5 4;
+}
+
+path.euler {
+  stroke: var(--euler);
+}
+
+path.leapfrog {
+  stroke: var(--leapfrog);
+}
+
+b.euler {
+  color: var(--euler);
+}
+
+b.leapfrog {
+  color: var(--leapfrog);
+}

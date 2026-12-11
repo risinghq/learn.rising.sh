@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block nav %}<a href="{{ home }}">{{ course }}</a>{% endblock %}
+
+{% block main %}
+<nav class="rail">
+  {% for item in rail %}
+  <a href="{{ item.url }}" data-kind="{{ item.kind }}"
+    {%- if item.exercise %} data-ex="{{ item.exercise }}" data-state="{{ item.state }}"{% endif %}
+    {%- if item.current %} aria-current="step"{% endif %}
+    title="{{ item.title }}" aria-label="{{ item.title }}"></a>
+  {% endfor %}
+</nav>
+<span class="eyebrow">{{ eyebrow }}</span>
+{% if exercise %}
+<h1>{{ step.title }}</h1>
+{% include "_exercise.html" %}
+{% else %}
+{{ reading }}
+{% endif %}
+<footer>
+  <span>{% if footer.back %}<a class="btn" href="{{ footer.back }}">{{ words.back }}</a>{% endif %}</span>
+  <a class="btn primary" href="{{ footer.forward }}">{{ footer.forward_label }}</a>
+</footer>
+{% endblock %}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{% if revision %}
+<meta name="revision" content="{{ revision }}">
+{% endif %}
+<title>{{ title }}</title>
+<link rel="stylesheet" href="/static/style.css">
+<body data-copied="{{ words.copied if words is defined else '' }}">
+{% block header %}
+<div class="bar">
+  {% block nav %}{% endblock %}
+  {% if live %}<span id="count">{{ count }}</span>{% endif %}
+</div>
+{% endblock %}
+<main>
+  {% if banner %}
+  <p class="banner">{{ banner.text }} <code>{{ banner.command }}</code>. <a href="/">{{ banner.link }}</a></p>
+  {% endif %}
+  {% block main %}{% endblock %}
+</main>
+<script src="/static/copy.js"></script>
+{% if live %}
+<script type="application/json" id="labels">{{ labels | tojson }}</script>
+<script src="/static/live.js"></script>
+{% endif %}

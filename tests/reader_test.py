@@ -29,16 +29,22 @@ SCENARIO = textwrap.dedent(
     assert "1.2-commit-part-of-a-file" in json.loads(get("status.json"))["solved"]
 
     # The exercise step shows the task, the commands, the hints and its state.
-    from rising.reader import Pages
-    pages = Pages(Path("courses/git"), "Git", "en", solved=lambda: set(solved))
+    from rising.reader import Syllabus
+    syllabus = Syllabus(Path("courses/git"), "Git", "en")
     number = next(
-        i for i, step in enumerate(pages.plan["01-everyday-git"], 1) if step.exercise == "1.1-three-places"
+        i for i, step in enumerate(syllabus.plan["01-everyday-git"], 1) if step.exercise == "1.1-three-places"
     )
     step = get(f"01-everyday-git/{number}")
     assert "rising pull git/1.1" in step and "rising test" in step and "Hints" in step
     assert 'class="panel" data-ex="1.1-three-places" data-state="done"' in step
+    assert ">Copy</button>" in step
     assert "Next" in step
     assert get("01-everyday-git") == get("01-everyday-git/1")
+
+    # The page links its stylesheet and scripts, and the server serves them.
+    assert 'href="/static/style.css"' in home and 'src="/static/live.js"' in home
+    assert "--accent" in get("static/style.css")
+    assert "/status.json" in get("static/live.js")
     for bad in ("01-everyday-git/0", "01-everyday-git/999", "nope/1", "01-everyday-git/x"):
         try:
             get(bad)
