@@ -12,7 +12,7 @@ numerical methods, by simulating oscillators, pendulums and planets.
 
 A third course, [**Git**](courses/git/modules/00-setup.md), is in English and
 runs in your own terminal through the [`rising`](docs/cli.md#local-courses)
-command. The first lesson of Física computacional can be read there too, with
+command. The lessons of Física computacional can be read there too, with
 `rising read computational-physics`.
 
 ## Install

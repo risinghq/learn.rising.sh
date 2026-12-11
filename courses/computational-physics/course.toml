@@ -3,4 +3,4 @@ lang = "es"
 
 [[modules]]
 title = "Parte I · Integrar el movimiento"
-exercises = ["1.1-leapfrog", "1.2-euler-roto"]
+exercises = ["1.1-leapfrog", "1.2-euler-roto", "1.3-periodo", "1.4-periodo-roto", "1.5-orbita"]

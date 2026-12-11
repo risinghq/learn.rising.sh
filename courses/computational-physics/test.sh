@@ -42,13 +42,20 @@ for _ in $(seq 150); do
 	sleep 0.2
 done
 url=$(command grep -o 'http://[^ ]*' "$work/url")
-page=$(curl -fsS "${url}01-euler-leapfrog")
-if command grep -q '<math' <<<"$page" && command grep -q 'figures/paso.js' <<<"$page" &&
-	curl -fsS "${url}figures/paso.js" >/dev/null &&
-	! curl -fsS "${url}figures/../course.toml" --path-as-is >/dev/null 2>&1; then
-	echo "ok   read serves the lesson and its figure"
-else
-	echo "FAIL read: the lesson page or its figure"
+for file in "$course"/lessons/*.md; do
+	lesson=$(basename "$file" .md)
+	page=$(curl -fsS "$url$lesson") || page=
+	figure=$(command grep -A1 '^```figure' "$file" | sed -n 2p)
+	if command grep -q '<math' <<<"$page" && command grep -q "figures/$figure.js" <<<"$page" &&
+		curl -fsS "${url}figures/$figure.js" >/dev/null; then
+		echo "ok   read serves $lesson and its figure"
+	else
+		echo "FAIL read: $lesson or its figure"
+		status=1
+	fi
+done
+if curl -fsS "${url}figures/../course.toml" --path-as-is >/dev/null 2>&1; then
+	echo "FAIL read: serves a file outside lessons and figures"
 	status=1
 fi
 exit "$status"
