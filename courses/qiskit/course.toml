@@ -1,0 +1,34 @@
+title = "Qiskit"
+lang = "es"
+
+[[modules]]
+title = "Unidad 1 · Tu primer circuito"
+exercises = ["1.1-bell-distinto", "1.2-ghz", "1.3-bell-roto", "1.4-hito1-hamiltoniano", "1.5-hito1-paso", "1.6-hito1-fidelidad", "1.7-profundidad", "1.8-ghz-menos-profundo", "1.9-familia-theta", "1.10-bits-clasicos", "1.11-qubit-al-bit", "1.12-bell-1-3", "1.13-cadena-de-bits", "1.14-preparar-011", "1.15-preparar", "1.16-preparar-roto", "1.17-paso-trotter"]
+
+[[modules]]
+title = "Unidad 2 · Operadores y observables"
+exercises = ["2.1-isa-belem", "2.2-valor-ideal", "2.3-patron", "2.4-orden-compose", "2.5-compose-qargs", "2.6-heisenberg", "2.7-terminos-ising", "2.8-medir-y", "2.9-magnetizacion", "2.10-parametros-nlocal", "2.11-nlocal-barato", "2.12-sumar", "2.13-probabilidad-00", "2.14-dibujo-texto", "2.15-barras-esperados", "2.16-hito2-hamiltoniano", "2.17-hito2-trotter", "2.18-hito2-curva", "2.19-curva-trotter"]
+
+[[modules]]
+title = "Unidad 3 · Simular"
+exercises = ["3.1-dos-vistas", "3.2-backend-sampler", "3.3-z-desde-conteos", "3.4-formas", "3.5-observables-3x10", "3.6-probabilidad-uno", "3.7-valores-exactos", "3.8-precision", "3.9-cuatro-pubs", "3.10-ghz-100", "3.11-rz-de-clifford", "3.12-a-clifford", "3.13-tiempo-de-validez"]
+
+[[modules]]
+title = "Unidad 4 · Transpilar"
+exercises = ["4.1-cz-por-nivel", "4.2-pass-manager-completo", "4.3-es-isa", "4.4-cx-ghz-linea", "4.5-layout-estrella", "4.6-mejor-de-semillas", "4.7-ecr-por-nivel", "4.8-aproximar", "4.9-fidelidad", "4.10-mi-backend", "4.11-anillo-averiado", "4.12-cadena-n", "4.13-traducir-iones", "4.14-cancelar-pares", "4.15-dd-pm", "4.16-dag-operaciones", "4.17-swap-a-cx", "4.18-contar-dos-qubits", "4.19-listar-metodos", "4.20-routing-method", "4.21-clifford-plugin", "4.22-hito3-transpilado", "4.23-hito3-niveles", "4.24-hito3-presupuesto", "4.25-pasos-maximos"]
+
+[[modules]]
+title = "Unidad 5 · Ruido"
+exercises = ["5.1-ideal-vs-ruidoso", "5.2-p-a-la-mitad", "5.3-error-de-lectura", "5.4-bell-fake", "5.5-sin-ruido", "5.6-mitigacion", "5.7-hito4-curva", "5.8-hito4-ruido", "5.9-hito4-validez", "5.10-bell-ruidoso", "5.11-mas-ruido-cx", "5.12-distancia-tv", "5.13-rellenar-con-xx", "5.14-cuatro-pulsos", "5.15-variante-twirling", "5.16-zne-lineal", "5.17-zne-exponencial", "5.18-pesos-pec", "5.19-opciones-por-defecto", "5.20-trex-y-zne", "5.21-preparar", "5.22-costo-de-invertir", "5.23-amplificar", "5.24-aprender-fidelidad", "5.25-fidelidad-filtrada", "5.26-mascara-node", "5.27-mascara-edge", "5.28-capas-y-ruido", "5.29-modelo-propio", "5.30-sugerencia", "5.31-hito6-magnetizacion", "5.32-hito6-trex", "5.33-hito6-zne"]
+
+[[modules]]
+title = "Unidad 6 · Al hardware"
+exercises = ["6.1-bell-seis-observables", "6.2-mas-disparos", "6.3-correlaciones-ghz", "6.4-hito5-referencia", "6.5-hito5-uso", "6.6-hito5-estimator", "6.7-cuatro-formas", "6.8-copia-de-opciones", "6.9-crear-estimator", "6.10-barrido", "6.11-precision", "6.12-valor-s", "6.13-ghz5-ruido", "6.14-trabajos-por-disparos", "6.15-fraccion-errores", "6.16-circuit-item", "6.17-aleatorizaciones", "6.18-deshacer", "6.19-corregir-moneda", "6.20-siempre-uno", "6.21-hasta-uno", "6.22-correccion-dinamica", "6.23-registro-un-if", "6.24-valida-limites", "6.25-compara-cadena", "6.26-angulo-especial", "6.27-cadena-ising", "6.28-leer-lineas", "6.29-fin-en-nanosegundos", "6.30-programa-isa", "6.31-tres-trabajos", "6.32-partir-circuitos", "6.33-elegir-modo", "6.34-hito7-cadena", "6.35-hito7-lote", "6.36-hito7-guardia", "6.37-guardar-leer", "6.38-anadir-etiqueta", "6.39-guardar-por-etiqueta"]
+
+[[modules]]
+title = "Unidad 7 · Escalar"
+exercises = ["7.1-ejecutar-programa", "7.2-entrada-serializable", "7.3-tareas-paralelas", "7.4-retropropaga-observable", "7.5-presupuesto-operador", "7.6-mejor-capas", "7.7-ejecutar-funcion", "7.8-backend-accesible", "7.9-resumen-trabajo", "7.10-barrido-precision", "7.11-tiempo-qpu", "7.12-precision-alcanzable", "7.13-maximo-corte", "7.14-penalizacion-cartera", "7.15-qubo-ising", "7.16-hito9-referencia", "7.17-hito9-estimator", "7.18-hito9-conteos", "7.19-dos-backends", "7.20-validar-pronto", "7.21-pasos-en-qpu", "7.22-hito8-partida", "7.23-hito8-absorber", "7.24-hito8-ahorro", "7.25-hito10-referencia", "7.26-hito10-curva", "7.27-hito10-informe"]
+
+[[modules]]
+title = "Guías opcionales"
+exercises = ["8.1-bell-por-modulos", "8.2-observable-z0", "8.3-valor-esperado", "8.4-settings-conf", "8.5-codigo-del-cuaderno", "8.6-cuaderno-nuevo", "8.7-programa-bell", "8.8-programa-fase", "8.9-programa-ghz", "8.10-instrucciones-qasm", "8.11-qasm-antiguo", "8.12-qpy", "8.13-guardar-cuenta", "8.14-cuenta-predeterminada", "8.15-minutos-libres", "8.16-cuerpo-sampler", "8.17-decodificar-samples", "8.18-cuerpo-estimator", "8.19-razon-medicion", "8.20-mejor-t1", "8.21-mejor-cadena", "8.22-uso-bell", "8.23-ejecuciones-pub", "8.24-estimar-uso", "8.25-crear-target", "8.26-duraciones-target", "8.27-run-simulado", "8.28-resumen-observable", "8.29-etiquetas-observable", "8.30-restriccion-version", "8.31-qpus-recibidos", "8.32-anadir-marrakesh", "8.33-variables-entorno", "8.34-pasa-prueba", "8.35-bell-corregido", "8.36-detecta-anti-bell", "8.37-condicion-if-test", "8.38-opciones-pydantic", "8.39-dividir-por-precision", "8.40-url-de-instancia", "8.41-backends-permitidos", "8.42-restante-en-ventana", "8.43-tras-alcanzar", "8.44-llamadas-del-rol", "8.45-rol-lector", "8.46-conflictos", "8.47-permisos-de-la-auditoria", "8.48-claves-en-el-codigo", "8.49-ante-desastre", "8.50-cita-de-programa", "8.51-cita-de-qpu", "8.52-seccion-de-citas"]
