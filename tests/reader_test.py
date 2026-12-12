@@ -1,5 +1,6 @@
 import json
 import re
+import tarfile
 import threading
 import urllib.request
 from collections.abc import Iterator
@@ -12,15 +13,24 @@ from rising import reader
 COURSE = Path("courses/git")
 
 
+@pytest.fixture(scope="module")
+def installed(site_root: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The git course as `rising` installs it from its archive."""
+    folder = tmp_path_factory.mktemp("git")
+    with tarfile.open(site_root / "courses" / "git.tar.gz") as archive:
+        archive.extractall(folder, filter="data")
+    return folder
+
+
 @pytest.fixture
 def solved() -> set[str]:
     return {"1.1-three-places"}
 
 
 @pytest.fixture
-def base(solved: set[str]) -> Iterator[str]:
-    """A real reader server over the git course and the app `mise run build:reader` built."""
-    server: ThreadingHTTPServer = reader.server(COURSE, 0, lambda: set(solved))
+def base(installed: Path, solved: set[str]) -> Iterator[str]:
+    """A real reader server over the installed git course and the app `mise run build:reader` built."""
+    server: ThreadingHTTPServer = reader.server(installed, 0, lambda: set(solved))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}/"
     server.shutdown()

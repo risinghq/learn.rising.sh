@@ -2,7 +2,7 @@
 
 Routes:
 
-    /api/course        the compiled course (rising.content.compiler)
+    /api/course        the course's `course.json`, which packages/course compiles into its archive
     /api/status        an event stream: the solved exercises, sent again whenever they change
     /figures/<f>.js    a figure script of the course
     /assets/<file>     the app's scripts and styles
@@ -20,8 +20,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from importlib.resources.abc import Traversable
 from pathlib import Path
-
-from rising.content import compiler
 
 PORT = 8137
 APP = resources.files("rising.reader") / "app"
@@ -124,7 +122,7 @@ def server(folder: Path, port: int | None, solved: Callable[[], set[str]]) -> Th
     """A server on this machine only. Without a port, PORT if it is free."""
     handler = partial(
         Handler,
-        course=json.dumps(compiler.course(folder), ensure_ascii=False).encode(),
+        course=(folder / "course.json").read_bytes(),
         figures={f"figures/{f.name}": f for f in sorted((folder / "figures").glob("*.js"))},
         app=app_files(APP),
         solved=solved,

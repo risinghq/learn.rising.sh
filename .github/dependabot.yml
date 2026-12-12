@@ -2,7 +2,7 @@ version: 2
 updates:
   - package-ecosystem: bun
     directories:
-      - /web
+      - /
     schedule:
       interval: weekly
     cooldown:
@@ -22,6 +22,7 @@ updates:
     directories:
       - /
       - /cli
+      - /courses/*/runtime
     schedule:
       interval: weekly
     cooldown:

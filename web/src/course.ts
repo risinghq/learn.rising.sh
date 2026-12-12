@@ -1,45 +1,9 @@
-// The shape of `course.json` and `courses.json`, written by rising.content.compiler, and the
-// facts the screens derive from it. Everything here is pure: no progress source, no DOM.
+// The facts the screens derive from `course.json`, whose shape @learn/course owns. Everything here
+// is pure: no progress source, no DOM.
 
-export type Exercise = {
-  name: string;
-  id: string;
-  task: string;
-  /** One HTML fragment per hint, shown one at a time. */
-  hints: string[];
-};
+import type { Course, Exercise, Lesson, Step } from "@learn/course";
 
-export type Step =
-  | { title: string; html: string }
-  | { title: string; exercise: Exercise };
-
-export type Lesson = { id: string; title: string; steps: Step[] };
-
-export type Unit = { title: string; summary: string; lessons: string[] };
-
-export type Course = {
-  slug: string;
-  title: string;
-  lang: "en" | "es";
-  /** One line for the catalog card. */
-  tagline: string;
-  /** What the course teaches, under its title on the course page. */
-  summary: string;
-  units: Unit[];
-  lessons: Lesson[];
-  figures: string[];
-};
-
-export type Card = {
-  slug: string;
-  title: string;
-  lang: "en" | "es";
-  tagline: string;
-  /** The first lesson, where the card's button leads; null for a course with no lessons. */
-  first: { id: string; title: string } | null;
-  lessons: number;
-  exercises: number;
-};
+export type { Card, Course, Exercise, Lesson, Step, Unit } from "@learn/course";
 
 export function exercise(step: Step): Exercise | undefined {
   return "exercise" in step ? step.exercise : undefined;
