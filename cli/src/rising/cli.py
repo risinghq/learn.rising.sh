@@ -77,8 +77,13 @@ def read(args: argparse.Namespace) -> int:
     folder = catalog.COURSES / course.slug
     if not (folder / "lessons").is_dir():
         raise CliError("no_lessons", f"{course.slug} todavía no tiene lecciones para leer.")
+    if not reader.built():
+        raise CliError(
+            "no_reader",
+            "Esta instalación de rising no trae el lector. Instálalo con el comando de learn.rising.sh.",
+        )
     solved = partial(progress.solved, course)
-    with reader.server(folder, course.title, course.lang, args.port, solved) as pages:
+    with reader.server(folder, args.port, solved) as pages:
         url = f"http://127.0.0.1:{pages.server_port}/"
         print(f"{course.title}: {url}\nCtrl+C termina.")
         if not args.no_browser:
