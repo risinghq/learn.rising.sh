@@ -2,64 +2,99 @@
    .prose. Figure scripts draw into [data-figure] and rely on the classes below. */
 
 .prose p {
-  margin: 0 0 16px;
+  margin: 0 0 20px;
+  font-size: 18px;
+  line-height: 1.7;
   text-wrap: pretty;
 }
-.prose h2 {
-  margin: 36px 0 12px;
-  font-size: 24px;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+.task .prose p {
+  font-size: inherit;
+  line-height: inherit;
+}
+.hint .prose p,
+.hint .prose li {
+  font-size: 16px;
+  line-height: 1.6;
 }
 .prose h3 {
-  margin: 28px 0 10px;
-  font-size: 19px;
+  margin: 36px 0 12px;
+  font-size: 21px;
   line-height: 1.3;
 }
 .prose ul,
 .prose ol {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin: 0 0 20px;
-  padding-left: 22px;
+  padding-left: 24px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+.prose a {
+  color: var(--accent);
+  text-underline-offset: 3px;
 }
 .prose :not(pre) > code {
   padding: 1px 5px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: var(--soft);
-  font: 0.88em var(--mono);
+  background: var(--code);
+  font: 0.86em var(--mono);
 }
 .prose .code {
-  margin: 0 0 24px;
+  position: relative;
+  margin: 24px 0;
+  background: var(--code);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
 }
-.prose .code.is-source pre {
-  padding: 14px 80px 14px 16px;
+.prose .code pre {
+  margin: 0;
+  padding: 16px 56px 16px 20px;
   font: 14px/1.65 var(--mono);
+  overflow-x: auto;
+}
+.prose .code .copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
 }
 .prose math {
   font-size: 1.08em;
 }
 .prose math[display="block"] {
   display: block;
-  margin: 20px 0 24px;
+  margin: 24px 0;
   overflow-x: auto;
-  font-size: 1.35em;
+  font-size: 24px;
+  text-align: center;
 }
 .prose table {
-  margin: 0 0 24px;
-  border-collapse: collapse;
-  font-size: 15px;
+  margin: 24px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  font-size: 16px;
 }
 .prose th,
 .prose td {
-  padding: 6px 12px;
-  border: 1px solid var(--line);
+  padding: 10px 16px;
   text-align: left;
 }
+.prose td {
+  border-top: 1px solid var(--line);
+}
 .prose th {
-  background: var(--soft);
+  background: var(--raise);
+  font-size: 14px;
   font-weight: 600;
+  color: var(--muted);
+}
+.prose figcaption {
+  font-size: 14px;
+  color: var(--muted);
 }
 .prose > :last-child {
   margin-bottom: 0;
@@ -67,10 +102,10 @@
 
 /* Figures. */
 .prose [data-figure] {
-  margin: 0 0 24px;
+  margin: 24px 0;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--r-lg);
 }
 [data-figure] input[type="range"] {
   width: 100%;
@@ -90,7 +125,7 @@
   width: 100%;
   height: 19rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--r-sm);
 }
 [data-figure] svg * {
   fill: none;
@@ -118,23 +153,14 @@
 }
 
 @media (max-width: 600px) {
-  .prose {
-    font-size: 16px;
+  .prose p,
+  .prose ul,
+  .prose ol {
+    font-size: 17px;
     line-height: 1.65;
   }
-  .prose p {
-    margin: 0 0 14px;
-  }
-  .prose :not(pre) > code {
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-  .prose .code {
-    margin: 0 0 20px;
-  }
-  .prose .code.is-source pre {
-    padding: 14px 80px 14px 12px;
+  .prose .code pre {
+    padding: 14px 52px 14px 14px;
     font-size: 13px;
   }
 }

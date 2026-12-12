@@ -1443,7 +1443,7 @@ wheels = [
 
 [[package]]
 name = "rising"
-version = "0.2.1"
+version = "0.3.0"
 source = { editable = "cli" }
 dependencies = [
     { name = "latex2mathml" },

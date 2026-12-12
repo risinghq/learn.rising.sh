@@ -4,8 +4,8 @@ import { CopyButton } from "./Copy";
 import { useReader } from "./reader";
 
 /**
- * Course HTML compiled from Markdown. After it mounts, each code block becomes a `.code.is-source`
- * box with a copy button and each `[data-figure]` placeholder loads its figure script, which draws
+ * Course HTML compiled from Markdown. After it mounts, each code block becomes a `.code` box
+ * with a copy button and each `[data-figure]` placeholder loads its figure script, which draws
  * into it.
  */
 export function Html(props: { html: string; class?: string }) {
@@ -38,7 +38,7 @@ function enhance(
   reader: ReturnType<typeof useReader>,
 ): () => void {
   const wrap = document.createElement("div");
-  wrap.className = "code is-source";
+  wrap.className = "code";
   pre.replaceWith(wrap);
   wrap.append(pre);
   pre.tabIndex = 0;

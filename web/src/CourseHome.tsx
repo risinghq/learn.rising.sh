@@ -1,283 +1,260 @@
 import { For, Match, Show, Switch, createMemo } from "solid-js";
 import {
-  exercise,
+  allExercises,
   exercises,
-  lessonNumber,
-  modules,
   nextUnsolved,
-  places,
+  percent,
   tally,
+  units,
   type Lesson,
-  type Module,
+  type UnitView,
 } from "./course";
-import { href, useReader } from "./reader";
-import { TopBar } from "./TopBar";
+import { ReadOnlyNote, ThemeButton } from "./Parts";
+import { Dot, unitLabel } from "./Shell";
+import { courseHref, exerciseHref, lessonHref, useReader } from "./reader";
 
-function percent(done: number, total: number): number {
-  return total === 0 ? 0 : Math.round((done / total) * 100);
-}
-
-/** The course's front page: what it is, how far the learner got, and the module list. */
+/** The course's front page: what it is, how far the learner got, and one card per unit. */
 export function CourseHome() {
   const reader = useReader();
   const empty = () => reader.course.lessons.length === 0;
   return (
-    <div class="home">
-      <TopBar />
-      <main class="home-main">
-        <section class="home-intro">
-          <h1>{reader.course.title}</h1>
-          <Show when={reader.course.summary}>
-            <p class="home-summary">{reader.course.summary}</p>
-          </Show>
-          <Facts />
-          <Show when={!empty()}>
-            <Show when={reader.progress} fallback={<StartLink />}>
-              <Standing />
+    <div class="frame">
+      <div class="wrap">
+        <header class="wrap-top">
+          <a
+            class="brand"
+            href={reader.progress ? courseHref(reader.base) : "/"}
+          >
+            rising
+          </a>
+          <span class="grow" />
+          <ThemeButton label={reader.words.theme} />
+        </header>
+        <Show when={reader.progress && !reader.progress.connected()}>
+          <p class="banner" role="status">
+            {reader.words.disconnected}
+          </p>
+        </Show>
+        <section class="hero">
+          <div>
+            <h1>{reader.course.title}</h1>
+            <Show when={reader.course.summary}>
+              <p class="summary">{reader.course.summary}</p>
             </Show>
+            <Show when={!empty()}>
+              <CourseMeta />
+            </Show>
+          </div>
+          <Show when={!empty()}>
+            <Panel />
           </Show>
         </section>
         <Show when={!empty()} fallback={<Empty />}>
-          <div class="home-modules">
-            <For each={modules(reader.course)}>
-              {(module) => <ModuleCard module={module} />}
+          <ol class="units">
+            <For each={units(reader.course)}>
+              {(unit) => <UnitCard unit={unit} />}
             </For>
-          </div>
+          </ol>
         </Show>
-      </main>
+      </div>
     </div>
   );
 }
 
-/** "7 lessons  28 exercises  English". */
-function Facts() {
+/** "7 lecciones · 28 ejercicios · Español". */
+function CourseMeta() {
   const reader = useReader();
-  const lessons = () => reader.course.lessons.length;
-  const total = () =>
-    reader.course.lessons.flatMap((item) => exercises(item.steps)).length;
+  const total = () => allExercises(reader.course).length;
   return (
-    <p class="home-facts">
-      <span>
-        <strong>{lessons()}</strong> {reader.words.lessonsWord(lessons())}
-      </span>
-      <Show when={lessons() > 0}>
-        <span>
-          <strong>{total()}</strong> {reader.words.exercisesWord(total())}
-        </span>
-        <span class="wide">{reader.words.language}</span>
-      </Show>
+    <p class="course-meta">
+      {reader.words.lessons(reader.course.lessons.length)}
+      <Show when={total() > 0}>
+        {" "}
+        · {reader.words.exercises(total())}
+      </Show> ·{" "}
+      {reader.words.language}
     </p>
   );
 }
 
-function StartLink() {
+/** Progress and the one next step: continue, start, or read again once all is solved. */
+function Panel() {
   const reader = useReader();
-  const first = () => places(reader.course)[0];
+  const first = () => reader.course.lessons[0]!;
   return (
-    <Show when={first()}>
-      {(place) => (
-        <a
-          class="btn btn-primary home-cta"
-          href={href(reader.base, place().lesson.id, place().n)}
-        >
-          {reader.words.start} <span aria-hidden="true">→</span>
-        </a>
-      )}
-    </Show>
-  );
-}
-
-/** The learner's standing: solved count, then where to go next. */
-function Standing() {
-  const reader = useReader();
-  const names = createMemo(() =>
-    reader.course.lessons.flatMap((item) => exercises(item.steps)),
-  );
-  const count = createMemo(() => tally(names(), reader.progress!.solved()));
-  const next = createMemo(() =>
-    nextUnsolved(reader.course, reader.progress!.solved()),
-  );
-  return (
-    <div class="home-standing">
-      <Show when={count().total > 0}>
-        <div class="home-count">
-          <span>
-            <strong>
-              {reader.words.solvedOf(count().done, count().total)}
-            </strong>{" "}
-            {reader.words.solvedWord}
-          </span>
-          <span>{percent(count().done, count().total)}%</span>
-        </div>
-        <span class="progress">
-          <span style={{ width: `${percent(count().done, count().total)}%` }} />
-        </span>
-      </Show>
-      <Switch>
-        <Match when={count().done > 0 && next()}>
-          {(place) => {
-            const step = () => place().lesson.steps[place().n - 1]!;
-            return (
-              <>
-                <a
-                  class="btn btn-primary home-cta"
-                  href={href(reader.base, place().lesson.id, place().n)}
-                >
-                  {reader.words.continueTo(exercise(step())?.id ?? "")}{" "}
-                  <span aria-hidden="true">→</span>
-                </a>
-                <p class="home-where">
-                  {reader.words.where(
-                    step().title,
-                    lessonNumber(reader.course, place().lesson.id),
-                    place().n,
-                  )}
-                </p>
-              </>
-            );
-          }}
-        </Match>
-        <Match when={count().total > 0 && count().done === count().total}>
-          <p class="home-finished">
-            {reader.words.allSolved}{" "}
-            <a href={href(reader.base, reader.course.lessons[0]!.id)}>
-              {reader.words.readAgain}
-            </a>
-          </p>
-        </Match>
-        <Match when={true}>
-          <StartLink />
-        </Match>
-      </Switch>
-    </div>
-  );
-}
-
-/** Solved and total exercises in some lessons, as a line and a small bar, or a count publicly. */
-function Tally(props: { lessons: Lesson[] }) {
-  const reader = useReader();
-  const names = () => props.lessons.flatMap((item) => exercises(item.steps));
-  return (
-    <Switch>
-      <Match when={names().length === 0}>
-        <span class="module-tally">
-          <span class="wide">{reader.words.readingOnly}</span>
-          <span class="narrow">{reader.words.readingShort}</span>
-        </span>
-      </Match>
-      <Match when={reader.progress}>
-        {(progress) => {
-          const count = () => tally(names(), progress().solved());
-          return (
-            <span class="module-tally">
-              {reader.words.solvedOf(count().done, count().total)}{" "}
-              {reader.words.solvedWord}
-              <span class="progress module-bar">
-                <span
-                  style={{ width: `${percent(count().done, count().total)}%` }}
-                />
-              </span>
-            </span>
-          );
-        }}
-      </Match>
-      <Match when={true}>
-        <span class="module-tally">
-          {names().length} {reader.words.exercisesWord(names().length)}
-        </span>
-      </Match>
-    </Switch>
-  );
-}
-
-/** One unit: a single numbered row when it is one lesson, else a header and lesson rows. */
-function ModuleCard(props: { module: Module }) {
-  const reader = useReader();
-  return (
-    <div class="module">
+    <div class="panel">
       <Show
-        when={props.module.single}
+        when={reader.progress}
         fallback={
           <>
-            <div class="module-head">
-              <span class="module-n" />
-              <span class="module-title">{props.module.title}</span>
-              <Tally
-                lessons={props.module.lessons.map((item) => item.lesson)}
-              />
-            </div>
-            <For each={props.module.lessons}>
-              {(item) => <LessonRow lesson={item.lesson} n={item.n} />}
-            </For>
+            <a
+              class="btn btn-primary"
+              href={lessonHref(reader.base, first().id)}
+            >
+              {reader.words.publicStart} <span aria-hidden="true">→</span>
+            </a>
+            <p class="panel-note">
+              <ReadOnlyNote />
+            </p>
           </>
         }
       >
-        <a
-          class="module-head"
-          href={href(reader.base, props.module.lessons[0]!.lesson.id)}
-        >
-          <span class="module-n">{props.module.lessons[0]!.n}</span>
-          <span class="module-title">{props.module.title}</span>
-          <Tally lessons={[props.module.lessons[0]!.lesson]} />
-        </a>
+        {(progress) => {
+          const count = createMemo(() =>
+            tally(allExercises(reader.course), progress().solved()),
+          );
+          const next = createMemo(() =>
+            nextUnsolved(reader.course, progress().solved()),
+          );
+          const pct = () => percent(count().done, count().total);
+          return (
+            <>
+              <Show when={count().total > 0}>
+                <div class="progress-label">
+                  <span>
+                    <b>{pct()}%</b> {reader.words.percentDone}
+                  </span>
+                  <span>
+                    {reader.words.progress(count().done, count().total)}
+                  </span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style={{ "--pct": `${pct()}%` }} />
+                </div>
+              </Show>
+              <Switch>
+                <Match when={count().done > 0 && next()}>
+                  {(spot) => (
+                    <a
+                      class="btn btn-primary"
+                      href={exerciseHref(
+                        reader.base,
+                        spot().lesson.id,
+                        spot().task.exercise.name,
+                      )}
+                    >
+                      {reader.words.continueTo(spot().task.exercise.id)}{" "}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  )}
+                </Match>
+                <Match
+                  when={count().total > 0 && count().done === count().total}
+                >
+                  <p class="panel-done">{reader.words.allSolved}</p>
+                  <a
+                    class="btn btn-secondary"
+                    href={lessonHref(reader.base, first().id)}
+                  >
+                    {reader.words.readFromStart}
+                  </a>
+                </Match>
+                <Match when={true}>
+                  <a
+                    class="btn btn-primary"
+                    href={lessonHref(reader.base, first().id)}
+                  >
+                    {reader.words.start} <span aria-hidden="true">→</span>
+                  </a>
+                </Match>
+              </Switch>
+            </>
+          );
+        }}
       </Show>
     </div>
   );
 }
 
-function LessonRow(props: { lesson: Lesson; n: number }) {
+function UnitCard(props: { unit: UnitView }) {
   const reader = useReader();
-  const names = () => exercises(props.lesson.steps);
+  const solved = (name: string) => !!reader.progress?.solved().has(name);
+  const names = () =>
+    props.unit.lessons.flatMap((item) => exercises(item.lesson.steps));
+  const current = createMemo(() =>
+    reader.progress
+      ? nextUnsolved(reader.course, reader.progress.solved())?.lesson.id
+      : undefined,
+  );
+  const meta = () => {
+    const lessons = reader.words.lessons(props.unit.lessons.length);
+    if (names().length === 0) return lessons;
+    if (!reader.progress)
+      return `${lessons} · ${reader.words.exercises(names().length)}`;
+    const count = tally(names(), reader.progress.solved());
+    return `${lessons} · ${reader.words.solvedOf(count.done, count.total)}`;
+  };
   return (
-    <a class="module-lesson" href={href(reader.base, props.lesson.id)}>
-      <span class="module-n">{props.n}</span>
-      <span>{props.lesson.title}</span>
-      <Show
-        when={names().length > 0}
-        fallback={
-          <span class="module-tally">
-            <span class="wide">{reader.words.readingOnly}</span>
-            <span class="narrow">{reader.words.readingShort}</span>
-          </span>
-        }
-      >
-        <span class="dots" role="img" aria-label={dotsLabel(reader, names())}>
-          <For each={names()}>
-            {(name) => (
-              <i class={{ ok: !!reader.progress?.solved().has(name) }} />
+    <li class="unit-card">
+      <div class="unit-info">
+        <span class="unit-label">{unitLabel(props.unit, reader.words)}</span>
+        <h2 class="unit-name">{props.unit.name}</h2>
+        <span class="unit-meta">{meta()}</span>
+      </div>
+      <div class="tree-side">
+        <ul class="tree">
+          <For each={props.unit.lessons}>
+            {(item) => (
+              <LessonRow
+                lesson={item.lesson}
+                n={item.n}
+                current={item.lesson.id === current()}
+                solved={solved}
+              />
             )}
           </For>
-        </span>
-      </Show>
-    </a>
+        </ul>
+      </div>
+    </li>
   );
 }
 
-function dotsLabel(
-  reader: ReturnType<typeof useReader>,
-  names: string[],
-): string {
-  if (!reader.progress)
-    return `${names.length} ${reader.words.exercisesWord(names.length)}`;
-  const count = tally(names, reader.progress.solved());
-  return `${reader.words.solvedOf(count.done, count.total)} ${reader.words.solvedWord}`;
+function LessonRow(props: {
+  lesson: Lesson;
+  n: number;
+  current: boolean;
+  solved: (name: string) => boolean;
+}) {
+  const reader = useReader();
+  const names = () => exercises(props.lesson.steps);
+  const done = () => names().filter(props.solved).length;
+  const finished = () => names().length > 0 && done() === names().length;
+  return (
+    <li>
+      <a
+        class="tree-node"
+        href={lessonHref(reader.base, props.lesson.id)}
+        data-state={finished() ? "done" : undefined}
+        data-current={props.current ? "" : undefined}
+      >
+        <Dot done={finished()} />
+        <span class="lesson-n">{props.n}</span>
+        <span class="lesson-title">{props.lesson.title}</span>
+        <span class="lesson-count">
+          <Show when={reader.progress && names().length > 0}>
+            {done()}/{names().length}
+          </Show>
+        </span>
+      </a>
+    </li>
+  );
 }
 
 /** A course folder without lessons. */
 function Empty() {
   const reader = useReader();
   return (
-    <div class="home-empty">
-      <p class="home-empty-title">{reader.words.noLessons}</p>
+    <div class="empty-card">
+      <p>{reader.words.noLessons}</p>
       <Show
         when={reader.progress}
         fallback={
-          <a class="home-empty-link" href="/">
-            {reader.words.toCourses}
+          <a class="btn btn-secondary" href="/">
+            ← {reader.words.toCourses}
           </a>
         }
       >
-        <p>{reader.words.noLessonsHelp}</p>
+        <p class="empty-help">{reader.words.noLessonsHelp}</p>
       </Show>
     </div>
   );

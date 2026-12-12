@@ -4,7 +4,10 @@ import "../styles/index.css";
 import { render } from "@solidjs/web";
 import { app } from "../App";
 import type { Course } from "../course";
+import { applyTheme } from "../theme";
 import { words } from "../words";
+
+applyTheme();
 
 const root = document.getElementById("app")!;
 

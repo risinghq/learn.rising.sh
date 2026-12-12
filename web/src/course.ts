@@ -36,15 +36,8 @@ export type Card = {
   exercises: number;
 };
 
-/** A step's place in the course; `n` counts from 1, as in the URL. */
-export type Place = { lesson: Lesson; n: number };
-
 export function exercise(step: Step): Exercise | undefined {
   return "exercise" in step ? step.exercise : undefined;
-}
-
-export function reading(step: Step): string | undefined {
-  return "html" in step ? step.html : undefined;
 }
 
 export function exercises(steps: Step[]): string[] {
@@ -55,60 +48,147 @@ export function lesson(course: Course, id: string): Lesson | undefined {
   return course.lessons.find((item) => item.id === id);
 }
 
-export function places(course: Course): Place[] {
-  return course.lessons.flatMap((item) =>
-    item.steps.map((_, i) => ({ lesson: item, n: i + 1 })),
-  );
-}
+/** A reading step as a section of the lesson page; `id` is its anchor. */
+export type Section = { id: string; title: string; html: string };
 
-/** The step before and after `place`, across lesson boundaries. */
-export function neighbours(
-  course: Course,
-  place: Place,
-): { back?: Place; next?: Place } {
-  const all = places(course);
-  const i = all.findIndex(
-    (item) => item.lesson.id === place.lesson.id && item.n === place.n,
-  );
-  return { back: all[i - 1], next: all[i + 1] };
-}
+/**
+ * A lesson as one long page: the intro under its title, the reading sections, then the
+ * exercises. The first step is the intro when it has the lesson's title or none.
+ */
+export type LessonPage = {
+  intro?: string;
+  sections: Section[];
+  tasks: Task[];
+};
 
-/** The first exercise not yet solved, or undefined when every exercise is solved. */
-export function nextUnsolved(
-  course: Course,
-  solved: ReadonlySet<string>,
-): Place | undefined {
-  return places(course).find((place) => {
-    const found = exercise(place.lesson.steps[place.n - 1]!);
-    return found !== undefined && !solved.has(found.name);
+/** An exercise with its step's title. A step with no title is named by the exercise's short name. */
+export type Task = { exercise: Exercise; title: string };
+
+export function tasks(item: Lesson): Task[] {
+  return item.steps.flatMap((step) => {
+    const found = exercise(step);
+    return found
+      ? [{ exercise: found, title: step.title || shortName(found) }]
+      : [];
   });
 }
 
-/** A unit as the screens show it, with each lesson's 1-based number across the course. */
-export type Module = {
-  title: string;
-  /** A unit whose only lesson has the unit's title shows as that one lesson. */
-  single: boolean;
+export function lessonPage(item: Lesson): LessonPage {
+  const readings = item.steps.flatMap((step) => ("html" in step ? [step] : []));
+  const first = readings[0];
+  const hasIntro =
+    first !== undefined &&
+    item.steps[0] === first &&
+    (first.title === "" || first.title === item.title);
+  const taken = new Set<string>();
+  return {
+    intro: hasIntro ? first.html : undefined,
+    sections: readings.slice(hasIntro ? 1 : 0).map((step, i) => ({
+      id: anchor(step.title, i + 1, taken),
+      title: step.title,
+      html: step.html,
+    })),
+    tasks: tasks(item),
+  };
+}
+
+/** A URL fragment for a section title, unique within the page. */
+function anchor(title: string, n: number, taken: Set<string>): string {
+  const base =
+    title
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || `s${n}`;
+  let id = base;
+  for (let i = 2; taken.has(id); i++) id = `${base}-${i}`;
+  taken.add(id);
+  return id;
+}
+
+export function findTask(item: Lesson, name: string): Task | undefined {
+  return tasks(item).find((task) => task.exercise.name === name);
+}
+
+/** The exercise name without its id, as in "bell-distinto" for "1.1-bell-distinto". */
+export function shortName(item: Exercise): string {
+  return item.name.startsWith(`${item.id}-`)
+    ? item.name.slice(item.id.length + 1)
+    : item.name;
+}
+
+/**
+ * A unit as the screens show it. "Unidad 1 · Tu primer circuito" splits into a label and a
+ * name; a title without the separator is all name, and the screen numbers it.
+ */
+export type UnitView = {
+  n: number;
+  label?: string;
+  name: string;
   lessons: { lesson: Lesson; n: number }[];
 };
 
-export function modules(course: Course): Module[] {
-  return course.units.map((unit) => {
-    const lessons = unit.lessons.flatMap((id) => {
-      const found = lesson(course, id);
-      return found ? [{ lesson: found, n: lessonNumber(course, id) }] : [];
-    });
+export function units(course: Course): UnitView[] {
+  return course.units.map((unit, i) => {
+    const cut = unit.title.indexOf(" · ");
     return {
-      title: unit.title,
-      single: lessons.length === 1 && lessons[0]!.lesson.title === unit.title,
-      lessons,
+      n: i + 1,
+      label: cut < 0 ? undefined : unit.title.slice(0, cut),
+      name: cut < 0 ? unit.title : unit.title.slice(cut + 3),
+      lessons: unit.lessons.flatMap((id) => {
+        const found = lesson(course, id);
+        return found ? [{ lesson: found, n: lessonNumber(course, id) }] : [];
+      }),
     };
   });
+}
+
+export function unitOf(course: Course, id: string): UnitView | undefined {
+  return units(course).find((unit) =>
+    unit.lessons.some((item) => item.lesson.id === id),
+  );
 }
 
 /** The lesson's 1-based position in the course, as in "Lesson 2". */
 export function lessonNumber(course: Course, id: string): number {
   return course.lessons.findIndex((item) => item.id === id) + 1;
+}
+
+export function nextLesson(course: Course, id: string): Lesson | undefined {
+  return course.lessons[lessonNumber(course, id)];
+}
+
+/** A task with the lesson it belongs to. */
+export type Spot = { lesson: Lesson; task: Task };
+
+/** The first exercise not yet solved, or undefined when every exercise is solved. */
+export function nextUnsolved(
+  course: Course,
+  solved: ReadonlySet<string>,
+): Spot | undefined {
+  for (const item of course.lessons)
+    for (const task of tasks(item))
+      if (!solved.has(task.exercise.name)) return { lesson: item, task };
+  return undefined;
+}
+
+/** Where an exercise page's pager leads: the next exercise of the lesson, else the next lesson. */
+export function after(
+  course: Course,
+  item: Lesson,
+  name: string,
+): { task: Task } | { lesson: Lesson } | undefined {
+  const list = tasks(item);
+  const i = list.findIndex((task) => task.exercise.name === name);
+  const task = list[i + 1];
+  if (task) return { task };
+  const lessonAfter = nextLesson(course, item.id);
+  return lessonAfter ? { lesson: lessonAfter } : undefined;
+}
+
+export function allExercises(course: Course): string[] {
+  return course.lessons.flatMap((item) => exercises(item.steps));
 }
 
 /** Solved and total exercises among `names`. */
@@ -120,4 +200,8 @@ export function tally(
     done: names.filter((name) => solved.has(name)).length,
     total: names.length,
   };
+}
+
+export function percent(done: number, total: number): number {
+  return total === 0 ? 0 : Math.round((done / total) * 100);
 }

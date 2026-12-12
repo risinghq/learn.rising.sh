@@ -1,258 +1,174 @@
-/* The public catalog at "/": install box beside the hero, then the course cards. */
+/* The public catalog at "/": the install panel beside the hero, then the course cards. It uses
+   the course page's wrapper, top row and hero grid. */
 
-.catalog-wrap {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding-inline: 40px;
-}
-
-.catalog-bar {
-  border-bottom: 1px solid var(--line);
-}
-.catalog-bar-inner {
-  height: 56px;
-  display: flex;
+.catalog .hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+  gap: 72px;
   align-items: center;
-  gap: 24px;
-  font-size: 14px;
+  padding: 72px 0 96px;
 }
-.catalog-bar-inner .grow {
-  flex: 1;
-}
-.catalog-bar-inner a:not(.brand) {
-  color: var(--muted);
-  text-decoration: none;
-}
-.catalog-bar-inner a:not(.brand):hover {
-  color: var(--accent);
-}
-
-.catalog-hero {
-  padding-block: 80px 88px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 540px;
-  gap: 80px;
-  align-items: start;
-}
-.catalog-intro {
-  padding-top: 8px;
-}
-.catalog-intro h1 {
-  margin: 0;
-  font-size: 54px;
+.catalog .hero h1 {
+  font-size: 60px;
   line-height: 1.05;
-  letter-spacing: -0.03em;
   text-wrap: balance;
 }
-.catalog-lead {
-  margin: 24px 0 0;
-  max-width: 520px;
+.lead {
+  margin: 0;
+  max-width: 540px;
   font-size: 19px;
-  line-height: 1.55;
-  color: var(--muted);
-  text-wrap: pretty;
+  line-height: 1.6;
+  color: var(--f-muted);
 }
-.catalog-lead code {
-  font: 0.88em var(--mono);
-  color: var(--text);
+.lead code,
+.install code {
+  font: 0.92em var(--mono);
+  color: var(--f-ink);
+}
+.top-link {
+  font-size: 14px;
+  color: var(--f-muted);
+  text-decoration: none;
+}
+.top-link:hover {
+  color: var(--f-ink);
 }
 
-.catalog-install {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--soft);
+.install {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
   padding: 28px;
-  display: grid;
-  gap: 22px;
+  background: var(--f-raise);
+  border-radius: var(--r-lg);
+  scroll-margin-top: 24px;
 }
-.catalog-install h2 {
+.install h2 {
   margin: 0;
   font-size: 20px;
+  font-weight: 700;
 }
-.catalog-install ol {
+.install ol {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  gap: 22px;
 }
-.catalog-install li {
-  display: grid;
+.install li {
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
-.catalog-install li > p {
-  margin: 0;
+.install-step {
   display: flex;
   gap: 12px;
+  align-items: center;
+  margin: 0;
   font-size: 15px;
 }
-.catalog-n {
-  font: 13px/1.6 var(--mono);
-  color: var(--muted);
+.install-step a {
+  color: var(--f-accent);
 }
-.catalog-install .code {
-  background: var(--bg);
+.install .step-num {
+  border-color: var(--f-accent);
+  color: var(--f-accent);
 }
-.catalog-install .code pre {
-  padding-right: 80px;
+.install .cmd {
+  border: 1px solid var(--f-line);
+}
+.install-after {
+  margin: 0;
+  font-size: 14px;
+  color: var(--f-muted);
 }
 
-.catalog-courses {
-  padding-bottom: 88px;
+.courses h2 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
 }
-.catalog-courses h2 {
-  margin: 0 0 20px;
-  font-size: 22px;
+.courses-lead {
+  margin: 0 0 24px;
+  font-size: 15px;
+  color: var(--f-muted);
 }
-.catalog-cards {
+.course-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
 }
-.catalog-cards > li {
-  display: grid;
-}
-.catalog-card {
+.course-card {
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 200px;
   padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  color: var(--text);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: var(--r-lg);
   text-decoration: none;
 }
-.catalog-card:hover {
-  border-color: var(--muted);
-  color: var(--text);
-}
-.catalog-card-title {
+.course-card-title {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
 }
-.catalog-card-title > span {
-  color: var(--muted);
-  font-weight: 400;
+.course-card:hover .course-card-title {
+  color: var(--accent);
 }
-.catalog-card-summary {
+.course-card-summary {
+  flex: 1;
   font-size: 15px;
   line-height: 1.55;
   color: var(--muted);
 }
-/* Baseline alignment keeps the chip's text on the line of the size. */
-.catalog-card-meta {
-  margin-top: auto;
+.course-card-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  align-items: baseline;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
   color: var(--muted);
 }
-.catalog-chip {
-  padding: 2px 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--text);
+.pill {
+  padding: 1px 8px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
 }
 
-.catalog-foot {
-  border-top: 1px solid var(--line);
-}
-.catalog-foot > div {
-  padding-block: 20px;
+.foot {
+  border-top: 1px solid var(--f-line);
+  padding: 20px 0 28px;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--f-muted);
+}
+.foot > div {
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
 @media (max-width: 900px) {
-  .catalog-hero {
+  .catalog .hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-    padding-block: 56px 64px;
+    gap: 32px;
+    padding: 32px 0 48px;
   }
-  .catalog-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .catalog .hero h1 {
+    font-size: 38px;
   }
-}
-
-@media (max-width: 600px) {
-  .catalog-wrap {
-    padding-inline: 16px;
+  .install {
+    padding: 20px;
   }
-  .catalog-bar-inner {
-    height: 52px;
-    gap: 20px;
-  }
-  .catalog-hero {
-    gap: 28px;
-    padding-block: 36px 40px;
-  }
-  .catalog-intro {
-    padding-top: 0;
-  }
-  .catalog-intro h1 {
-    font-size: 34px;
-    line-height: 1.08;
-    letter-spacing: -0.025em;
-  }
-  .catalog-lead {
-    margin-top: 16px;
-    font-size: 16px;
-  }
-  .catalog-install {
-    padding: 18px 16px;
-    gap: 18px;
-  }
-  .catalog-install h2 {
-    font-size: 18px;
-  }
-  .catalog-install ol {
-    gap: 18px;
-  }
-  .catalog-install li {
-    gap: 8px;
-  }
-  .catalog-install li > p {
-    gap: 10px;
-  }
-  .catalog-install .code pre {
-    padding-right: 84px;
-  }
-  .catalog-courses {
-    padding-bottom: 40px;
-  }
-  .catalog-courses h2 {
-    margin-bottom: 14px;
-    font-size: 20px;
-  }
-  .catalog-cards {
+  .course-cards {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
   }
-  .catalog-card {
-    display: grid;
-    gap: 8px;
-    min-height: 0;
-    padding: 18px 16px;
-  }
-  .catalog-card-title {
-    font-size: 18px;
-  }
-  .catalog-card-summary {
-    line-height: 1.5;
-  }
-  .catalog-card-meta {
-    gap: 10px;
-  }
-  .catalog-foot > div {
-    padding-block: 16px;
+  .foot {
+    padding: 20px 16px 28px;
   }
 }

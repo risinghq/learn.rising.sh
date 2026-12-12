@@ -1,0 +1,230 @@
+/* Tokens and the parts every screen shares, ported from the approved Claude Design export
+   (learn redesign, 2026-12). The dark frame holds the bar and the sidebar; the card holds the
+   reading. `color-scheme` picks each light-dark() pair: the system's by default, or the one the
+   theme button stored in data-theme. */
+
+:root {
+  color-scheme: light dark;
+  --frame: light-dark(#0f1513, #080c0b);
+  --f-raise: light-dark(#18201e, #111816);
+  --f-line: light-dark(#26302d, #1e2725);
+  --f-line2: light-dark(#3a4643, #2f3a37);
+  --f-ink: light-dark(#e8eeec, #e3eae7);
+  --f-muted: light-dark(#98a7a2, #8d9c97);
+  --f-accent: #4cc3ad;
+  --card: light-dark(#f7f8f7, #141b19);
+  --raise: light-dark(#eef1f0, #1b2422);
+  --code: light-dark(#edf0ee, #0f1513);
+  --line: light-dark(#dfe4e2, #26312e);
+  --line2: light-dark(#c6cecb, #35423e);
+  --ink: light-dark(#17201d, #e2e9e6);
+  --muted: light-dark(#5a6662, #98a6a1);
+  --accent: light-dark(#0b6b5c, #4cc3ad);
+  --accent-ink: light-dark(#ffffff, #06201b);
+  --accent-soft: light-dark(#e0efeb, #16322d);
+  --ok: light-dark(#1c7a43, #5fcf8c);
+  --ok-soft: light-dark(#e4f3ea, #12291b);
+  --ok-line: light-dark(#b4dcc2, #275a3c);
+  --term: light-dark(#0c1210, #0a0f0e);
+  --term-ink: #dfe7e4;
+  --term-muted: #7f908b;
+  --euler: light-dark(#b83d0c, #ff922b);
+  --leapfrog: light-dark(#0b7285, #3bc9db);
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-sm: 8px;
+  --r-lg: 12px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--frame);
+  color: var(--f-ink);
+  font: 16px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.grow {
+  flex: 1;
+}
+
+/* Buttons: one .btn-primary per screen. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: var(--r-sm);
+  font: 650 15px var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+.frame .btn-primary {
+  background: var(--f-accent);
+  color: #06201b;
+}
+.btn-secondary {
+  padding: 12px 16px;
+  background: transparent;
+  border: 1px solid var(--line2);
+  color: var(--ink);
+  font-weight: 600;
+}
+.btn-secondary:hover {
+  background: var(--raise);
+}
+.frame .btn-secondary {
+  border-color: var(--f-line2);
+  color: var(--f-ink);
+}
+.frame .btn-secondary:hover {
+  background: var(--f-raise);
+}
+.icon-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--f-ink);
+  cursor: pointer;
+}
+.icon-btn:hover,
+.icon-btn[aria-expanded="true"] {
+  background: var(--f-raise);
+}
+.icon-btn.quiet {
+  color: var(--f-muted);
+}
+
+/* The copy action: a corner button on code blocks, a quiet one inside .cmd. */
+.copy {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+}
+.copy:hover {
+  color: var(--ink);
+}
+.copy[data-copied] {
+  color: var(--ok);
+}
+
+/* A terminal command, one line per span, each prefixed by the prompt. */
+.cmd {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--term);
+  border-radius: var(--r-sm);
+  padding: 10px 8px 10px 16px;
+}
+.cmd code {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+  font: 14px/1.7 var(--mono);
+  color: var(--term-ink);
+  overflow-wrap: anywhere;
+}
+.cmd code > span {
+  display: block;
+}
+.cmd code > span::before {
+  content: "$ ";
+  color: var(--term-muted);
+}
+.cmd .copy {
+  border: 0;
+  background: transparent;
+  color: var(--term-muted);
+}
+.cmd .copy:hover {
+  color: var(--term-ink);
+  background: rgb(255 255 255 / 0.06);
+}
+.cmd .copy[data-copied] {
+  color: var(--f-accent);
+}
+
+/* The brand: a diamond and the tool's name. */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px;
+  color: var(--f-ink);
+  font: 700 16px var(--sans);
+  text-decoration: none;
+}
+.brand::before {
+  content: "◆";
+  color: var(--f-accent);
+  font-size: 12px;
+}
+
+.ro-label {
+  font-size: 13px;
+  color: var(--f-muted);
+  white-space: nowrap;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  background: var(--raise);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.banner::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
