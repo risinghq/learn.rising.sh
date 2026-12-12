@@ -202,10 +202,26 @@ or `null`.
   one that runs the cases, but with the same user. It is meant for the learner's
   own machine. Never expose it on a network.
 
+## One result for every kind of exercise
+
+`rising test` shows every exercise's check through one result
+([`grade`](../cli/src/rising/grade.py)). It holds `passed`, `tests` (each with
+`name`, `passed` and `message`), the `stdout` the work printed and the `error`
+that stopped it. A Python exercise gets it from `qgcheck` as above, with its
+extra keys. A shell exercise gets it from its `check.sh`: each `  ok    NAME`
+line that `pass` in `exercises/lib.sh` prints becomes a passed test, each
+`  todo  NAME` line from `fail` a failed one, other lines become `stdout`, and
+the exit code gives `passed`. The verdict line `verdict` prints is for whoever
+runs `check.sh` by hand; `rising` prints its own in the course's language.
+
+A grader for a new language, such as Julia or JavaScript, is platform code that
+gives this same result. A course chooses one by the files of its exercises and
+its `runtime/`, never by a command written in `course.toml`.
+
 ## Check the exercises
 
 ```sh
-uv run pytest tests/exercises_test.py
+mise run test:exercises
 bash courses/qiskit/test.sh
 ```
 
@@ -220,8 +236,12 @@ exercise. It checks that:
 4. Every hidden case that fails names its input.
 5. The grader limits hold: the timeout, the code size and blocked modules.
 
-`mise run test:py` runs the tests with `pytest -n auto`, one worker per physical
-core.
+`mise run test:exercises` runs them once per course with a `runtime/`, with
+`pytest -n auto` (one worker per physical core), in the environment the course's
+lock builds for learners plus the root dev group's tools. `RISING_COURSE` names
+the course a run grades, so a package the lock lacks fails here before a learner
+meets it. The grader's own tests grade Qiskit exercises and run with the Qiskit
+course.
 
 Each `courses/*/test.sh` installs `rising` into a fresh environment, then pulls
 every exercise of the course, checks that the starter fails and the solution

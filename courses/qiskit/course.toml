@@ -3,20 +3,6 @@ lang = "es"
 tagline = "Programa computadoras cuánticas con Qiskit, desde tu primer circuito hasta el hardware de IBM."
 summary = "Un curso práctico de computación cuántica. Vamos a construir circuitos, simularlos en tu computadora, entender el ruido y, al final, ejecutarlos en procesadores cuánticos reales."
 
-[runtime]
-python = "3.15"
-packages = [
-  "qiskit[visualization,qasm3-import]>=2.6.2",
-  "qiskit-aer~=0.18.2",
-  # qiskit-addon-obp 0.3.0 imports this removed internal module; unpin when the addon supports runtime 0.52.
-  "qiskit-ibm-runtime>=0.51,<0.52",
-  "qiskit-addon-obp>=0.3.0",
-  "qiskit-addon-utils~=0.4.0",
-  "samplomatic",
-  "matplotlib",
-  "scipy",
-]
-
 [[modules]]
 title = "Unidad 1 · Tu primer circuito"
 summary = "Empezamos con lo mínimo: dos qubits entrelazados que puedes medir en tu computadora. Vamos a construir circuitos, medirlos y leer los bits en el orden en que Qiskit los escribe."

@@ -17,6 +17,7 @@ _.path = ["web/node_modules/.bin"]
 description = "Install the Python and JavaScript dependencies from the lockfiles"
 run = [
   "uv sync --locked --all-groups --compile-bytecode",
+  "for project in courses/*/runtime; do uv sync --locked --compile-bytecode --project \"$project\" || exit 1; done",
   "bun install --cwd web --frozen-lockfile",
 ]
 
@@ -56,9 +57,15 @@ run = [
   "oxfmt --write",
 ]
 
+[tasks."tools:py"]
+description = "Write the root dev group, pinned by uv.lock, to .cache/tools.txt for the course environments"
+hide = true
+run = "mkdir -p .cache && uv export --only-group dev --no-hashes --quiet -o .cache/tools.txt"
+
 [tasks."typecheck:py"]
-description = "Check Python types with mypy in strict mode"
-run = "uv run mypy"
+description = "Check Python types with mypy in strict mode, in the qiskit course's environment, which the exercise tests import"
+depends = ["tools:py"]
+run = "uv run --project courses/qiskit/runtime --with-requirements .cache/tools.txt mypy"
 
 [tasks."typecheck:ts"]
 description = "Check the TypeScript of the app, its build scripts and the Worker config with tsc"
@@ -69,10 +76,22 @@ description = "Run every type check"
 depends = ["typecheck:*"]
 
 [tasks."test:py"]
-description = "Run the pytest suites, one worker per physical core; they also grade every exercise and serve the built reader"
+description = "Run the pytest suites of rising, one worker per physical core; they also serve the built reader"
 depends = ["build:reader"]
 wait_for = ["lint", "typecheck"]
-run = "uv run pytest -n auto --dist loadgroup tests"
+run = "uv run pytest -n auto --dist loadgroup --ignore tests/exercises_test.py tests"
+
+[tasks."test:exercises"]
+description = "Grade every Python exercise with its solution, its starter and its wrong answers, each course in the environment its runtime/ lock builds for learners"
+depends = ["tools:py"]
+wait_for = ["lint", "typecheck"]
+run = '''
+for project in courses/*/runtime; do
+  course=${project#courses/}
+  RISING_COURSE=${course%/runtime} uv run --project "$project" --with-requirements .cache/tools.txt \
+    pytest -n auto --dist loadgroup tests/exercises_test.py || exit 1
+done
+'''
 
 [tasks."test:courses"]
 description = "Create and check every terminal exercise through the installed `rising`; GIT_COURSE_SOLUTIONS also applies the private solutions"
@@ -85,7 +104,7 @@ run = [
 
 [tasks.test]
 description = "Run every test that needs no service, network or secret"
-depends = ["test:py", "test:courses"]
+depends = ["test:py", "test:exercises", "test:courses"]
 
 [tasks."build:reader"]
 description = "Build the local reader app into cli/src/rising/reader/app, which `rising` serves and the wheel carries"

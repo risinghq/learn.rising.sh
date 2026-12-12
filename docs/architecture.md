@@ -89,9 +89,10 @@ names a course downloads it into the user's data folder, and `rising update`
 downloads every installed course again ([cli.md](cli.md#courses)).
 
 `rising` does not depend on `qgcheck` or on any course library. It installs
-`qgcheck` and a course's `[runtime]` packages into that course's environment
-([`runtime`](../cli/src/rising/runtime.py)), so a course that does not use
-Qiskit never installs it, and a grader release needs no `rising` release.
+`qgcheck` and the packages a course's `runtime/` lock pins into that course's
+environment ([`runtime`](../cli/src/rising/runtime.py)), so a course that does
+not use Qiskit never installs it, and a grader release needs no `rising`
+release.
 
 ## The read-only site
 
@@ -107,7 +108,7 @@ Remove them once a deploy reports them stale.
 
 ## Checks
 
-`mise run check` runs lint, types and tests. `test:py` grades every exercise
-(the starter fails, the solution passes) and serves the built reader.
-`test:courses` installs `rising` into a fresh environment and runs each course's
-`test.sh` through it.
+`mise run check` runs lint, types and tests. `test:py` tests `rising` and serves
+the built reader. `test:exercises` grades every exercise (the starter fails, the
+solution passes) in each course's own environment. `test:courses` installs
+`rising` into a fresh environment and runs each course's `test.sh` through it.

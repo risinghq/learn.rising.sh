@@ -1,0 +1,10 @@
+# The packages the course's code runs with. uv.lock beside it pins every version, and rising
+# builds the learner's environment from that lock.
+[project]
+name = "computational-physics-course"
+version = "0"
+requires-python = "==3.15.*"
+dependencies = ["numpy"]
+
+[tool.uv]
+package = false

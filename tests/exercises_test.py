@@ -49,10 +49,15 @@ def grade(exercise_id: str, code: str, **options: Any) -> dict[str, Any]:
     return qgcheck.grade(folder(exercise_id), code, **{"timeout": UNTIMED, **options})
 
 
+# Each course's exercises run in that course's own environment (`mise run test:exercises`), so
+# RISING_COURSE picks the course whose exercises this run grades.
+COURSE = os.environ.get("RISING_COURSE", "*")
 REAL = sorted(
     f"{check.parent.parent.parent.name}/{check.parent.name}"
-    for check in COURSES.glob("*/exercises/*/check.py")
+    for check in COURSES.glob(f"{COURSE}/exercises/*/check.py")
 )
+# The grader's own tests grade Qiskit exercises.
+needs_qiskit = pytest.mark.skipif(COURSE not in ("*", "qiskit"), reason="grades a Qiskit exercise")
 
 GHZ_WITHOUT_CHAIN = """
 from qiskit import QuantumCircuit
@@ -1018,6 +1023,8 @@ MUTANTS = [
     ],
     *[m for eid in REAL for m in mutants_of(eid)],
 ]
+WRONG = [wrong for wrong in WRONG if wrong[0] in REAL]
+MUTANTS = [mutant for mutant in MUTANTS if mutant[0] in REAL]
 
 
 # A solution must finish well inside a quarter of one CPU for TIMEOUT seconds, so it grades
@@ -1028,27 +1035,22 @@ CPU_SHARE = 0.6
 
 # Scale the limit by the current slowdown of a fixed reference job under the graded-job environment.
 # Hardware instruction counters require `perf_event_paranoid <= 2` or root, unavailable in WSL and CI.
+# It needs only numpy, which every Python course's environment has.
 REFERENCE_JOB = """
 import numpy as np
-from qiskit import QuantumCircuit
-from qiskit.quantum_info import Statevector
-qc = QuantumCircuit(8)
-qc.h(0)
-for i in range(7):
-    qc.cx(i, i + 1)
-for i in range(8):
-    qc.rz(0.3 * i, i)
-for _ in range(20):
-    Statevector(qc).probabilities()
 a = np.random.default_rng(1).random((300, 300))
 for _ in range(5):
     (a @ a).sum()
+counts = {}
+for k in range(300_000):
+    key = format(k % 256, "08b")
+    counts[key] = counts.get(key, 0) + 1
 """
 # CPU seconds for REFERENCE_JOB, run with the environment of a graded job (two BLAS threads), on
-# the quiet-host calibration baseline: the smallest of 180 runs on an Intel Core Ultra 7 265K
-# with 20 cores. A faster host gets a proportionally tighter limit, while a slower or busier host
-# gets a looser limit.
-QUIET_REFERENCE_CPU_S = 0.32
+# the quiet-host calibration baseline, an Intel Core Ultra 7 265K with 20 cores. A faster host
+# gets a proportionally tighter limit, while a slower or busier host gets a looser limit. Scaled
+# from the 0.32 s of the earlier Qiskit job by the two jobs' ratio on one host, 0.65.
+QUIET_REFERENCE_CPU_S = 0.21
 
 
 def children_cpu() -> float:
@@ -1554,6 +1556,7 @@ def test_every_hidden_case_is_checked_against_a_wrong_answer(exercise_id: str) -
     assert hidden_case_names(exercise_id) and not missing, f"no wrong code fails {missing}"
 
 
+@needs_qiskit
 def test_run_mode_returns_output_without_tests() -> None:
     result = grade("qiskit/1.2-ghz", "print('hola')", mode="run")
     assert (
@@ -1564,12 +1567,14 @@ def test_run_mode_returns_output_without_tests() -> None:
     )
 
 
+@needs_qiskit
 def test_missing_name_is_explained() -> None:
     result = grade("qiskit/1.2-ghz", "x = 1")
     assert not result["passed"]
     assert all("Falta definir `ghz`" in t["message"] for t in result["tests"])
 
 
+@needs_qiskit
 def test_syntax_error_names_the_line() -> None:
     result = grade("qiskit/1.2-ghz", "x = 1\ndef f(:\n")
     assert (
@@ -1579,11 +1584,13 @@ def test_syntax_error_names_the_line() -> None:
     )
 
 
+@needs_qiskit
 def test_runtime_error_names_the_learner_line() -> None:
     result = grade("qiskit/1.2-ghz", "x = 1\nprint(y)\n")
     assert result["error"] == "NameError: name 'y' is not defined (línea 2: print(y))"
 
 
+@needs_qiskit
 def test_failure_inside_a_case_is_reported_as_the_learner_code() -> None:
     result = grade("qiskit/1.2-ghz", "def ghz(n):\n    raise ValueError('no sé')\n")
     assert any("Tu código lanzó ValueError: no sé" in t["message"] for t in failed(result))
@@ -1592,6 +1599,7 @@ def test_failure_inside_a_case_is_reported_as_the_learner_code() -> None:
     ]
 
 
+@needs_qiskit
 def test_circuit_without_measurement_names_the_call_that_built_it() -> None:
     result = grade(
         "qiskit/1.2-ghz",
@@ -1603,6 +1611,7 @@ def test_circuit_without_measurement_names_the_call_that_built_it() -> None:
     )
 
 
+@needs_qiskit
 def test_learner_data_that_cannot_be_rebuilt_is_a_broken_channel() -> None:
     code = textwrap.dedent(
         """
@@ -1621,16 +1630,19 @@ def test_learner_data_that_cannot_be_rebuilt_is_a_broken_channel() -> None:
     assert set(messages) == {"Tu código terminó o rompió el canal antes de dar un resultado."}
 
 
+@needs_qiskit
 def test_infinite_loop_is_stopped() -> None:
     result = grade("qiskit/1.2-ghz", "while True:\n    pass\n", timeout=2)
     assert result["error"] == "Tu código tardó más de 2 s y se detuvo." and not result["passed"]
 
 
+@needs_qiskit
 def test_oversized_code_is_refused() -> None:
     result = grade("qiskit/1.2-ghz", "x = 1\n" * 10_000)
     assert "supera" in result["error"] and not result["passed"]
 
 
+@needs_qiskit
 def test_blocked_module_cannot_be_imported() -> None:
     result = grade("qiskit/1.2-ghz", "import qiskit_aer", mode="run", block=("qiskit_aer",))
     assert result["error"].startswith("ModuleNotFoundError: import of qiskit_aer halted")
