@@ -93,7 +93,7 @@ dir = "web"
 run = "vite build --mode reader"
 
 [tasks."build:site"]
-description = "Write the public read-only copy of the courses into web/dist: the app, the course data, the course archives `rising` downloads, one prerendered page per URL and the package index learners install rising from; REVISION names the commit it shows, by default HEAD"
+description = "Write the public read-only copy of the courses into web/dist: the app, the course data, the course archives `rising` downloads, one prerendered page per URL and the rising and qgcheck wheels under dl/; REVISION names the commit it shows, by default HEAD"
 depends = ["build:reader"]
 dir = "web"
 run = [
@@ -102,10 +102,8 @@ run = [
   "uv run python -m rising.content.archive ../courses dist",
   "vite build --ssr src/prerender.tsx",
   "bun scripts/prerender.ts dist ${REVISION:-$(git rev-parse HEAD)}",
-  "rm -rf .wheels",
-  "uv build --wheel --quiet --out-dir .wheels ../cli",
-  "uv build --wheel --quiet --out-dir .wheels ../qgcheck",
-  "bun scripts/wheels.ts .wheels dist/simple",
+  "uv build --wheel --quiet --out-dir dist/dl ../cli",
+  "uv build --wheel --quiet --out-dir dist/dl ../qgcheck",
 ]
 
 [tasks.deploy]

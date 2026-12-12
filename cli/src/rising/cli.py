@@ -55,7 +55,7 @@ def list_(args: argparse.Namespace) -> int:
 
 
 def update(_: argparse.Namespace) -> int:
-    """Download every installed course again."""
+    """Download every installed course again and drop the course environments built so far."""
     if not catalog.downloads():
         raise CliError("local_courses", "RISING_COURSES apunta a tus cursos: rising no los cambia.")
     installed = catalog.courses()
@@ -64,6 +64,7 @@ def update(_: argparse.Namespace) -> int:
     for slug in installed:
         install.fetch(slug, catalog.home())
     catalog.courses.cache_clear()
+    runtime.clear()
     return 0
 
 

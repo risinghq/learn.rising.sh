@@ -19,8 +19,10 @@ machine.
 You need [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv tool install --python 3.15 --index https://learn.rising.sh/simple/ rising
+uv tool install --reinstall --python 3.15 https://learn.rising.sh/dl/rising-0.0.0-py3-none-any.whl
 ```
+
+Run it again to update.
 
 ## Use
 
