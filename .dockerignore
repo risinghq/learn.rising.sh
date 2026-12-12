@@ -1,0 +1,8 @@
+# The runner images build from the repository root and read only these files
+# (runner/python.Dockerfile).
+*
+!courses/*/runtime/pyproject.toml
+!courses/*/runtime/uv.lock
+!runner/grade
+!app/public/dl/rising-linux-x64
+!cli/dist/rising

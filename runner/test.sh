@@ -18,7 +18,7 @@ archive=$work/site/courses/$slug/$revision/course.tar.gz
 mkdir -p "$work/courses/$slug"
 tar -xzf "$archive" -C "$work/courses/$slug"
 
-image=$(RISING=$rising bash "$root/runner/image.sh" "$work/courses/$slug")
+image=$(RISING=$(realpath --relative-to="$root" "$rising") bash "$root/runner/image.sh" "$slug")
 echo "image $image"
 
 # Only `rising` gets these: other tools, such as a mise shim, keep their own state there.
