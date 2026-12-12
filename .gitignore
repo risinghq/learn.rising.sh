@@ -1,6 +1,6 @@
 .cache/
 app/public/dl/
-cli/src/rising/reader/app/
+cli/dist/
 shots/
 __pycache__/
 .mypy_cache/

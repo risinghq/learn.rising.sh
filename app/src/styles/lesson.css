@@ -139,18 +139,6 @@
     animation: rise-in 300ms var(--ease) 80ms backwards;
   }
 }
-.status[data-state="offline"] {
-  background: none;
-  border-style: dashed;
-}
-.status[data-state="offline"] .status-dot {
-  width: 10px;
-  height: 10px;
-  margin-top: 6px;
-  border-radius: 50%;
-  border: 2px solid var(--line2);
-}
-
 .hints {
   margin-top: 32px;
 }

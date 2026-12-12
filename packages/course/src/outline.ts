@@ -37,6 +37,12 @@ export function lessonRef(item: Lesson): LessonRef {
 }
 
 export function outline(course: Course): Outline {
-  const { lessons, figures: _, ...rest } = course;
+  const {
+    lessons,
+    figures: _figures,
+    exercises: _exercises,
+    requires: _requires,
+    ...rest
+  } = course;
   return { ...rest, lessons: lessons.map(lessonRef) };
 }

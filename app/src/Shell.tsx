@@ -87,14 +87,7 @@ export function Shell(props: { here?: Here; children: JSX.Element }) {
             onClick={() => setOpen(false)}
           />
         </Show>
-        <main class="card">
-          <Show when={reader.progress && !reader.progress.connected()}>
-            <p class="banner" role="status">
-              {words().disconnected}
-            </p>
-          </Show>
-          {props.children}
-        </main>
+        <main class="card">{props.children}</main>
       </div>
     </>
   );

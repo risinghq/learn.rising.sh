@@ -1,22 +1,11 @@
-import {
-  createContext,
-  createMemo,
-  createSignal,
-  onSettled,
-  useContext,
-  type Accessor,
-} from "solid-js";
+import { createContext, useContext, type Accessor } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { outline, type Course, type Lesson, type Outline } from "./course";
+import type { Lesson, Outline } from "./course";
 import { words, type Words } from "./words";
 
-/**
- * What the learner has done: pushed by `rising read` locally, read from the account on the public
- * site once the learner signed in. `refresh` is set when the copy must ask for news itself.
- */
+/** What the signed-in learner solved, read from the account. `refresh` asks it again. */
 export type Progress = {
   solved: Accessor<ReadonlySet<string>>;
-  connected: Accessor<boolean>;
   refresh?: () => void;
 };
 
@@ -30,7 +19,7 @@ export type Reader = {
   /** Only the lesson and exercise pages read this, so a page carries one lesson's text. */
   lesson: LessonLoader;
   words: Words;
-  /** Where the course lives: "" locally, "/<slug>" on the public site. */
+  /** Where the course lives: "/<slug>". */
   base: string;
   progress?: Progress;
 };
@@ -79,42 +68,6 @@ export function PublicReader(props: {
     get base() {
       return props.base;
     },
-  };
-  return <ReaderContext value={value}>{props.children}</ReaderContext>;
-}
-
-/** The learner's machine: progress streams from `/api/status` as server-sent events. */
-export function LocalReader(props: {
-  course: Course;
-  base: string;
-  children: JSX.Element;
-}) {
-  const shape = createMemo(() => outline(props.course));
-  const [solved, setSolved] = createSignal<ReadonlySet<string>>(new Set());
-  const [connected, setConnected] = createSignal(true);
-  onSettled(() => {
-    const source = new EventSource("/api/status");
-    source.addEventListener("message", (event) => {
-      setSolved(new Set<string>(JSON.parse(event.data).solved));
-      setConnected(true);
-    });
-    source.addEventListener("error", () =>
-      setConnected(source.readyState === EventSource.OPEN),
-    );
-    return () => source.close();
-  });
-  const value: Reader = {
-    get course() {
-      return shape();
-    },
-    lesson: (id) => props.course.lessons.find((item) => item.id === id),
-    get words() {
-      return words[props.course.lang];
-    },
-    get base() {
-      return props.base;
-    },
-    progress: { solved, connected },
   };
   return <ReaderContext value={value}>{props.children}</ReaderContext>;
 }

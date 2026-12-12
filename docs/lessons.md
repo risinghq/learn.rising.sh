@@ -17,9 +17,9 @@ courses/<slug>/
 
 | Path                     | Contents                                                                                |
 | ------------------------ | --------------------------------------------------------------------------------------- |
-| `course.toml`            | `title`, `lang` (`en` or `es`), `min_git`, and the modules in order.                    |
+| `course.toml`            | `title`, `lang` (`en` or `es`), the tools it requires, and the modules in order.        |
 | `runtime/`               | A Python course's uv project: `pyproject.toml` and `uv.lock`.                           |
-| `lessons/*.md`           | The pages `rising read` serves, in file name order.                                     |
+| `lessons/*.md`           | The pages the site shows, in file name order.                                           |
 | `figures/*.js`           | The interactive figures of those pages. The Git course has none.                        |
 | `exercises/<id>-<name>/` | `readme.md`, `hints.md`, and the files of one of the two kinds of exercise below.       |
 | `exercises/lib.sh`       | What the Git course's shell scripts share.                                              |
@@ -27,16 +27,18 @@ courses/<slug>/
 | `test.sh`                | Checks that every exercise fails and then passes, through a freshly installed `rising`. |
 
 `course.toml` lists the modules, each with a `title` and the `exercises` that
-follow its lessons. `min_git` is the oldest Git a shell course works with. A
-course with Python holds `runtime/`, a uv project with `package = false` whose
+follow its lessons. `[requires]` names each program the exercises run and the
+oldest `x.y` version they work with, such as `git = "2.39"`; `rising` warns when
+one is missing or older, and reads the version from `<tool> --version`. A course
+with Python holds `runtime/`, a uv project with `package = false` whose
 `pyproject.toml` names the Python version and the packages its exercises and
 lessons import, and whose `uv.lock` pins every version. `rising` installs none
 of them itself. The first `rising test` builds the course's own environment from
 that lock with uv in the user's cache, adds `qgcheck`, and grades there
-([`runtime`](../cli/src/rising/runtime.py)). A changed lock builds a new
-environment, so a course moves to new packages without a release of `rising`.
-`rising python` runs that environment's interpreter, which is how `test.sh` runs
-the lessons' code.
+([`runtime`](../cli/src/runtime.ts)). A changed lock builds a new environment,
+so a course moves to new packages without a release of `rising`. `rising python`
+runs that environment's interpreter, which is how `test.sh` runs the lessons'
+code.
 
 Each course locks on its own, outside the root workspace, so two courses may pin
 versions that conflict. The files are the language's own: a later Julia course
@@ -63,8 +65,8 @@ There are two kinds of exercise.
   and `test` grades the learner's file with `qgcheck` and `check.py`.
 
 Every exercise folder holds all it needs, so a course is published as one
-archive ([cli.md](cli.md#courses)). The archive leaves out `solution.py` and
-`test.sh`.
+archive ([cli.md](cli.md#courses)). The archive leaves out every `solution.*`
+file and `test.sh`.
 
 ## Write a lesson
 
@@ -82,16 +84,16 @@ needs. Formulas are `$…$` and `$$…$$`. Code is a fenced block.
   exercise belongs to the first lesson that names it, and a test fails when a
   lesson names an unknown id, or no lesson names an exercise. The exercise step
   shows the task (`readme.md`), the `rising pull` and `rising test` commands,
-  the hints (`hints.md`) and, in `rising read`, whether it is solved. The course
-  home groups lessons into the modules of `course.toml`, and its Continue button
-  opens the first unsolved exercise.
+  the hints (`hints.md`) and, to a signed-in learner, whether it is solved. The
+  course home groups lessons into the modules of `course.toml`, and its Continue
+  button opens the first unsolved exercise.
 - In the Python courses, `courses/outputs.py` runs the `python` blocks of a
   lesson in order as one program, and a `text` block right after one must hold
   what it prints. Mark a block `python no-run` when it needs an account or a
   QPU.
 - Write the user-facing text in the course's language, in plain sentences.
 
-`rising read <course>` shows the result with no build step.
+`mise run dev` shows the result on the local site ([The site](#the-site)).
 
 ## Add a course
 
@@ -99,7 +101,7 @@ needs. Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 2. Add the exercises and a `test.sh` like the one of an existing course.
 3. Add the test to `test:courses` in `mise.toml`.
 
-The site and the package pick the course up from the folder.
+The site and `rising` pick the course up from the folder.
 
 ## The site
 

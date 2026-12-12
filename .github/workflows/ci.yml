@@ -41,9 +41,10 @@ jobs:
           echo "GIT_COURSE_SOLUTIONS=$RUNNER_TEMP/solutions" >>"$GITHUB_ENV"
       - run: mise run check
 
-  # The platform jobs test the archive a learner downloads, so they need no bun.
+  # The platform jobs test the archive and the binaries a learner downloads, so
+  # they need no bun.
   archive:
-    name: Git course archive
+    name: Git course archive and binaries
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -51,17 +52,20 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
         with:
-          install_args: bun
+          install_args: bun python uv zig
       - run: bun install --frozen-lockfile
       # The upload keeps paths under the pattern's root, so the revision
       # directory is dropped here to give the platform jobs a fixed name.
+      - run: mise run build:dl
       - run: |
           bun packages/course/src/build.ts courses "$RUNNER_TEMP/site"
-          cp "$RUNNER_TEMP"/site/courses/git/*/course.tar.gz "$RUNNER_TEMP/course.tar.gz"
+          mkdir "$RUNNER_TEMP/upload"
+          cp "$RUNNER_TEMP"/site/courses/git/*/course.tar.gz "$RUNNER_TEMP/upload/course.tar.gz"
+          cp app/public/dl/rising-linux-x64 app/public/dl/rising-darwin-arm64 "$RUNNER_TEMP/upload/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: git-course
-          path: ${{ runner.temp }}/course.tar.gz
+          path: ${{ runner.temp }}/upload
           if-no-files-found: error
 
   git-floor:
@@ -79,7 +83,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Unpack the solutions
         if: env.SOLUTIONS_TGZ != ''
         shell: bash
@@ -91,11 +94,14 @@ jobs:
         with:
           name: git-course
           path: ${{ runner.temp }}
-      - name: Install the course archive
+      # An artifact drops the execute bit.
+      - name: Install the course archive and rising
         run: |
           mkdir -p "$RUNNER_TEMP/courses/git"
           tar -xzf "$RUNNER_TEMP/course.tar.gz" -C "$RUNNER_TEMP/courses/git"
           echo "RISING_COURSES=$RUNNER_TEMP/courses" >>"$GITHUB_ENV"
+          chmod +x "$RUNNER_TEMP/rising-linux-x64"
+          echo "RISING=$RUNNER_TEMP/rising-linux-x64" >>"$GITHUB_ENV"
       - run: git --version
       - run: bash courses/git/test.sh
 
@@ -109,7 +115,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       # The runner may put Homebrew's bash 5 first on PATH. A learner's Mac runs
       # the exercise scripts with the system bash 3.2.
       - name: Use the system bash
@@ -127,11 +132,13 @@ jobs:
         with:
           name: git-course
           path: ${{ runner.temp }}
-      - name: Install the course archive
+      - name: Install the course archive and rising
         run: |
           mkdir -p "$RUNNER_TEMP/courses/git"
           tar -xzf "$RUNNER_TEMP/course.tar.gz" -C "$RUNNER_TEMP/courses/git"
           echo "RISING_COURSES=$RUNNER_TEMP/courses" >>"$GITHUB_ENV"
+          chmod +x "$RUNNER_TEMP/rising-darwin-arm64"
+          echo "RISING=$RUNNER_TEMP/rising-darwin-arm64" >>"$GITHUB_ENV"
       - run: bash --version && git --version
       - run: bash courses/git/test.sh
 
@@ -170,8 +177,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: mise run deploy
-      # The catalog must list this commit's course revisions, and the pages, an archive and the
-      # wheel must answer.
+      # The catalog must list this commit's course revisions, and the pages, an archive, the
+      # install script and a binary must answer.
       - name: Smoke check
         run: |
           host="$(sed -n 's/^const HOME_HOST = "\(.*\)";$/\1/p' app/cloudflare.config.ts)"
@@ -192,7 +199,7 @@ jobs:
           fi
           slug="$(jq -r '.[0].slug' <<<"$want")"
           revision="$(jq -r '.[0].revision' <<<"$want")"
-          for path in / "/$slug/" "/api/v1/courses/$slug/$revision/course.tar.gz" /dl/rising-0.0.0-py3-none-any.whl; do
+          for path in / "/$slug/" "/api/v1/courses/$slug/$revision/course.tar.gz" /install.sh /dl/rising-linux-x64; do
             curl -fsS -o /dev/null "https://$host$path" || { echo "::error::https://$host$path failed"; exit 1; }
             echo "https://$host$path answers"
           done

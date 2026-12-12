@@ -33,6 +33,10 @@ export type Course = {
   units: Unit[];
   lessons: Lesson[];
   figures: string[];
+  /** Every exercise in the order of course.toml, lessons or not: what `rising list` shows. */
+  exercises: (TaskRef & { unit: string })[];
+  /** The oldest version of each tool the exercises run, as in `{ git: "2.39" }`. */
+  requires: Record<string, string>;
 };
 
 /** An exercise as the outline names it: enough to link to it and count it as solved. */
@@ -44,7 +48,10 @@ export type LessonRef = { id: string; title: string; tasks: TaskRef[] };
  * A course without its reading and exercise bodies. Every page of a course needs it; only the
  * lesson and exercise pages need a full `Lesson`.
  */
-export type Outline = Omit<Course, "lessons" | "figures"> & {
+export type Outline = Omit<
+  Course,
+  "lessons" | "figures" | "exercises" | "requires"
+> & {
   lessons: LessonRef[];
 };
 

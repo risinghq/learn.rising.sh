@@ -10,7 +10,7 @@
 //   courses/<slug>/<revision>/figures/*.js    the lessons' figure scripts
 //   courses/index.json                        one card per course, naming its live revision
 //
-// A revision hashes the files a learner gets, so a published folder never changes and an
+// A revision hashes everything its archive carries, so a published folder never changes and an
 // unchanged course publishes nothing. The publisher writes the index last.
 //
 // With --installed, OUT/<slug>/ holds each course unpacked, as `rising` installs it from the
@@ -43,12 +43,27 @@ function folders(courses: string): string[] {
     .filter((folder) => existsSync(join(folder, "course.toml")));
 }
 
-/** A course compiled at its revision, and the files its archive carries, course.json included. */
-function learner(folder: string): Built {
+function courseJson(course: Course): File {
+  return {
+    path: "course.json",
+    body: new TextEncoder().encode(JSON.stringify(course)),
+  };
+}
+
+/**
+ * A course compiled at its revision, and the files its archive carries, course.json included.
+ *
+ * The revision hashes course.json too, compiled without its own revision, so a change to the
+ * compiler gives every course a new revision and the publisher uploads it again.
+ */
+export function learner(folder: string): Built {
   const files = members(folder);
-  const course = compile(folder, revision(files));
-  const json = new TextEncoder().encode(JSON.stringify(course));
-  return { course, files: [...files, { path: "course.json", body: json }] };
+  const draft = compile(folder, "");
+  const course = {
+    ...draft,
+    revision: revision([...files, courseJson(draft)]),
+  };
+  return { course, files: [...files, courseJson(course)] };
 }
 
 /** One object of the bucket: its key and body. */

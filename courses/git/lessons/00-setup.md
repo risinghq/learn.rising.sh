@@ -70,11 +70,11 @@ Paste the public key into GitHub under Settings, SSH and GPG keys. Test it with
 ## Install the challenge command
 
 `rising` creates each challenge in a new directory and checks your solution.
-Install it with [uv](https://docs.astral.sh/uv/getting-started/installation/),
-which also fetches the Python it needs:
+Install it on Linux or macOS (on Windows, inside WSL). Run the same command
+again to update it:
 
 ```sh
-uv tool install --python 3.15 --index https://learn.rising.sh/simple/ rising
+curl -fsSL https://learn.rising.sh/install.sh | sh
 rising list git
 ```
 

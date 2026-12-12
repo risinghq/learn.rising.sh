@@ -13,7 +13,6 @@ const en = {
   closeOutline: "Close the contents",
   toCourse: "Back to the course",
   toCatalog: "All courses",
-  disconnected: "rising read stopped. Run it again to see your progress.",
   unit: (n: number) => `Unit ${n}`,
   lessons: plural("lesson", "lessons"),
   exercises: plural("exercise", "exercises"),
@@ -25,7 +24,7 @@ const en = {
   practiceLead:
     "Each exercise runs on your machine. You pull it with rising, solve it in your editor, and rising tells you when it works.",
   noRisingBefore: "Don't have rising yet?",
-  noRisingLink: "Install it in two commands.",
+  noRisingLink: "Install it with one command.",
   terminalTitle: "In your terminal",
   watchBefore: "Open the folder in your editor and solve the task.",
   watchMiddle:
@@ -34,9 +33,6 @@ const en = {
   waitingTitle: "Waiting for your solution",
   waitingSub: "This page updates on its own when the check passes.",
   solvedSub: "The check passed on your machine.",
-  offlineTitle: "rising read is not running",
-  offlineSub: (solved: boolean) =>
-    `Last time we checked, it was ${solved ? "solved" : "not solved yet"}.`,
   hintsLead: (n: number) =>
     n === 1 ? "Stuck? There's one hint." : `Stuck? There are ${n} hints.`,
   showHint: (i: number) => `Show hint ${i}`,
@@ -47,8 +43,6 @@ const en = {
     `The address doesn't lead to any lesson or exercise in ${course}.`,
   allSolved: "You solved every exercise. Well done.",
   noLessons: "This course has no lessons yet.",
-  noLessonsHelp:
-    "rising found no lessons in the course folder. Add one, then run rising read again.",
 };
 
 export type Words = typeof en;
@@ -62,8 +56,6 @@ const es: Words = {
   closeOutline: "Cerrar el índice",
   toCourse: "Volver al curso",
   toCatalog: "Todos los cursos",
-  disconnected:
-    "rising read se detuvo. Vuelve a ejecutarlo para ver tu avance.",
   unit: (n) => `Unidad ${n}`,
   lessons: plural("lección", "lecciones"),
   exercises: plural("ejercicio", "ejercicios"),
@@ -75,7 +67,7 @@ const es: Words = {
   practiceLead:
     "Cada ejercicio se hace en tu máquina. Lo descargas con rising, lo resuelves en tu editor y rising te avisa cuando funciona.",
   noRisingBefore: "¿Todavía no tienes rising?",
-  noRisingLink: "Se instala con dos comandos.",
+  noRisingLink: "Se instala con un comando.",
   terminalTitle: "En tu terminal",
   watchBefore:
     "Abre la carpeta en tu editor y resuelve lo que pide el enunciado.",
@@ -85,9 +77,6 @@ const es: Words = {
   waitingTitle: "Esperando tu solución",
   waitingSub: "Esta página se actualiza sola cuando la comprobación pase.",
   solvedSub: "La comprobación pasó en tu máquina.",
-  offlineTitle: "rising read no está corriendo",
-  offlineSub: (solved) =>
-    `La última vez que miramos, ${solved ? "estaba resuelto" : "todavía no estaba resuelto"}.`,
   hintsLead: (n) =>
     n === 1
       ? "¿Te atascaste? Hay una pista."
@@ -100,8 +89,6 @@ const es: Words = {
     `La dirección no lleva a ninguna lección ni ejercicio de ${course}.`,
   allSolved: "Resolviste todos los ejercicios. ¡Bien hecho!",
   noLessons: "Este curso todavía no tiene lecciones.",
-  noLessonsHelp:
-    "rising no encontró ninguna lección en la carpeta del curso. Añade una y vuelve a ejecutar rising read.",
 };
 
 export const words = { en, es };
@@ -141,11 +128,9 @@ export const catalog = {
   howTitle: "Cómo empezar",
   howLead:
     "Las lecciones se leen aquí. Los ejercicios se hacen en tu máquina con rising, nuestra herramienta de terminal.",
-  uvBefore: "Instala",
-  uvAfter: ", el gestor de Python:",
-  risingStep: "Instala rising:",
-  afterBefore: "Abre un curso con",
-  afterAfter: "y tu avance queda guardado en tu máquina.",
+  risingStep: "Instálala con este comando, que también la actualiza:",
+  afterBefore: "Luego mira los ejercicios de un curso con",
+  afterAfter: "y descarga cada uno con rising pull.",
   linksTitle: "Enlaces",
   source: "Código fuente en GitHub",
   failed: "No se pudo cargar la página.",

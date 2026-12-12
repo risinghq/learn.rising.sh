@@ -4,7 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./build": "./src/build.ts"
+    "./build": "./src/build.ts",
+    "./types": "./src/types.ts"
   },
   "dependencies": {
     "@mdit/plugin-tex": "^1.3.0",

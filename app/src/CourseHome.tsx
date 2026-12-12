@@ -28,11 +28,6 @@ export function CourseHome() {
             <span class="grow" />
             <ThemeButton label={reader.words.theme} />
           </nav>
-          <Show when={reader.progress && !reader.progress.connected()}>
-            <p class="banner" role="status">
-              {reader.words.disconnected}
-            </p>
-          </Show>
           <h1>{reader.course.title}</h1>
           <Show when={reader.course.summary}>
             <p class="course-summary">{reader.course.summary}</p>
@@ -168,18 +163,13 @@ function LessonRow(props: { lesson: LessonRef; current: boolean }) {
   );
 }
 
-/** A course folder without lessons. */
+/** A course without lessons. */
 function Empty() {
   const reader = useReader();
   return (
     <div class="empty">
       <p>{reader.words.noLessons}</p>
-      <Show
-        when={reader.progress}
-        fallback={<a href="/">← {reader.words.toCatalog}</a>}
-      >
-        <p class="empty-help">{reader.words.noLessonsHelp}</p>
-      </Show>
+      <a href="/">← {reader.words.toCatalog}</a>
     </div>
   );
 }

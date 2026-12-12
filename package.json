@@ -3,6 +3,10 @@
   "private": true,
   "workspaces": [
     "app",
+    "cli",
     "packages/*"
+  ],
+  "trustedDependencies": [
+    "scriptc"
   ]
 }

@@ -1,94 +1,100 @@
 # Command line
 
-`rising` runs the courses on the learner's machine, with no account. It serves
-the lessons in the browser, creates each exercise as files the learner edits in
-their own editor, and checks them. It is the Python package in [`cli/`](../cli).
-Python exercises are graded with [`qgcheck`](../qgcheck).
+`rising` runs the exercises on the learner's machine. It creates each exercise
+as files the learner edits in their own editor, and checks them. The lessons are
+read on the site. It is the TypeScript program in [`cli/`](../cli), compiled to
+a native binary. Python exercises are graded with [`qgcheck`](../qgcheck).
 
 ## Install
 
-It needs [uv](https://docs.astral.sh/uv/).
+On Linux or macOS (on Windows, inside WSL):
 
 ```sh
-uv tool install --reinstall --python 3.15 https://learn.rising.sh/dl/rising-0.0.0-py3-none-any.whl
+curl -fsSL https://learn.rising.sh/install.sh | sh
 ```
 
-`--python 3.15` makes uv fetch that Python when the machine lacks it.
+[`install.sh`](../app/public/install.sh) picks the binary for the OS and CPU
+(`rising-linux-x64`, `rising-linux-arm64`, `rising-darwin-x64` or
+`rising-darwin-arm64` under `dl/`) and puts it in `~/.local/bin`, or in
+`$RISING_BIN` when set. It replaces the old binary in one rename, so the same
+command installs and updates. It tells the learner when the folder is not on
+their `PATH`. The Linux binaries are static, so they run on any distribution.
 
 `rising` has no releases yet: every deploy of learn.rising.sh serves the current
-build of `rising` and `qgcheck` under `dl/`, with version 0.0.0. uv refetches a
-wheel URL only with `--reinstall`, and `uv tool upgrade` keeps the old bytes, so
-the same command installs and updates. `rising` carries no course library. Each
-Python course gets its own environment the first time an exercise is checked:
-rising builds it with uv from the lock in the course's `runtime/` and prints a
-line while it does ([lessons.md](lessons.md#a-course)). The Qiskit environment
-takes a few minutes to download; later checks reuse it.
+build of `rising` and `qgcheck` under `dl/`. `rising` carries no course library.
+Each Python course gets its own environment the first time an exercise is
+checked: `rising` builds it with [uv](https://docs.astral.sh/uv/) from the lock
+in the course's `runtime/` and prints a line while it does
+([lessons.md](lessons.md#a-course)). Without uv, it prints the command that
+installs it. The Qiskit environment takes a few minutes to download; later
+checks reuse it.
 
-A git install does not work: the wheel carries the reader app, which
-`mise run build:reader` builds and git does not hold. From a clone, run
-`mise run build:reader` and then `uv tool install ./cli`. Set `RISING_GRADER` to
-the clone's `qgcheck` folder to grade with it instead of the published one.
+From a clone, `mise run build:cli` builds `rising` for this machine into
+`cli/dist/rising`. Set `RISING_GRADER` to the clone's `qgcheck` folder to grade
+with it instead of the published one.
 
-Commands print in Spanish, except what a course prints, which follows the
+`rising` speaks Spanish when the locale (`LC_ALL`, `LC_MESSAGES` or `LANG`)
+starts with `es`, and English otherwise. Once it knows the course, it speaks the
 course's language.
 
 ## Commands
 
-| Command                        | What it does                                               |
-| ------------------------------ | ---------------------------------------------------------- |
-| `rising read <course>`         | Serves the lessons on `127.0.0.1` and opens the browser.   |
-| `rising list`                  | Prints the courses.                                        |
-| `rising list <course>`         | Prints every exercise and which are solved.                |
-| `rising pull <course>/<id>`    | Creates the exercise in the current folder.                |
-| `rising next <course>`         | Creates the first unsolved exercise.                       |
-| `rising show`, `rising hint`   | Print the statement or the hints.                          |
-| `rising test`                  | Checks the exercise and records it as solved.              |
-| `rising watch`                 | Checks again after every change.                           |
-| `rising reset [<course>/<id>]` | Creates the exercise again, discarding the learner's work. |
-| `rising update`                | Downloads the courses again and rebuilds their envs later. |
-| `rising python [--course <c>]` | Runs the course environment's Python with the arguments.   |
+| Command                          | What it does                                               |
+| -------------------------------- | ---------------------------------------------------------- |
+| `rising list`                    | Prints the courses.                                        |
+| `rising list <course>`           | Prints every exercise and which are solved.                |
+| `rising pull <course>/<id>`      | Creates the exercise in the current folder.                |
+| `rising next [<course>]`         | Creates the first unsolved exercise.                       |
+| `rising show`, `rising hint`     | Print the statement or the hints.                          |
+| `rising test`                    | Checks the exercise and records it as solved.              |
+| `rising watch`                   | Checks again after every change, until it passes.          |
+| `rising reset [<course>/<id>]`   | Creates the exercise again, discarding the learner's work. |
+| `rising update`                  | Moves the workspace to the course's latest revision.       |
+| `rising python [--course <c>]`   | Runs the course environment's Python with the arguments.   |
+| `rising login`, `logout`, `sync` | Keep the progress in the learner's account.                |
 
-`<course>` may be left out when only one course is installed.
-
-### read
-
-`rising read <course>` takes `--port` (8137, or a free one when that is taken)
-and `--no-browser`. It needs no network: the server turns `$…$` and `$$…$$` into
-MathML, and a `figure` code block that holds `<name>` loads `figures/<name>.js`,
-which draws into the element `figure-<name>`.
-
-The course home shows a progress bar, a Continue button to the first unsolved
-exercise, and the lessons grouped by unit with a solved tally each. A lesson is
-a path of steps at `/<lesson>/<n>`: short readings, then its exercises. Every
-page follows `/api/status`, an event stream of the solved exercises read from
-the file `rising test` and `rising watch` write, so a step turns solved while
-the learner works in the editor. The public copy has no progress and shows no
-states.
+`<course>` may be left out inside a workspace.
 
 ### Exercises
 
 An exercise is a folder of files the learner owns. `pull` and `next` create it
-in the current folder. `test` checks the exercise of the folder it runs in and
-prints each check. A Python exercise runs in the course's environment as
+in the current folder, which becomes the course's workspace: its `.rising.json`
+names the course and the revision the exercises came from. `test` checks the
+exercise of the folder it runs in against that revision, so it works offline,
+and prints each check. A Python exercise runs in the course's environment as
 `python -m qgcheck FOLDER CODE`, which prints the result as JSON, in a separate
-process with a time limit. `watch` repeats that after every save. `reset`
-creates the files again and discards the learner's work.
+process with a time limit. `watch` repeats that after every save; it polls, so
+it also sees what a git command changes. `reset` creates the files again and
+discards the learner's work. `update` moves the workspace to the newest
+revision; until then, a new revision of the course changes nothing for it.
 
-Progress is kept in the user's state folder and is never sent anywhere.
+### Progress
+
+Progress is kept in the user's state folder. `rising login` signs in with a code
+the learner confirms on the site. Signed in, each solve also goes to the
+account, where the site shows it. A solve that could not go stays local, and
+`rising sync` sends it and brings back what was solved on another machine.
+`rising logout` deletes the token.
 
 ## Courses
 
 The tool ships no course. The first command that names a course, such as
 `rising pull qiskit/1.2`, finds the course's live revision in the catalog at
 `learn.rising.sh/api/v1/courses` and downloads its archive into the user's data
-folder (`~/.local/share/rising/courses` on Linux). With nothing installed,
-`rising list` prints the courses of the catalog. `rising update` downloads every
-installed course again and replaces it whole; the learner's exercise folders and
-progress live elsewhere and stay.
+folder. A revision never changes once published, so it is kept and read offline.
+With nothing installed, `rising list` prints the courses of the catalog.
 
-Two variables point `rising` elsewhere:
+| Folder | Linux                   | macOS                                         |
+| ------ | ----------------------- | --------------------------------------------- |
+| data   | `~/.local/share/rising` | `~/Library/Application Support/rising/data`   |
+| state  | `~/.local/state/rising` | `~/Library/Application Support/rising/state`  |
+| cache  | `~/.cache/rising`       | `~/Library/Caches/rising`                     |
+| config | `~/.config/rising`      | `~/Library/Application Support/rising/config` |
 
-- `RISING_COURSES` names a folder of installed courses, such as the one
+On Linux the `XDG_*_HOME` variables move them. Two more variables point `rising`
+elsewhere:
+
+- `RISING_COURSES` names a folder of unpacked courses, such as the one
   `mise run build:installed` writes from a clone. `rising` reads courses from it
   and never downloads into it. Course authors and every course test use it.
 - `RISING_SITE` names another copy of the site to download from, such as a
@@ -102,7 +108,16 @@ files; CI unpacks it from the `GIT_COURSE_SOLUTIONS_TGZ` secret.
 
 ## Develop it
 
-The package builds with hatch and holds no course. To try a course you are
-writing, run `mise run build:installed`, set `RISING_COURSES` to the clone's
-`.cache/courses` and run `rising` there. Run the task again after each change:
-`rising read` serves the compiled `course.json`, not the Markdown.
+The source is plain TypeScript for Node, compiled by
+[scriptc](https://github.com/vercel-labs/tui) (`tui build --strict`), which
+rejects what it cannot compile ahead of time. A `scriptc-allow` comment names
+the finding it accepts on that line. `mise run build:dl` cross-compiles the four
+binaries into `app/public/dl/` with zig. scriptc has no Windows target. oxlint
+allows `await` in a loop under `cli/src/`: each loop there waits on purpose, for
+the next device-flow poll, a changed file, or the answer that tells the progress
+push to stop.
+
+To try a course you are writing, run `mise run build:installed`, set
+`RISING_COURSES` to the clone's `.cache/courses` and run `rising` there. Run the
+task again after each change: `rising` reads the compiled `course.json`, not the
+Markdown.

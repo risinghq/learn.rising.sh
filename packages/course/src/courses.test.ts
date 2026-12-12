@@ -5,8 +5,8 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { archive, members, revision } from "./bundle";
-import { compile } from "./compile";
+import { learner } from "./build";
+import { archive, members } from "./bundle";
 
 const COURSES = join(import.meta.dir, "../../../courses");
 const folders = readdirSync(COURSES)
@@ -37,11 +37,13 @@ for (const name of folders) {
       const inside = names(gunzipSync(archive(files)));
       expect(inside).toEqual(files.map((file) => file.path));
       expect(inside).toContain("course.toml");
-      expect(inside.filter((path) => path.endsWith("solution.py"))).toEqual([]);
+      expect(
+        inside.filter((path) => /(^|\/)solution(\.|\/|$)/.test(path)),
+      ).toEqual([]);
     });
 
     if (!existsSync(join(folder, "lessons"))) return;
-    const course = compile(folder, revision(members(folder)));
+    const { course } = learner(folder);
 
     test("every lesson has steps with content", () => {
       for (const lesson of course.lessons) {
