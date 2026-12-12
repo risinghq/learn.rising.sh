@@ -17,6 +17,7 @@ moved = "Your shell is still in the deleted directory. Go in again:\n  cd {targe
 watching = "Watching {name}. Save a file or run a command to check again. Ctrl+C stops."
 no_git = "git is not installed. The course needs {need} or later."
 old_git = "Your git is {have}. The course needs {need} or later."
+preparing = "Preparing the Python environment for {course}. The first time takes a few minutes."
 
 [es]
 unknown = "No existe el ejercicio {ref}. Ejecuta: rising list {course}"
@@ -35,3 +36,4 @@ moved = "Tu terminal sigue en la carpeta borrada. Entra de nuevo:\n  cd {target}
 watching = "Vigilando {name}. Guarda un archivo o ejecuta un comando. Ctrl+C termina."
 no_git = "git no está instalado. El curso necesita {need} o posterior."
 old_git = "Tu git es {have}. El curso necesita {need} o posterior."
+preparing = "Preparando el entorno de Python de {course}. La primera vez tarda unos minutos."

@@ -11,9 +11,11 @@ server=
 trap 'kill $server 2>/dev/null || true; rm -rf "$work"' EXIT
 
 uv venv --quiet "$work/env"
-env -u UV_LOCKED uv pip install --quiet --python "$work/env/bin/python" "$root/cli[web]"
+env -u UV_LOCKED uv pip install --quiet --python "$work/env/bin/python" "$root/cli"
 export rising=$work/env/bin/rising course root work
 export HOME=$work/home XDG_STATE_HOME=$work/state RISING_COURSES=$root/courses
+# The course environment grades with this checkout's qgcheck, not the published one.
+export RISING_GRADER=$root/qgcheck
 
 status=0
 listed=$(command grep -o '"[0-9]*\.[0-9]*-[^"]*"' "$course/course.toml" | tr -d '"' | sort)
@@ -56,7 +58,7 @@ if ! "$rising" test >"$work/out" 2>&1; then
 fi
 cd "$root"
 
-MPLBACKEND=Agg "$work/env/bin/python" "$course/../outputs.py" "$course"/lessons/*.md || status=1
+MPLBACKEND=Agg "$rising" python --course qiskit "$course/../outputs.py" "$course"/lessons/*.md || status=1
 
 "$rising" read qiskit --no-browser --port 0 >"$work/url" &
 server=$!

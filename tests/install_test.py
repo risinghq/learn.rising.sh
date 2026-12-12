@@ -6,11 +6,12 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from rising import cli, install
+from rising import cli, install, runtime
 from rising import course as catalog
 from rising.content import archive
 
 COURSES = Path("courses").resolve()
+QGCHECK = Path("qgcheck").resolve()
 
 
 @pytest.fixture
@@ -32,8 +33,11 @@ def learner(
 ) -> Iterator[tuple[Path, Path]]:
     """A learner with nothing installed, in an empty folder; yields it and the data folder."""
     monkeypatch.setattr(install, "SITE", site)
+    # The site above serves no package index: the course environment takes this checkout's grader.
+    monkeypatch.setattr(runtime, "GRADER", str(QGCHECK))
     monkeypatch.delenv("RISING_COURSES", raising=False)
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
     work = tmp_path / "work"
     work.mkdir()

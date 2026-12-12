@@ -19,7 +19,7 @@ machine.
 You need [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv tool install --python 3.15 --index https://learn.rising.sh/simple/ "rising[web]"
+uv tool install --python 3.15 --index https://learn.rising.sh/simple/ rising
 ```
 
 ## Use

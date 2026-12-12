@@ -3,6 +3,10 @@ lang = "es"
 tagline = "Simula el movimiento en Python, del péndulo a la órbita de un planeta."
 summary = "Un curso práctico de física computacional. Vamos a integrar ecuaciones de movimiento en Python, ver por qué un método conserva la energía y otro no, y simular un péndulo y la órbita de un planeta."
 
+[runtime]
+python = "3.15"
+packages = ["numpy"]
+
 [[modules]]
 title = "Parte I · Integrar el movimiento"
 summary = "Empezamos comparando Euler con leapfrog para ver por qué la energía se desvía. Después usamos leapfrog para medir el periodo de un péndulo y trazar la órbita de Kepler."

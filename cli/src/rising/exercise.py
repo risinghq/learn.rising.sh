@@ -78,11 +78,10 @@ def check(course: Course, name: str, target: Path) -> int:
     if not target.is_dir():
         raise CliError("missing", course.text("missing", target=target, ref=course.ref(name)))
     if is_python(course, name):
-        try:
-            code = (target / code_file(name)).read_text(encoding="utf-8")
-        except FileNotFoundError:
-            raise CliError("no_file", f"No se encontró {code_file(name)}.") from None
-        result = grade.run(course.path(name), course.requires, code)
+        code = target / code_file(name)
+        if not code.is_file():
+            raise CliError("no_file", f"No se encontró {code_file(name)}.")
+        result = grade.run(course, course.path(name), code)
         grade.show(result)
         status = 0 if result["passed"] else 1
     else:

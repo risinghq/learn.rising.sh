@@ -10,7 +10,7 @@ Python exercises are graded with [`qgcheck`](../qgcheck).
 It needs [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv tool install --python 3.15 --index https://learn.rising.sh/simple/ "rising[web]"
+uv tool install --python 3.15 --index https://learn.rising.sh/simple/ rising
 ```
 
 `--python 3.15` makes uv fetch that Python when the machine lacks it; without
@@ -18,13 +18,16 @@ it, uv resolves against the default Python and finds no `rising` for it.
 
 learn.rising.sh serves the built wheels of `rising` and `qgcheck` as a package
 index. uv takes those two names from it and never from PyPI, and records the
-index, so `uv tool upgrade rising` keeps using it. The `web` extra installs the
-libraries the Qiskit exercises import. The Git and physics courses need none of
-them.
+index, so `uv tool upgrade rising` keeps using it. `rising` carries no course
+library. Each Python course gets its own environment the first time an exercise
+is checked: rising builds it with uv from the course's `[runtime]` and prints a
+line while it does ([lessons.md](lessons.md#a-course)). The Qiskit environment
+takes a few minutes to download; later checks reuse it.
 
 A git install does not work: the wheel carries the reader app, which
 `mise run build:reader` builds and git does not hold. From a clone, run
-`mise run build:reader` and then `uv tool install './cli[web]'`.
+`mise run build:reader` and then `uv tool install ./cli`. Set `RISING_GRADER` to
+the clone's `qgcheck` folder to grade with it instead of the published one.
 
 Commands print in Spanish, except what a course prints, which follows the
 course's language.
@@ -43,6 +46,7 @@ course's language.
 | `rising watch`                 | Checks again after every change.                           |
 | `rising reset [<course>/<id>]` | Creates the exercise again, discarding the learner's work. |
 | `rising update`                | Downloads every installed course again.                    |
+| `rising python [--course <c>]` | Runs the course environment's Python with the arguments.   |
 
 `<course>` may be left out when only one course is installed.
 
@@ -65,9 +69,10 @@ states.
 
 An exercise is a folder of files the learner owns. `pull` and `next` create it
 in the current folder. `test` checks the exercise of the folder it runs in and
-prints each check. A Python exercise runs in a separate process with a time
-limit. `watch` repeats that after every save. `reset` creates the files again
-and discards the learner's work.
+prints each check. A Python exercise runs in the course's environment as
+`python -m qgcheck FOLDER CODE`, which prints the result as JSON, in a separate
+process with a time limit. `watch` repeats that after every save. `reset`
+creates the files again and discards the learner's work.
 
 Progress is kept in the user's state folder and is never sent anywhere.
 
