@@ -4,6 +4,7 @@
 import type { APIHandler } from "filesystem-routing/api";
 import { sessionOf } from "../../../server/auth";
 import { hasExercise } from "../../../server/courses";
+import { refuseResult } from "../../../server/limits";
 import { recordSolve } from "../../../server/progress";
 
 const NAME = /^[\w.-]{1,100}$/;
@@ -12,6 +13,8 @@ export const POST: APIHandler = async ({ request }) => {
   const session = await sessionOf(request.headers);
   if (!session)
     return Response.json({ error: "unauthorized" }, { status: 401 });
+  const refused = await refuseResult(session.user.id);
+  if (refused) return refused;
   const body = (await request.json().catch(() => null)) as Record<
     string,
     unknown

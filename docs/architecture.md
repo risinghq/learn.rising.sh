@@ -154,6 +154,13 @@ its language, and the revision it was solved in. The server accepts it only when
 that revision holds that exercise. The check ran on the learner's machine, so
 the row's source is `local`; the runner will write `runner`.
 
+Two Workers rate-limit bindings stop floods
+([`limits`](../app/src/server/limits.ts)). Sign-in POSTs under `/api/auth/` are
+counted per client IP, 60 a minute, except the device token poll, which Better
+Auth paces per code. Result posts are counted per learner, 60 a minute. Past a
+limit the answer is 429 with `Retry-After: 60`. A binding counts per Cloudflare
+location, so it is no exact quota.
+
 `app/migrations/` holds the schema. `node scripts/auth-migration.ts` prints the
 next migration when the Better Auth config changes. Migrations only add:
 `mise run dev` applies them to the local database and `mise run deploy` to
