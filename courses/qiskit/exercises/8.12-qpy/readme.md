@@ -1,4 +1,4 @@
-# Qpy
+# Guarda y carga circuitos QPY
 
 Escribe dos funciones, sin tocar el disco. `guardar(circuito)` recibe un
 `QuantumCircuit` y devuelve los `bytes` de su archivo QPY. `cargar(datos)`

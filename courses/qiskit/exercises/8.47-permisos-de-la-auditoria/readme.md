@@ -1,4 +1,4 @@
-# Permisos de la auditoria
+# Permisos de la auditoría
 
 Completa `permisos_ejercidos(eventos)`: cada evento es una llamada de la API
 como `POST /v1/jobs`. Devuelve un diccionario con cuántas veces se ejerció cada

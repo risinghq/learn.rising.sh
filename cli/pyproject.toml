@@ -3,7 +3,7 @@ name = "rising"
 # learn.rising.sh publishes every build under this version, and uv caches a wheel by its name, so
 # a change to the CLI or qgcheck ships only with a new version. The site build refuses to publish
 # different bytes under a version that is already live.
-version = "0.3.1"
+version = "0.3.2"
 description = "Read rising.sh courses and do their exercises in your editor, on your machine"
 requires-python = ">=3.15"
 dependencies = [

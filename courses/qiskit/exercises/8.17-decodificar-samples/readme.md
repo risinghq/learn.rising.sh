@@ -1,4 +1,4 @@
-# Decodificar samples
+# Decodifica los resultados de Sampler
 
 Los resultados de Sampler por REST llegan como números hexadecimales, uno por
 disparo, como `'0x1'`. `decodificar` los convierte a cadenas de bits, pero

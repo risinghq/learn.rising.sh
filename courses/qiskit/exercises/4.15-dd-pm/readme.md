@@ -1,4 +1,4 @@
-# Dd pm
+# Pass manager con DD
 
 Rellena `dd_pm` con **dos pases**, en este orden: `ALAPScheduleAnalysis` y
 `PadDynamicalDecoupling`. Los dos reciben `target=objetivo`, y el segundo,

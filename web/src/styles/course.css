@@ -70,6 +70,7 @@
   --t-line: var(--f-line2);
   --t-dot: var(--f-accent);
   --t-halo: rgb(169 164 255 / 0.22);
+  --t-hover: rgb(255 255 255 / 0.05);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 48px;

@@ -1,4 +1,4 @@
-# Cita de qpu
+# Cita de un QPU
 
 `cita_qpu(backend)` devuelve
 `In this paper we used `<nombre>` (v<versión>), an IBM Quantum <familia> processor.`,

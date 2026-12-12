@@ -1,4 +1,4 @@
-# Pesos pec
+# Los pesos de PEC
 
 Un canal despolarizante de un qubit multiplica cada Pauli ($X$, $Y$, $Z$) por
 $1-\lambda$ y deja $I$ igual. Para invertirlo, PEC lo escribe como combinación

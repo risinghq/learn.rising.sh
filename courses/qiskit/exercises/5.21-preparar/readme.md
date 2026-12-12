@@ -1,4 +1,4 @@
-# Preparar
+# Prepara una primitiva
 
 Completa `preparar(primitiva, tecnicas)`: recibe `"estimator"` o `"sampler"` y
 un conjunto de técnicas (`"dd"`, `"twirling"` de puertas, `"trex"` y `"zne"`), y

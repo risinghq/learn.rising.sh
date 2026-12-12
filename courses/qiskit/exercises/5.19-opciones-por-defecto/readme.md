@@ -1,4 +1,4 @@
-# Opciones por defecto
+# Opciones por defecto del Estimator
 
 Crea un `Estimator` sin pedir nada y lee sus opciones: guarda en
 `nivel_por_defecto` el `resilience_level` que trae `estimator`. Antes de mirar

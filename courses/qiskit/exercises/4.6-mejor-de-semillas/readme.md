@@ -1,4 +1,4 @@
-# Mejor de semillas
+# La mejor de varias semillas
 
 Completa `mejor_de(qc, semillas)`: recibe un circuito `qc` y un iterable
 `semillas`, transpila `qc` con `transpilar(qc, semilla)` para cada semilla y

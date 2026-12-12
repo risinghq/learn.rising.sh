@@ -1,4 +1,4 @@
-# Hito 6: magnetizacion
+# Hito 6: mide la magnetización
 
 `magnetizacion_medida(n, J, h, dt, pasos, disparos)` ya mide la cadena de
 Trotter en un simulador con el ruido de `FakeManilaV2`. Completa el final:

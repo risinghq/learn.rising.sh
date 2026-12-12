@@ -1,4 +1,4 @@
-# Hito 2: curva
+# Hito 2: la curva de Trotter
 
 Escribe `curva_trotter(n, J, h, dt, K)`: devuelve la lista de $M_Z =
 \frac{1}{n}\sum_i \langle Z_i\rangle$ tras 0, 1, …, `K` pasos de Trotter desde

@@ -1,4 +1,4 @@
-# Preparar
+# Prepara el índice k
 
 Escribe `preparar(k, n)`: devuelve un circuito de `n` qubits, sin mediciones,
 cuyo vector de estado tiene toda la amplitud en el índice `k` (`k` es el índice

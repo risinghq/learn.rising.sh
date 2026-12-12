@@ -1,4 +1,4 @@
-# Hito 8: partida
+# Hito 8: exacta contra Trotter
 
 Completa `partida(n, J, h, dt, pasos)`: devuelve
 `{"exacta": …, "trotter": …, "profundidad": …}` con ⟨M⟩ exacta en

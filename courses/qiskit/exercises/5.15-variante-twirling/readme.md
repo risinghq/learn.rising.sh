@@ -1,4 +1,4 @@
-# Variante twirling
+# Una variante de twirling
 
 Completa `variante(antes)`: recibe una cadena de dos letras como `"XZ"` (la
 letra de la derecha es el qubit 0) y devuelve un circuito de dos qubits con esa

@@ -1,4 +1,4 @@
-# Z desde conteos
+# Valor de Z desde los conteos
 
 Escribe `z_desde_conteos(conteos, k)`: recibe el diccionario de `get_counts()` y
 el índice de un qubit, y devuelve $\langle Z_k\rangle$ como un número entre -1

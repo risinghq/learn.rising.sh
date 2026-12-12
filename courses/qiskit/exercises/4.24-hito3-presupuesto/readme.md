@@ -1,4 +1,4 @@
-# Hito 3: presupuesto
+# Hito 3: el presupuesto de profundidad
 
 Completa `pasos_max(n, J, h, dt, presupuesto)`: devuelve el mayor número de
 pasos, de 1 a 10, cuya cadena transpilada para `FakeFez` (nivel 3,

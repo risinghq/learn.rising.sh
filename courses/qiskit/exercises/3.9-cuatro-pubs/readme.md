@@ -1,4 +1,4 @@
-# Cuatro pubs
+# Error según los disparos
 
 Escribe `errores_por_disparos(sampler, disparos)`: `sampler` es una primitiva
 Sampler y `disparos` una lista de cantidades de disparos. Estima $P(1)$ del

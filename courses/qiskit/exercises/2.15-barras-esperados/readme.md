@@ -1,4 +1,4 @@
-# Barras esperados
+# Barras de valores esperados
 
 Completa dos funciones. `valores_esperados(circuito, etiquetas)` recibe un
 circuito sin mediciones y una lista de etiquetas de Pauli, como `["ZZ", "XX"]`,

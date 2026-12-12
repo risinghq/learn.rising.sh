@@ -23,6 +23,7 @@
   --t-line: var(--f-line2);
   --t-dot: var(--f-accent);
   --t-halo: rgb(169 164 255 / 0.22);
+  --t-hover: rgb(255 255 255 / 0.05);
   position: sticky;
   top: 0;
   max-height: 100vh;
@@ -58,6 +59,7 @@
   color: var(--ink);
   border-radius: var(--r-lg);
   overflow: hidden;
+  transition: var(--theme-fade);
 }
 .single > .card {
   margin: 0 16px 16px;
@@ -68,21 +70,45 @@
   padding: 80px 48px 96px;
 }
 
+/* Below 900px the sidebar slides in over the card from the left, under the bar, and a scrim
+   behind it closes it on a tap. visibility keeps the hidden drawer out of the tab order. */
 @media (max-width: 900px) {
   .app {
     grid-template-columns: minmax(0, 1fr);
   }
   .sidebar {
-    display: none;
-    position: static;
+    position: fixed;
+    z-index: 20;
+    top: 60px;
+    bottom: 0;
+    left: 0;
+    width: min(19rem, 85vw);
     max-height: none;
     padding: 12px 24px 40px;
+    background: var(--frame);
+    overscroll-behavior: contain;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 400ms var(--glide),
+      visibility 400ms;
   }
   .app[data-open] .sidebar {
-    display: flex;
+    transform: none;
+    visibility: visible;
   }
-  .app[data-open] .card {
-    display: none;
+  .scrim {
+    position: fixed;
+    z-index: 10;
+    inset: 60px 0 0;
+    background: rgb(0 0 0 / 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms var(--ease);
+  }
+  .app[data-open] .scrim {
+    opacity: 1;
+    pointer-events: auto;
   }
   .card,
   .single > .card {
@@ -129,9 +155,28 @@
   font-weight: 500;
   color: var(--f-muted);
   text-decoration: none;
+  transition: color 200ms;
+}
+/* The hover wash sits behind the row and reaches past it, so the dot and text stay put. */
+a.tree-node {
+  position: relative;
+  isolation: isolate;
+}
+a.tree-node::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -10px;
+  border-radius: var(--r-sm);
+  background: var(--t-hover, rgb(127 127 127 / 0.1));
+  opacity: 0;
+  transition: opacity 200ms;
 }
 a.tree-node:hover {
   color: var(--f-ink);
+}
+a.tree-node:hover::before {
+  opacity: 1;
 }
 .tree-dot {
   flex: none;
@@ -149,6 +194,24 @@ a.tree-node:hover {
   border-radius: 50%;
   border: 2px solid var(--t-line);
   background: var(--t-bg);
+}
+/* The current dot pops in on arrival; a dot that turns done while `rising watch` runs grows
+   into its filled circle. Transitions never run on first paint, so a page load stays calm. */
+@media (prefers-reduced-motion: no-preference) {
+  .tree-dot::after {
+    transition:
+      width 300ms var(--spring),
+      height 300ms var(--spring),
+      background-color 300ms var(--ease);
+  }
+  .tree-node[aria-current] .tree-dot::after {
+    animation: dot-pop 450ms var(--pop);
+  }
+}
+@keyframes dot-pop {
+  from {
+    transform: scale(0.667);
+  }
 }
 .tree-dot svg {
   grid-area: 1 / 1;

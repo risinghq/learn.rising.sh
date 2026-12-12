@@ -1,4 +1,4 @@
-# Layout estrella
+# Layout para la estrella
 
 Con el nivel 0 el transpilador usa tal cual el `initial_layout` que le des. El
 chip es la T de la lección y el circuito `estrella` hace una `cx` del qubit

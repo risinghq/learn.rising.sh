@@ -1,4 +1,4 @@
-# Pasos maximos
+# Pasos máximos de Trotter
 
 Escribe `pasos_max(n, presupuesto)`: `n` es el número de espines y
 `presupuesto`, la profundidad máxima permitida. `trotter(n, pasos)` ya está

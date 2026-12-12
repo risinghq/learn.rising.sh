@@ -1,4 +1,4 @@
-# Hito 8: ahorro
+# Hito 8: ahorra términos
 
 Completa `ahorro(n, J, h, dt, pasos, limite)`: lleva todas las capas al
 observable con `backpropagate`, pero con un `OperatorBudget` de como mucho

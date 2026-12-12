@@ -1,4 +1,4 @@
-# Dag operaciones
+# Añade operaciones al DAG
 
 Completa `envolver(circuito)`: convierte el circuito en DAG, añade una `H` al
 final sobre el qubit 0 y una Toffoli (`CCXGate`) al principio sobre los qubits

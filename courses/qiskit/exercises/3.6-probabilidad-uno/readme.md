@@ -1,4 +1,4 @@
-# Probabilidad uno
+# Probabilidad de medir 1
 
 Escribe `probabilidad_uno(angulos, disparos)`: `angulos` es un arreglo de NumPy
 de cualquier forma y `disparos` es un entero. Devuelve un arreglo con la forma

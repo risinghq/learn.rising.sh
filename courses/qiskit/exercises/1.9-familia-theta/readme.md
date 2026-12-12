@@ -1,4 +1,4 @@
-# Familia theta
+# Familia de circuitos en theta
 
 Completa `base` una sola vez: una RX con el parámetro `theta` en el qubit 0, una
 CX de 0 a 1 y la medición de todo. Después llena `familia` con 21 circuitos

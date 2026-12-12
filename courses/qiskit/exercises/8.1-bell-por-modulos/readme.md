@@ -1,4 +1,4 @@
-# Bell por modulos
+# Bell por módulos
 
 Escribe tres funciones. `bell()` devuelve el circuito de Bell de dos qubits,
 construido con `HGate` y `CXGate` de `qiskit.circuit.library` y `append`.

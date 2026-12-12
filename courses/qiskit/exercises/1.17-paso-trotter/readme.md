@@ -1,4 +1,4 @@
-# Paso trotter
+# Un paso de Trotter
 
 Completa `paso_trotter(J, h, dt)`: `J` es el acoplamiento, `h` el campo y `dt`
 el paso de tiempo. Devuelve un circuito de 2 qubits con una `rzz` entre los dos

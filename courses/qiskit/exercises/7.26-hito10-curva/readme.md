@@ -1,4 +1,4 @@
-# Hito 10: curva
+# Hito 10: el error de la curva
 
 Completa `evaluar(n, J, h, T, pasos)` y `elegir_pasos(n, J, h, T)`. `evaluar`
 devuelve el mayor error `|exacta − Trotter|` entre todos los instantes y la

@@ -1,4 +1,4 @@
-# Correlaciones ghz
+# Correlaciones de un GHZ
 
 Completa `correlaciones(n)`: prepara un GHZ de `n` qubits (H en el qubit 0 y una
 cadena de CNOT) y devuelve un diccionario `{etiqueta: valor}` con $\langle

@@ -1,4 +1,4 @@
-# Magnetizacion
+# Operador de magnetización
 
 Escribe `magnetizacion(n, eje=\"Z\")`: `n` es el número de espines y `eje` la
 letra del Pauli (`\"X\"`, `\"Y\"` o `\"Z\"`, y `\"Z\"` si no se indica).

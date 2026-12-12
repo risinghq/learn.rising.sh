@@ -1,4 +1,4 @@
-# Aprender fidelidad
+# Aprende la fidelidad de una capa
 
 Completa `aprender_fidelidad(ds, valores)`: recibe las profundidades `ds` y los
 $\langle ZZ\rangle$ medidos `valores`, que siguen $\langle ZZ\rangle(d) =

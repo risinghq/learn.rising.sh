@@ -1,4 +1,4 @@
-# Error de lectura
+# Modelo de error de lectura
 
 Completa `modelo_lectura(p01, p10)`: devuelve un `NoiseModel` con un
 `ReadoutError` en todos los qubits, donde `p01` es la probabilidad de leer 1

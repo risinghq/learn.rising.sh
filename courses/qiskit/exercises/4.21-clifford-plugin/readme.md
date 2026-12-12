@@ -1,4 +1,4 @@
-# Clifford plugin
+# Plugin de síntesis Clifford
 
 Completa `MiClifford.run`: recibe en `high_level_object` el `Clifford`;
 `coupling_map`, `target`, `qubits` y `options` describen el chip y las opciones

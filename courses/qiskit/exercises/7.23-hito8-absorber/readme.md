@@ -1,4 +1,4 @@
-# Hito 8: absorber
+# Hito 8: absorbe capas
 
 Completa `recortar(n, J, h, dt, pasos, k)`: corta la cadena en capas y lleva las
 últimas `k` al observable con `backpropagate`. Devuelve el circuito que queda y
