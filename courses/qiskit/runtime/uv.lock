@@ -912,7 +912,7 @@ dependencies = [
 requires-dist = [
     { name = "matplotlib" },
     { name = "nbformat", specifier = ">=5.11.1" },
-    { name = "qiskit", extras = ["visualization", "qasm3-import"], specifier = ">=2.6.2" },
+    { name = "qiskit", extras = ["visualization", "qasm3-import"], specifier = ">=2.6.3" },
     { name = "qiskit-addon-obp", specifier = ">=0.3.0" },
     { name = "qiskit-addon-utils", specifier = "~=0.4.0" },
     { name = "qiskit-aer", specifier = "~=0.18.2" },
