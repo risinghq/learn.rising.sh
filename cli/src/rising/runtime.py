@@ -1,13 +1,12 @@
-"""Each Python course runs in its own environment, built from the `[runtime]` table of its course.toml.
+"""Each Python course runs in its own environment, built from the lock in its `runtime/` folder.
 
 rising itself imports none of a course's packages. It builds the course's environment with uv in
 the user's cache and runs the learner's code and the grader there. A course's packages live in
 its environment, so a Numba course never installs Qiskit. The folder's name carries a hash of
-what went into it, so a changed runtime builds a new environment and the old one is removed.
+what went into it, so a changed lock builds a new environment and the old one is removed.
 """
 
 import hashlib
-import json
 import os
 import shutil
 import subprocess
@@ -29,38 +28,45 @@ GRADER = os.environ.get("RISING_GRADER", f"{install.SITE}/dl/qgcheck-0.0.0-py3-n
 
 def python(course: Course) -> Path:
     """The course environment's interpreter, built first when it does not exist yet."""
-    if course.runtime is None:
+    project = course.runtime
+    if project is None:
         raise CliError("no_runtime", f"{course.slug} no usa Python.")
-    spec = {"python": course.runtime.python, "packages": course.runtime.packages, "grader": GRADER}
-    digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:12]
-    folder = platformdirs.user_cache_path("rising") / "runtimes" / f"{course.slug}-{digest}"
+    folder = (
+        platformdirs.user_cache_path("rising") / "runtimes" / f"{course.slug}-{digest(project)}"
+    )
     if not (folder / ".ready").exists():
         print(course.text("preparing", course=course.slug), file=sys.stderr)
-        build(folder, course.runtime.python, course.runtime.packages)
+        build(folder, project)
         prune(folder, course.slug)
     return interpreter(folder)
+
+
+def digest(project: Path) -> str:
+    """What the environment is built from: the project, its lock and the grader."""
+    hashed = hashlib.sha256(GRADER.encode())
+    for name in ("pyproject.toml", "uv.lock"):
+        hashed.update((project / name).read_bytes())
+    return hashed.hexdigest()[:12]
 
 
 def interpreter(folder: Path) -> Path:
     return folder / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
-def build(folder: Path, version: str, packages: list[str]) -> None:
+def build(folder: Path, project: Path) -> None:
     """Build in a folder of its own, then move it into place, so two commands never share one."""
     uv = shutil.which("uv")
     if uv is None:
         raise CliError("no_uv", "Falta uv. Instálalo con el comando de learn.rising.sh.")
     staging = folder.with_name(f"{folder.name}.{os.getpid()}")
     shutil.rmtree(staging, ignore_errors=True)
-    # A course environment has no lockfile: uv must resolve it even where UV_LOCKED is set.
+    # --frozen installs the lock as it is; UV_LOCKED would clash with it.
     env = {key: value for key, value in os.environ.items() if key != "UV_LOCKED"}
+    env["UV_PROJECT_ENVIRONMENT"] = str(staging)
     steps = [
-        [uv, "venv", "--quiet", "--python", version, str(staging)],
-        [
-            uv, "pip", "install", "--quiet", "--python", str(interpreter(staging)),
-            GRADER, *packages,
-        ],
-    ]  # fmt: skip
+        [uv, "sync", "--quiet", "--frozen", "--no-install-project", "--project", str(project)],
+        [uv, "pip", "install", "--quiet", "--python", str(interpreter(staging)), GRADER],
+    ]
     for step in steps:
         if subprocess.run(step, env=env).returncode != 0:
             shutil.rmtree(staging, ignore_errors=True)

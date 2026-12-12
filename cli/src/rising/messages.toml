@@ -18,6 +18,8 @@ watching = "Watching {name}. Save a file or run a command to check again. Ctrl+C
 no_git = "git is not installed. The course needs {need} or later."
 old_git = "Your git is {have}. The course needs {need} or later."
 preparing = "Preparing the Python environment for {course}. The first time takes a few minutes."
+passed = "Solved."
+failing = "Not solved yet."
 
 [es]
 unknown = "No existe el ejercicio {ref}. Ejecuta: rising list {course}"
@@ -37,3 +39,5 @@ watching = "Vigilando {name}. Guarda un archivo o ejecuta un comando. Ctrl+C ter
 no_git = "git no está instalado. El curso necesita {need} o posterior."
 old_git = "Tu git es {have}. El curso necesita {need} o posterior."
 preparing = "Preparando el entorno de Python de {course}. La primera vez tarda unos minutos."
+passed = "Pasó todos los casos."
+failing = "Todavía no pasa todos los casos."

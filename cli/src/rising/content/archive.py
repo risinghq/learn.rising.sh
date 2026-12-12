@@ -3,8 +3,8 @@
     python -m rising.content.archive COURSES_DIR OUT_DIR
 
 Writes `OUT_DIR/courses/<slug>.tar.gz`, with `course.toml` at its root, and
-`OUT_DIR/courses/index.json`. An archive carries what a learner uses: the manifest, the
-exercises without their solutions, the lessons and the figures. The same tree gives the same
+`OUT_DIR/courses/index.json`. An archive carries what a learner uses: the manifest, the locked
+runtime project, the exercises without their solutions, the lessons and the figures. The same tree gives the same
 bytes, so an unchanged course keeps its cache entry.
 """
 
@@ -15,9 +15,9 @@ import tarfile
 import tomllib
 from pathlib import Path
 
-PARTS = ("course.toml", "exercises", "lessons", "figures")
-# solution.py is for the course's own test; __pycache__ comes from running it.
-SKIP = {"solution.py", "__pycache__"}
+PARTS = ("course.toml", "runtime", "exercises", "lessons", "figures")
+# solution.py is for the course's own test; __pycache__ and runtime/.venv come from running it.
+SKIP = {"solution.py", "__pycache__", ".venv"}
 
 
 def members(folder: Path) -> list[Path]:

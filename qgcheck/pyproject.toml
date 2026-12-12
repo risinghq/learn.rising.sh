@@ -3,7 +3,7 @@ name = "qgcheck"
 version = "0.0.0"
 description = "Grade a learner's Python against the cases of an exercise, in a separate process"
 requires-python = ">=3.15"
-# A course's own packages come from the `[runtime]` table of its course.toml.
+# A course's own packages come from the lock in its runtime/ folder.
 dependencies = ["numpy"]
 
 [build-system]

@@ -1,0 +1,21 @@
+# The packages the course's code runs with. uv.lock beside it pins every version, and rising
+# builds the learner's environment from that lock.
+[project]
+name = "qiskit-course"
+version = "0"
+requires-python = "==3.15.*"
+dependencies = [
+  "qiskit[visualization,qasm3-import]>=2.6.2",
+  "qiskit-aer~=0.18.2",
+  # qiskit-addon-obp 0.3.0 imports this removed internal module; unpin when the addon supports runtime 0.52.
+  "qiskit-ibm-runtime>=0.51,<0.52",
+  "qiskit-addon-obp>=0.3.0",
+  "qiskit-addon-utils~=0.4.0",
+  "samplomatic",
+  "matplotlib",
+  "scipy",
+  "nbformat>=5.11.1",
+]
+
+[tool.uv]
+package = false

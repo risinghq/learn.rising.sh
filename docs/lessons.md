@@ -17,7 +17,8 @@ courses/<slug>/
 
 | Path                     | Contents                                                                                |
 | ------------------------ | --------------------------------------------------------------------------------------- |
-| `course.toml`            | `title`, `lang` (`en` or `es`), `min_git`, `runtime`, and the modules in order.         |
+| `course.toml`            | `title`, `lang` (`en` or `es`), `min_git`, and the modules in order.                    |
+| `runtime/`               | A Python course's uv project: `pyproject.toml` and `uv.lock`.                           |
 | `lessons/*.md`           | The pages `rising read` serves, in file name order.                                     |
 | `figures/*.js`           | The interactive figures of those pages. The Git course has none.                        |
 | `exercises/<id>-<name>/` | `readme.md`, `hints.md`, and the files of one of the two kinds of exercise below.       |
@@ -27,22 +28,25 @@ courses/<slug>/
 
 `course.toml` lists the modules, each with a `title` and the `exercises` that
 follow its lessons. `min_git` is the oldest Git a shell course works with. A
-course with Python sets `[runtime]`: the Python version and the packages its
-exercises and lessons import. `rising` installs none of them itself. The first
-`rising test` builds the course's own environment with uv in the user's cache,
-with those packages and `qgcheck`, and grades there
-([`runtime`](../cli/src/rising/runtime.py)). A changed `[runtime]` builds a new
+course with Python holds `runtime/`, a uv project with `package = false` whose
+`pyproject.toml` names the Python version and the packages its exercises and
+lessons import, and whose `uv.lock` pins every version. `rising` installs none
+of them itself. The first `rising test` builds the course's own environment from
+that lock with uv in the user's cache, adds `qgcheck`, and grades there
+([`runtime`](../cli/src/rising/runtime.py)). A changed lock builds a new
 environment, so a course moves to new packages without a release of `rising`.
 `rising python` runs that environment's interpreter, which is how `test.sh` runs
 the lessons' code.
 
+Each course locks on its own, outside the root workspace, so two courses may pin
+versions that conflict. The files are the language's own: a later Julia course
+would hold `Project.toml` and `Manifest.toml`, a JavaScript one `package.json`
+and `bun.lock`. After a change to `runtime/pyproject.toml`, run
+`uv lock --project courses/<slug>/runtime`.
+
 ```toml
 title = "Física computacional"
 lang = "es"
-
-[runtime]
-python = "3.15"
-packages = ["numpy"]
 
 [[modules]]
 title = "Osciladores"

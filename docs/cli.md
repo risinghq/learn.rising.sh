@@ -20,9 +20,9 @@ build of `rising` and `qgcheck` under `dl/`, with version 0.0.0. uv refetches a
 wheel URL only with `--reinstall`, and `uv tool upgrade` keeps the old bytes, so
 the same command installs and updates. `rising` carries no course library. Each
 Python course gets its own environment the first time an exercise is checked:
-rising builds it with uv from the course's `[runtime]` and prints a line while
-it does ([lessons.md](lessons.md#a-course)). The Qiskit environment takes a few
-minutes to download; later checks reuse it.
+rising builds it with uv from the lock in the course's `runtime/` and prints a
+line while it does ([lessons.md](lessons.md#a-course)). The Qiskit environment
+takes a few minutes to download; later checks reuse it.
 
 A git install does not work: the wheel carries the reader app, which
 `mise run build:reader` builds and git does not hold. From a clone, run

@@ -1,7 +1,7 @@
 """Installed courses: what is there, and where the learner stands among its exercises.
 
-A course is a folder with `course.toml` and `exercises/`, and often `lessons/` and `figures/`.
-Every exercise folder holds `readme.md` and `hints.md`. A Python exercise adds `starter.py`,
+A course is a folder with `course.toml` and `exercises/`, and often `lessons/` and `figures/`. A
+course with Python adds `runtime/`, a uv project whose lock pins its packages. Every exercise folder holds `readme.md` and `hints.md`. A Python exercise adds `starter.py`,
 which becomes the learner's file, and `check.py`, which qgcheck grades it with. A shell exercise
 adds `setup.sh TARGET`, which creates the learner's directory, and `check.sh`, which runs inside
 it and exits 0 when the exercise is solved. A learner's directory is named after its exercise,
@@ -34,26 +34,23 @@ def downloads() -> bool:
 
 
 @dataclass(frozen=True)
-class Runtime:
-    """The Python version and packages the course's code runs with; see `rising.runtime`."""
-
-    python: str
-    packages: list[str]
-
-
-@dataclass(frozen=True)
 class Course:
     slug: str
     title: str
     lang: str
     min_git: str | None
-    # None for a course with only shell exercises.
-    runtime: Runtime | None
     modules: list[tuple[str, list[str]]]
 
     @property
     def folder(self) -> Path:
         return home() / self.slug
+
+    @property
+    def runtime(self) -> Path | None:
+        """The uv project that pins the course's packages; see `rising.runtime`. None for a course
+        with only shell exercises."""
+        folder = self.folder / "runtime"
+        return folder if (folder / "uv.lock").is_file() else None
 
     @property
     def names(self) -> list[str]:
@@ -91,13 +88,11 @@ def short(name: str) -> str:
 
 def load(manifest: Path) -> Course:
     data = tomllib.loads(manifest.read_text(encoding="utf-8"))
-    runtime = data.get("runtime")
     return Course(
         slug=manifest.parent.name,
         title=data["title"],
         lang=data["lang"],
         min_git=data.get("min_git"),
-        runtime=Runtime(runtime["python"], runtime.get("packages", [])) if runtime else None,
         modules=[(module["title"], module["exercises"]) for module in data["modules"]],
     )
 

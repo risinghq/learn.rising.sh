@@ -30,10 +30,14 @@ def warn_old_git(course: Course) -> None:
         )
 
 
-def run_script(course: Course, name: str, script: str, cwd: Path, *args: str) -> int:
+def need_bash(course: Course) -> None:
     if shutil.which("bash") is None:
         raise CliError("no_bash", "bash is required. On Windows, use WSL.")
     warn_old_git(course)
+
+
+def run_script(course: Course, name: str, script: str, cwd: Path, *args: str) -> int:
+    need_bash(course)
     sys.stdout.flush()
     return subprocess.run(
         ["bash", str(course.path(name) / script), *args], cwd=cwd, check=False
@@ -81,16 +85,17 @@ def check(course: Course, name: str, target: Path) -> int:
         code = target / code_file(name)
         if not code.is_file():
             raise CliError("no_file", f"No se encontró {code_file(name)}.")
-        result = grade.run(course, course.path(name), code)
-        grade.show(result)
-        status = 0 if result["passed"] else 1
+        result = grade.python(course, course.path(name), code)
     else:
-        status = run_script(course, name, "check.sh", target)
-    if status == 0:
-        mark_solved(course, name)
-        if next_unsolved(course):
-            print(course.text("next"))
-    return status
+        need_bash(course)
+        result = grade.shell(course.path(name) / "check.sh", target)
+    grade.show(course, result)
+    if not result["passed"]:
+        return 1
+    mark_solved(course, name)
+    if next_unsolved(course):
+        print(course.text("next"))
+    return 0
 
 
 def reset(course: Course, name: str, target: Path) -> None:
