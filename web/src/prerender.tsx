@@ -63,6 +63,6 @@ export function renderCatalog(cards: Card[]): Rendered {
   return rendered(catalogApp(cards), {
     lang: "es",
     title: "rising",
-    description: catalog.lead,
+    description: catalog.description,
   });
 }

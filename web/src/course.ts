@@ -15,12 +15,15 @@ export type Step =
 
 export type Lesson = { id: string; title: string; steps: Step[] };
 
-export type Unit = { title: string; lessons: string[] };
+export type Unit = { title: string; summary: string; lessons: string[] };
 
 export type Course = {
   slug: string;
   title: string;
   lang: "en" | "es";
+  /** One line for the catalog card. */
+  tagline: string;
+  /** What the course teaches, under its title on the course page. */
   summary: string;
   units: Unit[];
   lessons: Lesson[];
@@ -31,7 +34,9 @@ export type Card = {
   slug: string;
   title: string;
   lang: "en" | "es";
-  summary: string;
+  tagline: string;
+  /** The first lesson, where the card's button leads; null for a course with no lessons. */
+  first: { id: string; title: string } | null;
   lessons: number;
   exercises: number;
 };
@@ -126,6 +131,7 @@ export type UnitView = {
   n: number;
   label?: string;
   name: string;
+  summary: string;
   lessons: { lesson: Lesson; n: number }[];
 };
 
@@ -136,6 +142,7 @@ export function units(course: Course): UnitView[] {
       n: i + 1,
       label: cut < 0 ? undefined : unit.title.slice(0, cut),
       name: cut < 0 ? unit.title : unit.title.slice(cut + 3),
+      summary: unit.summary,
       lessons: unit.lessons.flatMap((id) => {
         const found = lesson(course, id);
         return found ? [{ lesson: found, n: lessonNumber(course, id) }] : [];
@@ -157,6 +164,11 @@ export function lessonNumber(course: Course, id: string): number {
 
 export function nextLesson(course: Course, id: string): Lesson | undefined {
   return course.lessons[lessonNumber(course, id)];
+}
+
+export function previousLesson(course: Course, id: string): Lesson | undefined {
+  const n = lessonNumber(course, id);
+  return n > 1 ? course.lessons[n - 2] : undefined;
 }
 
 /** A task with the lesson it belongs to. */
