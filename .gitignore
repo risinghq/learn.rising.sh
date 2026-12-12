@@ -1,7 +1,6 @@
 .cache/
 web/dist/
 web/.ssr/
-web/.wheels/
 cli/src/rising/reader/app/
 shots/
 __pycache__/

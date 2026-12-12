@@ -21,9 +21,10 @@ from rising.course import Course
 from rising.errors import CliError
 
 # What grades the exercises, installed into every environment beside the course's packages. The
-# course tests point RISING_GRADER at the checkout's qgcheck folder, with a fresh cache each run:
-# an environment is keyed by this string, so it does not see later edits to that folder.
-GRADER = os.environ.get("RISING_GRADER", "qgcheck>=0.3.0")
+# site serves the current build at one URL. An environment is keyed by this string, so it keeps
+# the grader it was built with; `rising update` removes the environments to pick up a new one. The
+# course tests point RISING_GRADER at the checkout's qgcheck folder, with a fresh cache each run.
+GRADER = os.environ.get("RISING_GRADER", f"{install.SITE}/dl/qgcheck-0.0.0-py3-none-any.whl")
 
 
 def python(course: Course) -> Path:
@@ -57,7 +58,7 @@ def build(folder: Path, version: str, packages: list[str]) -> None:
         [uv, "venv", "--quiet", "--python", version, str(staging)],
         [
             uv, "pip", "install", "--quiet", "--python", str(interpreter(staging)),
-            "--index", f"{install.SITE}/simple/", GRADER, *packages,
+            GRADER, *packages,
         ],
     ]  # fmt: skip
     for step in steps:
@@ -70,6 +71,11 @@ def build(folder: Path, version: str, packages: list[str]) -> None:
     except OSError:
         # Another command built the same environment first.
         shutil.rmtree(staging, ignore_errors=True)
+
+
+def clear() -> None:
+    """Remove every course environment; the next command that needs one builds it again."""
+    shutil.rmtree(platformdirs.user_cache_path("rising") / "runtimes", ignore_errors=True)
 
 
 def prune(current: Path, slug: str) -> None:

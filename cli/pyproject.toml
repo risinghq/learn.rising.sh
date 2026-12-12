@@ -1,10 +1,8 @@
 [project]
 name = "rising"
-# learn.rising.sh publishes every build under this version, and uv caches a wheel by its name, so
-# a change to the CLI ships only with a new version. The site build refuses to publish different
-# bytes under a version that is already live. qgcheck is versioned on its own: rising installs it
-# into each course's environment, not beside itself.
-version = "0.4.0"
+# Unreleased: learn.rising.sh serves each build under this one version until the architecture
+# settles and 0.0.1 comes out.
+version = "0.0.0"
 description = "Read rising.sh courses and do their exercises in your editor, on your machine"
 requires-python = ">=3.15"
 dependencies = [

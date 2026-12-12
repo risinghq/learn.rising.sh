@@ -10,19 +10,19 @@ Python exercises are graded with [`qgcheck`](../qgcheck).
 It needs [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv tool install --python 3.15 --index https://learn.rising.sh/simple/ rising
+uv tool install --reinstall --python 3.15 https://learn.rising.sh/dl/rising-0.0.0-py3-none-any.whl
 ```
 
-`--python 3.15` makes uv fetch that Python when the machine lacks it; without
-it, uv resolves against the default Python and finds no `rising` for it.
+`--python 3.15` makes uv fetch that Python when the machine lacks it.
 
-learn.rising.sh serves the built wheels of `rising` and `qgcheck` as a package
-index. uv takes those two names from it and never from PyPI, and records the
-index, so `uv tool upgrade rising` keeps using it. `rising` carries no course
-library. Each Python course gets its own environment the first time an exercise
-is checked: rising builds it with uv from the course's `[runtime]` and prints a
-line while it does ([lessons.md](lessons.md#a-course)). The Qiskit environment
-takes a few minutes to download; later checks reuse it.
+`rising` has no releases yet: every deploy of learn.rising.sh serves the current
+build of `rising` and `qgcheck` under `dl/`, with version 0.0.0. uv refetches a
+wheel URL only with `--reinstall`, and `uv tool upgrade` keeps the old bytes, so
+the same command installs and updates. `rising` carries no course library. Each
+Python course gets its own environment the first time an exercise is checked:
+rising builds it with uv from the course's `[runtime]` and prints a line while
+it does ([lessons.md](lessons.md#a-course)). The Qiskit environment takes a few
+minutes to download; later checks reuse it.
 
 A git install does not work: the wheel carries the reader app, which
 `mise run build:reader` builds and git does not hold. From a clone, run
@@ -45,7 +45,7 @@ course's language.
 | `rising test`                  | Checks the exercise and records it as solved.              |
 | `rising watch`                 | Checks again after every change.                           |
 | `rising reset [<course>/<id>]` | Creates the exercise again, discarding the learner's work. |
-| `rising update`                | Downloads every installed course again.                    |
+| `rising update`                | Downloads the courses again and rebuilds their envs later. |
 | `rising python [--course <c>]` | Runs the course environment's Python with the arguments.   |
 
 `<course>` may be left out when only one course is installed.

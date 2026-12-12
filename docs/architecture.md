@@ -73,14 +73,14 @@ Each part has its own document:
 The wheel holds the tool and no course, so a course changes without a new
 release of `rising`. It carries the built app in `rising/reader/app/`, which
 `mise run build:reader` writes; run it before you build the wheel. A learner
-needs no clone of this repository: `build:site` publishes the wheels at
-`learn.rising.sh/simple/`, and the install command names that index
+needs no clone of this repository: `build:site` publishes the wheels under
+`learn.rising.sh/dl/`, and the install command names the `rising` one
 ([lessons.md](lessons.md#the-read-only-site)).
 
-uv caches a wheel by its file name, so a change to `rising` or `qgcheck` reaches
-learners only under a new version in its `pyproject.toml`. The wheel build is
-reproducible, and [`wheels.ts`](../web/scripts/wheels.ts) fails the build when a
-version the live index already serves comes out with different bytes.
+Nothing is released before the architecture settles. Both packages stay at
+version 0.0.0, every deploy replaces the wheels, and the install command passes
+`--reinstall` so uv fetches the current bytes ([cli.md](cli.md#install)). The
+first release, 0.0.1, ends this.
 
 `build:site` also publishes each course as `/courses/<slug>.tar.gz` and lists
 them in `/courses/index.json`

@@ -107,7 +107,7 @@ list of courses and the install command, `<course>/index.html` and
 `<course>/<lesson>/<n>.html` (one per step). Cloudflare serves a step at
 `<course>/<lesson>/<n>`, without the extension. Every page carries
 `<meta name="revision" content="REVISION">`. Last, it builds the `rising` and
-`qgcheck` wheels and `web/scripts/wheels.ts` writes them under `simple/` as a
-PEP 503 package index, which the install command names. `mise run deploy`
-publishes the folder ([architecture.md](architecture.md#the-read-only-site)).
-The pages show the lessons and run no exercise.
+`qgcheck` wheels into `dl/`, where the install command and the course
+environments fetch them. `mise run deploy` publishes the folder
+([architecture.md](architecture.md#the-read-only-site)). The pages show the
+lessons and run no exercise.
