@@ -37,6 +37,28 @@ with it instead of the published one.
 starts with `es`, and English otherwise. Once it knows the course, it speaks the
 course's language.
 
+## The app
+
+`rising` with no command, in a terminal, opens the app. Inside a workspace it
+opens that course; elsewhere it lists the courses. A course shows its exercises
+on the left and the highlighted one's task on the right. Enter creates the
+exercise if it is missing and checks it. The learner works in another terminal
+or editor, and the app checks the exercise again each time its folder changes,
+as `watch` does, and shows the result under the task.
+
+| Key      | What it does                                  |
+| -------- | --------------------------------------------- |
+| up, down | Move through the list.                        |
+| enter    | Open the course, or start the exercise.       |
+| h        | Switch the task and the hints.                |
+| tab      | Move the focus between the list and the task. |
+| esc      | Go back to the courses.                       |
+| q        | Quit.                                         |
+
+Without a terminal, `rising` prints the help. The app and the commands share one
+core: it creates, grades and records, and prints nothing. The commands print
+what it returns, and the app draws it.
+
 ## Commands
 
 | Command                          | What it does                                               |

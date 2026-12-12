@@ -2,15 +2,18 @@
 
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import { runApp } from "tui";
+import { learn } from "./app";
 import { forget, login } from "./auth";
+import { check, listing, print, reset, start, watch } from "./commands";
 import { resolve, type Course } from "./course";
-import { check, listing, print, reset, start, type Place } from "./exercise";
+import type { Place } from "./exercise";
 import { Fail } from "./fail";
 import { say, userLang } from "./messages";
 import { nextUnsolved, sync } from "./progress";
 import { python } from "./runtime";
 import { catalog, latest, localCourses, open } from "./store";
-import { watch } from "./watch";
+import { POLL_MS } from "./watch";
 import {
   around,
   exerciseAt,
@@ -83,7 +86,7 @@ async function next(named: string | undefined): Promise<void> {
   const { course, workspace } = await inWorkspace(courseSlug(named), true);
   const name = nextUnsolved(course);
   if (name === undefined) console.log(say(course.lang, "done"));
-  else start({ course, name, target: join(workspace.root, name) });
+  else await start({ course, name, target: join(workspace.root, name) });
 }
 
 /** Move the workspace around the current directory to its course's latest revision. */
@@ -105,8 +108,31 @@ async function runPython(args: string[]): Promise<number> {
     args = args.slice(2);
   }
   const { course } = await inWorkspace(courseSlug(named));
-  const done = spawnSync(python(course), args, { stdio: "inherit" });
+  const done = spawnSync(await python(course), args, { stdio: "inherit" });
   return done.status ?? 1;
+}
+
+/** The app, until the learner quits it. */
+async function app(): Promise<number> {
+  const crashed: Error[] = [];
+  const handles = { redraw: () => {}, stop: () => {} };
+  const ui = learn(process.cwd(), {
+    redraw: () => handles.redraw(),
+    stop: () => handles.stop(),
+    crash: (error) => {
+      crashed.push(error);
+      handles.stop();
+    },
+  });
+  const running = runApp({ view: ui.view, keys: ui.keys });
+  handles.redraw = running.redraw;
+  handles.stop = running.stop;
+  const poll = setInterval(() => void ui.tick(), POLL_MS);
+  void ui.start();
+  const code = await running.done();
+  clearInterval(poll);
+  if (crashed[0]) throw crashed[0];
+  return code;
 }
 
 async function run(argv: string[]): Promise<number> {
@@ -116,8 +142,8 @@ async function run(argv: string[]): Promise<number> {
     case "pull": {
       if (arg === undefined) throw new Fail(say(userLang(), "help"));
       const place = await locate(arg, true);
-      if (rest.includes("--force")) reset(place);
-      else start(place);
+      if (rest.includes("--force")) await reset(place);
+      else await start(place);
       return 0;
     }
     case "test":
@@ -131,7 +157,7 @@ async function run(argv: string[]): Promise<number> {
       print(await locate(arg), "hints.md");
       return 0;
     case "reset":
-      reset(await locate(arg, true));
+      await reset(await locate(arg, true));
       return 0;
     case "list":
       await list(arg);
@@ -155,6 +181,9 @@ async function run(argv: string[]): Promise<number> {
       await sync((await inWorkspace(courseSlug(arg))).course);
       return 0;
     case undefined:
+      if (process.stdin.isTTY && process.stdout.isTTY) return app();
+      console.log(say(userLang(), "help"));
+      return 0;
     case "help":
     case "--help":
     case "-h":

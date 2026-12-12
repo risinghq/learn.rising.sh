@@ -1,18 +1,20 @@
-// Working on one exercise: creating its directory, printing its task, checking the work.
+// Working on one exercise: creating its directory, reading its task, grading the work. Nothing
+// here prints; the commands and the app show the results.
 
 import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
-import { join, relative, sep } from "node:path";
-import { exerciseDir, names, ref, type Course } from "./course";
+import { join } from "node:path";
+import { exerciseDir, ref, type Course } from "./course";
 import { Fail } from "./fail";
-import { graderFor, show } from "./graders";
+import { graderFor, type Result } from "./graders";
 import { say } from "./messages";
-import { nextUnsolved, record, solved } from "./progress";
+import { record } from "./progress";
 import { warnRequires } from "./tools";
 
 /** Where an exercise's directory is, in its workspace. */
 export type Place = { course: Course; name: string; target: string };
 
-function create(place: Place): void {
+/** Create the exercise's directory; returns what its setup printed. */
+export async function create(place: Place): Promise<string> {
   const { course, name, target } = place;
   if (existsSync(target)) {
     throw new Fail(
@@ -20,30 +22,24 @@ function create(place: Place): void {
     );
   }
   warnRequires(course);
-  graderFor(course, name).create(course, name, target);
+  return graderFor(course, name).create(course, name, target);
 }
 
-export function print(place: Place, file: "readme.md" | "hints.md"): void {
-  console.log(
-    readFileSync(join(exerciseDir(place.course, place.name), file), "utf8"),
+/** Delete the learner's work and create the exercise again. */
+export function recreate(place: Place): Promise<string> {
+  rmSync(place.target, { recursive: true, force: true });
+  return create(place);
+}
+
+export function text(place: Place, file: "readme.md" | "hints.md"): string {
+  return readFileSync(
+    join(exerciseDir(place.course, place.name), file),
+    "utf8",
   );
 }
 
-/** Create the exercise unless it exists, and print its task. */
-export function start(place: Place): void {
-  const created = !existsSync(place.target);
-  if (created) create(place);
-  print(place, "readme.md");
-  const where = relative(process.cwd(), place.target) || ".";
-  const lang = place.course.lang;
-  console.log(
-    say(lang, created ? "ready" : "started", { name: place.name, where }),
-  );
-  console.log(say(lang, "after"));
-}
-
-/** Grade the work; on a pass, record it. Returns the exit code. */
-export async function check(place: Place): Promise<number> {
+/** Grade the work; on a pass, record it. */
+export async function grade(place: Place): Promise<Result> {
   const { course, name, target } = place;
   if (!existsSync(target) || !statSync(target).isDirectory()) {
     throw new Fail(
@@ -51,40 +47,7 @@ export async function check(place: Place): Promise<number> {
     );
   }
   warnRequires(course);
-  const result = graderFor(course, name).grade(course, name, target);
-  show(course, result);
-  if (!result.passed) return 1;
-  await record(course, name);
-  if (nextUnsolved(course) !== undefined) console.log(say(course.lang, "next"));
-  return 0;
-}
-
-export function reset(place: Place): void {
-  const { course, name, target } = place;
-  const cwd = process.cwd();
-  const inside = cwd === target || cwd.startsWith(target + sep);
-  rmSync(target, { recursive: true, force: true });
-  create(place);
-  console.log(say(course.lang, "again", { name, target }));
-  if (inside) console.log(say(course.lang, "moved", { target }));
-}
-
-/** Every exercise by unit, a check mark on the solved ones. */
-export function listing(course: Course): void {
-  const done = solved(course);
-  let unit = "";
-  for (const exercise of course.exercises) {
-    if (exercise.unit !== unit) {
-      if (unit) console.log("");
-      unit = exercise.unit;
-      console.log(unit);
-    }
-    const mark = done.has(exercise.name) ? "✓" : " ";
-    console.log(`  ${mark} ${exercise.id.padEnd(4)} ${exercise.title}`);
-  }
-  const count = say(course.lang, "count", {
-    done: done.size,
-    total: names(course).length,
-  });
-  console.log(`\n${count}`);
+  const result = await graderFor(course, name).grade(course, name, target);
+  if (result.passed) await record(course, name);
+  return result;
 }
