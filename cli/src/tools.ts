@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import type { Course } from "./course";
 import { Fail } from "./fail";
 import { say } from "./messages";
+import { notice } from "./notice";
 
 /** The `x.y` that `<tool> --version` prints, or undefined when the tool is not installed. */
 function version(tool: string): string | undefined {
@@ -19,14 +20,13 @@ function older(have: string, need: string): boolean {
   return a! < c! || (a === c && b! < d!);
 }
 
-/** Warn on stderr about each tool of course.toml's `[requires]` that is missing or too old. */
+/** Warn about each tool of course.toml's `[requires]` that is missing or too old. */
 export function warnRequires(course: Course): void {
   for (const [tool, need] of Object.entries(course.requires)) {
     const have = version(tool);
-    if (have === undefined)
-      console.error(say(course.lang, "no_tool", { tool, need }));
+    if (have === undefined) notice(say(course.lang, "no_tool", { tool, need }));
     else if (older(have, need))
-      console.error(say(course.lang, "old_tool", { tool, have, need }));
+      notice(say(course.lang, "old_tool", { tool, have, need }));
   }
 }
 

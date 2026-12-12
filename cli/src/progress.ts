@@ -13,6 +13,7 @@ import { names, type Course } from "./course";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
 import { say, userLang } from "./messages";
+import { notice } from "./notice";
 import { call, json } from "./site";
 
 type Entry = { exercise: string; revision: string; at: string; state: string };
@@ -75,7 +76,7 @@ async function push(slug: string, bearer: string): Promise<boolean> {
 
 function ended(): void {
   forget();
-  console.error(say(userLang(), "session_ended"));
+  notice(say(userLang(), "session_ended"));
 }
 
 /** Record a solve here, then in the account when the learner is signed in. */

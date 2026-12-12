@@ -80,9 +80,9 @@ description = "Run every type check"
 depends = ["typecheck:*"]
 
 [tasks."test:ts"]
-description = "Compile every course with packages/course and check its lessons, units, figures and archive with bun test"
+description = "Compile every course with packages/course and check its lessons, units, figures and archive, and drive the CLI's app on the built courses, with bun test"
 wait_for = ["lint", "typecheck"]
-run = "bun test packages"
+run = ["bun test packages", "cd cli && bun test --timeout 60000"]
 
 [tasks."test:exercises"]
 description = "Grade every Python exercise with its solution, its starter and its wrong answers, each course in the environment its runtime/ lock builds for learners"

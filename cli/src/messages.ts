@@ -69,6 +69,13 @@ const en = {
     "Your session ended. Run `rising login` to keep saving your progress.",
   synced: "{count} exercises of {course} in your account.",
   signed_out: "You are not signed in. Run `rising login` first.",
+  app_courses: "Courses",
+  app_courses_keys: "enter opens · q quits",
+  app_course_keys: "enter starts · h hints · tab moves · esc courses · q quits",
+  app_loading: "Loading…",
+  app_creating: "Creating {name}…",
+  app_checking: "Checking…",
+  app_work: "Work in {where}. Each change is checked again.",
 };
 
 type Key = keyof typeof en;
@@ -140,6 +147,14 @@ const es: Record<Key, string> = {
     "Tu sesión terminó. Ejecuta `rising login` para seguir guardando tu avance.",
   synced: "{count} ejercicios de {course} en tu cuenta.",
   signed_out: "No has iniciado sesión. Primero ejecuta `rising login`.",
+  app_courses: "Cursos",
+  app_courses_keys: "enter abre · q sale",
+  app_course_keys:
+    "enter empieza · h pistas · tab cambia · esc cursos · q sale",
+  app_loading: "Cargando…",
+  app_creating: "Creando {name}…",
+  app_checking: "Comprobando…",
+  app_work: "Trabaja en {where}. Cada cambio se comprueba de nuevo.",
 };
 
 export function say(

@@ -2,7 +2,6 @@
 // its lock with the qgcheck grader added. One environment per lock and grader, built once into
 // the cache and replaced whole, so a half-built one is never used.
 
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   existsSync,
@@ -18,6 +17,8 @@ import type { Course } from "./course";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
 import { say } from "./messages";
+import { notice } from "./notice";
+import { run } from "./run";
 import { SITE } from "./site";
 import { onPath } from "./tools";
 
@@ -43,19 +44,25 @@ function digest(folder: string): string {
   return hash.digest("hex").slice(0, 12);
 }
 
-function run(
+async function uv(
   course: Course,
   args: string[],
   env: Record<string, string>,
-): void {
-  const done = spawnSync("uv", args, { stdio: "inherit", env });
-  if (done.error || done.status !== 0)
-    throw new Fail(say(course.lang, "env_failed"));
+): Promise<void> {
+  const done = await run("uv", args, { env });
+  if (done.code !== 0) {
+    const why = (done.error ?? done.stderr).trim();
+    throw new Fail(`${say(course.lang, "env_failed")}\n${why}`);
+  }
 }
 
-function build(course: Course, folder: string, target: string): void {
+async function build(
+  course: Course,
+  folder: string,
+  target: string,
+): Promise<void> {
   if (!onPath("uv")) throw new Fail(say(course.lang, "no_uv"));
-  console.error(say(course.lang, "preparing", { course: course.title }));
+  notice(say(course.lang, "preparing", { course: course.title }));
   const staging = `${target}.${process.pid}`;
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
@@ -64,7 +71,7 @@ function build(course: Course, folder: string, target: string): void {
   env.UV_PROJECT_ENVIRONMENT = staging;
   rmSync(staging, { recursive: true, force: true });
   try {
-    run(
+    await uv(
       course,
       [
         "sync",
@@ -76,7 +83,7 @@ function build(course: Course, folder: string, target: string): void {
       ],
       env,
     );
-    run(
+    await uv(
       course,
       ["pip", "install", "--quiet", "--python", interpreter(staging), GRADER],
       env,
@@ -99,7 +106,7 @@ function prune(slug: string, keep: string): void {
 }
 
 /** The Python of course's environment, built first when it is not there yet. */
-export function python(course: Course): string {
+export async function python(course: Course): Promise<string> {
   const folder = project(course);
   if (!folder)
     throw new Fail(say(course.lang, "no_python", { slug: course.slug }));
@@ -107,7 +114,7 @@ export function python(course: Course): string {
   const target = join(dir("cache"), "runtimes", name);
   if (!existsSync(join(target, ".ready"))) {
     mkdirSync(join(dir("cache"), "runtimes"), { recursive: true });
-    build(course, folder, target);
+    await build(course, folder, target);
     prune(course.slug, name);
   }
   return interpreter(target);
