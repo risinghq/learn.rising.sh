@@ -26,9 +26,6 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/rising"]
 
-# Adds the web checks and the local courses to the package (hatch_build.py).
-[tool.hatch.build.hooks.custom]
-
 [tool.uv.sources]
 qgcheck = { path = "../qgcheck" }
 

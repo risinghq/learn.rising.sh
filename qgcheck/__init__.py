@@ -1,4 +1,4 @@
-"""API used by the check.py files of exercises/.
+"""API used by the check.py file of each Python exercise in courses/<course>/exercises/.
 
     from qgcheck import learner, counts, visible
 

@@ -13,7 +13,7 @@ trap 'kill $server 2>/dev/null || true; rm -rf "$work"' EXIT
 uv venv --quiet "$work/env"
 env -u UV_LOCKED uv pip install --quiet --python "$work/env/bin/python" "$root/cli[web]"
 export rising=$work/env/bin/rising course root work
-export HOME=$work/home XDG_STATE_HOME=$work/state
+export HOME=$work/home XDG_STATE_HOME=$work/state RISING_COURSES=$root/courses
 
 status=0
 listed=$(command grep -o '"[0-9]*\.[0-9]*-[^"]*"' "$course/course.toml" | tr -d '"' | sort)
@@ -35,7 +35,7 @@ one() {
 		echo "FAIL $name: test passes before any work"
 		return 1
 	fi
-	cp "$root/exercises/$(cat "$course/exercises/$name/source")/solution.py" "$name/${name#*-}.py"
+	cp "$course/exercises/$name/solution.py" "$name/${name#*-}.py"
 	if ! (cd "$name" && "$rising" test) >out 2>&1; then
 		echo "FAIL $name: test fails with the solution"
 		cat out

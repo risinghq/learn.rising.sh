@@ -1,0 +1,59 @@
+"""Courses come from learn.rising.sh, apart from the tool.
+
+`mise run build:site` publishes each course as `/courses/<slug>.tar.gz`, with `course.toml` at
+the archive's root, and lists them all in `/courses/index.json`.
+"""
+
+import io
+import json
+import os
+import sys
+import tarfile
+import tempfile
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+from rising.errors import CliError
+
+# RISING_SITE points at another copy of the site, such as a preview deploy or a test server.
+SITE = os.environ.get("RISING_SITE", "https://learn.rising.sh")
+
+
+def download(path: str) -> bytes:
+    try:
+        with urllib.request.urlopen(f"{SITE}/{path}", timeout=60) as response:
+            body: bytes = response.read()
+            return body
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            raise FileNotFoundError(path) from e
+        raise CliError("offline", f"learn.rising.sh respondió {e.code}. Prueba más tarde.") from e
+    except OSError as e:
+        raise CliError("offline", f"No se pudo llegar a learn.rising.sh: {e}") from e
+
+
+def catalog() -> list[dict[str, Any]]:
+    """Every published course: its slug, title and language."""
+    courses: list[dict[str, Any]] = json.loads(download("courses/index.json"))
+    return courses
+
+
+def fetch(slug: str, home: Path) -> None:
+    """Install or replace `home/slug` with the published course."""
+    print(f"Descargando el curso {slug}…", file=sys.stderr)
+    try:
+        archive = download(f"courses/{slug}.tar.gz")
+    except FileNotFoundError:
+        raise CliError("unknown_course", f"{slug}: no hay un curso con ese nombre.") from None
+    home.mkdir(parents=True, exist_ok=True)
+    # Unpacked beside its target, so the swap is two renames on one file system.
+    with tempfile.TemporaryDirectory(dir=home, prefix=f".{slug}-") as work:
+        fresh = Path(work) / slug
+        with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
+            tar.extractall(fresh, filter="data")
+        target = home / slug
+        if target.exists():
+            target.rename(Path(work) / "old")
+        fresh.rename(target)

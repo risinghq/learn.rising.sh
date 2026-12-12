@@ -10,18 +10,18 @@ physics courses.
 
 ## An exercise on disk
 
-A Python exercise is a folder `exercises/<lesson>/<exercise>/`.
+A Python exercise is a folder `courses/<course>/exercises/<id>-<name>/`.
 
 | File          | Contents                                             |
 | ------------- | ---------------------------------------------------- |
+| `readme.md`   | The statement.                                       |
+| `hints.md`    | The hints, one `##` section each.                    |
 | `starter.py`  | The code the learner gets when the exercise is made. |
 | `solution.py` | The reference. It must pass every case.              |
 | `check.py`    | The cases. Each `test_*` function is a case.         |
 
-A course folder reaches it through
-`courses/<course>/exercises/<id>-<name>/source`, which holds
-`<lesson>/<exercise>`, next to `readme.md` (the statement) and `hints.md`. The
-numbers of `@hint(n)` index the hints of `hints.md`, starting at 1.
+The numbers of `@hint(n)` index the hints of `hints.md`, starting at 1. Tests
+name an exercise `<course>/<id>-<name>`, such as `qiskit/1.2-ghz`.
 
 Shell exercises of the Git course have no `check.py`: they use `setup.sh` and
 `check.sh` ([lessons.md](lessons.md#a-course)).
@@ -144,8 +144,10 @@ These rules hold for each exercise.
 ```python
 from qgcheck import grade
 
-grade("p1-quickstart/ghz", code, mode="check")
+grade(Path("courses/qiskit/exercises/1.2-ghz"), code, mode="check")
 ```
+
+`grade` takes the exercise folder and reads its `check.py`.
 
 [`qgcheck/runner.py`](../qgcheck/runner.py) writes the code to a temporary
 directory and runs it with [`qgcheck/job.py`](../qgcheck/job.py) in a separate

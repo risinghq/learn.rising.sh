@@ -12,7 +12,7 @@ trap 'rm -rf "$work"' EXIT
 uv venv --quiet "$work/env"
 env -u UV_LOCKED uv pip install --quiet --python "$work/env/bin/python" "$root/cli"
 rising=$work/env/bin/rising
-export HOME=$work/home XDG_STATE_HOME=$work/state
+export HOME=$work/home XDG_STATE_HOME=$work/state RISING_COURSES=$root/courses
 
 status=0
 mkdir "$work/learner"
@@ -25,7 +25,7 @@ for dir in "$course"/exercises/*/; do
 		status=1
 		continue
 	fi
-	cp "$root/exercises/$(cat "$dir/source")/solution.py" "$name/${name#*-}.py"
+	cp "$dir/solution.py" "$name/${name#*-}.py"
 	if ! (cd "$name" && "$rising" test) >"$work/out" 2>&1; then
 		echo "FAIL $name: test fails with the solution"
 		cat "$work/out"

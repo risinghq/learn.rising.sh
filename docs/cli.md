@@ -19,8 +19,8 @@ it, uv resolves against the default Python and finds no `rising` for it.
 learn.rising.sh serves the built wheels of `rising` and `qgcheck` as a package
 index. uv takes those two names from it and never from PyPI, and records the
 index, so `uv tool upgrade rising` keeps using it. The `web` extra installs the
-libraries that grade the Qiskit and physics exercises. The Git course needs none
-of them.
+libraries the Qiskit exercises import. The Git and physics courses need none of
+them.
 
 A git install does not work: the wheel carries the reader app, which
 `mise run build:reader` builds and git does not hold. From a clone, run
@@ -34,6 +34,7 @@ course's language.
 | Command                        | What it does                                               |
 | ------------------------------ | ---------------------------------------------------------- |
 | `rising read <course>`         | Serves the lessons on `127.0.0.1` and opens the browser.   |
+| `rising list`                  | Prints the courses.                                        |
 | `rising list <course>`         | Prints every exercise and which are solved.                |
 | `rising pull <course>/<id>`    | Creates the exercise in the current folder.                |
 | `rising next <course>`         | Creates the first unsolved exercise.                       |
@@ -41,6 +42,7 @@ course's language.
 | `rising test`                  | Checks the exercise and records it as solved.              |
 | `rising watch`                 | Checks again after every change.                           |
 | `rising reset [<course>/<id>]` | Creates the exercise again, discarding the learner's work. |
+| `rising update`                | Downloads every installed course again.                    |
 
 `<course>` may be left out when only one course is installed.
 
@@ -54,9 +56,9 @@ which draws into the element `figure-<name>`.
 The course home shows a progress bar, a Continue button to the first unsolved
 exercise, and the lessons grouped by unit with a solved tally each. A lesson is
 a path of steps at `/<lesson>/<n>`: short readings, then its exercises. Every
-page polls `/status.json` (`{"solved": [...]}`, read from the file `rising test`
-and `rising watch` write) every two seconds, so a step turns solved while the
-learner works in the editor. The public copy has no progress and shows no
+page follows `/api/status`, an event stream of the solved exercises read from
+the file `rising test` and `rising watch` write, so a step turns solved while
+the learner works in the editor. The public copy has no progress and shows no
 states.
 
 ### Exercises
@@ -71,6 +73,22 @@ Progress is kept in the user's state folder and is never sent anywhere.
 
 ## Courses
 
+The tool ships no course. The first command that names a course, such as
+`rising pull qiskit/1.2`, downloads `learn.rising.sh/courses/<course>.tar.gz`
+into the user's data folder (`~/.local/share/rising/courses` on Linux). With
+nothing installed, `rising list` prints the courses of
+`learn.rising.sh/courses/index.json`. `rising update` downloads every installed
+course again and replaces it whole; the learner's exercise folders and progress
+live elsewhere and stay.
+
+Two variables point `rising` elsewhere:
+
+- `RISING_COURSES` names a folder of courses, such as `courses/` of a clone.
+  `rising` reads courses from it and never downloads into it. Course authors and
+  every course test use it.
+- `RISING_SITE` names another copy of the site to download from, such as a
+  preview deploy.
+
 The folder layout and the two kinds of exercise are in
 [lessons.md](lessons.md#a-course). The Git solutions are private.
 `GIT_COURSE_SOLUTIONS` points `courses/git/test.sh` at a folder of `<id>.sh`
@@ -79,7 +97,5 @@ files; CI unpacks it from the `GIT_COURSE_SOLUTIONS_TGZ` secret.
 
 ## Develop it
 
-The package builds with hatch. [`cli/hatch_build.py`](../cli/hatch_build.py)
-copies every `exercises/*/*/check.py` and `starter.py`, and each course's
-`course.toml`, `exercises/`, `lessons/` and `figures/`, into the wheel, so build
-it from a full checkout of the repository.
+The package builds with hatch and holds no course. To try a course you are
+writing, set `RISING_COURSES` to the clone's `courses/` and run `rising` there.

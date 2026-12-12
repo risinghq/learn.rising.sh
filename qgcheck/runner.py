@@ -1,7 +1,7 @@
 """Run a learner's code against an exercise, in a separate process.
 
     from qgcheck import grade
-    grade("p1-quickstart/ghz", code, mode="check")
+    grade(Path("courses/qiskit/exercises/1.2-ghz"), code, mode="check")
 
 The result:
 
@@ -32,7 +32,6 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from qgcheck import spec
 from qgcheck.source import stopped
 
 MAX_CODE = 20_000
@@ -157,7 +156,7 @@ def result(
 
 
 def grade(
-    exercise_id: str,
+    folder: Path,
     code: str,
     mode: str = "check",
     block: Iterable[str] = (),
@@ -166,9 +165,9 @@ def grade(
     start = time.monotonic()
     if mode not in ("run", "check"):
         raise ValueError(f"invalid mode: {mode!r}")
-    d = spec.folder(exercise_id)
-    if not d.is_dir():
-        raise ValueError(f"unknown exercise: {exercise_id!r}")
+    check = Path(folder) / "check.py"
+    if not check.is_file():
+        raise ValueError(f"no check.py in {str(folder)!r}")
     if len(code.encode("utf-8")) > MAX_CODE:
         return dict(
             passed=False,
@@ -189,7 +188,7 @@ def grade(
             "QG_BLOCK": ",".join(block),
         }
         proc = subprocess.Popen(
-            job_argv(mode, str(main), str(d / "check.py") if mode == "check" else None),
+            job_argv(mode, str(main), str(check) if mode == "check" else None),
             cwd=work,
             env=env,
             stdin=subprocess.DEVNULL,
