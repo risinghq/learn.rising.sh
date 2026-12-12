@@ -1,0 +1,8 @@
+{
+  "name": "learn",
+  "private": true,
+  "workspaces": [
+    "web",
+    "packages/*"
+  ]
+}

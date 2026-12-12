@@ -96,7 +96,7 @@ def hint(args: argparse.Namespace) -> int:
 def read(args: argparse.Namespace) -> int:
     course = only_course(args.course)
     folder = course.folder
-    if not (folder / "lessons").is_dir():
+    if not (folder / "course.json").is_file():
         raise CliError("no_lessons", f"{course.slug} todavía no tiene lecciones para leer.")
     if not reader.built():
         raise CliError(

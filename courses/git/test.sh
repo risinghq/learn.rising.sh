@@ -26,8 +26,9 @@ export GIT_COMMITTER_NAME=Tester GIT_COMMITTER_EMAIL=tester@example.org
 # Progress goes here, not into the tester's own state. macOS ignores
 # XDG_STATE_HOME, so HOME moves too.
 export HOME=$work/home XDG_STATE_HOME=$work/state
-# The course folder itself, as an author sees it, not a downloaded copy.
-export RISING_COURSES=$root/courses
+# The working tree's courses as `rising` installs them, not a downloaded copy.
+bun "$root/packages/course/src/build.ts" --installed "$root/courses" "$work/courses"
+export RISING_COURSES=$work/courses
 
 status=0
 mkdir "$work/learner"

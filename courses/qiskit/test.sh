@@ -13,7 +13,9 @@ trap 'kill $server 2>/dev/null || true; rm -rf "$work"' EXIT
 uv venv --quiet "$work/env"
 env -u UV_LOCKED uv pip install --quiet --python "$work/env/bin/python" "$root/cli"
 export rising=$work/env/bin/rising course root work
-export HOME=$work/home XDG_STATE_HOME=$work/state RISING_COURSES=$root/courses
+# The working tree's courses as `rising` installs them, not a downloaded copy.
+bun "$root/packages/course/src/build.ts" --installed "$root/courses" "$work/courses"
+export HOME=$work/home XDG_STATE_HOME=$work/state RISING_COURSES=$work/courses
 # The course environment grades with this checkout's qgcheck, not the published one.
 export RISING_GRADER=$root/qgcheck
 

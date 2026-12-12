@@ -3,7 +3,7 @@
 //   bun scripts/prerender.ts DIST REVISION
 //
 // DIST holds the build (`vite build --mode public`) and the compiled courses
-// (`rising.content.compiler`). The server bundle comes from `vite build --ssr src/prerender.tsx`
+// (packages/course/src/build.ts). The server bundle comes from `vite build --ssr src/prerender.tsx`
 // in web/.ssr. Every page names REVISION in `<meta name="revision">`; the deploy's smoke check
 // looks for it on / and /<slug>/.
 

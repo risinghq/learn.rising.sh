@@ -6,25 +6,26 @@ read-only copy of the lessons. No server holds accounts, progress or code.
 
 ## Folders
 
-| Folder     | Contents                                                                          |
-| ---------- | --------------------------------------------------------------------------------- |
-| `courses/` | One folder per course: lessons, figures, exercises and the test of the course.    |
-| `cli/`     | The `rising` package: commands, the course compiler and the local server.         |
-| `qgcheck/` | The exercise grader: runs a learner's code and returns the result of each case.   |
-| `web/`     | The reader app, its public build and the Cloudflare config of the read-only site. |
-| `tests/`   | Tests of the exercises, the grader, the course download and the reader server.    |
-| `stubs/`   | Types of `qiskit` and `qiskit_aer` for mypy.                                      |
+| Folder             | Contents                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `courses/`         | One folder per course: lessons, figures, exercises and the test of the course.       |
+| `packages/course/` | The course compiler: a course folder to `course.json`, its revision and its archive. |
+| `cli/`             | The `rising` package: commands and the local server.                                 |
+| `qgcheck/`         | The exercise grader: runs a learner's code and returns the result of each case.      |
+| `web/`             | The reader app, its public build and the Cloudflare config of the read-only site.    |
+| `tests/`           | Tests of the exercises, the grader, the course download and the reader server.       |
+| `stubs/`           | Types of `qiskit` and `qiskit_aer` for mypy.                                         |
 
 ## Layers
 
-Python owns the facts; the app owns every screen and word.
+The compiler owns the facts; the app owns every screen and word.
 
-| Layer                     | Concern                                                                                                                                                                            |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cli/src/rising/content/` | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compiler` writes `course.json`. No markup of the reader. |
-| `cli/src/rising/reader/`  | The local server: the app, `/api/course`, `/api/status` (solved exercises as server-sent events) and the course figures.                                                           |
-| `web/src/`                | The Solid app: routes, screens, styles and `words.ts`, every word it shows by language.                                                                                            |
-| `web/src/entries/`        | One entry per use: `local` (`rising read`), `public` (a course on the site) and `catalog` (the site's home).                                                                       |
+| Layer                    | Concern                                                                                                                                                                                                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/course/`       | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns; `bundle` hashes the learner's files and packs the archive. No markup of the reader. |
+| `cli/src/rising/reader/` | The local server: the app, `/api/course`, `/api/status` (solved exercises as server-sent events) and the course figures.                                                                                                                                               |
+| `web/src/`               | The Solid app: routes, screens, styles and `words.ts`, every word it shows by language.                                                                                                                                                                                |
+| `web/src/entries/`       | One entry per use: `local` (`rising read`), `public` (a course on the site) and `catalog` (the site's home).                                                                                                                                                           |
 
 The same components render both copies. `reader.tsx` is the one place that knows
 which copy runs: the local one reads `/api/status` and shows progress; the
@@ -54,10 +55,10 @@ Each part has its own document:
 
 ## What runs where
 
-- `rising read <course>` compiles the course and starts a server on `127.0.0.1`.
-  The app it serves fetches the course from `/api/course` and follows
-  `/api/status`, so a solved exercise shows without a reload. It needs no
-  network.
+- `rising read <course>` starts a server on `127.0.0.1` over the installed
+  course, whose archive carries its compiled `course.json`. The app it serves
+  fetches the course from `/api/course` and follows `/api/status`, so a solved
+  exercise shows without a reload. It needs no network.
 - `rising pull`, `next` and `reset` create an exercise in the current folder.
   `rising test` and `watch` check it on the same machine. Python exercises run
   in the course's own environment, through `python -m qgcheck`. Shell exercises
@@ -83,10 +84,13 @@ version 0.0.0, every deploy replaces the wheels, and the install command passes
 first release, 0.0.1, ends this.
 
 `build:site` also publishes each course as `/courses/<slug>.tar.gz` and lists
-them in `/courses/index.json`
-([`archive`](../cli/src/rising/content/archive.py)). The first command that
-names a course downloads it into the user's data folder, and `rising update`
-downloads every installed course again ([cli.md](cli.md#courses)).
+them in `/courses/index.json` with their revision
+([`build`](../packages/course/src/build.ts)). The archive holds the files a
+learner gets (no solution) and `course.json`. The revision is the first 12 hex
+digits of a sha256 over those files, so it changes only when they do, and two
+builds of one commit give the same bytes. The first command that names a course
+downloads it into the user's data folder, and `rising update` downloads every
+installed course again ([cli.md](cli.md#courses)).
 
 `rising` does not depend on `qgcheck` or on any course library. It installs
 `qgcheck` and the packages a course's `runtime/` lock pins into that course's
@@ -108,7 +112,8 @@ Remove them once a deploy reports them stale.
 
 ## Checks
 
-`mise run check` runs lint, types and tests. `test:py` tests `rising` and serves
-the built reader. `test:exercises` grades every exercise (the starter fails, the
+`mise run check` runs lint, types and tests. `test:ts` compiles every course and
+checks its lessons, figures and archive. `test:py` tests `rising` and serves the
+built reader. `test:exercises` grades every exercise (the starter fails, the
 solution passes) in each course's own environment. `test:courses` installs
 `rising` into a fresh environment and runs each course's `test.sh` through it.

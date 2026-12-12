@@ -8,18 +8,15 @@ from pathlib import Path
 import pytest
 from rising import cli, install, runtime
 from rising import course as catalog
-from rising.content import archive
 
 COURSES = Path("courses").resolve()
 QGCHECK = Path("qgcheck").resolve()
 
 
 @pytest.fixture
-def site(tmp_path: Path) -> Iterator[str]:
+def site(site_root: Path) -> Iterator[str]:
     """The course archives `build:site` publishes, served over HTTP; yields the site's URL."""
-    root = tmp_path / "site"
-    archive.build(COURSES, root)
-    handler = partial(SimpleHTTPRequestHandler, directory=root)
+    handler = partial(SimpleHTTPRequestHandler, directory=site_root)
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}"

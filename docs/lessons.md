@@ -104,10 +104,10 @@ The site and the package pick the course up from the folder.
 ## The read-only site
 
 `mise run build:site` builds the reader app for the public copy into `web/dist`,
-then `python -m rising.content.compiler COURSES_DIR OUT_DIR` writes
-`courses.json` and each `<course>/course.json` with its figures, and
-`web/scripts/prerender.ts` renders every page to HTML: the home page with the
-list of courses and the install command, `<course>/index.html` and
+then `bun packages/course/src/build.ts COURSES_DIR OUT_DIR` writes
+`courses.json`, each `<course>/course.json` with its figures and the course
+archives, and `web/scripts/prerender.ts` renders every page to HTML: the home
+page with the list of courses and the install command, `<course>/index.html` and
 `<course>/<lesson>/<n>.html` (one per step). Cloudflare serves a step at
 `<course>/<lesson>/<n>`, without the extension. Every page carries
 `<meta name="revision" content="REVISION">`. Last, it builds the `rising` and

@@ -88,9 +88,9 @@ live elsewhere and stay.
 
 Two variables point `rising` elsewhere:
 
-- `RISING_COURSES` names a folder of courses, such as `courses/` of a clone.
-  `rising` reads courses from it and never downloads into it. Course authors and
-  every course test use it.
+- `RISING_COURSES` names a folder of installed courses, such as the one
+  `mise run build:installed` writes from a clone. `rising` reads courses from it
+  and never downloads into it. Course authors and every course test use it.
 - `RISING_SITE` names another copy of the site to download from, such as a
   preview deploy.
 
@@ -103,4 +103,6 @@ files; CI unpacks it from the `GIT_COURSE_SOLUTIONS_TGZ` secret.
 ## Develop it
 
 The package builds with hatch and holds no course. To try a course you are
-writing, set `RISING_COURSES` to the clone's `courses/` and run `rising` there.
+writing, run `mise run build:installed`, set `RISING_COURSES` to the clone's
+`.cache/courses` and run `rising` there. Run the task again after each change:
+`rising read` serves the compiled `course.json`, not the Markdown.
