@@ -76,6 +76,11 @@ needs no clone of this repository: `build:site` publishes the wheels at
 `learn.rising.sh/simple/`, and the install command names that index
 ([lessons.md](lessons.md#the-read-only-site)).
 
+uv caches a wheel by its file name, so a change to `rising` or `qgcheck` reaches
+learners only under a new version in its `pyproject.toml`. The wheel build is
+reproducible, and [`wheels.ts`](../web/scripts/wheels.ts) fails the build when a
+version the live index already serves comes out with different bytes.
+
 `build:site` also publishes each course as `/courses/<slug>.tar.gz` and lists
 them in `/courses/index.json`
 ([`archive`](../cli/src/rising/content/archive.py)). The first command that
