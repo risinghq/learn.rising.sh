@@ -51,7 +51,7 @@ export function Shell(props: { here?: Here; children: JSX.Element }) {
         >
           <UpIcon />
         </a>
-        <Show when={!reader.progress}>
+        <Show when={reader.base}>
           <a
             class="icon-btn"
             href="/"

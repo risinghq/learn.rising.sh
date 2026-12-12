@@ -10,10 +10,14 @@ import type { JSX } from "@solidjs/web";
 import { outline, type Course, type Lesson, type Outline } from "./course";
 import { words, type Words } from "./words";
 
-/** What the learner has done, pushed by `rising read`. The public copy has none. */
+/**
+ * What the learner has done: pushed by `rising read` locally, read from the account on the public
+ * site once the learner signed in. `refresh` is set when the copy must ask for news itself.
+ */
 export type Progress = {
   solved: Accessor<ReadonlySet<string>>;
   connected: Accessor<boolean>;
+  refresh?: () => void;
 };
 
 /** A lesson's full text, or undefined when the course has no such lesson. */
@@ -53,14 +57,18 @@ export function exerciseHref(
   return `${base}/${lesson}/${name}`;
 }
 
-/** The public copy: the outline, lessons fetched one at a time, and nothing the learner did. */
+/** The public copy: the outline, lessons fetched one at a time, and the account's progress. */
 export function PublicReader(props: {
   course: Outline;
   lesson: LessonLoader;
   base: string;
+  progress?: Progress;
   children: JSX.Element;
 }) {
   const value: Reader = {
+    get progress() {
+      return props.progress;
+    },
     get course() {
       return props.course;
     },
