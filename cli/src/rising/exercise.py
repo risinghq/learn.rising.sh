@@ -5,7 +5,6 @@ import re
 import shutil
 import subprocess
 import sys
-from importlib import resources
 from pathlib import Path
 
 from rising import grade
@@ -41,12 +40,8 @@ def run_script(course: Course, name: str, script: str, cwd: Path, *args: str) ->
     ).returncode
 
 
-def source_of(course: Course, name: str) -> str | None:
-    """The web exercise a Python exercise takes its starter and checks from."""
-    try:
-        return (course.path(name) / "source").read_text(encoding="utf-8").strip()
-    except FileNotFoundError:
-        return None
+def is_python(course: Course, name: str) -> bool:
+    return (course.path(name) / "check.py").is_file()
 
 
 def code_file(name: str) -> str:
@@ -57,10 +52,9 @@ def code_file(name: str) -> str:
 def create(course: Course, name: str, target: Path) -> None:
     if target.exists():
         raise CliError("exists", course.text("exists", target=target, ref=course.ref(name)))
-    if source := source_of(course, name):
+    if is_python(course, name):
         target.mkdir(parents=True)
-        starter = resources.files("rising") / "checks" / source / "starter.py"
-        (target / code_file(name)).write_text(starter.read_text(encoding="utf-8"), encoding="utf-8")
+        shutil.copy(course.path(name) / "starter.py", target / code_file(name))
     elif run_script(course, name, "setup.sh", target.parent, str(target)) != 0:
         raise CliError("setup_failed", course.text("failed", name=name))
 
@@ -83,12 +77,12 @@ def show(course: Course, name: str, file: str) -> None:
 def check(course: Course, name: str, target: Path) -> int:
     if not target.is_dir():
         raise CliError("missing", course.text("missing", target=target, ref=course.ref(name)))
-    if source := source_of(course, name):
+    if is_python(course, name):
         try:
             code = (target / code_file(name)).read_text(encoding="utf-8")
         except FileNotFoundError:
             raise CliError("no_file", f"No se encontró {code_file(name)}.") from None
-        result = grade.run(source, code)
+        result = grade.run(course.path(name), course.requires, code)
         grade.show(result)
         status = 0 if result["passed"] else 1
     else:

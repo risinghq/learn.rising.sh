@@ -17,16 +17,19 @@ courses/<slug>/
 
 | Path                     | Contents                                                                                |
 | ------------------------ | --------------------------------------------------------------------------------------- |
-| `course.toml`            | `title`, `lang` (`en` or `es`), `min_git` for Git, and the modules in order.            |
+| `course.toml`            | `title`, `lang` (`en` or `es`), `min_git`, `requires`, and the modules in order.        |
 | `lessons/*.md`           | The pages `rising read` serves, in file name order.                                     |
 | `figures/*.js`           | The interactive figures of those pages. The Git course has none.                        |
-| `exercises/<id>-<name>/` | `readme.md`, `hints.md`, and either `setup.sh` and `check.sh` or `source`.              |
+| `exercises/<id>-<name>/` | `readme.md`, `hints.md`, and the files of one of the two kinds of exercise below.       |
 | `exercises/lib.sh`       | What the Git course's shell scripts share.                                              |
 | `teaching.md`            | The Git course's guide for whoever runs it.                                             |
 | `test.sh`                | Checks that every exercise fails and then passes, through a freshly installed `rising`. |
 
 `course.toml` lists the modules, each with a `title` and the `exercises` that
-follow its lessons:
+follow its lessons. `min_git` is the oldest Git a shell course works with.
+`requires` names the modules its Python exercises import beyond the base install
+of `rising`; `rising test` stops with a clear message when one is missing. The
+Qiskit course sets `requires = ["qiskit"]`, which the `web` extra installs.
 
 ```toml
 title = "Física computacional"
@@ -42,9 +45,13 @@ There are two kinds of exercise.
 - A shell exercise has `setup.sh TARGET`, which creates it in `TARGET`, and
   `check.sh`, which runs inside it and exits 0 when it is solved. Setup is
   deterministic.
-- A Python exercise has `source`, a file that names `<lesson>/<exercise>` under
-  [`exercises/`](../exercises). `pull` copies its starter, and `test` grades the
-  file with `qgcheck`.
+- A Python exercise has `starter.py`, `solution.py` and `check.py`
+  ([exercises.md](exercises.md#an-exercise-on-disk)). `pull` copies the starter,
+  and `test` grades the learner's file with `qgcheck` and `check.py`.
+
+Every exercise folder holds all it needs, so a course is published as one
+archive ([cli.md](cli.md#courses)). The archive leaves out `solution.py` and
+`test.sh`.
 
 ## Write a lesson
 

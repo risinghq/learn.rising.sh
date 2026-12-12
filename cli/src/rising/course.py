@@ -1,23 +1,36 @@
-"""Local courses: what is installed, and where the learner stands among its exercises.
+"""Installed courses: what is there, and where the learner stands among its exercises.
 
-A course is a folder with `course.toml` and `exercises/`. An exercise folder holds `readme.md`,
-`hints.md` and one of two kinds of work. A shell exercise has `setup.sh TARGET`, which creates
-the learner's directory, and `check.sh`, which runs inside it and exits 0 when the exercise is
-solved. A Python exercise has `source`, the `lesson/exercise` whose starter and checks it uses.
-A learner's directory is named after its exercise, which is how a command knows what it holds.
+A course is a folder with `course.toml` and `exercises/`, and often `lessons/` and `figures/`.
+Every exercise folder holds `readme.md` and `hints.md`. A Python exercise adds `starter.py`,
+which becomes the learner's file, and `check.py`, which qgcheck grades it with. A shell exercise
+adds `setup.sh TARGET`, which creates the learner's directory, and `check.sh`, which runs inside
+it and exits 0 when the exercise is solved. A learner's directory is named after its exercise,
+which is how a command knows what it holds.
 """
 
+import os
 import tomllib
 from dataclasses import dataclass
 from functools import cache
-from importlib import resources
 from pathlib import Path
 
+import platformdirs
+
+from rising import install
 from rising.errors import CliError
 from rising.messages import say
 
-# The wheel installs courses as plain files, so bash can run their scripts from this path.
-COURSES = Path(str(resources.files("rising") / "courses"))
+
+def home() -> Path:
+    """Where courses live: `RISING_COURSES`, for authors and tests, else the user's data folder."""
+    if local := os.environ.get("RISING_COURSES"):
+        return Path(local)
+    return platformdirs.user_data_path("rising") / "courses"
+
+
+def downloads() -> bool:
+    """A local courses folder is the author's: `rising` never downloads into it."""
+    return "RISING_COURSES" not in os.environ
 
 
 @dataclass(frozen=True)
@@ -26,7 +39,13 @@ class Course:
     title: str
     lang: str
     min_git: str | None
+    # Modules a Python exercise imports beyond the base install, as `rising[web]` provides.
+    requires: list[str]
     modules: list[tuple[str, list[str]]]
+
+    @property
+    def folder(self) -> Path:
+        return home() / self.slug
 
     @property
     def names(self) -> list[str]:
@@ -36,7 +55,7 @@ class Course:
         return say(self.lang, key, **values)
 
     def path(self, name: str) -> Path:
-        return COURSES / self.slug / "exercises" / name
+        return self.folder / "exercises" / name
 
     def ref(self, name: str) -> str:
         return f"{self.slug}/{short(name)}"
@@ -62,19 +81,31 @@ def short(name: str) -> str:
     return name.split("-", 1)[0]
 
 
+def load(manifest: Path) -> Course:
+    data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+    return Course(
+        slug=manifest.parent.name,
+        title=data["title"],
+        lang=data["lang"],
+        min_git=data.get("min_git"),
+        requires=data.get("requires", []),
+        modules=[(module["title"], module["exercises"]) for module in data["modules"]],
+    )
+
+
 @cache
 def courses() -> dict[str, Course]:
-    found = {}
-    for manifest in sorted(COURSES.glob("*/course.toml")):
-        data = tomllib.loads(manifest.read_text(encoding="utf-8"))
-        found[manifest.parent.name] = Course(
-            slug=manifest.parent.name,
-            title=data["title"],
-            lang=data["lang"],
-            min_git=data.get("min_git"),
-            modules=[(module["title"], module["exercises"]) for module in data["modules"]],
-        )
-    return found
+    return {path.parent.name: load(path) for path in sorted(home().glob("*/course.toml"))}
+
+
+def get(slug: str) -> Course:
+    """The installed course `slug`, downloaded first when it is not installed yet."""
+    if slug not in courses() and downloads():
+        install.fetch(slug, home())
+        courses.cache_clear()
+    if slug not in courses():
+        raise CliError("unknown_course", f"{slug}: no hay un curso con ese nombre.")
+    return courses()[slug]
 
 
 def here() -> tuple[Course, str, Path] | None:
@@ -95,9 +126,9 @@ def locate(ref: str | None) -> tuple[Course, str, Path]:
         # A course in the learner's language is not known yet: speak the site's.
         raise CliError("no_exercise", say("es", "outside"))
     slug, _, wanted = ref.partition("/")
-    if slug not in courses():
+    if not wanted:
         raise CliError("unknown_course", f"{ref}: usa curso/id, como git/1.1.")
-    course = courses()[slug]
+    course = get(slug)
     name = course.resolve(wanted)
     cwd = Path.cwd()
     for place in (cwd, *cwd.parents):

@@ -2,8 +2,9 @@
 
     uv run pytest tests/exercises_test.py
 
-Each exercise in exercises/ is graded with its solution (it passes) and with a
-wrong solution (it fails with a useful message). The tests need no network.
+Each Python exercise of courses/ is graded with its solution (it passes) and
+with a wrong solution (it fails with a useful message). An exercise id is
+`<course>/<folder>`. The tests need no network.
 """
 
 import ast
@@ -36,13 +37,22 @@ from qgcheck.runner import TIMEOUT, job_env  # noqa: E402
 from qgcheck.source import preload  # noqa: E402
 
 UNTIMED = 300
+COURSES = ROOT / "courses"
+
+
+def folder(exercise_id: str) -> Path:
+    course, name = exercise_id.split("/")
+    return COURSES / course / "exercises" / name
 
 
 def grade(exercise_id: str, code: str, **options: Any) -> dict[str, Any]:
-    return qgcheck.grade(exercise_id, code, **{"timeout": UNTIMED, **options})
+    return qgcheck.grade(folder(exercise_id), code, **{"timeout": UNTIMED, **options})
 
 
-REAL = spec.all_ids()
+REAL = sorted(
+    f"{check.parent.parent.parent.name}/{check.parent.name}"
+    for check in COURSES.glob("*/exercises/*/check.py")
+)
 
 GHZ_WITHOUT_CHAIN = """
 from qiskit import QuantumCircuit
@@ -134,7 +144,7 @@ def orbita(x, y, vx, vy, dt, pasos):
 
 def broken(exercise_id: str, old: str, new: str) -> str:
     """Return the reference solution with an incorrect change."""
-    code = (spec.folder(exercise_id) / "solution.py").read_text(encoding="utf-8")
+    code = (folder(exercise_id) / "solution.py").read_text(encoding="utf-8")
     assert old in code, (exercise_id, old)
     return code.replace(old, new)
 
@@ -156,25 +166,33 @@ def mutants_of(exercise_id: str) -> list[tuple[str, str]]:
 # (exercise, wrong code, text expected in some failure message)
 WRONG = [
     (
-        "p1-quickstart/bell-distinto",
+        "qiskit/1.1-bell-distinto",
         "from qiskit import QuantumCircuit\nanti = QuantumCircuit(2)\nanti.h(0)\nanti.cx(0, 1)\nanti.z(1)\nanti.measure_all()\n",
         "Salen ['00', '11']",
     ),
-    ("p1-quickstart/ghz", GHZ_WITHOUT_CHAIN, "Con n = 3 salen ['000', '011']"),
-    ("p1-quickstart/ghz", GHZ_WITHOUT_MEASURE, "falta `measure_all()`"),
-    ("f1-euler-leapfrog/leapfrog", LEAPFROG_EULER, "pasos = 10, `leapfrog` devuelve"),
-    ("f1-pendulo/periodo", PERIODO_SMALL_ANGLE, "theta0 = 3.0, `periodo` devuelve 6.28"),
-    ("f1-euler-leapfrog/euler-roto", EULER_WITH_THE_NEW_X, "pasos = 100, `euler` devuelve"),
-    ("f1-pendulo/periodo-roto", PERIODO_SMALL_ANGLE, "theta0 = 3.0, `periodo` devuelve 6.28"),
-    ("p1-quickstart/bell-roto", BELL_CNOT_REVERSED, "Salen ['00', '01']"),
+    ("qiskit/1.2-ghz", GHZ_WITHOUT_CHAIN, "Con n = 3 salen ['000', '011']"),
+    ("qiskit/1.2-ghz", GHZ_WITHOUT_MEASURE, "falta `measure_all()`"),
+    ("computational-physics/1.1-leapfrog", LEAPFROG_EULER, "pasos = 10, `leapfrog` devuelve"),
     (
-        "p2-orden-bits/preparar-roto",
+        "computational-physics/1.3-periodo",
+        PERIODO_SMALL_ANGLE,
+        "theta0 = 3.0, `periodo` devuelve 6.28",
+    ),
+    ("computational-physics/1.2-euler-roto", EULER_WITH_THE_NEW_X, "pasos = 100, `euler` devuelve"),
+    (
+        "computational-physics/1.4-periodo-roto",
+        PERIODO_SMALL_ANGLE,
+        "theta0 = 3.0, `periodo` devuelve 6.28",
+    ),
+    ("qiskit/1.3-bell-roto", BELL_CNOT_REVERSED, "Salen ['00', '01']"),
+    (
+        "qiskit/1.16-preparar-roto",
         PREPARAR_MOST_SIGNIFICANT_FIRST,
         "Con k = 5 y n = 4 la amplitud está en el índice 10",
     ),
-    ("f1-kepler/orbita", ORBITA_EULER, "pasos = 1000, `orbita` devuelve"),
+    ("computational-physics/1.5-orbita", ORBITA_EULER, "pasos = 1000, `orbita` devuelve"),
     (
-        "p2-control-clasico/siempre-uno",
+        "qiskit/6.20-siempre-uno",
         textwrap.dedent("""
         from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
         q, c = QuantumRegister(1, "q"), ClassicalRegister(1, "c")
@@ -187,7 +205,7 @@ WRONG = [
         "Salen {",
     ),
     (
-        "p2-control-clasico/hasta-uno",
+        "qiskit/6.21-hasta-uno",
         textwrap.dedent("""
         from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
         def hasta_uno():
@@ -206,140 +224,140 @@ WRONG = [
         (eid, broken(eid, old, new), expected)
         for eid, old, new, expected in [
             (
-                "p2-biblioteca/nlocal-barato",
+                "qiskit/2.11-nlocal-barato",
                 ', entanglement="linear"',
                 "",
                 "Ahora tiene 6 puertas de dos qubits",
             ),
             (
-                "p2-biblioteca/parametros-nlocal",
+                "qiskit/2.10-parametros-nlocal",
                 "prediccion = 12",
                 "prediccion = 9",
                 "una más que las repeticiones",
             ),
-            ("p2-biblioteca/sumar", "    qc.initialize(y, b)\n", "", "`sumar(5, 6)` mide"),
+            ("qiskit/2.12-sumar", "    qc.initialize(y, b)\n", "", "`sumar(5, 6)` mide"),
             (
-                "p2-circuitos/familia-theta",
+                "qiskit/1.9-familia-theta",
                 "np.linspace(0, np.pi, 21)",
                 "np.linspace(0, np.pi, 11)",
                 "Hay 11 circuitos y deben ser 21",
             ),
             (
-                "p2-circuitos/ghz-menos-profundo",
+                "qiskit/1.8-ghz-menos-profundo",
                 "ghz6.cx(1, 5)",
                 "ghz6.cx(0, 5)",
                 "La profundidad es 5",
             ),
-            ("p2-circuitos/profundidad", "prediccion = 3", "prediccion = 5", "cuenta las capas"),
+            ("qiskit/1.7-profundidad", "prediccion = 3", "prediccion = 5", "cuenta las capas"),
             (
-                "p2-medir/bell-1-3",
+                "qiskit/1.12-bell-1-3",
                 "remove_final_measurements(inplace=False)",
                 "copy()",
                 "no debe tener bits clásicos",
             ),
             (
-                "p2-medir/bits-clasicos",
+                "qiskit/1.10-bits-clasicos",
                 "prediccion = 4",
                 "prediccion = 3",
                 "no reutiliza el registro",
             ),
             (
-                "p2-medir/qubit-al-bit",
+                "qiskit/1.11-qubit-al-bit",
                 "measure([2, 0], [0, 1])",
                 "measure([0, 2], [0, 1])",
                 "Ahora salen ['10']",
             ),
-            ("p2-observables/magnetizacion", "1 / n", "1", "M_Z vale 4.00"),
-            ("p2-observables/medir-y", "qc.sdg(0)\n    ", "", "Sin el cambio de base"),
+            ("qiskit/2.9-magnetizacion", "1 / n", "1", "M_Z vale 4.00"),
+            ("qiskit/2.8-medir-y", "qc.sdg(0)\n    ", "", "Sin el cambio de base"),
             (
-                "p2-observables/terminos-ising",
+                "qiskit/2.7-terminos-ising",
                 "prediccion = 7",
                 "prediccion = 8",
                 "pares de vecinos",
             ),
-            ("p2-operadores/compose-qargs", "qargs=[2, 1]", "qargs=[1, 2]", "Todavía no es `ZXI`"),
-            ("p2-operadores/heisenberg", '"ZZ"', '"XX"', "Con n = 2 los autovalores son"),
+            ("qiskit/2.5-compose-qargs", "qargs=[2, 1]", "qargs=[1, 2]", "Todavía no es `ZXI`"),
+            ("qiskit/2.6-heisenberg", '"ZZ"', '"XX"', "Con n = 2 los autovalores son"),
             (
-                "p2-operadores/orden-compose",
+                "qiskit/2.4-orden-compose",
                 'orden = "ZX"',
                 'orden = "XZ"',
                 "de derecha a izquierda",
             ),
             (
-                "p2-orden-bits/cadena-de-bits",
+                "qiskit/1.13-cadena-de-bits",
                 'prediccion = "101"',
                 'prediccion = "011"',
                 "bit del qubit 2",
             ),
             (
-                "p2-orden-bits/preparar",
+                "qiskit/1.15-preparar",
                 "(k >> j) & 1",
                 "(k >> (n - 1 - j)) & 1",
                 "la amplitud está en el índice 10",
             ),
-            ("p2-orden-bits/preparar-011", "x([0, 1])", "x([1, 2])", "Ahora el estado es ['110']"),
+            ("qiskit/1.14-preparar-011", "x([0, 1])", "x([1, 2])", "Ahora el estado es ['110']"),
             (
-                "p2-qasm/instrucciones-qasm",
+                "qiskit/8.10-instrucciones-qasm",
                 "prediccion = 4",
                 "prediccion = 3",
                 "son dos instrucciones",
             ),
             (
-                "p2-qasm/qasm-antiguo",
+                "qiskit/8.11-qasm-antiguo",
                 "custom_instructions=qasm2.LEGACY_CUSTOM_INSTRUCTIONS",
                 "strict=True",
                 "Todavía no se importa",
             ),
             (
-                "p2-qasm/qpy",
+                "qiskit/8.12-qpy",
                 "qpy.load(io.BytesIO(datos))[0]",
                 "qpy.load(io.BytesIO(datos))",
                 "`qpy.load` devuelve una lista",
             ),
             (
-                "p2-visualizar/barras-esperados",
+                "qiskit/2.15-barras-esperados",
                 "ejes.bar(etiquetas, valores_esperados(circuito, etiquetas))",
                 "pass",
                 "deberían llamarse como las etiquetas",
             ),
             (
-                "p2-visualizar/dibujo-texto",
+                "qiskit/2.14-dibujo-texto",
                 "plot_barriers=False",
                 "plot_barriers=True",
                 "Todavía se ven las barreras",
             ),
             (
-                "p2-visualizar/probabilidad-00",
+                "qiskit/2.13-probabilidad-00",
                 "prediccion = 0.5",
                 "prediccion = 0.25",
                 "Tu apuesta está lejos",
             ),
             (
-                "p2-control-clasico/corregir-moneda",
+                "qiskit/6.19-corregir-moneda",
                 'prediccion = "0"',
                 'prediccion = "azar"',
                 "Sigue las dos ramas",
             ),
             (
-                "p2-cierre/curva-trotter",
+                "qiskit/2.19-curva-trotter",
                 "range(K + 1)",
                 "range(K)",
                 "Con n = 4 y K = 20, `curva_trotter` devuelve 20 valores",
             ),
             (
-                "p1-cierre/paso-trotter",
+                "qiskit/1.17-paso-trotter",
                 "rzz(2 * J * dt",
                 "rzz(J * dt",
                 "Los ángulos de tu circuito son [0.1, 0.1, 0.1]",
             ),
             (
-                "p3-cierre/pasos-maximos",
+                "qiskit/4.25-pasos-maximos",
                 "d <= presupuesto",
                 "d < presupuesto",
                 "`pasos_max` devuelve",
             ),
             (
-                "p4-cierre/tiempo-de-validez",
+                "qiskit/3.13-tiempo-de-validez",
                 "abs(med - ref) > tol",
                 "abs(med - ref) >= tol",
                 "`tiempo_de_validez` devuelve 1",
@@ -350,7 +368,7 @@ WRONG = [
 
 
 def read(exercise_id: str, name: str) -> str:
-    return (spec.folder(exercise_id) / name).read_text(encoding="utf-8")
+    return (folder(exercise_id) / name).read_text(encoding="utf-8")
 
 
 def failed(result: dict[str, Any]) -> list[dict[str, Any]]:
@@ -368,75 +386,75 @@ QPY_ON_DISK = (
 WRONG += [
     (eid, mutant(eid, name), expected)
     for eid, name, expected in [
-        ("p3-transpilar/cz-por-nivel", "operador-roto", "ya no implementa el mismo operador"),
+        ("qiskit/4.1-cz-por-nivel", "operador-roto", "ya no implementa el mismo operador"),
         (
-            "p3-transpilar/pass-manager-completo",
+            "qiskit/4.2-pass-manager-completo",
             "sin-backend",
             "quedan instrucciones que FakeFez no ejecuta",
         ),
-        ("p3-transpilar/es-isa", "acepta-todo", "acepta un circuito con `h` y `ccx`"),
-        ("p3-etapas/cx-ghz-linea", "suma-uno", "Con n = 8 y nivel = 0 tu función devuelve"),
-        ("p3-etapas/layout-estrella", "layout-identidad", "el routing inserta 1 swap"),
-        ("p3-etapas/mejor-de-semillas", "otro-circuito", "Con otro circuito"),
-        ("p3-niveles/ecr-por-nivel", "cuenta-cx", "el nivel 3 debería usar menos ecr"),
-        ("p3-niveles/aproximar", "exacto", "salen 3 ecr"),
-        ("p3-niveles/fidelidad", "nivel-fijo", "Con el estado marcado 2 y nivel = 0"),
-        ("p3-target/mi-backend", "par-extra", "`MiBackend` admite cz en los pares"),
-        ("p3-target/anillo-averiado", "par-averiado-barato", "usa los pares [(1, 2)]"),
-        ("p3-target/cadena-n", "par-cierra-anillo", "`cz` queda en los pares"),
-        ("p3-pass-managers/traducir-iones", "sin-base", "Quedan las puertas"),
-        ("p3-pass-managers/cancelar-pares", "solo-h", "Con pares = «S, S†» salen"),
-        ("p3-pass-managers/dd-pm", "qubit-4", "Había 0 x"),
+        ("qiskit/4.3-es-isa", "acepta-todo", "acepta un circuito con `h` y `ccx`"),
+        ("qiskit/4.4-cx-ghz-linea", "suma-uno", "Con n = 8 y nivel = 0 tu función devuelve"),
+        ("qiskit/4.5-layout-estrella", "layout-identidad", "el routing inserta 1 swap"),
+        ("qiskit/4.6-mejor-de-semillas", "otro-circuito", "Con otro circuito"),
+        ("qiskit/4.7-ecr-por-nivel", "cuenta-cx", "el nivel 3 debería usar menos ecr"),
+        ("qiskit/4.8-aproximar", "exacto", "salen 3 ecr"),
+        ("qiskit/4.9-fidelidad", "nivel-fijo", "Con el estado marcado 2 y nivel = 0"),
+        ("qiskit/4.10-mi-backend", "par-extra", "`MiBackend` admite cz en los pares"),
+        ("qiskit/4.11-anillo-averiado", "par-averiado-barato", "usa los pares [(1, 2)]"),
+        ("qiskit/4.12-cadena-n", "par-cierra-anillo", "`cz` queda en los pares"),
+        ("qiskit/4.13-traducir-iones", "sin-base", "Quedan las puertas"),
+        ("qiskit/4.14-cancelar-pares", "solo-h", "Con pares = «S, S†» salen"),
+        ("qiskit/4.15-dd-pm", "qubit-4", "Había 0 x"),
         (
-            "p3-pases-propios/dag-operaciones",
+            "qiskit/4.16-dag-operaciones",
             "ultimos-qubits",
             "la Toffoli del resultado actúa en los qubits",
         ),
-        ("p3-pases-propios/swap-a-cx", "sustituye-cx", "el circuito cambia"),
+        ("qiskit/4.17-swap-a-cx", "sustituye-cx", "el circuito cambia"),
         (
-            "p3-pases-propios/contar-dos-qubits",
+            "qiskit/4.18-contar-dos-qubits",
             "sin-clave-si-cero",
             "Sin puertas de dos qubits escribe n2q",
         ),
-        ("p3-plugins/listar-metodos", "unitaria-vacia", "`unitaria_metodos` vale []"),
-        ("p3-plugins/routing-method", "basic", "Con metodo = 'basic' salen"),
-        ("p3-plugins/clifford-plugin", "solo-tres", "el resultado queda intacto"),
+        ("qiskit/4.19-listar-metodos", "unitaria-vacia", "`unitaria_metodos` vale []"),
+        ("qiskit/4.20-routing-method", "basic", "Con metodo = 'basic' salen"),
+        ("qiskit/4.21-clifford-plugin", "solo-tres", "el resultado queda intacto"),
     ]
 ]
 
 WRONG += [
     (eid, mutant(eid, "wrong"), f"`{name}`")
     for eid, name in [
-        ("p1-quickstart/hito1-fidelidad", "fidelidad"),
-        ("p1-quickstart/hito1-hamiltoniano", "hamiltoniano"),
-        ("p1-quickstart/hito1-paso", "paso"),
-        ("p2-visualizar/hito2-curva", "curva_trotter"),
-        ("p2-visualizar/hito2-hamiltoniano", "hamiltoniano"),
-        ("p2-visualizar/hito2-trotter", "trotter"),
-        ("p3-plugins/hito3-niveles", "profundidades"),
-        ("p3-plugins/hito3-presupuesto", "pasos_max"),
-        ("p3-plugins/hito3-transpilado", "circuito"),
-        ("p4-local-testing/hito4-curva", "curvas"),
-        ("p4-local-testing/hito4-ruido", "curva_ruidosa"),
-        ("p4-local-testing/hito4-validez", "tiempo_de_validez"),
-        ("p5-rest/hito5-estimator", "ejecutar"),
-        ("p5-rest/hito5-referencia", "magnetizacion_referencia"),
-        ("p5-rest/hito5-uso", "estimar_uso"),
-        ("p6-neat/hito6-magnetizacion", "magnetizacion_medida"),
-        ("p6-neat/hito6-trex", "trex"),
-        ("p6-neat/hito6-zne", "zne"),
-        ("p7-modos/hito7-cadena", "transpilar"),
-        ("p7-modos/hito7-guardia", "guardia"),
-        ("p7-modos/hito7-lote", "lote"),
-        ("p8-plantillas/hito8-absorber", "absorber"),
-        ("p8-plantillas/hito8-ahorro", "ahorro"),
-        ("p8-plantillas/hito8-partida", "partida"),
-        ("p9-migraciones/hito9-conteos", "magnetizacion_conteos"),
-        ("p9-migraciones/hito9-estimator", "medir"),
-        ("p9-migraciones/hito9-referencia", "curva_ideal"),
-        ("p10-comunidad/hito10-curva", "evaluar"),
-        ("p10-comunidad/hito10-informe", "informe"),
-        ("p10-comunidad/hito10-referencia", "curvas"),
+        ("qiskit/1.6-hito1-fidelidad", "fidelidad"),
+        ("qiskit/1.4-hito1-hamiltoniano", "hamiltoniano"),
+        ("qiskit/1.5-hito1-paso", "paso"),
+        ("qiskit/2.18-hito2-curva", "curva_trotter"),
+        ("qiskit/2.16-hito2-hamiltoniano", "hamiltoniano"),
+        ("qiskit/2.17-hito2-trotter", "trotter"),
+        ("qiskit/4.23-hito3-niveles", "profundidades"),
+        ("qiskit/4.24-hito3-presupuesto", "pasos_max"),
+        ("qiskit/4.22-hito3-transpilado", "circuito"),
+        ("qiskit/5.7-hito4-curva", "curvas"),
+        ("qiskit/5.8-hito4-ruido", "curva_ruidosa"),
+        ("qiskit/5.9-hito4-validez", "tiempo_de_validez"),
+        ("qiskit/6.6-hito5-estimator", "ejecutar"),
+        ("qiskit/6.4-hito5-referencia", "magnetizacion_referencia"),
+        ("qiskit/6.5-hito5-uso", "estimar_uso"),
+        ("qiskit/5.31-hito6-magnetizacion", "magnetizacion_medida"),
+        ("qiskit/5.32-hito6-trex", "trex"),
+        ("qiskit/5.33-hito6-zne", "zne"),
+        ("qiskit/6.34-hito7-cadena", "transpilar"),
+        ("qiskit/6.36-hito7-guardia", "guardia"),
+        ("qiskit/6.35-hito7-lote", "lote"),
+        ("qiskit/7.23-hito8-absorber", "absorber"),
+        ("qiskit/7.24-hito8-ahorro", "ahorro"),
+        ("qiskit/7.22-hito8-partida", "partida"),
+        ("qiskit/7.18-hito9-conteos", "magnetizacion_conteos"),
+        ("qiskit/7.17-hito9-estimator", "medir"),
+        ("qiskit/7.16-hito9-referencia", "curva_ideal"),
+        ("qiskit/7.26-hito10-curva", "evaluar"),
+        ("qiskit/7.27-hito10-informe", "informe"),
+        ("qiskit/7.25-hito10-referencia", "curvas"),
     ]
 ]
 
@@ -444,58 +462,62 @@ WRONG += [
 WRONG += [
     (eid, mutant(eid, name), expected)
     for eid, name, expected in [
-        ("p5-cuenta/guardar-cuenta", "sin-predeterminada", "las cuentas predeterminadas son []"),
+        ("qiskit/8.13-guardar-cuenta", "sin-predeterminada", "las cuentas predeterminadas son []"),
         (
-            "p5-cuenta/cuenta-predeterminada",
+            "qiskit/8.14-cuenta-predeterminada",
             "pisa-personal",
             "quedan guardadas las cuentas ['clase']",
         ),
-        ("p5-cuenta/minutos-libres", "tope-fijo", "Con tope = 20 y hoy = 11 devuelve 5"),
+        ("qiskit/8.15-minutos-libres", "tope-fijo", "Con tope = 20 y hoy = 11 devuelve 5"),
         (
-            "p5-cuenta/minutos-libres",
+            "qiskit/8.15-minutos-libres",
             "cuenta-futuro",
             "Con un uso en el día 40 y hoy = 10 devuelve 3",
         ),
-        ("p5-hello-world/bell-seis-observables", "todo-uno", "En `valores`, IZ vale 1.0"),
-        ("p5-hello-world/mas-disparos", "demasiados", "Con `disparos` = 100000"),
-        ("p5-hello-world/correlaciones-ghz", "etiquetas-al-reves", "Con n = 5 las etiquetas son"),
+        ("qiskit/6.1-bell-seis-observables", "todo-uno", "En `valores`, IZ vale 1.0"),
+        ("qiskit/6.2-mas-disparos", "demasiados", "Con `disparos` = 100000"),
+        ("qiskit/6.3-correlaciones-ghz", "etiquetas-al-reves", "Con n = 5 las etiquetas son"),
         (
-            "p5-opciones/cuatro-formas",
+            "qiskit/6.7-cuatro-formas",
             "cambia-disparos",
             "En `por_update`, `default_shots` vale 1000",
         ),
         (
-            "p5-opciones/copia-de-opciones",
+            "qiskit/6.8-copia-de-opciones",
             "copia-sin-efecto",
             "Un trabajo de `est` ejecuta 100 disparos",
         ),
-        ("p5-opciones/crear-estimator", "sin-disparos", "`default_shots` vale None"),
-        ("p5-estimator/barrido", "un-observable", "`evs` tiene forma (1, 100)"),
-        ("p5-estimator/precision", "demasiada-precision", "`error_zz` vale 0.0022"),
-        ("p5-estimator/valor-s", "signos-rotos", "Con `evs_chsh`, |S| llega a 0.25"),
-        ("p5-sampler/ghz5-ruido", "sin-ideales", "`fraccion_ruido` vale 1.0"),
+        ("qiskit/6.9-crear-estimator", "sin-disparos", "`default_shots` vale None"),
+        ("qiskit/6.10-barrido", "un-observable", "`evs` tiene forma (1, 100)"),
+        ("qiskit/6.11-precision", "demasiada-precision", "`error_zz` vale 0.0022"),
+        ("qiskit/6.12-valor-s", "signos-rotos", "Con `evs_chsh`, |S| llega a 0.25"),
+        ("qiskit/6.13-ghz5-ruido", "sin-ideales", "`fraccion_ruido` vale 1.0"),
         (
-            "p5-sampler/trabajos-por-disparos",
+            "qiskit/6.14-trabajos-por-disparos",
             "cambia-el-defecto",
             "`sampler.run([isa])` usa 128 disparos",
         ),
         (
-            "p5-sampler/fraccion-errores",
+            "qiskit/6.15-fraccion-errores",
             "cuenta-sin-dividir",
             "Con conteos = {'01': 3, '10': 2} devuelve 5",
         ),
-        ("p5-sampler/fraccion-errores", "sin-calcular", "`error_2` vale 0.0"),
-        ("p5-executor/circuit-item", "una-configuracion", "`argumentos` tiene forma (1, 2)"),
+        ("qiskit/6.15-fraccion-errores", "sin-calcular", "`error_2` vale 0.0"),
+        ("qiskit/6.16-circuit-item", "una-configuracion", "`argumentos` tiene forma (1, 2)"),
         (
-            "p5-executor/aleatorizaciones",
+            "qiskit/6.17-aleatorizaciones",
             "menos-configuraciones",
             "`forma_twirl` vale (20, 5, 256, 3)",
         ),
-        ("p5-executor/deshacer", "sin-corregir", "Con `item`, la fracción de disparos 000 o 111"),
-        ("p5-rest/cuerpo-sampler", "lista-vacia", "`parametros` se envía como []"),
-        ("p5-rest/decodificar-samples", "ancho-fijo", "n_bits = 4 devuelve {'00': 1, '101': 2}"),
+        ("qiskit/6.18-deshacer", "sin-corregir", "Con `item`, la fracción de disparos 000 o 111"),
+        ("qiskit/8.16-cuerpo-sampler", "lista-vacia", "`parametros` se envía como []"),
         (
-            "p5-rest/cuerpo-estimator",
+            "qiskit/8.17-decodificar-samples",
+            "ancho-fijo",
+            "n_bits = 4 devuelve {'00': 1, '101': 2}",
+        ),
+        (
+            "qiskit/8.18-cuerpo-estimator",
             "sin-layout",
             "Con observable = ZZ y XX el PUB lleva el observable {'ZZ': 0.5, 'XX': -1.0}",
         ),
@@ -505,120 +527,120 @@ WRONG += [
 WRONG += [
     (eid, mutant(eid, name), expected)
     for eid, name, expected in [
-        ("p6-panorama/bell-ruidoso", "otro-ruido", "`cuentas_bell` tiene 1000 disparos"),
-        ("p6-panorama/mas-ruido-cx", "fraccion-a-mano", "`frac_mas` vale 0.3 y"),
-        ("p6-panorama/mas-ruido-cx", "p-cx-enorme", "`p_cx` vale 0.9"),
+        ("qiskit/5.10-bell-ruidoso", "otro-ruido", "`cuentas_bell` tiene 1000 disparos"),
+        ("qiskit/5.11-mas-ruido-cx", "fraccion-a-mano", "`frac_mas` vale 0.3 y"),
+        ("qiskit/5.11-mas-ruido-cx", "p-cx-enorme", "`p_cx` vale 0.9"),
         (
-            "p6-panorama/distancia-tv",
+            "qiskit/5.12-distancia-tv",
             "sin-la-mitad",
             "Con a = {'00': 3, '11': 1} y b = {'00': 1, '11': 1} devuelve 0.5",
         ),
         (
-            "p6-panorama/distancia-tv",
+            "qiskit/5.12-distancia-tv",
             "solo-cadenas-de-a",
             "Con a = {'00': 6, '11': 2, '01': 2} y b = {'00': 5, '10': 5} devuelve 0.25",
         ),
         (
-            "p6-panorama/distancia-tv",
+            "qiskit/5.12-distancia-tv",
             "total-de-a",
             "y al intercambiar a y b devuelve 1.25",
         ),
         (
-            "p6-supresion/rellenar-con-xx",
+            "qiskit/5.13-rellenar-con-xx",
             "cuatro-x",
             "`con_xx` añade 4 pulsos X",
         ),
         (
-            "p6-supresion/rellenar-con-xx",
+            "qiskit/5.13-rellenar-con-xx",
             "x-de-mas",
             "`con_xx` se parece a `isa` en 0.0",
         ),
         (
-            "p6-supresion/cuatro-pulsos",
+            "qiskit/5.14-cuatro-pulsos",
             "valor-a-mano",
             "`pulsos_secuencia` vale 4 pero `con_secuencia` añade 2 pulsos X",
         ),
         (
-            "p6-supresion/cuatro-pulsos",
+            "qiskit/5.14-cuatro-pulsos",
             "x-de-mas",
             "`con_secuencia` se parece a `isa` en 0.0",
         ),
         (
-            "p6-supresion/variante-twirling",
+            "qiskit/5.15-variante-twirling",
             "ignora-la-etiqueta",
             "Con antes = 'IX' lo que va antes de la CX se parece a esa Pauli en 0.0",
         ),
-        ("p6-mitigacion/zne-lineal", "otro-ruido", "`valores` es [0.51, 0.13, 0.04]"),
+        ("qiskit/5.16-zne-lineal", "otro-ruido", "`valores` es [0.51, 0.13, 0.04]"),
         (
-            "p6-mitigacion/zne-exponencial",
+            "qiskit/5.17-zne-exponencial",
             "sin-ordenada",
             "Con factores = [1, 3, 5, 7] y valores = [0.7459, 0.6485, 0.5638, 0.4901] devuelve 1.0.",
         ),
         (
-            "p6-mitigacion/zne-exponencial",
+            "qiskit/5.17-zne-exponencial",
             "factores-fijos",
             "Con factores = [1, 2] y valores = [0.9, 0.81] devuelve 0.9487",
         ),
-        ("p6-mitigacion/pesos-pec", "lam-fijo", "Con lam = 0.01 devuelve a = 1.0394736842105263"),
+        ("qiskit/5.18-pesos-pec", "lam-fijo", "Con lam = 0.01 devuelve a = 1.0394736842105263"),
         (
-            "p6-configurar/opciones-por-defecto",
+            "qiskit/5.19-opciones-por-defecto",
             "nivel-2",
             "`estimator` tiene el nivel 2",
         ),
         (
-            "p6-configurar/trex-y-zne",
+            "qiskit/5.20-trex-y-zne",
             "nivel-por-defecto",
             "`opciones.resilience_level` vale 1",
         ),
-        ("p6-configurar/trex-y-zne", "opciones-aparte", "Las opciones de `estimator` quedan"),
+        ("qiskit/5.20-trex-y-zne", "opciones-aparte", "Las opciones de `estimator` quedan"),
         (
-            "p6-configurar/preparar",
+            "qiskit/5.21-preparar",
             "sampler-acepta",
             "Con primitiva = 'sampler' y tecnicas = {'trex'} devuelve {'dd': False, 'twirling': None}",
         ),
         (
-            "p6-configurar/preparar",
+            "qiskit/5.21-preparar",
             "dd-siempre",
             "Con primitiva = 'estimator' y tecnicas = set() queda",
         ),
-        ("p6-aprender-ruido/costo-de-invertir", "otras-tasas", "Las tasas de `modelo` son [0.02"),
-        ("p6-aprender-ruido/amplificar", "solo-triple", "Con factor = 1 las tasas quedan"),
+        ("qiskit/5.22-costo-de-invertir", "otras-tasas", "Las tasas de `modelo` son [0.02"),
+        ("qiskit/5.23-amplificar", "solo-triple", "Con factor = 1 las tasas quedan"),
         (
-            "p6-aprender-ruido/amplificar",
+            "qiskit/5.23-amplificar",
             "cambia-el-original",
             "Tras amplificar con factor = 3, las tasas de `modelo` son",
         ),
         (
-            "p6-aprender-ruido/aprender-fidelidad",
+            "qiskit/5.24-aprender-fidelidad",
             "dos-puntos",
             "Con ds = [1, 2, 3, 6] y valores = [0.95, 0.9, 0.84, 0.6] devuelve f = 0.94737",
         ),
-        ("p6-neat/capas-y-ruido", "modelo-propio", "`dif_backend` vale [4.15, 6.45, 11.04]"),
-        ("p6-neat/modelo-propio", "dif-a-mano", "`dif_propio` vale [7.54, 10.37, 13.2]"),
-        ("p6-neat/modelo-propio", "p-cx-enorme", "`p_cx` vale 0.9"),
-        ("p6-neat/sugerencia", "limites-incluidos", "Con dif = 90 devuelve ['PEA']"),
-        ("p6-neat/sugerencia", "redondea", "Con dif = 79.9 devuelve ['PEA']"),
-        ("p7-dinamicos/correccion-dinamica", "condicion-invertida", "`correccion()` devuelve"),
-        ("p7-dinamicos/registro-un-if", "dos-if", "Con bits = 3"),
-        ("p7-dinamicos/valida-limites", "acepta-todo", "registro-grande"),
-        ("p7-fraccionales/compara-cadena", "sin-rzz", "Con n = 4 y pasos = 2"),
-        ("p7-fraccionales/angulo-especial", "ignora-angulo", "theta_zz"),
-        ("p7-fraccionales/cadena-ising", "sin-capas", "Con n = 6 y pasos = 3"),
-        ("p7-temporizacion/leer-lineas", "sin-conversion", "Con texto ="),
-        ("p7-temporizacion/fin-en-nanosegundos", "sin-duracion", "Con registros ="),
-        ("p7-temporizacion/programa-isa", "vacio", "Con n = 1"),
-        ("p7-procesadores/razon-medicion", "sin-familia", "Con backend ="),
-        ("p7-procesadores/mejor-t1", "indice-fijo", "Con backend ="),
-        ("p7-procesadores/mejor-cadena", "primeros-qubits", "Con k = 5"),
-        ("p7-colas-costos/uso-bell", "sin-costo", "Con disparos = 8192"),
-        ("p7-colas-costos/ejecuciones-pub", "solo-shots", "Con shape = (2, 3)"),
-        ("p7-colas-costos/estimar-uso", "sin-ejecuciones", "Con qubits = 5"),
-        ("p7-trabajos/guardar-leer", "sin-conteos", "Con seed = 8"),
-        ("p7-trabajos/anadir-etiqueta", "pierde-anteriores", "Con etiquetas = ['a', 'b']"),
-        ("p7-trabajos/guardar-por-etiqueta", "no-guarda", "Con etiquetas = ['b']"),
-        ("p7-modos/tres-trabajos", "vacio", "Con n_trabajos = 2"),
-        ("p7-modos/partir-circuitos", "un-grupo", "Con circuitos ="),
-        ("p7-modos/elegir-modo", "no-juntar", "Con argumentos ="),
+        ("qiskit/5.28-capas-y-ruido", "modelo-propio", "`dif_backend` vale [4.15, 6.45, 11.04]"),
+        ("qiskit/5.29-modelo-propio", "dif-a-mano", "`dif_propio` vale [7.54, 10.37, 13.2]"),
+        ("qiskit/5.29-modelo-propio", "p-cx-enorme", "`p_cx` vale 0.9"),
+        ("qiskit/5.30-sugerencia", "limites-incluidos", "Con dif = 90 devuelve ['PEA']"),
+        ("qiskit/5.30-sugerencia", "redondea", "Con dif = 79.9 devuelve ['PEA']"),
+        ("qiskit/6.22-correccion-dinamica", "condicion-invertida", "`correccion()` devuelve"),
+        ("qiskit/6.23-registro-un-if", "dos-if", "Con bits = 3"),
+        ("qiskit/6.24-valida-limites", "acepta-todo", "registro-grande"),
+        ("qiskit/6.25-compara-cadena", "sin-rzz", "Con n = 4 y pasos = 2"),
+        ("qiskit/6.26-angulo-especial", "ignora-angulo", "theta_zz"),
+        ("qiskit/6.27-cadena-ising", "sin-capas", "Con n = 6 y pasos = 3"),
+        ("qiskit/6.28-leer-lineas", "sin-conversion", "Con texto ="),
+        ("qiskit/6.29-fin-en-nanosegundos", "sin-duracion", "Con registros ="),
+        ("qiskit/6.30-programa-isa", "vacio", "Con n = 1"),
+        ("qiskit/8.19-razon-medicion", "sin-familia", "Con backend ="),
+        ("qiskit/8.20-mejor-t1", "indice-fijo", "Con backend ="),
+        ("qiskit/8.21-mejor-cadena", "primeros-qubits", "Con k = 5"),
+        ("qiskit/8.22-uso-bell", "sin-costo", "Con disparos = 8192"),
+        ("qiskit/8.23-ejecuciones-pub", "solo-shots", "Con shape = (2, 3)"),
+        ("qiskit/8.24-estimar-uso", "sin-ejecuciones", "Con qubits = 5"),
+        ("qiskit/6.37-guardar-leer", "sin-conteos", "Con seed = 8"),
+        ("qiskit/6.38-anadir-etiqueta", "pierde-anteriores", "Con etiquetas = ['a', 'b']"),
+        ("qiskit/6.39-guardar-por-etiqueta", "no-guarda", "Con etiquetas = ['b']"),
+        ("qiskit/6.31-tres-trabajos", "vacio", "Con n_trabajos = 2"),
+        ("qiskit/6.32-partir-circuitos", "un-grupo", "Con circuitos ="),
+        ("qiskit/6.33-elegir-modo", "no-juntar", "Con argumentos ="),
     ]
 ]
 
@@ -627,90 +649,90 @@ WRONG += [
     (eid, broken(eid, old, new), expected)
     for eid, old, new, expected in [
         (
-            "p4-primitivas/dos-vistas",
+            "qiskit/3.1-dos-vistas",
             "prediccion = [1, 0, 1]",
             "prediccion = [1, 1, 1]",
             "Tu apuesta no coincide con lo que calcula Estimator",
         ),
         (
-            "p4-primitivas/backend-sampler",
+            "qiskit/3.2-backend-sampler",
             'sampler = BackendSamplerV2(backend=backend, options={"seed_simulator": 3})',
             "sampler = StatevectorSampler(seed=1)",
             "`sampler` es un StatevectorSampler",
         ),
-        ("p4-primitivas/z-desde-conteos", ") / total", ") / 1", "`z_desde_conteos` devuelve"),
+        ("qiskit/3.3-z-desde-conteos", ") / total", ") / 1", "`z_desde_conteos` devuelve"),
         (
-            "p4-pubs/formas",
+            "qiskit/3.4-formas",
             "prediccion = ((5,), (4, 6))",
             "prediccion = ((5,), (4, 1))",
             "Tu apuesta no coincide con las formas",
         ),
         (
-            "p4-pubs/observables-3x10",
+            "qiskit/3.5-observables-3x10",
             '[[SparsePauliOp(p)] for p in ["ZZZ", "XXX", "YYY"]]',
             'SparsePauliOp(["ZZZ", "XXX", "YYY"])',
             "tiene la forma (10,)",
         ),
         (
-            "p4-pubs/probabilidad-uno",
+            "qiskit/3.6-probabilidad-uno",
             "return (1 - datos",
             "return (1 + datos",
             "`probabilidad_uno` devuelve",
         ),
         (
-            "p4-simular-exacto/valores-exactos",
+            "qiskit/3.7-valores-exactos",
             "prediccion = [4, 2 + 3 ** 0.5, 2]",
             "prediccion = [4, 4, 4]",
             "Tu apuesta no coincide con lo que calcula Estimator",
         ),
-        ("p4-simular-exacto/precision", "precision = 0.005", "precision = 0.5", "Baja `precision`"),
+        ("qiskit/3.8-precision", "precision = 0.005", "precision = 0.5", "Baja `precision`"),
         (
-            "p4-simular-exacto/cuatro-pubs",
+            "qiskit/3.9-cuatro-pubs",
             "    pubs = [(qubit, None, n) for n in disparos]\n"
             "    resultado = sampler.run(pubs).result()\n",
             "    resultado = [sampler.run([(qubit, None, n)]).result()[0] for n in disparos]\n",
             "llama a `run` 3 veces",
         ),
         (
-            "p4-aer-ruido/ideal-vs-ruidoso",
+            "qiskit/5.1-ideal-vs-ruidoso",
             "prediccion = 0.93",
             "prediccion = 0.5",
             "Tu apuesta está lejos",
         ),
-        ("p4-aer-ruido/p-a-la-mitad", "p = 0.13", "p = 0.02", "Sube `p`"),
+        ("qiskit/5.2-p-a-la-mitad", "p = 0.13", "p = 0.02", "Sube `p`"),
         (
-            "p4-aer-ruido/error-de-lectura",
+            "qiskit/5.3-error-de-lectura",
             "[[1 - p01, p01], [p10, 1 - p10]]",
             "[[1 - p10, p10], [p01, 1 - p01]]",
             "Preparando |1⟩ lees 0",
         ),
         (
-            "p4-estabilizadores/ghz-100",
+            "qiskit/3.10-ghz-100",
             "prediccion = 2",
             "prediccion = 100",
             "Tu apuesta no coincide con las cadenas",
         ),
         (
-            "p4-estabilizadores/rz-de-clifford",
+            "qiskit/3.11-rz-de-clifford",
             "angulo = np.pi / 2",
             "angulo = np.pi / 2 + 0.1",
             "sigue rechazando el circuito",
         ),
-        ("p4-estabilizadores/a-clifford", "np.rint(", "np.floor(", "`a_clifford` devuelve"),
+        ("qiskit/3.12-a-clifford", "np.rint(", "np.floor(", "`a_clifford` devuelve"),
         (
-            "p4-local-testing/bell-fake",
+            "qiskit/5.4-bell-fake",
             "prediccion = 4096",
             "prediccion = 1024",
             "Tu apuesta no coincide con los disparos",
         ),
         (
-            "p4-local-testing/sin-ruido",
+            "qiskit/5.5-sin-ruido",
             "backend = AerSimulator()",
             "backend = FakeManilaV2()",
             "`backend` es un FakeManilaV2",
         ),
         (
-            "p4-local-testing/mitigacion",
+            "qiskit/5.6-mitigacion",
             "measure_mitigation = mitigar",
             "measure_mitigation = False",
             "el valor mitigado no es mejor",
@@ -721,293 +743,280 @@ WRONG += [
 WRONG += [
     (eid, mutant(eid, name), expected)
     for eid, name, expected in [
-        ("p8-addons/mejor-capas", "absorbe-siempre", "`mejor_k` devuelve"),
+        ("qiskit/7.6-mejor-capas", "absorbe-siempre", "`mejor_k` devuelve"),
         (
-            "p8-addons/presupuesto-operador",
+            "qiskit/7.5-presupuesto-operador",
             "sin-presupuesto",
             "`terminos_con_presupuesto` devuelve",
         ),
-        ("p8-addons/retropropaga-observable", "valor-roto", "`retropropaga` devuelve"),
-        ("p8-app-functions/maximo-corte", "sin-cuadraticos", "`maximo_corte` devuelve"),
+        ("qiskit/7.4-retropropaga-observable", "valor-roto", "`retropropaga` devuelve"),
+        ("qiskit/7.13-maximo-corte", "sin-cuadraticos", "`maximo_corte` devuelve"),
         (
-            "p8-app-functions/penalizacion-cartera",
+            "qiskit/7.14-penalizacion-cartera",
             "penalizacion-ignorada",
             "`elegir_cartera` devuelve",
         ),
-        ("p8-app-functions/qubo-ising", "sin-cuadratico", "`qubo_a_ising` devuelve"),
-        ("p8-circuit-functions/barrido-precision", "sin-dispersion", "`dispersiones` devuelve"),
+        ("qiskit/7.15-qubo-ising", "sin-cuadratico", "`qubo_a_ising` devuelve"),
+        ("qiskit/7.10-barrido-precision", "sin-dispersion", "`dispersiones` devuelve"),
         (
-            "p8-circuit-functions/precision-alcanzable",
+            "qiskit/7.12-precision-alcanzable",
             "sin-error",
             "devuelve 0.01",
         ),
         (
-            "p8-circuit-functions/tiempo-qpu",
+            "qiskit/7.11-tiempo-qpu",
             "ignora-volumen",
             "`tiempo_qpu` devuelve",
         ),
-        ("p8-functions/backend-accesible", "acepta-todos", "`backend_accesible` devuelve"),
-        ("p8-functions/ejecutar-funcion", "valor-roto", "`ejecutar` devuelve"),
-        ("p8-functions/resumen-trabajo", "oculta-error", "`resumen` devuelve"),
-        ("p8-plantillas/dos-backends", "sin-instante-cero", "`comparar_backends` devuelve"),
-        ("p8-plantillas/pasos-en-qpu", "sin-validacion", "devuelve 12"),
-        ("p8-plantillas/validar-pronto", "construye-mal", "`mi_funcion` devuelve"),
-        ("p8-serverless/ejecutar-programa", "sin-profundidades", "`ejecutar` devuelve"),
-        ("p8-serverless/entrada-serializable", "pierde-circuitos", "`argumentos` devuelve"),
-        ("p8-serverless/tareas-paralelas", "sin-tareas", "`profundidades` devuelve"),
+        ("qiskit/7.8-backend-accesible", "acepta-todos", "`backend_accesible` devuelve"),
+        ("qiskit/7.7-ejecutar-funcion", "valor-roto", "`ejecutar` devuelve"),
+        ("qiskit/7.9-resumen-trabajo", "oculta-error", "`resumen` devuelve"),
+        ("qiskit/7.19-dos-backends", "sin-instante-cero", "`comparar_backends` devuelve"),
+        ("qiskit/7.21-pasos-en-qpu", "sin-validacion", "devuelve 12"),
+        ("qiskit/7.20-validar-pronto", "construye-mal", "`mi_funcion` devuelve"),
+        ("qiskit/7.1-ejecutar-programa", "sin-profundidades", "`ejecutar` devuelve"),
+        ("qiskit/7.2-entrada-serializable", "pierde-circuitos", "`argumentos` devuelve"),
+        ("qiskit/7.3-tareas-paralelas", "sin-tareas", "`profundidades` devuelve"),
     ]
 ]
 
 WRONG += [
     (eid, mutant(eid, name), expected)
     for eid, name, expected in [
-        ("p9-c-api/resumen-observable", "cuenta-etiquetas", "`resumen_observable` devuelve"),
-        ("p9-c-api/resumen-observable", "siempre-uno", "`resumen_observable` devuelve"),
-        ("p9-c-api/etiquetas-observable", "qubit-cero-primero", "`etiquetas` devuelve"),
-        ("p9-c-api/restriccion-version", "con-parche", "`restriccion` devuelve"),
-        ("p9-c-api/restriccion-version", "un-digito", "`restriccion` devuelve"),
-        ("p9-ia/pasa-prueba", "ignora-la-prueba", "tu `pasa` dice"),
-        ("p9-ia/pasa-prueba", "ignora-el-error-de-exec", "tu `pasa` dice"),
-        ("p9-ia/bell-corregido", "con-fase", "prepara el estado con otra fase"),
-        ("p9-ia/detecta-anti-bell", "solo-probabilidades", "tu `es_anti_bell` acepta"),
-        ("p9-ia/detecta-anti-bell", "acepta-todo", "tu `es_anti_bell` acepta"),
-        ("p9-hpc/qpus-recibidos", "no-filtra", "`recibidos` devuelve"),
-        ("p9-hpc/qpus-recibidos", "orden-del-admin", "`recibidos` devuelve"),
-        ("p9-hpc/anadir-marrakesh", "reemplaza-los-recursos", "`con_marrakesh` deja"),
-        ("p9-hpc/anadir-marrakesh", "pierde-el-entorno", "`con_marrakesh` deja"),
-        ("p9-hpc/variables-entorno", "ordena-por-nombre", "`entorno` devuelve"),
-        ("p9-hpc/variables-entorno", "solo-la-primera-variable", "`entorno` devuelve"),
-        ("p9-migraciones/condicion-if-test", "valor-uno", "compara el registro con"),
-        ("p9-migraciones/condicion-if-test", "x-en-el-qubit-uno", "El bloque de `x_si_11()` tiene"),
-        ("p9-migraciones/opciones-pydantic", "solo-shots", "`opciones_como_dict(10)` devuelve"),
-        ("p9-migraciones/opciones-pydantic", "sin-asignar", "`opciones_como_dict(2000)` devuelve"),
-        ("p9-migraciones/dividir-por-precision", "uno-por-pub", "`dividir` devuelve"),
-        ("p9-migraciones/dividir-por-precision", "ordena-por-precision", "`dividir` devuelve"),
-        ("p9-proveedores/crear-target", "cz-entre-todos", "`crear_target` pone la CZ en"),
-        ("p9-proveedores/duraciones-target", "sin-duraciones", "`target_durable` estima"),
-        ("p9-proveedores/duraciones-target", "fija-el-ejemplo", "`target_durable` estima"),
-        ("p9-proveedores/duraciones-target", "errores-perdidos", "`target_durable` son"),
-        ("p9-proveedores/run-simulado", "ignora-las-opciones", "`run` produce"),
-        ("p6-postseleccion/fidelidad-filtrada", "ignora-la-mascara", "`fidelidad` devuelve"),
-        ("p6-postseleccion/fidelidad-filtrada", "divide-entre-todos", "`fidelidad` devuelve"),
-        ("p6-postseleccion/mascara-node", "algun-bit", "`mascara_node` conserva"),
-        ("p6-postseleccion/mascara-node", "sin-invertir", "`mascara_node` conserva"),
-        ("p6-postseleccion/mascara-edge", "como-node", "`mascara_edge` conserva"),
-        ("p6-postseleccion/mascara-edge", "solo-la-primera-arista", "`mascara_edge` conserva"),
-        ("p1-que-es-qiskit/bell-por-modulos", "bell-fijo", "`bell()`"),
-        ("p1-que-es-qiskit/observable-z0", "qubit-de-la-izquierda", "`z_del_qubit_0`"),
-        ("p1-que-es-qiskit/valor-esperado", "estado-cero", "`valor_esperado`"),
-        ("p1-patrones/isa-belem", "sin-conectividad", "`a_isa`"),
-        ("p1-patrones/valor-ideal", "layout-al-reves", "`valor_ideal`"),
-        ("p1-patrones/patron", "devuelve-el-original", "`patron`"),
-        ("p1-composer/programa-bell", "otra-fase", "`programa_bell`"),
-        ("p1-composer/programa-fase", "angulo-fijo", "`programa_fase`"),
-        ("p1-composer/programa-ghz", "otra-fase", "`programa_ghz`"),
-        ("p1-instalar/settings-conf", "nivel-uno", "`configuracion`"),
-        ("p1-instalar/codigo-del-cuaderno", "con-markdown", "`codigo_del_cuaderno`"),
-        ("p1-instalar/cuaderno-nuevo", "sin-celdas-vacias", "`cuaderno_nuevo`"),
-        ("p10-seguridad/permisos-de-la-auditoria", "cuenta-desconocidos", "`permisos_ejercidos`"),
-        ("p10-seguridad/claves-en-el-codigo", "marca-el-entorno", "`con_claves`"),
-        ("p10-seguridad/ante-desastre", "ignora-la-residencia", "`ante_desastre`"),
-        ("p10-acceso/llamadas-del-rol", "todo-si-hay-rol", "`llamadas_permitidas`"),
-        ("p10-acceso/rol-lector", "con-duplicados", "`rol_lector`"),
-        ("p10-acceso/conflictos", "incluye-iguales", "`conflictos`"),
-        ("p10-organizaciones/url-de-instancia", "barra-sin-codificar", "`url_de_instancia`"),
-        ("p10-organizaciones/backends-permitidos", "siempre-el-plan", "`backends_permitidos`"),
-        ("p10-organizaciones/restante-en-ventana", "tope-fijo", "`restante`"),
-        ("p10-organizaciones/tras-alcanzar", "ignora-el-limite", "`tras_alcanzar`"),
-        ("p10-comunidad/cita-de-programa", "anio-fijo", "`cita_programa`"),
-        ("p10-comunidad/cita-de-qpu", "familia-fija", "`cita_qpu`"),
-        ("p10-comunidad/seccion-de-citas", "anio-fijo", "`seccion_de_citas`"),
+        ("qiskit/8.28-resumen-observable", "cuenta-etiquetas", "`resumen_observable` devuelve"),
+        ("qiskit/8.28-resumen-observable", "siempre-uno", "`resumen_observable` devuelve"),
+        ("qiskit/8.29-etiquetas-observable", "qubit-cero-primero", "`etiquetas` devuelve"),
+        ("qiskit/8.30-restriccion-version", "con-parche", "`restriccion` devuelve"),
+        ("qiskit/8.30-restriccion-version", "un-digito", "`restriccion` devuelve"),
+        ("qiskit/8.34-pasa-prueba", "ignora-la-prueba", "tu `pasa` dice"),
+        ("qiskit/8.34-pasa-prueba", "ignora-el-error-de-exec", "tu `pasa` dice"),
+        ("qiskit/8.35-bell-corregido", "con-fase", "prepara el estado con otra fase"),
+        ("qiskit/8.36-detecta-anti-bell", "solo-probabilidades", "tu `es_anti_bell` acepta"),
+        ("qiskit/8.36-detecta-anti-bell", "acepta-todo", "tu `es_anti_bell` acepta"),
+        ("qiskit/8.31-qpus-recibidos", "no-filtra", "`recibidos` devuelve"),
+        ("qiskit/8.31-qpus-recibidos", "orden-del-admin", "`recibidos` devuelve"),
+        ("qiskit/8.32-anadir-marrakesh", "reemplaza-los-recursos", "`con_marrakesh` deja"),
+        ("qiskit/8.32-anadir-marrakesh", "pierde-el-entorno", "`con_marrakesh` deja"),
+        ("qiskit/8.33-variables-entorno", "ordena-por-nombre", "`entorno` devuelve"),
+        ("qiskit/8.33-variables-entorno", "solo-la-primera-variable", "`entorno` devuelve"),
+        ("qiskit/8.37-condicion-if-test", "valor-uno", "compara el registro con"),
+        ("qiskit/8.37-condicion-if-test", "x-en-el-qubit-uno", "El bloque de `x_si_11()` tiene"),
+        ("qiskit/8.38-opciones-pydantic", "solo-shots", "`opciones_como_dict(10)` devuelve"),
+        ("qiskit/8.38-opciones-pydantic", "sin-asignar", "`opciones_como_dict(2000)` devuelve"),
+        ("qiskit/8.39-dividir-por-precision", "uno-por-pub", "`dividir` devuelve"),
+        ("qiskit/8.39-dividir-por-precision", "ordena-por-precision", "`dividir` devuelve"),
+        ("qiskit/8.25-crear-target", "cz-entre-todos", "`crear_target` pone la CZ en"),
+        ("qiskit/8.26-duraciones-target", "sin-duraciones", "`target_durable` estima"),
+        ("qiskit/8.26-duraciones-target", "fija-el-ejemplo", "`target_durable` estima"),
+        ("qiskit/8.26-duraciones-target", "errores-perdidos", "`target_durable` son"),
+        ("qiskit/8.27-run-simulado", "ignora-las-opciones", "`run` produce"),
+        ("qiskit/5.25-fidelidad-filtrada", "ignora-la-mascara", "`fidelidad` devuelve"),
+        ("qiskit/5.25-fidelidad-filtrada", "divide-entre-todos", "`fidelidad` devuelve"),
+        ("qiskit/5.26-mascara-node", "algun-bit", "`mascara_node` conserva"),
+        ("qiskit/5.26-mascara-node", "sin-invertir", "`mascara_node` conserva"),
+        ("qiskit/5.27-mascara-edge", "como-node", "`mascara_edge` conserva"),
+        ("qiskit/5.27-mascara-edge", "solo-la-primera-arista", "`mascara_edge` conserva"),
+        ("qiskit/8.1-bell-por-modulos", "bell-fijo", "`bell()`"),
+        ("qiskit/8.2-observable-z0", "qubit-de-la-izquierda", "`z_del_qubit_0`"),
+        ("qiskit/8.3-valor-esperado", "estado-cero", "`valor_esperado`"),
+        ("qiskit/2.1-isa-belem", "sin-conectividad", "`a_isa`"),
+        ("qiskit/2.2-valor-ideal", "layout-al-reves", "`valor_ideal`"),
+        ("qiskit/2.3-patron", "devuelve-el-original", "`patron`"),
+        ("qiskit/8.7-programa-bell", "otra-fase", "`programa_bell`"),
+        ("qiskit/8.8-programa-fase", "angulo-fijo", "`programa_fase`"),
+        ("qiskit/8.9-programa-ghz", "otra-fase", "`programa_ghz`"),
+        ("qiskit/8.4-settings-conf", "nivel-uno", "`configuracion`"),
+        ("qiskit/8.5-codigo-del-cuaderno", "con-markdown", "`codigo_del_cuaderno`"),
+        ("qiskit/8.6-cuaderno-nuevo", "sin-celdas-vacias", "`cuaderno_nuevo`"),
+        ("qiskit/8.47-permisos-de-la-auditoria", "cuenta-desconocidos", "`permisos_ejercidos`"),
+        ("qiskit/8.48-claves-en-el-codigo", "marca-el-entorno", "`con_claves`"),
+        ("qiskit/8.49-ante-desastre", "ignora-la-residencia", "`ante_desastre`"),
+        ("qiskit/8.44-llamadas-del-rol", "todo-si-hay-rol", "`llamadas_permitidas`"),
+        ("qiskit/8.45-rol-lector", "con-duplicados", "`rol_lector`"),
+        ("qiskit/8.46-conflictos", "incluye-iguales", "`conflictos`"),
+        ("qiskit/8.40-url-de-instancia", "barra-sin-codificar", "`url_de_instancia`"),
+        ("qiskit/8.41-backends-permitidos", "siempre-el-plan", "`backends_permitidos`"),
+        ("qiskit/8.42-restante-en-ventana", "tope-fijo", "`restante`"),
+        ("qiskit/8.43-tras-alcanzar", "ignora-el-limite", "`tras_alcanzar`"),
+        ("qiskit/8.50-cita-de-programa", "anio-fijo", "`cita_programa`"),
+        ("qiskit/8.51-cita-de-qpu", "familia-fija", "`cita_qpu`"),
+        ("qiskit/8.52-seccion-de-citas", "anio-fijo", "`seccion_de_citas`"),
     ]
 ]
 
 # Wrong code that fails the hidden cases: (exercise, code). The message of each failing hidden
 # case is compared with the reference solution in test_hidden_messages_*.
 MUTANTS = [
-    ("p1-quickstart/ghz", GHZ_WITHOUT_CHAIN),
+    ("qiskit/1.2-ghz", GHZ_WITHOUT_CHAIN),
     (
-        "p1-quickstart/bell-distinto",
+        "qiskit/1.1-bell-distinto",
         "from qiskit import QuantumCircuit\nanti = QuantumCircuit(2)\nanti.x(0)\nanti.measure_all()\n",
     ),
-    ("f1-euler-leapfrog/leapfrog", LEAPFROG_EULER),
-    ("f1-euler-leapfrog/leapfrog", LEAPFROG_KICK_THEN_DRIFT),
-    ("f1-pendulo/periodo", PERIODO_SMALL_ANGLE),
-    ("f1-euler-leapfrog/euler-roto", EULER_WITH_THE_NEW_X),
-    ("f1-pendulo/periodo-roto", PERIODO_SMALL_ANGLE),
-    ("p1-quickstart/bell-roto", BELL_CNOT_REVERSED),
-    ("p2-orden-bits/preparar-roto", PREPARAR_MOST_SIGNIFICANT_FIRST),
-    ("f1-kepler/orbita", ORBITA_EULER),
-    ("f1-kepler/orbita", ORBITA_KICK_THEN_DRIFT),
+    ("computational-physics/1.1-leapfrog", LEAPFROG_EULER),
+    ("computational-physics/1.1-leapfrog", LEAPFROG_KICK_THEN_DRIFT),
+    ("computational-physics/1.3-periodo", PERIODO_SMALL_ANGLE),
+    ("computational-physics/1.2-euler-roto", EULER_WITH_THE_NEW_X),
+    ("computational-physics/1.4-periodo-roto", PERIODO_SMALL_ANGLE),
+    ("qiskit/1.3-bell-roto", BELL_CNOT_REVERSED),
+    ("qiskit/1.16-preparar-roto", PREPARAR_MOST_SIGNIFICANT_FIRST),
+    ("computational-physics/1.5-orbita", ORBITA_EULER),
+    ("computational-physics/1.5-orbita", ORBITA_KICK_THEN_DRIFT),
     *[
         (eid, broken(eid, old, new))
         for eid, old, new in [
-            ("p2-biblioteca/nlocal-barato", '"ry", "cz", reps=1', '"rx", "cz", reps=1'),
-            ("p2-biblioteca/parametros-nlocal", 'n_local(3, "rx", "cz")', 'n_local(3, "ry", "cz")'),
-            ("p2-biblioteca/sumar", "    qc.initialize(y, b)\n", ""),
-            ("p2-biblioteca/sumar", "qc.measure([*b, *cout], res)", "qc.measure(b, res[:4])"),
-            ("p2-circuitos/familia-theta", 'print(len(familia), "circuitos")', "base = familia[0]"),
+            ("qiskit/2.11-nlocal-barato", '"ry", "cz", reps=1', '"rx", "cz", reps=1'),
+            ("qiskit/2.10-parametros-nlocal", 'n_local(3, "rx", "cz")', 'n_local(3, "ry", "cz")'),
+            ("qiskit/2.12-sumar", "    qc.initialize(y, b)\n", ""),
+            ("qiskit/2.12-sumar", "qc.measure([*b, *cout], res)", "qc.measure(b, res[:4])"),
+            ("qiskit/1.9-familia-theta", 'print(len(familia), "circuitos")', "base = familia[0]"),
             (
-                "p2-circuitos/familia-theta",
+                "qiskit/1.9-familia-theta",
                 "np.linspace(0, np.pi, 21)",
                 "np.linspace(0, np.pi, 22)[:-1]",
             ),
             (
-                "p2-circuitos/familia-theta",
+                "qiskit/1.9-familia-theta",
                 "np.linspace(0, np.pi, 21)",
                 "np.linspace(0, np.pi, 11)",
             ),
-            ("p2-circuitos/ghz-menos-profundo", "ghz6.cx(1, 5)", "ghz6.ccx(0, 1, 5)"),
-            ("p2-circuitos/profundidad", "qc.z(2)", "qc.y(2)"),
-            ("p2-control-clasico/corregir-moneda", "if_test((c[0], 1))", "if_test((c[0], 0))"),
+            ("qiskit/1.8-ghz-menos-profundo", "ghz6.cx(1, 5)", "ghz6.ccx(0, 1, 5)"),
+            ("qiskit/1.7-profundidad", "qc.z(2)", "qc.y(2)"),
+            ("qiskit/6.19-corregir-moneda", "if_test((c[0], 1))", "if_test((c[0], 0))"),
             (
-                "p2-control-clasico/hasta-uno",
+                "qiskit/6.21-hasta-uno",
                 "    with qc.while_loop((c, 0)):\n        qc.h(q[0])\n        qc.measure(q[0], c[0])\n",
                 "",
             ),
-            ("p2-control-clasico/siempre-uno", "(c[0], 0)", "(c[0], 1)"),
+            ("qiskit/6.20-siempre-uno", "(c[0], 0)", "(c[0], 1)"),
             (
-                "p2-medir/bell-1-3",
+                "qiskit/1.12-bell-1-3",
                 "bell13.remove_final_measurements(inplace=False)",
                 "QuantumCircuit(5)",
             ),
-            ("p2-medir/bell-1-3", "bell13.cx(1, 3)\n", "bell13.cx(1, 3)\nbell13.x(0)\n"),
-            ("p2-medir/bits-clasicos", "qc.x([0, 2])", "qc.x([0, 1])"),
-            ("p2-medir/qubit-al-bit", "emparejado.x(2)", "emparejado.x(1)"),
-            ("p2-observables/magnetizacion", "1 / n", "1"),
-            ("p2-observables/magnetizacion", 'eje="Z"', 'eje="X"'),
-            ("p2-observables/magnetizacion", "num_qubits=n)", "num_qubits=max(n, 2))"),
-            ("p2-observables/medir-y", "qc = preparacion.copy()", "qc = preparacion"),
-            ("p2-observables/medir-y", "    qc.sdg(0)\n", ""),
-            ("p2-observables/terminos-ising", '("X", [i], -1)', '("X", [i], 1)'),
-            ("p2-operadores/compose-qargs", "qargs=[2, 1]", "qargs=[1, 2]"),
-            ("p2-operadores/heisenberg", '"ZZ"', '"XX"'),
-            ("p2-operadores/orden-compose", 'B = Operator(Pauli("Z"))', 'B = Operator(Pauli("Y"))'),
-            ("p2-orden-bits/cadena-de-bits", "circuito.x([0, 2])", "circuito.x([0, 1])"),
-            ("p2-orden-bits/preparar", "(k >> j) & 1", "(k >> (n - 1 - j)) & 1"),
-            ("p2-orden-bits/preparar", "QuantumCircuit(n)", "QuantumCircuit(n + 1)"),
-            ("p2-orden-bits/preparar", "QuantumCircuit(n)", "QuantumCircuit(n, n)"),
-            ("p2-orden-bits/preparar-011", "x([0, 1])", "x([1, 2])"),
-            ("p2-qasm/instrucciones-qasm", "h q[0];", "x q[0];"),
-            ("p2-qasm/qasm-antiguo", "rxx(0.5)", "rxx(0.7)"),
+            ("qiskit/1.12-bell-1-3", "bell13.cx(1, 3)\n", "bell13.cx(1, 3)\nbell13.x(0)\n"),
+            ("qiskit/1.10-bits-clasicos", "qc.x([0, 2])", "qc.x([0, 1])"),
+            ("qiskit/1.11-qubit-al-bit", "emparejado.x(2)", "emparejado.x(1)"),
+            ("qiskit/2.9-magnetizacion", "1 / n", "1"),
+            ("qiskit/2.9-magnetizacion", 'eje="Z"', 'eje="X"'),
+            ("qiskit/2.9-magnetizacion", "num_qubits=n)", "num_qubits=max(n, 2))"),
+            ("qiskit/2.8-medir-y", "qc = preparacion.copy()", "qc = preparacion"),
+            ("qiskit/2.8-medir-y", "    qc.sdg(0)\n", ""),
+            ("qiskit/2.7-terminos-ising", '("X", [i], -1)', '("X", [i], 1)'),
+            ("qiskit/2.5-compose-qargs", "qargs=[2, 1]", "qargs=[1, 2]"),
+            ("qiskit/2.6-heisenberg", '"ZZ"', '"XX"'),
+            ("qiskit/2.4-orden-compose", 'B = Operator(Pauli("Z"))', 'B = Operator(Pauli("Y"))'),
+            ("qiskit/1.13-cadena-de-bits", "circuito.x([0, 2])", "circuito.x([0, 1])"),
+            ("qiskit/1.15-preparar", "(k >> j) & 1", "(k >> (n - 1 - j)) & 1"),
+            ("qiskit/1.15-preparar", "QuantumCircuit(n)", "QuantumCircuit(n + 1)"),
+            ("qiskit/1.15-preparar", "QuantumCircuit(n)", "QuantumCircuit(n, n)"),
+            ("qiskit/1.14-preparar-011", "x([0, 1])", "x([1, 2])"),
+            ("qiskit/8.10-instrucciones-qasm", "h q[0];", "x q[0];"),
+            ("qiskit/8.11-qasm-antiguo", "rxx(0.5)", "rxx(0.7)"),
             (
-                "p2-qasm/qasm-antiguo",
+                "qiskit/8.11-qasm-antiguo",
                 "custom_instructions=qasm2.LEGACY_CUSTOM_INSTRUCTIONS",
                 "strict=True",
             ),
-            ("p2-qasm/qpy", "qpy.load(io.BytesIO(datos))[0]", "qpy.load(io.BytesIO(datos))"),
+            ("qiskit/8.12-qpy", "qpy.load(io.BytesIO(datos))[0]", "qpy.load(io.BytesIO(datos))"),
             (
-                "p2-qasm/qpy",
+                "qiskit/8.12-qpy",
                 "    archivo = io.BytesIO()\n    qpy.dump(circuito, archivo)\n    return archivo.getvalue()",
                 QPY_ON_DISK,
             ),
             (
-                "p2-visualizar/barras-esperados",
+                "qiskit/2.15-barras-esperados",
                 "return res.data.evs.flatten()",
                 "return res.data.evs.flatten() * 0",
             ),
-            ("p2-visualizar/dibujo-texto", "circuito.barrier()\n", ""),
-            ("p2-visualizar/probabilidad-00", "estado.crx(pi / 2, 0, 1)", "estado.crx(pi, 0, 1)"),
-            ("p2-cierre/curva-trotter", "range(K + 1)", "range(K)"),
-            ("p2-cierre/curva-trotter", "trotter(n, J, h, dt, k)", "trotter(n, 1.0, h, dt, k)"),
-            ("p1-cierre/paso-trotter", "rzz(2 * J * dt", "rzz(J * dt"),
-            ("p1-cierre/paso-trotter", "rx(2 * h * dt, 0)", "rx(h * dt, 0)"),
-            ("p3-cierre/pasos-maximos", "d <= presupuesto", "d < presupuesto"),
-            ("p3-cierre/pasos-maximos", "range(1, 11)", "range(1, 9)"),
+            ("qiskit/2.14-dibujo-texto", "circuito.barrier()\n", ""),
+            ("qiskit/2.13-probabilidad-00", "estado.crx(pi / 2, 0, 1)", "estado.crx(pi, 0, 1)"),
+            ("qiskit/2.19-curva-trotter", "range(K + 1)", "range(K)"),
+            ("qiskit/2.19-curva-trotter", "trotter(n, J, h, dt, k)", "trotter(n, 1.0, h, dt, k)"),
+            ("qiskit/1.17-paso-trotter", "rzz(2 * J * dt", "rzz(J * dt"),
+            ("qiskit/1.17-paso-trotter", "rx(2 * h * dt, 0)", "rx(h * dt, 0)"),
+            ("qiskit/4.25-pasos-maximos", "d <= presupuesto", "d < presupuesto"),
+            ("qiskit/4.25-pasos-maximos", "range(1, 11)", "range(1, 9)"),
             (
-                "p3-cierre/pasos-maximos",
+                "qiskit/4.25-pasos-maximos",
                 "generate_preset_pass_manager(3,",
                 "generate_preset_pass_manager(0,",
             ),
-            ("p4-cierre/tiempo-de-validez", "abs(med - ref) > tol", "abs(med - ref) >= tol"),
-            ("p4-cierre/tiempo-de-validez", "abs(med - ref)", "med - ref"),
-            ("p4-primitivas/dos-vistas", '"XX"]', '"YY"]'),
+            ("qiskit/3.13-tiempo-de-validez", "abs(med - ref) > tol", "abs(med - ref) >= tol"),
+            ("qiskit/3.13-tiempo-de-validez", "abs(med - ref)", "med - ref"),
+            ("qiskit/3.1-dos-vistas", '"XX"]', '"YY"]'),
             (
-                "p4-primitivas/backend-sampler",
+                "qiskit/3.2-backend-sampler",
                 "BackendSamplerV2(backend=backend,",
                 "BackendSamplerV2(backend=GenericBackendV2(3, seed=1),",
             ),
-            ("p4-primitivas/backend-sampler", "shots=1024", "shots=512"),
-            ("p4-primitivas/z-desde-conteos", "cadena[-1 - k]", "cadena[k]"),
-            ("p4-primitivas/z-desde-conteos", ") / total", ") / 1"),
-            ("p4-pubs/formas", "np.linspace(0, 1, 6)", "np.linspace(0, 1, 7)"),
-            ("p4-pubs/observables-3x10", '["ZZZ", "XXX", "YYY"]', '["XXX", "ZZZ", "YYY"]'),
-            ("p4-pubs/probabilidad-uno", "return (1 - datos", "return (1 + datos"),
-            ("p4-pubs/probabilidad-uno", "[..., None]", "[:, None]"),
-            ("p4-pubs/probabilidad-uno", "np.asarray(angulos)", "np.asarray(angulos).squeeze()"),
-            ("p4-simular-exacto/valores-exactos", "np.pi / 6", "np.pi / 4"),
-            ("p4-simular-exacto/precision", "precision = 0.005", "precision = 0"),
-            ("p4-simular-exacto/precision", "precision = 0.005", "precision = 0.5"),
+            ("qiskit/3.2-backend-sampler", "shots=1024", "shots=512"),
+            ("qiskit/3.3-z-desde-conteos", "cadena[-1 - k]", "cadena[k]"),
+            ("qiskit/3.3-z-desde-conteos", ") / total", ") / 1"),
+            ("qiskit/3.4-formas", "np.linspace(0, 1, 6)", "np.linspace(0, 1, 7)"),
+            ("qiskit/3.5-observables-3x10", '["ZZZ", "XXX", "YYY"]', '["XXX", "ZZZ", "YYY"]'),
+            ("qiskit/3.6-probabilidad-uno", "return (1 - datos", "return (1 + datos"),
+            ("qiskit/3.6-probabilidad-uno", "[..., None]", "[:, None]"),
+            ("qiskit/3.6-probabilidad-uno", "np.asarray(angulos)", "np.asarray(angulos).squeeze()"),
+            ("qiskit/3.7-valores-exactos", "np.pi / 6", "np.pi / 4"),
+            ("qiskit/3.8-precision", "precision = 0.005", "precision = 0"),
+            ("qiskit/3.8-precision", "precision = 0.005", "precision = 0.5"),
             (
-                "p4-simular-exacto/cuatro-pubs",
+                "qiskit/3.9-cuatro-pubs",
                 "    pubs = [(qubit, None, n) for n in disparos]\n"
                 "    resultado = sampler.run(pubs).result()\n",
                 "    resultado = [sampler.run([(qubit, None, n)]).result()[0] for n in disparos]\n",
             ),
             (
-                "p4-simular-exacto/cuatro-pubs",
+                "qiskit/3.9-cuatro-pubs",
                 "(qubit, None, n) for n in disparos]",
                 "(qubit, None, disparos[0]) for n in disparos]",
             ),
-            ("p4-simular-exacto/cuatro-pubs", "return [abs(", "return [-abs("),
+            ("qiskit/3.9-cuatro-pubs", "return [abs(", "return [-abs("),
             (
-                "p4-aer-ruido/ideal-vs-ruidoso",
+                "qiskit/5.1-ideal-vs-ruidoso",
                 "depolarizing_error(0.02, 2)",
                 "depolarizing_error(0, 2)",
             ),
-            ("p4-aer-ruido/p-a-la-mitad", "p = 0.13", "p = 0.02"),
+            ("qiskit/5.2-p-a-la-mitad", "p = 0.13", "p = 0.02"),
             (
-                "p4-aer-ruido/error-de-lectura",
+                "qiskit/5.3-error-de-lectura",
                 "[[1 - p01, p01], [p10, 1 - p10]]",
                 "[[1 - p10, p10], [p01, 1 - p01]]",
             ),
             (
-                "p4-aer-ruido/error-de-lectura",
+                "qiskit/5.3-error-de-lectura",
                 "ruido.add_all_qubit_readout_error(ReadoutError([[1 - p01, p01], [p10, 1 - p10]]))",
                 "ruido.add_readout_error(ReadoutError([[1 - p01, p01], [p10, 1 - p10]]), [0])",
             ),
-            ("p4-estabilizadores/ghz-100", "ghz100.h(0)\n", ""),
-            ("p4-estabilizadores/rz-de-clifford", "angulo = np.pi / 2", "angulo = np.pi / 4"),
-            ("p4-estabilizadores/rz-de-clifford", "con_rz.rz(angulo, 0)", "con_rz.rz(np.pi, 0)"),
-            ("p4-estabilizadores/rz-de-clifford", "con_rz.h(0)\n", ""),
-            ("p4-estabilizadores/a-clifford", "np.rint(", "np.floor("),
+            ("qiskit/3.10-ghz-100", "ghz100.h(0)\n", ""),
+            ("qiskit/3.11-rz-de-clifford", "angulo = np.pi / 2", "angulo = np.pi / 4"),
+            ("qiskit/3.11-rz-de-clifford", "con_rz.rz(angulo, 0)", "con_rz.rz(np.pi, 0)"),
+            ("qiskit/3.11-rz-de-clifford", "con_rz.h(0)\n", ""),
+            ("qiskit/3.12-a-clifford", "np.rint(", "np.floor("),
             (
-                "p4-local-testing/bell-fake",
+                "qiskit/5.4-bell-fake",
                 "conteos_fake = sampler_fake.run([isa_bell]).result()[0].data.meas.get_counts()",
                 'conteos_fake = {"00": 2048, "11": 2048}',
             ),
             (
-                "p4-local-testing/sin-ruido",
+                "qiskit/5.5-sin-ruido",
                 "bell_medido.h(0)\n",
                 "bell_medido.x(0)\nbell_medido.h(0)\n",
             ),
-            ("p4-local-testing/sin-ruido", "run([isa_local])", "run([isa_local], shots=1000)"),
+            ("qiskit/5.5-sin-ruido", "run([isa_local])", "run([isa_local], shots=1000)"),
             (
-                "p4-local-testing/mitigacion",
+                "qiskit/5.6-mitigacion",
                 "measure_mitigation = mitigar",
                 "measure_mitigation = True",
             ),
             (
-                "p4-local-testing/mitigacion",
+                "qiskit/5.6-mitigacion",
                 ").result()[0].data.evs)",
                 ").result()[0].data.evs) + (0.2 if mitigar else 0)",
             ),
         ]
     ],
-    *[
-        m
-        for eid in sorted(
-            e
-            for e in REAL
-            if e.startswith(("p1-", "p10-", "p3-", "p5-", "p6-", "p7-", "p8-", "p9-"))
-        )
-        for m in mutants_of(eid)
-    ],
-    *[
-        m
-        for eid in sorted(e for e in REAL if e.startswith(("p2-visualizar/", "p4-local-testing/")))
-        for m in mutants_of(eid)
-    ],
+    *[m for eid in REAL for m in mutants_of(eid)],
 ]
 
 
@@ -1352,7 +1361,7 @@ def run_hidden_case(
     With probe=(line, times, nodes) it evaluates the nodes on pass number `times` through that
     line, just before its assert, and returns {text of the expression: how a message shows it}.
     """
-    check = spec.folder(exercise_id) / "check.py"
+    check = folder(exercise_id) / "check.py"
     fn = next(fn for fn, shown in spec.load_cases(check) if fn.__name__ == case)
     arrivals: collections.Counter[int] = collections.Counter()
     values: dict[str, list[str]] = {}
@@ -1414,7 +1423,7 @@ def run_hidden_case(
 def hidden_case_names(exercise_id: str) -> list[str]:
     return [
         fn.__name__
-        for fn, shown in spec.load_cases(spec.folder(exercise_id) / "check.py")
+        for fn, shown in spec.load_cases(folder(exercise_id) / "check.py")
         if shown is None
     ]
 
@@ -1546,7 +1555,7 @@ def test_every_hidden_case_is_checked_against_a_wrong_answer(exercise_id: str) -
 
 
 def test_run_mode_returns_output_without_tests() -> None:
-    result = grade("p1-quickstart/ghz", "print('hola')", mode="run")
+    result = grade("qiskit/1.2-ghz", "print('hola')", mode="run")
     assert (
         result["stdout"] == "hola\n"
         and result["tests"] == []
@@ -1556,13 +1565,13 @@ def test_run_mode_returns_output_without_tests() -> None:
 
 
 def test_missing_name_is_explained() -> None:
-    result = grade("p1-quickstart/ghz", "x = 1")
+    result = grade("qiskit/1.2-ghz", "x = 1")
     assert not result["passed"]
     assert all("Falta definir `ghz`" in t["message"] for t in result["tests"])
 
 
 def test_syntax_error_names_the_line() -> None:
-    result = grade("p1-quickstart/ghz", "x = 1\ndef f(:\n")
+    result = grade("qiskit/1.2-ghz", "x = 1\ndef f(:\n")
     assert (
         result["error"].startswith("SyntaxError")
         and "línea 2" in result["error"]
@@ -1571,12 +1580,12 @@ def test_syntax_error_names_the_line() -> None:
 
 
 def test_runtime_error_names_the_learner_line() -> None:
-    result = grade("p1-quickstart/ghz", "x = 1\nprint(y)\n")
+    result = grade("qiskit/1.2-ghz", "x = 1\nprint(y)\n")
     assert result["error"] == "NameError: name 'y' is not defined (línea 2: print(y))"
 
 
 def test_failure_inside_a_case_is_reported_as_the_learner_code() -> None:
-    result = grade("p1-quickstart/ghz", "def ghz(n):\n    raise ValueError('no sé')\n")
+    result = grade("qiskit/1.2-ghz", "def ghz(n):\n    raise ValueError('no sé')\n")
     assert any("Tu código lanzó ValueError: no sé" in t["message"] for t in failed(result))
     assert all("Pasó al usar `ghz(" in t["message"] for t in failed(result)), [
         t["message"] for t in failed(result)
@@ -1585,7 +1594,7 @@ def test_failure_inside_a_case_is_reported_as_the_learner_code() -> None:
 
 def test_circuit_without_measurement_names_the_call_that_built_it() -> None:
     result = grade(
-        "p1-quickstart/ghz",
+        "qiskit/1.2-ghz",
         "from qiskit import QuantumCircuit\ndef ghz(n):\n    return QuantumCircuit(n)\n",
     )
     messages = [t["message"] for t in failed(result) if not t["visible"]]
@@ -1607,57 +1616,29 @@ def test_learner_data_that_cannot_be_rebuilt_is_a_broken_channel() -> None:
         prediccion = 0.5
         """
     )
-    messages = [t["message"] for t in failed(grade("p2-visualizar/probabilidad-00", code))]
+    messages = [t["message"] for t in failed(grade("qiskit/2.13-probabilidad-00", code))]
     assert messages
     assert set(messages) == {"Tu código terminó o rompió el canal antes de dar un resultado."}
 
 
 def test_infinite_loop_is_stopped() -> None:
-    result = grade("p1-quickstart/ghz", "while True:\n    pass\n", timeout=2)
+    result = grade("qiskit/1.2-ghz", "while True:\n    pass\n", timeout=2)
     assert result["error"] == "Tu código tardó más de 2 s y se detuvo." and not result["passed"]
 
 
 def test_oversized_code_is_refused() -> None:
-    result = grade("p1-quickstart/ghz", "x = 1\n" * 10_000)
+    result = grade("qiskit/1.2-ghz", "x = 1\n" * 10_000)
     assert "supera" in result["error"] and not result["passed"]
 
 
 def test_blocked_module_cannot_be_imported() -> None:
-    result = grade("p1-quickstart/ghz", "import qiskit_aer", mode="run", block=("qiskit_aer",))
+    result = grade("qiskit/1.2-ghz", "import qiskit_aer", mode="run", block=("qiskit_aer",))
     assert result["error"].startswith("ModuleNotFoundError: import of qiskit_aer halted")
 
 
-def test_unknown_or_malformed_id_is_rejected() -> None:
+def test_folder_without_check_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
-        grade("p1-quickstart/no-existe", "")
-    with pytest.raises(ValueError):
-        grade("../etc/passwd", "")
-
-
-SECRET_SOLUTION = "SECRETO_SOLUCION"
-SECRET_HIDDEN = "SECRETO_CASO_OCULTO"
-
-
-def write_exercise(
-    base: Path, eid: str, *, solution: str = "x = 1\n", starter: str = "x = 0\n", check: str = ""
-) -> None:
-    d = base / eid
-    d.mkdir(parents=True)
-    (d / "solution.py").write_text(solution, encoding="utf-8")
-    (d / "starter.py").write_text(starter, encoding="utf-8")
-    check = check or (
-        "from qgcheck import learner, visible\n\n\n"
-        "@visible('x vale uno')\n"
-        "def test_shown():\n    assert learner.x == 1, 'x debería valer 1'\n\n\n"
-        f"def test_hidden():\n    assert learner.x == 1, '{SECRET_HIDDEN}'\n"
-    )
-    (d / "check.py").write_text(check, encoding="utf-8")
-
-
-@pytest.fixture
-def fixture_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setenv("QG_EXERCISES", str(tmp_path))
-    return tmp_path
+        qgcheck.grade(tmp_path, "")
 
 
 HINTED_CHECK = (
@@ -1670,9 +1651,9 @@ HINTED_CHECK = (
 )
 
 
-def test_grade_reports_the_hint_each_case_names(fixture_dir: Path) -> None:
-    write_exercise(fixture_dir, "leccion/uno", check=HINTED_CHECK)
-    result = grade("leccion/uno", "x = 0\n")
+def test_grade_reports_the_hint_each_case_names(tmp_path: Path) -> None:
+    (tmp_path / "check.py").write_text(HINTED_CHECK, encoding="utf-8")
+    result = qgcheck.grade(tmp_path, "x = 0\n")
     assert [(t["name"], t["hint"]) for t in result["tests"]] == [
         ("x vale uno", 2),
         ("caso oculto 1", 1),

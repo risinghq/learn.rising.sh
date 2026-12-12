@@ -1,6 +1,7 @@
 title = "Qiskit"
 lang = "es"
 summary = "Computación cuántica con Qiskit: circuitos, medición, simulación, ruido y hardware real."
+requires = ["qiskit"]
 
 [[modules]]
 title = "Unidad 1 · Tu primer circuito"

@@ -7,7 +7,7 @@ from functools import partial
 from pathlib import Path
 
 from rising import course as catalog
-from rising import exercise, progress, reader
+from rising import exercise, install, progress, reader
 from rising import watch as watching
 from rising.errors import CliError
 
@@ -27,23 +27,42 @@ def test(_: argparse.Namespace) -> int:
 
 def only_course(slug: str | None) -> catalog.Course:
     """The course named, else the one around this directory, else the only one there is."""
+    if slug is not None:
+        return catalog.get(slug)
+    if found := catalog.here():
+        return found[0]
     courses = catalog.courses()
-    if slug is None:
-        if found := catalog.here():
-            return found[0]
-        if len(courses) == 1:
-            return next(iter(courses.values()))
-    if slug in courses:
-        return courses[slug]
-    raise CliError("unknown_course", f"Elige un curso: {', '.join(courses)}.")
+    if len(courses) == 1:
+        return next(iter(courses.values()))
+    raise CliError("unknown_course", f"Elige un curso: {', '.join(courses) or 'rising list'}.")
 
 
 def list_(args: argparse.Namespace) -> int:
-    if args.course is None and len(catalog.courses()) > 1 and not catalog.here():
-        for slug, course in catalog.courses().items():
-            print(f"{slug:<12} {course.title}")
-        return 0
+    if args.course is None and not catalog.here():
+        installed = catalog.courses()
+        if not installed and catalog.downloads():
+            for card in install.catalog():
+                print(f"{card['slug']:<24} {card['title']}")
+            print("\nrising list CURSO descarga un curso y muestra sus ejercicios.")
+            return 0
+        if len(installed) != 1:
+            for slug, course in installed.items():
+                print(f"{slug:<24} {course.title}")
+            return 0
     exercise.listing(only_course(args.course))
+    return 0
+
+
+def update(_: argparse.Namespace) -> int:
+    """Download every installed course again."""
+    if not catalog.downloads():
+        raise CliError("local_courses", "RISING_COURSES apunta a tus cursos: rising no los cambia.")
+    installed = catalog.courses()
+    if not installed:
+        print("No hay cursos instalados. rising list muestra los que hay.")
+    for slug in installed:
+        install.fetch(slug, catalog.home())
+    catalog.courses.cache_clear()
     return 0
 
 
@@ -74,7 +93,7 @@ def hint(args: argparse.Namespace) -> int:
 
 def read(args: argparse.Namespace) -> int:
     course = only_course(args.course)
-    folder = catalog.COURSES / course.slug
+    folder = course.folder
     if not (folder / "lessons").is_dir():
         raise CliError("no_lessons", f"{course.slug} todavía no tiene lecciones para leer.")
     if not reader.built():
@@ -111,13 +130,16 @@ def parser() -> argparse.ArgumentParser:
     one.add_argument("--force", action="store_true", help="reemplaza lo que ya existe")
     one.set_defaults(run=pull)
     commands.add_parser("test", help="comprueba tu código").set_defaults(run=test)
+    commands.add_parser("update", help="descarga de nuevo los cursos instalados").set_defaults(
+        run=update
+    )
     one = commands.add_parser("read", help="abre las lecciones de un curso en tu navegador")
     one.add_argument("course", metavar="curso", nargs="?")
     one.add_argument("--port", type=int, help=f"por defecto {reader.PORT}")
     one.add_argument("--no-browser", action="store_true", help="solo muestra la dirección")
     one.set_defaults(run=read)
     for verb, run, text in (
-        ("list", list_, "lista los ejercicios de un curso de terminal"),
+        ("list", list_, "lista los cursos, o los ejercicios de uno"),
         ("next", next_, "crea el primer ejercicio sin resolver"),
     ):
         one = commands.add_parser(verb, help=text)

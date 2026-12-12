@@ -6,15 +6,14 @@ read-only copy of the lessons. No server holds accounts, progress or code.
 
 ## Folders
 
-| Folder       | Contents                                                                                     |
-| ------------ | -------------------------------------------------------------------------------------------- |
-| `courses/`   | One folder per course: lessons, figures, exercises and the test of the course.               |
-| `exercises/` | The Python exercises of the Qiskit and physics courses: starter, solution and cases of each. |
-| `cli/`       | The `rising` package: commands, the course compiler and the local server.                    |
-| `qgcheck/`   | The exercise grader: runs a learner's code and returns the result of each case.              |
-| `web/`       | The reader app, its public build and the Cloudflare config of the read-only site.            |
-| `tests/`     | Tests of the exercises, the grader and the reader server.                                    |
-| `stubs/`     | Types of `qiskit` and `qiskit_aer` for mypy.                                                 |
+| Folder     | Contents                                                                          |
+| ---------- | --------------------------------------------------------------------------------- |
+| `courses/` | One folder per course: lessons, figures, exercises and the test of the course.    |
+| `cli/`     | The `rising` package: commands, the course compiler and the local server.         |
+| `qgcheck/` | The exercise grader: runs a learner's code and returns the result of each case.   |
+| `web/`     | The reader app, its public build and the Cloudflare config of the read-only site. |
+| `tests/`   | Tests of the exercises, the grader, the course download and the reader server.    |
+| `stubs/`   | Types of `qiskit` and `qiskit_aer` for mypy.                                      |
 
 ## Layers
 
@@ -37,6 +36,7 @@ The commands in `cli/src/rising/` do the same:
 | ---------- | ----------------------------------------------------------------------- |
 | `cli`      | Argument parsing and one function per command. No logic of its own.     |
 | `course`   | The installed courses, and which exercise a name or a folder refers to. |
+| `install`  | Downloading a course from learn.rising.sh, and the list of courses.     |
 | `exercise` | Creating, showing, checking and resetting one exercise.                 |
 | `watch`    | Checking again when the exercise's folder changes.                      |
 | `progress` | Which exercises are solved. The only code that writes the state file.   |
@@ -45,11 +45,11 @@ The commands in `cli/src/rising/` do the same:
 
 Each part has its own document:
 
-| Part                     | Document                     |
-| ------------------------ | ---------------------------- |
-| `courses/`               | [lessons.md](lessons.md)     |
-| `exercises/`, `qgcheck/` | [exercises.md](exercises.md) |
-| `cli/`                   | [cli.md](cli.md)             |
+| Part                               | Document                     |
+| ---------------------------------- | ---------------------------- |
+| `courses/`                         | [lessons.md](lessons.md)     |
+| `courses/*/exercises/`, `qgcheck/` | [exercises.md](exercises.md) |
+| `cli/`                             | [cli.md](cli.md)             |
 
 ## What runs where
 
@@ -69,14 +69,18 @@ Each part has its own document:
 
 ## The package
 
-`rising` is built with hatch. [`cli/hatch_build.py`](../cli/hatch_build.py)
-copies the checks and starters of `exercises/` and each course's `course.toml`,
-`exercises/`, `lessons/` and `figures/` into the wheel. The wheel also carries
-the built app in `rising/reader/app/`, which `mise run build:reader` writes; run
-it before you build the wheel. A learner needs no clone of this repository:
-`build:site` publishes the wheels at `learn.rising.sh/simple/`, and the install
-command names that index ([lessons.md](lessons.md#the-read-only-site)). Build it
-from a full checkout.
+The wheel holds the tool and no course, so a course changes without a new
+release of `rising`. It carries the built app in `rising/reader/app/`, which
+`mise run build:reader` writes; run it before you build the wheel. A learner
+needs no clone of this repository: `build:site` publishes the wheels at
+`learn.rising.sh/simple/`, and the install command names that index
+([lessons.md](lessons.md#the-read-only-site)).
+
+`build:site` also publishes each course as `/courses/<slug>.tar.gz` and lists
+them in `/courses/index.json`
+([`archive`](../cli/src/rising/content/archive.py)). The first command that
+names a course downloads it into the user's data folder, and `rising update`
+downloads every installed course again ([cli.md](cli.md#courses)).
 
 `qgcheck` is a separate package that `rising` depends on. The `web` extra adds
 what the Qiskit and physics exercises need: NumPy, Qiskit and Aer.
