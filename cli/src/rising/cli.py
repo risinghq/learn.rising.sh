@@ -1,13 +1,14 @@
 """The `rising` command."""
 
 import argparse
+import subprocess
 import sys
 import webbrowser
 from functools import partial
 from pathlib import Path
 
 from rising import course as catalog
-from rising import exercise, install, progress, reader
+from rising import exercise, install, progress, reader, runtime
 from rising import watch as watching
 from rising.errors import CliError
 
@@ -111,6 +112,12 @@ def read(args: argparse.Namespace) -> int:
     return 0
 
 
+def python(args: argparse.Namespace) -> int:
+    """Run the Python of a course's environment, where its packages are installed."""
+    interpreter = runtime.python(only_course(args.course))
+    return subprocess.run([interpreter, *args.args]).returncode
+
+
 def reset(args: argparse.Namespace) -> int:
     exercise.reset(*catalog.locate(args.exercise))
     return 0
@@ -138,6 +145,10 @@ def parser() -> argparse.ArgumentParser:
     one.add_argument("--port", type=int, help=f"por defecto {reader.PORT}")
     one.add_argument("--no-browser", action="store_true", help="solo muestra la dirección")
     one.set_defaults(run=read)
+    one = commands.add_parser("python", help="ejecuta el Python del curso, con sus paquetes")
+    one.add_argument("--course", metavar="curso", help="sin esto, el de esta carpeta")
+    one.add_argument("args", nargs=argparse.REMAINDER, help="lo que recibe python")
+    one.set_defaults(run=python)
     for verb, run, text in (
         ("list", list_, "lista los cursos, o los ejercicios de uno"),
         ("next", next_, "crea el primer ejercicio sin resolver"),

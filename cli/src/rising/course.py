@@ -34,13 +34,21 @@ def downloads() -> bool:
 
 
 @dataclass(frozen=True)
+class Runtime:
+    """The Python version and packages the course's code runs with; see `rising.runtime`."""
+
+    python: str
+    packages: list[str]
+
+
+@dataclass(frozen=True)
 class Course:
     slug: str
     title: str
     lang: str
     min_git: str | None
-    # Modules a Python exercise imports beyond the base install, as `rising[web]` provides.
-    requires: list[str]
+    # None for a course with only shell exercises.
+    runtime: Runtime | None
     modules: list[tuple[str, list[str]]]
 
     @property
@@ -83,12 +91,13 @@ def short(name: str) -> str:
 
 def load(manifest: Path) -> Course:
     data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+    runtime = data.get("runtime")
     return Course(
         slug=manifest.parent.name,
         title=data["title"],
         lang=data["lang"],
         min_git=data.get("min_git"),
-        requires=data.get("requires", []),
+        runtime=Runtime(runtime["python"], runtime.get("packages", [])) if runtime else None,
         modules=[(module["title"], module["exercises"]) for module in data["modules"]],
     )
 

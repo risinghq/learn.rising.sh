@@ -1,23 +1,18 @@
 [project]
 name = "rising"
 # learn.rising.sh publishes every build under this version, and uv caches a wheel by its name, so
-# a change to the CLI or qgcheck ships only with a new version. The site build refuses to publish
-# different bytes under a version that is already live.
-version = "0.3.2"
+# a change to the CLI ships only with a new version. The site build refuses to publish different
+# bytes under a version that is already live. qgcheck is versioned on its own: rising installs it
+# into each course's environment, not beside itself.
+version = "0.4.0"
 description = "Read rising.sh courses and do their exercises in your editor, on your machine"
 requires-python = ">=3.15"
 dependencies = [
     "latex2mathml>=3.81.1",
     "markdown-it-py>=4.3.0",
     "mdit-py-plugins>=0.7.0",
-    "numpy>=2.5.4",
     "platformdirs",
-    "qgcheck>=0.2.0",
 ]
-
-[project.optional-dependencies]
-# What the Qiskit course imports: the modules its course.toml lists in `requires`.
-web = ["qgcheck[courses]"]
 
 [project.scripts]
 rising = "rising.cli:main"
@@ -28,9 +23,6 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rising"]
-
-[tool.uv.sources]
-qgcheck = { path = "../qgcheck" }
 
 [tool.ruff]
 line-length = 100

@@ -13,6 +13,8 @@ uv venv --quiet "$work/env"
 env -u UV_LOCKED uv pip install --quiet --python "$work/env/bin/python" "$root/cli"
 rising=$work/env/bin/rising
 export HOME=$work/home XDG_STATE_HOME=$work/state RISING_COURSES=$root/courses
+# The course environment grades with this checkout's qgcheck, not the published one.
+export RISING_GRADER=$root/qgcheck
 
 status=0
 mkdir "$work/learner"
@@ -35,6 +37,6 @@ for dir in "$course"/exercises/*/; do
 	echo "ok   $name"
 done
 
-MPLBACKEND=Agg "$work/env/bin/python" "$course/../outputs.py" "$course"/lessons/*.md || status=1
+MPLBACKEND=Agg "$rising" python --course computational-physics "$course/../outputs.py" "$course"/lessons/*.md || status=1
 
 exit "$status"

@@ -1176,40 +1176,6 @@ wheels = [
 ]
 
 [[package]]
-name = "qgcheck"
-version = "0.2.0"
-source = { directory = "qgcheck" }
-dependencies = [
-    { name = "numpy" },
-]
-
-[package.optional-dependencies]
-courses = [
-    { name = "matplotlib" },
-    { name = "pylatexenc" },
-    { name = "qiskit" },
-    { name = "qiskit-addon-obp" },
-    { name = "qiskit-addon-utils" },
-    { name = "qiskit-aer" },
-    { name = "qiskit-ibm-runtime" },
-    { name = "scipy" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "matplotlib", marker = "extra == 'courses'" },
-    { name = "numpy" },
-    { name = "pylatexenc", marker = "extra == 'courses'" },
-    { name = "qiskit", marker = "extra == 'courses'", specifier = ">=2.6.2" },
-    { name = "qiskit-addon-obp", marker = "extra == 'courses'", specifier = ">=0.3.0" },
-    { name = "qiskit-addon-utils", marker = "extra == 'courses'", specifier = "~=0.4.0" },
-    { name = "qiskit-aer", marker = "extra == 'courses'", specifier = "~=0.18.2" },
-    { name = "qiskit-ibm-runtime", marker = "extra == 'courses'", specifier = ">=0.51,<0.52" },
-    { name = "scipy", marker = "extra == 'courses'" },
-]
-provides-extras = ["courses"]
-
-[[package]]
 name = "qiskit"
 version = "2.6.2"
 source = { registry = "https://pypi.org/simple" }
@@ -1443,20 +1409,13 @@ wheels = [
 
 [[package]]
 name = "rising"
-version = "0.3.2"
+version = "0.4.0"
 source = { editable = "cli" }
 dependencies = [
     { name = "latex2mathml" },
     { name = "markdown-it-py" },
     { name = "mdit-py-plugins" },
-    { name = "numpy" },
     { name = "platformdirs" },
-    { name = "qgcheck" },
-]
-
-[package.optional-dependencies]
-web = [
-    { name = "qgcheck", extra = ["courses"] },
 ]
 
 [package.metadata]
@@ -1464,12 +1423,8 @@ requires-dist = [
     { name = "latex2mathml", specifier = ">=3.81.1" },
     { name = "markdown-it-py", specifier = ">=4.3.0" },
     { name = "mdit-py-plugins", specifier = ">=0.7.0" },
-    { name = "numpy", specifier = ">=2.5.4" },
     { name = "platformdirs" },
-    { name = "qgcheck", directory = "qgcheck" },
-    { name = "qgcheck", extras = ["courses"], marker = "extra == 'web'", directory = "qgcheck" },
 ]
-provides-extras = ["web"]
 
 [[package]]
 name = "rpds-py"

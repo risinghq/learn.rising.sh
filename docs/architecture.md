@@ -42,6 +42,7 @@ The commands in `cli/src/rising/` do the same:
 | `progress` | Which exercises are solved. The only code that writes the state file.   |
 | `messages` | What the commands print, by language, from `messages.toml`.             |
 | `grade`    | Runs a Python exercise's checks and prints the result.                  |
+| `runtime`  | Builds and finds each Python course's own environment.                  |
 
 Each part has its own document:
 
@@ -59,8 +60,8 @@ Each part has its own document:
   network.
 - `rising pull`, `next` and `reset` create an exercise in the current folder.
   `rising test` and `watch` check it on the same machine. Python exercises run
-  in a separate process through `qgcheck`. Shell exercises run `check.sh` in the
-  folder.
+  in the course's own environment, through `python -m qgcheck`. Shell exercises
+  run `check.sh` in the folder.
 - The learner's progress is a file in the user's state folder. Nothing sends it
   anywhere.
 - `mise run build:site` prerenders the same app as static HTML that hydrates in
@@ -87,8 +88,10 @@ them in `/courses/index.json`
 names a course downloads it into the user's data folder, and `rising update`
 downloads every installed course again ([cli.md](cli.md#courses)).
 
-`qgcheck` is a separate package that `rising` depends on. The `web` extra adds
-what the Qiskit and physics exercises need: NumPy, Qiskit and Aer.
+`rising` does not depend on `qgcheck` or on any course library. It installs
+`qgcheck` and a course's `[runtime]` packages into that course's environment
+([`runtime`](../cli/src/rising/runtime.py)), so a course that does not use
+Qiskit never installs it, and a grader release needs no `rising` release.
 
 ## The read-only site
 

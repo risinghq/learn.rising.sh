@@ -1,6 +1,6 @@
 // Publishes wheels as a static package index (PEP 503), so a learner installs with
 //
-//   uv tool install --python 3.15 --index https://learn.rising.sh/simple/ "rising[web]"
+//   uv tool install --python 3.15 --index https://learn.rising.sh/simple/ rising
 //
 //   bun scripts/wheels.ts WHEELS OUT
 //

@@ -147,7 +147,11 @@ from qgcheck import grade
 grade(Path("courses/qiskit/exercises/1.2-ghz"), code, mode="check")
 ```
 
-`grade` takes the exercise folder and reads its `check.py`.
+`grade` takes the exercise folder and reads its `check.py`. The same call runs
+from a shell as `python -m qgcheck FOLDER CODE_FILE [--timeout S]`, which prints
+the result below as one JSON object. That command is the check contract:
+`rising test` runs it in the course's environment, and a remote runner would run
+the same command.
 
 [`qgcheck/runner.py`](../qgcheck/runner.py) writes the code to a temporary
 directory and runs it with [`qgcheck/job.py`](../qgcheck/job.py) in a separate

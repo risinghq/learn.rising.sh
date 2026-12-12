@@ -17,7 +17,7 @@ courses/<slug>/
 
 | Path                     | Contents                                                                                |
 | ------------------------ | --------------------------------------------------------------------------------------- |
-| `course.toml`            | `title`, `lang` (`en` or `es`), `min_git`, `requires`, and the modules in order.        |
+| `course.toml`            | `title`, `lang` (`en` or `es`), `min_git`, `runtime`, and the modules in order.         |
 | `lessons/*.md`           | The pages `rising read` serves, in file name order.                                     |
 | `figures/*.js`           | The interactive figures of those pages. The Git course has none.                        |
 | `exercises/<id>-<name>/` | `readme.md`, `hints.md`, and the files of one of the two kinds of exercise below.       |
@@ -26,14 +26,23 @@ courses/<slug>/
 | `test.sh`                | Checks that every exercise fails and then passes, through a freshly installed `rising`. |
 
 `course.toml` lists the modules, each with a `title` and the `exercises` that
-follow its lessons. `min_git` is the oldest Git a shell course works with.
-`requires` names the modules its Python exercises import beyond the base install
-of `rising`; `rising test` stops with a clear message when one is missing. The
-Qiskit course sets `requires = ["qiskit"]`, which the `web` extra installs.
+follow its lessons. `min_git` is the oldest Git a shell course works with. A
+course with Python sets `[runtime]`: the Python version and the packages its
+exercises and lessons import. `rising` installs none of them itself. The first
+`rising test` builds the course's own environment with uv in the user's cache,
+with those packages and `qgcheck`, and grades there
+([`runtime`](../cli/src/rising/runtime.py)). A changed `[runtime]` builds a new
+environment, so a course moves to new packages without a release of `rising`.
+`rising python` runs that environment's interpreter, which is how `test.sh` runs
+the lessons' code.
 
 ```toml
 title = "Física computacional"
 lang = "es"
+
+[runtime]
+python = "3.15"
+packages = ["numpy"]
 
 [[modules]]
 title = "Osciladores"
