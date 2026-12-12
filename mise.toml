@@ -42,8 +42,8 @@ run = "gitleaks dir . --no-banner --redact"
 [tasks."lint:sh"]
 description = "Check the install script and the shell scripts of the courses with shellcheck and shfmt"
 run = [
-  "shellcheck app/public/install.sh courses/*/test.sh courses/*/exercises/lib.sh courses/*/exercises/*/*.sh",
-  "shfmt --diff app/public/install.sh courses",
+  "shellcheck app/public/install.sh courses/*/test.sh courses/*/exercises/lib.sh courses/*/exercises/*/*.sh runner/grade runner/*.sh",
+  "shfmt --diff app/public/install.sh courses runner",
 ]
 
 [tasks.lint]
@@ -105,6 +105,11 @@ run = [
   "bash courses/computational-physics/test.sh",
   "bash courses/qiskit/test.sh",
 ]
+
+[tasks."test:runner"]
+description = "Build the computational-physics runner image with docker and grade every exercise's starter and solution through it, offline"
+depends = ["build:cli"]
+run = "bash runner/test.sh computational-physics"
 
 [tasks.test]
 description = "Run every test that needs no service, network or secret"
