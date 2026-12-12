@@ -11,7 +11,7 @@ uv = "0.13.3"
 # uv takes the Python on PATH, which mise puts first, and never one it manages.
 UV_PYTHON_PREFERENCE = "only-system"
 UV_LOCKED = "1"
-_.path = ["web/node_modules/.bin"]
+_.path = ["app/node_modules/.bin"]
 
 [tasks.install]
 description = "Install the Python and JavaScript dependencies from the lockfiles"
@@ -69,7 +69,7 @@ run = "uv run --project courses/qiskit/runtime --with-requirements .cache/tools.
 
 [tasks."typecheck:ts"]
 description = "Check the TypeScript of the app, its build scripts, the Worker config and the course compiler with tsc"
-run = ["tsc -p web", "tsc -p packages/course"]
+run = ["tsc -p app", "tsc -p packages/course"]
 
 [tasks.typecheck]
 description = "Run every type check"
@@ -113,31 +113,38 @@ depends = ["test:ts", "test:py", "test:exercises", "test:courses"]
 
 [tasks."build:reader"]
 description = "Build the local reader app into cli/src/rising/reader/app, which `rising` serves and the wheel carries"
-dir = "web"
+dir = "app"
 run = "vite build --mode reader"
 
 [tasks."build:installed"]
 description = "Write every course of the working tree into .cache/courses as `rising` installs it, for RISING_COURSES"
 run = "bun packages/course/src/build.ts --installed courses .cache/courses"
 
-[tasks."build:site"]
-description = "Write the public read-only copy of the courses into web/dist: the app, the course data, the course archives `rising` downloads, one prerendered page per URL and the rising and qgcheck wheels under dl/; REVISION names the commit it shows, by default HEAD"
+[tasks."build:wheels"]
+description = "Build the rising and qgcheck wheels into app/public/dl, which the site serves as static files under /dl"
 depends = ["build:reader"]
-dir = "web"
 run = [
-  "vite build --mode public",
-  "bun ../packages/course/src/build.ts ../courses dist",
-  "vite build --ssr src/prerender.tsx",
-  "bun scripts/prerender.ts dist ${REVISION:-$(git rev-parse HEAD)}",
-  "uv build --wheel --quiet --out-dir dist/dl ../cli",
-  "uv build --wheel --quiet --out-dir dist/dl ../qgcheck",
+  "rm -rf app/public/dl",
+  "uv build --wheel --quiet --out-dir app/public/dl cli",
+  "uv build --wheel --quiet --out-dir app/public/dl qgcheck",
 ]
 
+[tasks.dev]
+description = "Run the site on vite with the working tree's courses in its local bucket"
+depends = ["build:wheels"]
+dir = "app"
+run = ["bun scripts/publish.ts --local", "vite"]
+
+[tasks.publish]
+description = "Upload the course revisions the live bucket lacks, then the index that makes them live; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
+dir = "app"
+run = "bun scripts/publish.ts"
+
 [tasks.deploy]
-description = "Build the site for the current commit, then run cf deploy in web"
-depends = ["build:site"]
-dir = "web"
-run = "bunx cf deploy"
+description = "Publish the courses, then build and deploy the site Worker with cf; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
+depends = ["build:wheels"]
+dir = "app"
+run = ["bun scripts/publish.ts", "cf deploy"]
 
 [tasks.check]
 description = "Run lint, typecheck and test, and finish every task even when one fails. Writes nothing tracked."

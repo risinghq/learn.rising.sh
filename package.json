@@ -2,7 +2,7 @@
   "name": "learn",
   "private": true,
   "workspaces": [
-    "web",
+    "app",
     "packages/*"
   ]
 }

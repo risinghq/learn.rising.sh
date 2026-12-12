@@ -101,17 +101,11 @@ needs. Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 
 The site and the package pick the course up from the folder.
 
-## The read-only site
+## The site
 
-`mise run build:site` builds the reader app for the public copy into `web/dist`,
-then `bun packages/course/src/build.ts COURSES_DIR OUT_DIR` writes
-`courses.json`, each `<course>/course.json` with its figures and the course
-archives, and `web/scripts/prerender.ts` renders every page to HTML: the home
-page with the list of courses and the install command, `<course>/index.html` and
-`<course>/<lesson>/<n>.html` (one per step). Cloudflare serves a step at
-`<course>/<lesson>/<n>`, without the extension. Every page carries
-`<meta name="revision" content="REVISION">`. Last, it builds the `rising` and
-`qgcheck` wheels into `dl/`, where the install command and the course
-environments fetch them. `mise run deploy` publishes the folder
-([architecture.md](architecture.md#the-read-only-site)). The pages show the
-lessons and run no exercise.
+`mise run dev` compiles every course into the local bucket and runs the site on
+`vite`. A lesson is at `/<course>/<lesson>` and an exercise at
+`/<course>/<lesson>/<exercise>`. `mise run publish` makes the working tree's
+courses live on learn.rising.sh with no deploy
+([architecture.md](architecture.md#the-site)). The pages show the lessons and
+run no exercise.

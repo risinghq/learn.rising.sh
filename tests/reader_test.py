@@ -17,7 +17,8 @@ COURSE = Path("courses/git")
 def installed(site_root: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The git course as `rising` installs it from its archive."""
     folder = tmp_path_factory.mktemp("git")
-    with tarfile.open(site_root / "courses" / "git.tar.gz") as archive:
+    (path,) = (site_root / "courses" / "git").glob("*/course.tar.gz")
+    with tarfile.open(path) as archive:
         archive.extractall(folder, filter="data")
     return folder
 

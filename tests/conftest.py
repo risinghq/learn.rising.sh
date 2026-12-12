@@ -30,7 +30,7 @@ def pytest_xdist_auto_num_workers(config: pytest.Config) -> int:
 
 @pytest.fixture(scope="session")
 def site_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """What `build:site` writes for the courses: course.json, archives and their index."""
+    """The compiled courses in the course bucket's layout, as `publish` uploads them."""
     root = tmp_path_factory.mktemp("site")
     subprocess.run(["bun", "packages/course/src/build.ts", "courses", root], check=True)
     return root
