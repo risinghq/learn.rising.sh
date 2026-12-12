@@ -5,7 +5,15 @@ import { join } from "node:path";
 import { runApp } from "tui";
 import { learn } from "./app";
 import { forget, login } from "./auth";
-import { check, listing, print, reset, start, watch } from "./commands";
+import {
+  check,
+  checkJson,
+  listing,
+  print,
+  reset,
+  start,
+  watch,
+} from "./commands";
 import { resolve, type Course } from "./course";
 import type { Place } from "./exercise";
 import { Fail } from "./fail";
@@ -147,7 +155,9 @@ async function run(argv: string[]): Promise<number> {
       return 0;
     }
     case "test":
-      return check(await locate(undefined));
+      return rest.includes("--json")
+        ? checkJson(await locate(undefined))
+        : check(await locate(undefined));
     case "watch":
       return watch(await locate(arg));
     case "show":

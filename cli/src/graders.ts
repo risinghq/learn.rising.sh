@@ -59,7 +59,13 @@ const pythonGrader: Grader = {
       "--timeout",
       String(TIMEOUT),
     ];
+    const env: Record<string, string> = {};
+    for (const [key, value] of Object.entries(process.env)) {
+      if (value !== undefined) env[key] = value;
+    }
+    env.PYTHONPATH = join(course.folder, "graders");
     const done = await run(await python(course), args, {
+      env,
       timeout: (TIMEOUT + GRACE) * 1000,
     });
     if (done.timedOut) throw new Fail(say(course.lang, "grader_slow"));

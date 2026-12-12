@@ -123,18 +123,11 @@ bun run build -o dist/rising
 description = "Write every course of the working tree into .cache/courses as `rising` installs it, for RISING_COURSES"
 run = "bun packages/course/src/build.ts --installed courses .cache/courses"
 
-[tasks."build:grader"]
-description = "Build the qgcheck wheel into app/public/dl, which the site serves as static files under /dl"
-run = [
-  "rm -rf app/public/dl",
-  "uv build --wheel --quiet --out-dir app/public/dl qgcheck",
-]
-
 [tasks."build:dl"]
-description = "Build the qgcheck wheel and a `rising` binary per system into app/public/dl, the files public/install.sh downloads"
-depends = ["build:grader"]
+description = "Build a `rising` binary per system into app/public/dl, the files public/install.sh downloads"
 dir = "cli"
 run = '''
+rm -rf ../app/public/dl
 for pair in x86_64-linux-musl:linux-x64 aarch64-linux-musl:linux-arm64 x86_64-macos:darwin-x64 aarch64-macos:darwin-arm64; do
   SCRIPTC_TARGET=${pair%%:*} bun run build -o "../app/public/dl/rising-${pair#*:}" || exit 1
 done
@@ -142,7 +135,6 @@ done
 
 [tasks.dev]
 description = "Run the site on vite with the working tree's courses in its local bucket"
-depends = ["build:grader"]
 dir = "app"
 run = ["bun scripts/publish.ts --local", "cf d1 migrations apply d9b9ff5b-f28e-4312-9062-fc236aca4ea3 --local", "vite"]
 

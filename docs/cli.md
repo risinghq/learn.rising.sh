@@ -30,8 +30,7 @@ installs it. The Qiskit environment takes a few minutes to download; later
 checks reuse it.
 
 From a clone, `mise run build:cli` builds `rising` for this machine into
-`cli/dist/rising`. Set `RISING_GRADER` to the clone's `qgcheck` folder to grade
-with it instead of the published one.
+`cli/dist/rising`.
 
 `rising` speaks Spanish when the locale (`LC_ALL`, `LC_MESSAGES` or `LANG`)
 starts with `es`, and English otherwise. Once it knows the course, it speaks the
@@ -68,7 +67,7 @@ what it returns, and the app draws it.
 | `rising pull <course>/<id>`      | Creates the exercise in the current folder.                |
 | `rising next [<course>]`         | Creates the first unsolved exercise.                       |
 | `rising show`, `rising hint`     | Print the statement or the hints.                          |
-| `rising test`                    | Checks the exercise and records it as solved.              |
+| `rising test [--json]`           | Checks the exercise and records it as solved.              |
 | `rising watch`                   | Checks again after every change, until it passes.          |
 | `rising reset [<course>/<id>]`   | Creates the exercise again, discarding the learner's work. |
 | `rising update`                  | Moves the workspace to the course's latest revision.       |
@@ -85,10 +84,20 @@ names the course and the revision the exercises came from. `test` checks the
 exercise of the folder it runs in against that revision, so it works offline,
 and prints each check. A Python exercise runs in the course's environment as
 `python -m qgcheck FOLDER CODE`, which prints the result as JSON, in a separate
-process with a time limit. `watch` repeats that after every save; it polls, so
-it also sees what a git command changes. `reset` creates the files again and
-discards the learner's work. `update` moves the workspace to the newest
-revision; until then, a new revision of the course changes nothing for it.
+process with a time limit. The grader comes inside the course's archive, in
+`graders/qgcheck/`, so each revision grades with the grader it was tested with.
+The environment is named by the course's `runtime` hash of its lock, so a new
+lock builds a new one and a new grader does not.
+
+`test --json` prints one JSON object instead, which a runner reads: `course`,
+`revision` and `exercise`, then the result
+[exercises.md](exercises.md#one-result-for-every-kind-of-exercise) defines. A
+failure to grade, such as a missing file, is a result with `passed: false` and
+the reason in `error`. The exit code is 0 only when the exercise passed. `watch`
+repeats that after every save; it polls, so it also sees what a git command
+changes. `reset` creates the files again and discards the learner's work.
+`update` moves the workspace to the newest revision; until then, a new revision
+of the course changes nothing for it.
 
 ### Progress
 

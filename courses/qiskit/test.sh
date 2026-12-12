@@ -14,8 +14,6 @@ export rising=${RISING:-$root/cli/dist/rising} course work
 bun "$root/packages/course/src/build.ts" --installed "$root/courses" "$work/courses"
 export HOME=$work/home XDG_STATE_HOME=$work/state XDG_DATA_HOME=$work/data \
 	XDG_CONFIG_HOME=$work/config XDG_CACHE_HOME=$work/cache RISING_COURSES=$work/courses
-# The course environment grades with this checkout's qgcheck, not the published one.
-export RISING_GRADER=$root/qgcheck
 
 status=0
 listed=$(command grep -o '"[0-9]*\.[0-9]*-[^"]*"' "$course/course.toml" | tr -d '"' | sort)

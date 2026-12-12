@@ -1,6 +1,7 @@
 // A course folder as the data every page and client shows: `course.json` (types.ts). Everything
 // here is content: no progress, no interface words, no links.
 
+import { environment } from "./bundle";
 import { render } from "./markdown";
 import {
   lines,
@@ -75,6 +76,7 @@ export function compile(folder: string, revision: string): Course {
       })),
     ),
     requires: manifest.requires ?? {},
+    runtime: environment(folder),
   };
 }
 

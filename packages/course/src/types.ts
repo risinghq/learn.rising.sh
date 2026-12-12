@@ -37,6 +37,11 @@ export type Course = {
   exercises: (TaskRef & { unit: string })[];
   /** The oldest version of each tool the exercises run, as in `{ git: "2.39" }`. */
   requires: Record<string, string>;
+  /**
+   * The hash of the locked runtime project (bundle.ts), or null when the exercises need none. It
+   * names the course's environment on a learner's machine.
+   */
+  runtime: string | null;
 };
 
 /** An exercise as the outline names it: enough to link to it and count it as solved. */
@@ -50,7 +55,7 @@ export type LessonRef = { id: string; title: string; tasks: TaskRef[] };
  */
 export type Outline = Omit<
   Course,
-  "lessons" | "figures" | "exercises" | "requires"
+  "lessons" | "figures" | "exercises" | "requires" | "runtime"
 > & {
   lessons: LessonRef[];
 };

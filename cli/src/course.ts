@@ -9,7 +9,7 @@ import { say } from "./messages";
 
 type Manifest = Pick<
   Compiled,
-  "slug" | "revision" | "title" | "lang" | "exercises" | "requires"
+  "slug" | "revision" | "title" | "lang" | "exercises" | "requires" | "runtime"
 >;
 
 export type Course = Manifest & { folder: string };
@@ -25,6 +25,7 @@ export function load(folder: string): Course {
     lang: data.lang,
     exercises: data.exercises,
     requires: data.requires,
+    runtime: data.runtime,
     folder,
   };
 }
