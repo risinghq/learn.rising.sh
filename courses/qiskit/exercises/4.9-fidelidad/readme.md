@@ -1,4 +1,4 @@
-# Fidelidad
+# Fidelidad con ruido
 
 Completa `fidelidad(circuito, nivel)`: transpila `medido` para `FakePeekskill`
 con ese `nivel` y `seed_transpiler=0`, simúlalo con `SamplerV2` de Aer, con el

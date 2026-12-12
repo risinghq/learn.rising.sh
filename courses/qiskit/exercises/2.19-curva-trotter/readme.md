@@ -1,4 +1,4 @@
-# Curva trotter
+# Curva de la magnetización
 
 Escribe `curva_trotter(n, J, h, dt, K)`: `n` espines, acoplamiento `J`, campo
 `h`, paso de tiempo `dt` y `K` pasos. Devuelve una lista de `K + 1` números: el

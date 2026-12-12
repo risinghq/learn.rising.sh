@@ -1,4 +1,4 @@
-# Crear estimator
+# Crea un Estimator
 
 Completa `crear_estimator(perfil)`: con `"crudo"` sin resiliencia, sin
 desacoplamiento dinámico y sin twirling; con `"protegido"`, desacoplamiento

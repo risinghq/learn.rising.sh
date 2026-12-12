@@ -1,4 +1,4 @@
-# Detecta anti bell
+# Detecta el estado anti-Bell
 
 Escribe `es_anti_bell(codigo)`: ejecuta el texto `codigo`, que define
 `anti_bell()`, y devuelve `True` solo si el circuito prepara

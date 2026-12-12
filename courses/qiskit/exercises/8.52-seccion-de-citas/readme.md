@@ -1,4 +1,4 @@
-# Seccion de citas
+# Sección de citas
 
 Escribe `seccion_de_citas(backends, anio)`: devuelve un texto con tres partes,
 una por línea: `AGRADECIMIENTO`, la cita de cada backend, en el orden recibido,

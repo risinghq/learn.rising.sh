@@ -1,4 +1,4 @@
-# Conflictos
+# Conflictos entre valores
 
 Escribe `conflictos(valores)`: devuelve la lista ordenada de parejas
 `(corto, largo)` donde un valor está contenido en otro distinto. Distingue

@@ -1,4 +1,4 @@
-# Cadena n
+# Cadena de n qubits
 
 Escribe `cadena(n)`: devuelve un `Target` de `n` qubits con `rz`, `sx`, `x` y
 `measure` en cada qubit, y `cz` **solo** entre vecinos (0–1, 1–2…). `n` es el

@@ -1,4 +1,4 @@
-# Sugerencia
+# Qué técnicas sugerir
 
 Escribe `sugerencia(dif)`: recibe la diferencia media en porcentaje y devuelve
 la lista de técnicas que sugiere la guía. Con una diferencia mayor que 90

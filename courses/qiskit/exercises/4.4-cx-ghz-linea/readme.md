@@ -1,4 +1,4 @@
-# Cx ghz linea
+# CX de un GHZ en línea
 
 Completa `cx_transpilado(circuito, nivel)`: transpila `circuito` para `chip` con
 ese nivel y `seed_transpiler=1234`, y devuelve cuántas `cx` tiene el resultado.

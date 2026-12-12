@@ -1,4 +1,4 @@
-# Valor s
+# Valor S de CHSH
 
 Escribe `valor_S(evs)` para CHSH: recibe una matriz con filas $\langle
 ZZ\rangle$, $\langle ZX\rangle$, $\langle XZ\rangle$, $\langle XX\rangle$ y

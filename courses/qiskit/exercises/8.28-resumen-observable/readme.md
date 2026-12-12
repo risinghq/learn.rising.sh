@@ -1,4 +1,4 @@
-# Resumen observable
+# Resumen de un observable
 
 Escribe `resumen_observable(terminos)`: crea con
 `SparsePauliOp.from_sparse_list` un observable de 100 qubits a partir de la

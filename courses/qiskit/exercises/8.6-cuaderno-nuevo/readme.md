@@ -1,4 +1,4 @@
-# Cuaderno nuevo
+# Un cuaderno nuevo
 
 Escribe `cuaderno_nuevo(celdas)`: `celdas` es una lista de pares
 `[tipo, texto]`, con tipo `markdown` o `code`. Devuelve el texto JSON de un

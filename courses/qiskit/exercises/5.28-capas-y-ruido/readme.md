@@ -1,4 +1,4 @@
-# Capas y ruido
+# Más capas, más ruido
 
 NEAT simula tu circuito, convertido a Clifford, sin ruido y con ruido, y la
 diferencia absoluta media entre los dos es la cifra para comparar. Simula

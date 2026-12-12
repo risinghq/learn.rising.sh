@@ -1,4 +1,4 @@
-# Hito 10: informe
+# Hito 10: el informe
 
 Completa `informe(n, J, h, T, pasos, disparos, semilla, qpu, anio)`: devuelve
 Markdown con parámetros, una tabla

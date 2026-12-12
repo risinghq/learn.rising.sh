@@ -1,4 +1,4 @@
-# Anadir marrakesh
+# Añade Marrakesh
 
 Escribe `con_marrakesh(config)`: devuelve una copia de `config` con un recurso
 más, `ibm_marrakesh`, de tipo `qiskit-runtime-service` y con la variable

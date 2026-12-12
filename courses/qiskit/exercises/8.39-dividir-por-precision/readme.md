@@ -1,4 +1,4 @@
-# Dividir por precision
+# Divide por precisión
 
 Escribe `dividir(pubs)`: recibe una lista de pares `(nombre, precisión)` y
 devuelve los grupos de nombres, uno por cada valor de precisión, en el orden en

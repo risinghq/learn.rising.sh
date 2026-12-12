@@ -1,4 +1,4 @@
-# Ghz
+# Estado GHZ de n qubits
 
 Escribe `ghz(n)`: `n` es el número de qubits (2 o más). Devuelve un
 `QuantumCircuit` de `n` qubits, medido con `measure_all()`, que solo da `00…0` o

@@ -1,4 +1,4 @@
-# A clifford
+# Redondea a ángulos de Clifford
 
 Escribe `a_clifford(params)`: recibe una lista o un arreglo de ángulos y
 devuelve un arreglo de la misma forma con cada ángulo redondeado al múltiplo de

@@ -1,4 +1,4 @@
-# Mitigacion
+# Mitiga el error de lectura
 
 Completa `ev_zz(mitigar)`: estima $\langle ZZ\rangle$ del estado de Bell con un
 `Estimator` sobre `fake_manila`, activando `resilience.measure_mitigation`

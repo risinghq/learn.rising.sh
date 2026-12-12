@@ -1,4 +1,4 @@
-# Elegir modo
+# Elige el modo de ejecución
 
 Escribe
 `elegir_modo(n_trabajos, entradas_listas, iterativo, minutos_qpu, plan)`:

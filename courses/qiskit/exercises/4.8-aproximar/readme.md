@@ -1,4 +1,4 @@
-# Aproximar
+# Aproxima la unitaria
 
 Con el nivel 3, la unitaria con SWAP de este ejercicio sale con 3 `ecr`. Cambia
 `grado` (el `approximation_degree`) para que salgan 2 o menos. El 0,99 de la

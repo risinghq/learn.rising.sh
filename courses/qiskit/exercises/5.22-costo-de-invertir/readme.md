@@ -1,4 +1,4 @@
-# Costo de invertir
+# El costo de invertir una capa
 
 `modelo` tiene tres términos con tasas pequeñas. Guarda en `gamma_capa` el coste
 $\gamma$ de invertir una capa con ese modelo. Antes de mirar el resultado,

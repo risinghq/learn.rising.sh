@@ -1,4 +1,4 @@
-# Guardar cuenta
+# Guarda la cuenta de IBM Quantum
 
 Guarda la cuenta `personal` con `QiskitRuntimeService.save_account` en
 `archivo`, con la clave `CLAVE_FALSA` y la instancia `INSTANCIA`. Antes de leer

@@ -1,4 +1,4 @@
-# Claves en el codigo
+# Claves escritas en el código
 
 `con_claves(archivos)` recibe un diccionario de nombre a texto y devuelve los
 nombres ordenados que contienen una clave escrita en el código, pero su patrón

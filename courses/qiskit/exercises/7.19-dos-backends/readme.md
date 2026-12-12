@@ -1,4 +1,4 @@
-# Dos backends
+# Compara dos estimadores
 
 Escribe `comparar_backends(t_steps)`: construye una cadena de cuatro qubits para
 `t_steps`, ejecútala con `StatevectorEstimator` y con `AerEstimator` sobre

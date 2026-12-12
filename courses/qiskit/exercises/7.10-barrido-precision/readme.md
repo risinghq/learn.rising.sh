@@ -1,4 +1,4 @@
-# Barrido precision
+# Barrido de precisiones
 
 Escribe `dispersiones(precisiones)`: para cada `eps` de la tupla recibida, usa
 un estimador con 60 semillas y devuelve un diccionario

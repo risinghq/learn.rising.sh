@@ -1,4 +1,4 @@
-# Cuerpo estimator
+# Cuerpo de un trabajo Estimator
 
 Escribe `cuerpo_estimator(isa, observable, opciones)`: devuelve el diccionario
 del trabajo con `program_id` (`"estimator"`), `backend` (`"ibm_fez"`) y `params`

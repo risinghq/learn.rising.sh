@@ -15,8 +15,8 @@ export type Here = {
 
 /**
  * The frame of the lesson, exercise and missing pages: a bar of icons, the sidebar with the
- * current unit's lessons, and the reading card. Below 900px the sidebar is a drawer that takes
- * the card's place; following one of its links or pressing Escape closes it.
+ * current unit's lessons, and the reading card. Below 900px the sidebar is a drawer over the
+ * card; following one of its links, tapping the scrim or pressing Escape closes it.
  */
 export function Shell(props: { here?: Here; children: JSX.Element }) {
   const reader = useReader();
@@ -79,6 +79,13 @@ export function Shell(props: { here?: Here; children: JSX.Element }) {
               <Sidebar here={here()} />
             </nav>
           )}
+        </Show>
+        <Show when={props.here}>
+          <div
+            class="scrim narrow"
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+          />
         </Show>
         <main class="card">
           <Show when={reader.progress && !reader.progress.connected()}>

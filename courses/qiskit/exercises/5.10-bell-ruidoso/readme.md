@@ -1,4 +1,4 @@
-# Bell ruidoso
+# Cuenta los errores de un Bell
 
 El código mide un Bell con un 1 % de error despolarizante en cada CNOT y un 2 %
 de error de lectura, y guarda los conteos en `cuentas_bell`. Cuenta en

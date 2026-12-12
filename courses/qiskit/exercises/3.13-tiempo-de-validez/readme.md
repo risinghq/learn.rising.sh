@@ -1,4 +1,4 @@
-# Tiempo de validez
+# Tiempo de validez de la curva
 
 Escribe `tiempo_de_validez(tiempos, referencia, medida, tol)`: `tiempos`,
 `referencia` y `medida` son listas de la misma longitud, y `tol` es la

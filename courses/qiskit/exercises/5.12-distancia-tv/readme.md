@@ -1,4 +1,4 @@
-# Distancia tv
+# Distancia de variación total
 
 Completa `distancia_tv(a, b)`: recibe dos diccionarios de conteos
 `{cadena: disparos}` y devuelve su distancia de variación total,

@@ -1,4 +1,4 @@
-# Hito 5: estimator
+# Hito 5: ejecuta con Estimator
 
 Completa `ejecutar(n, J, h, dt, pasos, disparos)`: ejecuta los circuitos ya
 transpilados con el `Estimator` de `qiskit_ibm_runtime` en modo `FakeManilaV2`,

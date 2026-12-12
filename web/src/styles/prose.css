@@ -30,9 +30,16 @@
   font-size: 18px;
   line-height: 1.7;
 }
+/* A drawn underline that clears on hover: it sits below descenders and fades instead of
+   jumping. */
 .prose a {
   color: var(--accent);
-  text-underline-offset: 3px;
+  text-decoration: none;
+  box-shadow: 0 1.5px 0 currentColor;
+  transition: box-shadow 200ms;
+}
+.prose a:hover {
+  box-shadow: 0 1.5px 0 transparent;
 }
 .prose :not(pre) > code {
   padding: 1px 5px;

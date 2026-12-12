@@ -1,4 +1,4 @@
-# Programa isa
+# Programación de un circuito ISA
 
 Escribe `programacion(isa, backend)`: devuelve
 `(nombre, qubits, inicio, duración)` para cada instrucción, usando

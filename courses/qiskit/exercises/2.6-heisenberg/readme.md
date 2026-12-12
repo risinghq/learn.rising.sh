@@ -1,4 +1,4 @@
-# Heisenberg
+# Cadena de Heisenberg
 
 Escribe `heisenberg(n)`, con `n` el número de espines de la cadena (al menos 2):
 devuelve el `SparsePauliOp` de `n` qubits $\sum_i

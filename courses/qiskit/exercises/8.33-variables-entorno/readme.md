@@ -1,4 +1,4 @@
-# Variables entorno
+# Variables de entorno de Slurm
 
 Escribe `entorno(qpu, config)`: `qpu` es el texto de `--qpu`. Devuelve un
 diccionario con `SLURM_JOB_QPU_RESOURCES` (los nombres definidos, en el orden

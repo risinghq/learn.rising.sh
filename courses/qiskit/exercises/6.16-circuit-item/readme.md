@@ -1,4 +1,4 @@
-# Circuit item
+# Argumentos de CircuitItem
 
 El `CircuitItem` necesita 10 configuraciones de los 2 parámetros del circuito:
 haz que `argumentos` sea una matriz aleatoria de esa forma. Antes de ejecutar,

@@ -1,4 +1,4 @@
-# Hito 6: zne
+# Hito 6: mitiga con ZNE
 
 Completa `plegar(qc, k)` y `extrapolar(factores, valores)`:
 `zne(n, J, h, dt, pasos, p)` mide ⟨M⟩ con ruido despolarizante en los factores

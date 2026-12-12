@@ -1,4 +1,4 @@
-# Hito 7: cadena
+# Hito 7: la cadena de Trotter
 
 Completa `cadena(n, J, h, dt, pasos)` y
 `transpilar(n, J, h, dt, pasos, fraccional)`. Cada paso aplica `rzz(2·J·dt)` en

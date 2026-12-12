@@ -1,4 +1,4 @@
-# Fraccion errores
+# Fracción de errores
 
 Escribe `fraccion_errores(conteos)`: la fracción de disparos que no es todo
 ceros ni todo unos. Las cadenas tienen todas la misma longitud. El código la

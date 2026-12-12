@@ -1,4 +1,4 @@
-# Tras alcanzar
+# Trabajos tras alcanzar el límite
 
 Escribe `tras_alcanzar(trabajos, es_limite)`: devuelve, en el mismo orden, un
 diccionario `id`, `estado` y `prioridad` por trabajo. Un trabajo en ejecución

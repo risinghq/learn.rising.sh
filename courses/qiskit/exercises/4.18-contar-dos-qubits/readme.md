@@ -1,4 +1,4 @@
-# Contar dos qubits
+# Cuenta puertas de dos qubits
 
 Escribe `ContarDosQubits`, un `AnalysisPass` cuyo método `run(self, dag)` cuenta
 las puertas de exactamente dos qubits de `dag` y guarda el número en

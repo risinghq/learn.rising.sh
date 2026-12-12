@@ -1,4 +1,4 @@
-# Es isa
+# Comprueba si es ISA
 
 Escribe `es_isa(circuito, target)`: devuelve `True` solo si **cada** instrucción
 de `circuito` está permitida por `target` en los qubits donde está. `circuito`

@@ -1,4 +1,4 @@
-# Programa fase
+# Programa QASM con fase
 
 `programa_fase(angulo)` devuelve un programa OpenQASM con una Hadamard en cada
 qubit y una `cz`. Corrígelo: cambia la `cz` por una fase controlada `cu1` del

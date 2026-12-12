@@ -1,4 +1,4 @@
-# Sumar
+# Suma de dos enteros
 
 Escribe `sumar(x, y)`: `x` e `y` son enteros de 0 a 15. Devuelve un circuito con
 el sumador `FullAdderGate(4)` que prepara `x` en el registro `a`, `y` en el

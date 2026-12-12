@@ -1,4 +1,4 @@
-# Hito 9: estimator
+# Hito 9: migra el Estimator
 
 Migra `medir(n, J, h, dt, pasos)`: mide ⟨M⟩ tras 1, …, `pasos` pasos de Trotter
 en `FakeManilaV2`, con ruido. Corrige la importación de `Estimator` para usar la

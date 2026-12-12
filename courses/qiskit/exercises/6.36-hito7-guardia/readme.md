@@ -1,4 +1,4 @@
-# Hito 7: guardia
+# Hito 7: la guardia de uso
 
 Completa `guardia(n, J, h, dt, pasos, disparos, restante_s, activado)`:
 transpila y programa en `FakeFez` los circuitos de 1 a `pasos` pasos y devuelve

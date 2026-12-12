@@ -1,4 +1,4 @@
-# Hito 4: validez
+# Hito 4: el tiempo de validez
 
 Completa `tiempo_de_validez(n, J, h, dt, pasos, p, tol)`: calcula la curva
 exacta y la ruidosa, y devuelve el primer `t = k·dt` en que se separan más que

@@ -1,4 +1,4 @@
-# Hito 9: conteos
+# Hito 9: magnetización desde conteos
 
 Completa `magnetizacion(conteos, n)`:
 `magnetizacion_conteos(n, J, h, dt, pasos, disparos)` ya mide la cadena con el

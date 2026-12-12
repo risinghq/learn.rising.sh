@@ -33,6 +33,19 @@
   background: var(--card);
   color: var(--ink);
   overflow: hidden;
+  box-shadow: var(--shadow-low);
+  transition:
+    var(--theme-fade),
+    box-shadow 250ms,
+    transform 250ms var(--glide);
+}
+.course-card:hover {
+  box-shadow: var(--shadow-high);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .course-card:hover {
+    transform: translateY(-2px);
+  }
 }
 .course-card-body {
   flex: 1;
@@ -125,6 +138,7 @@
   color: var(--f-muted);
   font-size: 15px;
   text-decoration: none;
+  transition: color 200ms;
 }
 .links a:hover {
   color: var(--f-ink);
