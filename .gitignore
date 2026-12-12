@@ -7,3 +7,5 @@ __pycache__/
 .venv/
 node_modules/
 .cloudflare/
+# Local Worker secrets for `mise run dev`.
+.dev.vars

@@ -197,6 +197,50 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/api/v1/progress";
+      page: false;
+      $GET: FileRouteLazyRef<
+        Pick<
+          typeof import("./src/routes/api/v1/progress"),
+          Extract<"GET", keyof typeof import("./src/routes/api/v1/progress")>
+        >
+      >;
+      $HEAD: FileRouteLazyRef<
+        Pick<
+          typeof import("./src/routes/api/v1/progress"),
+          Extract<"GET", keyof typeof import("./src/routes/api/v1/progress")>
+        >
+      >;
+      $$route?: undefined;
+    },
+    {
+      path: "/api/v1/results";
+      page: false;
+      $POST: FileRouteLazyRef<
+        Pick<
+          typeof import("./src/routes/api/v1/results"),
+          Extract<"POST", keyof typeof import("./src/routes/api/v1/results")>
+        >
+      >;
+      $$route?: undefined;
+    },
+    {
+      path: "/device";
+      page: true;
+      $component: FileRouteLazyRef<
+        Pick<
+          typeof import("./src/routes/device"),
+          Extract<"default", keyof typeof import("./src/routes/device")>
+        >
+      >;
+      $$route: FileRouteEagerRef<
+        Pick<
+          typeof import("./src/routes/device"),
+          Extract<"route", keyof typeof import("./src/routes/device")>
+        >
+      >;
+    },
+    {
       path: "/";
       page: true;
       $component: FileRouteLazyRef<
@@ -249,6 +293,24 @@ declare module "virtual:file-routes" {
         Pick<
           typeof import("./src/routes/[...404]"),
           Extract<"route", keyof typeof import("./src/routes/[...404]")>
+        >
+      >;
+      children?: undefined;
+    },
+    {
+      path: "/device";
+      id: "/device";
+      page: true;
+      $component: FileRouteLazyRef<
+        Pick<
+          typeof import("./src/routes/device"),
+          Extract<"default", keyof typeof import("./src/routes/device")>
+        >
+      >;
+      $$route: FileRouteEagerRef<
+        Pick<
+          typeof import("./src/routes/device"),
+          Extract<"route", keyof typeof import("./src/routes/device")>
         >
       >;
       children?: undefined;

@@ -27,7 +27,7 @@ The compiler owns the facts; the app owns every screen and word.
 | `cli/src/rising/reader/` | The local server: the app, `/api/course`, `/api/status` (solved exercises as server-sent events) and the course figures.                                                                                                                                               |
 | `app/src/`               | The Solid app: screens, styles and `words.ts`, every word it shows by language.                                                                                                                                                                                        |
 | `app/src/routes/`        | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                        |
-| `app/src/server/`        | The only code that reads the course bucket.                                                                                                                                                                                                                            |
+| `app/src/server/`        | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                          |
 | `app/src/entries/local`  | The entry of the local reader (`rising read`), a client-rendered build of the same screens.                                                                                                                                                                            |
 
 The same components render the site and the local reader. `reader.tsx` is the
@@ -130,6 +130,35 @@ The course API answers from the bucket:
 | ----------------------------------------- | ---------------------------------- |
 | `GET /api/v1/courses`                     | The cards; cached for a minute.    |
 | `GET /api/v1/courses/<slug>/<rev>/<file>` | A revision's file; cached forever. |
+
+### Accounts and progress
+
+The Worker signs people in with [Better Auth](https://better-auth.com) over the
+D1 database `learn`, with GitHub or Google. Better Auth answers every path under
+`/api/auth/` ([`auth`](../app/src/server/auth.ts)).
+
+The terminal signs in with the OAuth device flow. It asks
+`/api/auth/device/code` for a code as the client `rising-cli`, the learner
+approves it on `/device` in a signed-in browser, and the terminal polls
+`/api/auth/device/token` for a session token. It sends that token as
+`Authorization: Bearer` on every call.
+
+| Path                           | Answer                                                                 |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `POST /api/v1/results`         | Records a solve of `{course, exercise, revision}`; 201 the first time. |
+| `GET /api/v1/progress?course=` | The signed-in learner's solves in that course.                         |
+
+A solve names the exercise by its folder name, which every course has whatever
+its language, and the revision it was solved in. The server accepts it only when
+that revision holds that exercise. The check ran on the learner's machine, so
+the row's source is `local`; the runner will write `runner`.
+
+`app/migrations/` holds the schema. `node scripts/auth-migration.ts` prints the
+next migration when the Better Auth config changes. Migrations only add:
+`mise run dev` applies them to the local database and `mise run deploy` to
+`learn` before the Worker deploys. Local secrets go in the ignored
+`app/.dev.vars` (`BETTER_AUTH_SECRET` and the `GITHUB_*` and `GOOGLE_*` client
+values); the deployed ones are Worker secrets.
 
 `mise run deploy` publishes the courses, then deploys the Worker. After a deploy
 on master, CI checks that `/api/v1/courses` lists the commit's revisions and

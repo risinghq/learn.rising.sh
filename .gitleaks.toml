@@ -4,3 +4,7 @@ useDefault = true
 [[allowlists]]
 description = "Downloaded guides hold example tokens"
 paths = ['''^\.cache/''']
+
+[[allowlists]]
+description = "Local Worker secrets live in this gitignored file"
+paths = ['''^app/\.dev\.vars$''']

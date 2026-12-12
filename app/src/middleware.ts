@@ -3,7 +3,14 @@
 import type { StartMiddleware } from "@solidjs/vite-plugin";
 import { createAPIHandler } from "filesystem-routing/api";
 import routes from "virtual:file-routes";
+import { auth } from "./server/auth";
 import { card } from "./server/courses";
+
+/** Better Auth owns every path under /api/auth: sign-in, callbacks, sessions, the device flow. */
+const authRoutes: StartMiddleware = (event, next) =>
+  new URL(event.request.url).pathname.startsWith("/api/auth/")
+    ? auth.handler(event.request)
+    : next();
 
 /**
  * Puts the page's language on `locals.lang` for Document.tsx, which writes `<html lang>` before
@@ -17,6 +24,7 @@ const pageLanguage: StartMiddleware = async (event, next) => {
 };
 
 export default [
+  authRoutes,
   createAPIHandler(routes),
   pageLanguage,
 ] satisfies StartMiddleware[];

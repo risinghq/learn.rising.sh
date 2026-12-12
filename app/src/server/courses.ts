@@ -63,6 +63,22 @@ export async function lessonOf(
   return entry?.course.lessons.find((item) => item.id === id);
 }
 
+/** Whether a revision has an exercise of that name, the folder name `rising` reports. */
+export async function hasExercise(
+  slug: string,
+  rev: string,
+  name: string,
+): Promise<boolean> {
+  const entry = await revision(slug, rev);
+  return (
+    entry?.course.lessons.some((item) =>
+      item.steps.some(
+        (step) => "exercise" in step && step.exercise.name === name,
+      ),
+    ) ?? false
+  );
+}
+
 /** A file of a revision as a response that caches forever, or 404. */
 export async function revisionFile(
   slug: string,
