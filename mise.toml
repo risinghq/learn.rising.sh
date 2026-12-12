@@ -61,7 +61,7 @@ description = "Check Python types with mypy in strict mode"
 run = "uv run mypy"
 
 [tasks."typecheck:ts"]
-description = "Check the TypeScript of the Worker config with tsc"
+description = "Check the TypeScript of the app, its build scripts and the Worker config with tsc"
 run = "tsc -p web"
 
 [tasks.typecheck]
@@ -69,7 +69,8 @@ description = "Run every type check"
 depends = ["typecheck:*"]
 
 [tasks."test:py"]
-description = "Run the pytest suites, one worker per physical core; they also grade every exercise and build the site"
+description = "Run the pytest suites, one worker per physical core; they also grade every exercise and serve the built reader"
+depends = ["build:reader"]
 wait_for = ["lint", "typecheck"]
 run = "uv run pytest -n auto --dist loadgroup tests"
 
@@ -86,9 +87,25 @@ run = [
 description = "Run every test that needs no service, network or secret"
 depends = ["test:py", "test:courses"]
 
+[tasks."build:reader"]
+description = "Build the local reader app into cli/src/rising/reader/app, which `rising` serves and the wheel carries"
+dir = "web"
+run = "vite build --mode reader"
+
 [tasks."build:site"]
-description = "Write the public read-only copy of the courses into web/dist; REVISION names the commit it shows, by default HEAD"
-run = "uv run --project cli --extra web python -m rising.site courses web/dist ${REVISION:-$(git rev-parse HEAD)}"
+description = "Write the public read-only copy of the courses into web/dist: the app, the course data, one prerendered page per URL and the package index learners install rising from; REVISION names the commit it shows, by default HEAD"
+depends = ["build:reader"]
+dir = "web"
+run = [
+  "vite build --mode public",
+  "uv run python -m rising.content.compiler ../courses dist",
+  "vite build --ssr src/prerender.tsx",
+  "bun scripts/prerender.ts dist ${REVISION:-$(git rev-parse HEAD)}",
+  "rm -rf .wheels",
+  "uv build --wheel --quiet --out-dir .wheels ../cli",
+  "uv build --wheel --quiet --out-dir .wheels ../qgcheck",
+  "bun scripts/wheels.ts .wheels dist/simple",
+]
 
 [tasks.deploy]
 description = "Build the site for the current commit, then run cf deploy in web"

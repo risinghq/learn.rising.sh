@@ -51,8 +51,9 @@ def _without_pull(block: re.Match[str]) -> str:
 
 
 def sections(text: str) -> list[tuple[str, str]]:
-    """Cut a lesson at its `##` headings. A section is a title and Markdown that opens with a
-    `#` heading. A section with nothing but `exercise` blocks under its heading is dropped."""
+    """Cut a lesson at its `##` headings. A section is a title and the Markdown under its heading;
+    the reader shows the title itself. A section with nothing but `exercise` blocks under its
+    heading is dropped."""
     lines = text.splitlines()
     starts = [
         token.map[0]
@@ -67,7 +68,7 @@ def sections(text: str) -> list[tuple[str, str]]:
             title = heading(chunk[0])
             if begin == 0:
                 title = unnumbered(title)
-            found.append((title, f"# {title}\n{body}"))
+            found.append((title, body))
     return found
 
 

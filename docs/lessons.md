@@ -83,11 +83,15 @@ The site and the package pick the course up from the folder.
 
 ## The read-only site
 
-`python -m rising.site COURSES_DIR OUT_DIR REVISION` renders every course as
-static files: a home page with the list of courses and the install command,
-`<course>/index.html`, `<course>/<lesson>/<n>.html` (one per step) and
-`<course>/figures/`. Every page carries
-`<meta name="revision" content="REVISION">`. `mise run build:site` runs it into
-`web/dist`, and `mise run deploy` publishes that folder
-([architecture.md](architecture.md#the-read-only-site)). The pages show the
-lessons and run no exercise.
+`mise run build:site` builds the reader app for the public copy into `web/dist`,
+then `python -m rising.content.compiler COURSES_DIR OUT_DIR` writes
+`courses.json` and each `<course>/course.json` with its figures, and
+`web/scripts/prerender.ts` renders every page to HTML: the home page with the
+list of courses and the install command, `<course>/index.html` and
+`<course>/<lesson>/<n>.html` (one per step). Cloudflare serves a step at
+`<course>/<lesson>/<n>`, without the extension. Every page carries
+`<meta name="revision" content="REVISION">`. Last, it builds the `rising` and
+`qgcheck` wheels and `web/scripts/wheels.ts` writes them under `simple/` as a
+PEP 503 package index, which the install command names. `mise run deploy`
+publishes the folder ([architecture.md](architecture.md#the-read-only-site)).
+The pages show the lessons and run no exercise.

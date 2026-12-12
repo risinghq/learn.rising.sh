@@ -131,7 +131,7 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           host="$(sed -n 's/^const HOME_HOST = "\(.*\)";$/\1/p' web/cloudflare.config.ts)"
-          slug="$(basename "$(ls -d web/dist/*/ | head -1)")"
+          slug="$(jq -r '.[0].slug' web/dist/courses.json)"
           if [ -z "$host" ] || [ -z "$slug" ]; then
             echo "::error::Could not read HOME_HOST or a course slug"
             exit 1

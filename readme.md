@@ -19,7 +19,7 @@ machine.
 You need [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv tool install "rising[web] @ git+https://github.com/risinghq/learn.rising.sh#subdirectory=cli"
+uv tool install --python 3.15 --index https://learn.rising.sh/simple/ "rising[web]"
 ```
 
 ## Use
@@ -50,6 +50,7 @@ mise run check
 file. When one task fails, the others still run to the end. `mise run fix`
 applies the safe fixes and the format.
 
+`mise run build:reader` builds the app that `rising read` serves.
 `mise run build:site` writes the read-only copy into `web/dist`.
 `mise run deploy` builds it for the current commit and publishes it.
 

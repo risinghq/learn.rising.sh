@@ -7,16 +7,24 @@ Python exercises are graded with [`qgcheck`](../qgcheck).
 
 ## Install
 
-It needs [uv](https://docs.astral.sh/uv/). `uv` fetches the Python the package
-needs (3.15 or later).
+It needs [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv tool install "rising[web] @ git+https://github.com/risinghq/learn.rising.sh#subdirectory=cli"
+uv tool install --python 3.15 --index https://learn.rising.sh/simple/ "rising[web]"
 ```
 
-The `web` extra installs the libraries that grade the Qiskit and physics
-exercises. The Git course needs none of them. From a clone,
-`uv tool install './cli[web]'` does the same.
+`--python 3.15` makes uv fetch that Python when the machine lacks it; without
+it, uv resolves against the default Python and finds no `rising` for it.
+
+learn.rising.sh serves the built wheels of `rising` and `qgcheck` as a package
+index. uv takes those two names from it and never from PyPI, and records the
+index, so `uv tool upgrade rising` keeps using it. The `web` extra installs the
+libraries that grade the Qiskit and physics exercises. The Git course needs none
+of them.
+
+A git install does not work: the wheel carries the reader app, which
+`mise run build:reader` builds and git does not hold. From a clone, run
+`mise run build:reader` and then `uv tool install './cli[web]'`.
 
 Commands print in Spanish, except what a course prints, which follows the
 course's language.

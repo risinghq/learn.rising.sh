@@ -74,7 +74,7 @@ Install it with [uv](https://docs.astral.sh/uv/getting-started/installation/),
 which also fetches the Python it needs:
 
 ```sh
-uv tool install "git+https://github.com/risinghq/learn.rising.sh#subdirectory=cli"
+uv tool install --python 3.15 --index https://learn.rising.sh/simple/ rising
 rising list git
 ```
 
