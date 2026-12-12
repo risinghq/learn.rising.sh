@@ -1086,24 +1086,27 @@ def cpu_limit(slower: float) -> float:
 
 
 load_slowdown = slowdown()
+TRIALS = 3
 
 
 def measure_against_limit(exercise_id: str, code: str) -> tuple[float, float]:
     """The CPU of a solution and the limit it is judged by.
 
     A quiet host costs one solution run, against the latest slowdown, first measured when the
-    module loads. A solution that goes over that limit is measured again after a fresh
-    calibration, so a loaded host judges it by the load of that moment, and the second pair
-    decides. The fresh calibration becomes the latest, so the next solutions are judged by it.
+    module loads. The parallel test workers share the host's cores, and that contention only
+    ever adds CPU time. So a solution over its limit gets up to two more trials, each paired
+    with a fresh calibration, and the trial with the lowest share of its limit decides. The
+    fresh calibration becomes the latest, so the next solutions are judged by it.
     """
     global load_slowdown
-    cpu = solution_cpu(exercise_id, code)
-    limit = cpu_limit(load_slowdown)
-    if cpu > limit:
+    best = solution_cpu(exercise_id, code), cpu_limit(load_slowdown)
+    for _ in range(TRIALS - 1):
+        if best[0] <= best[1]:
+            break
         load_slowdown = slowdown()
-        limit = cpu_limit(load_slowdown)
-        cpu = solution_cpu(exercise_id, code)
-    return cpu, limit
+        trial = solution_cpu(exercise_id, code), cpu_limit(load_slowdown)
+        best = min(best, trial, key=lambda pair: pair[0] / pair[1])
+    return best
 
 
 @pytest.mark.parametrize("exercise_id", REAL)
