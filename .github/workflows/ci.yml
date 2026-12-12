@@ -41,8 +41,28 @@ jobs:
           echo "GIT_COURSE_SOLUTIONS=$RUNNER_TEMP/solutions" >>"$GITHUB_ENV"
       - run: mise run check
 
+  # The platform jobs test the archive a learner downloads, so they need no bun.
+  archive:
+    name: Git course archive
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+        with:
+          install_args: bun
+      - run: bun install --frozen-lockfile
+      - run: bun packages/course/src/build.ts courses "$RUNNER_TEMP/site"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: git-course
+          path: ${{ runner.temp }}/site/courses/git.tar.gz
+          if-no-files-found: error
+
   git-floor:
     name: Git course on the oldest supported git
+    needs: archive
     runs-on: ubuntu-latest
     container: debian:bookworm
     env:
@@ -63,11 +83,21 @@ jobs:
           mkdir "$RUNNER_TEMP/solutions"
           printf '%s' "$SOLUTIONS_TGZ" | base64 --decode | tar -xz -C "$RUNNER_TEMP/solutions"
           echo "GIT_COURSE_SOLUTIONS=$RUNNER_TEMP/solutions" >>"$GITHUB_ENV"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: git-course
+          path: ${{ runner.temp }}
+      - name: Install the course archive
+        run: |
+          mkdir -p "$RUNNER_TEMP/courses/git"
+          tar -xzf "$RUNNER_TEMP/git.tar.gz" -C "$RUNNER_TEMP/courses/git"
+          echo "RISING_COURSES=$RUNNER_TEMP/courses" >>"$GITHUB_ENV"
       - run: git --version
       - run: bash courses/git/test.sh
 
   git-macos:
     name: Git course on macOS
+    needs: archive
     runs-on: macos-latest
     env:
       SOLUTIONS_TGZ: ${{ secrets.GIT_COURSE_SOLUTIONS_TGZ }}
@@ -89,6 +119,15 @@ jobs:
           mkdir "$RUNNER_TEMP/solutions"
           printf '%s' "$SOLUTIONS_TGZ" | base64 --decode | tar -xz -C "$RUNNER_TEMP/solutions"
           echo "GIT_COURSE_SOLUTIONS=$RUNNER_TEMP/solutions" >>"$GITHUB_ENV"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: git-course
+          path: ${{ runner.temp }}
+      - name: Install the course archive
+        run: |
+          mkdir -p "$RUNNER_TEMP/courses/git"
+          tar -xzf "$RUNNER_TEMP/git.tar.gz" -C "$RUNNER_TEMP/courses/git"
+          echo "RISING_COURSES=$RUNNER_TEMP/courses" >>"$GITHUB_ENV"
       - run: bash --version && git --version
       - run: bash courses/git/test.sh
 
