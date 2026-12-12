@@ -3,7 +3,8 @@
 Everything a learner does runs on their machine. The `rising` tool serves the
 lessons, creates the exercises and checks them. The site, learn.rising.sh,
 renders the published lessons and serves the course API the tool installs from.
-No server holds accounts, progress or code yet.
+It also keeps accounts and which exercises each learner solved; no server runs a
+learner's code yet.
 
 ## Folders
 
@@ -153,6 +154,13 @@ A solve names the exercise by its folder name, which every course has whatever
 its language, and the revision it was solved in. The server accepts it only when
 that revision holds that exercise. The check ran on the learner's machine, so
 the row's source is `local`; the runner will write `runner`.
+
+The course pages show the same progress to a signed-in browser. Signing in on
+`/device` leaves a session cookie, and `getSolved`
+([`progress`](../app/src/lib/progress.ts)) reads the course's solves from it.
+The solve comes from the terminal, so a page asks again when its tab becomes
+visible, and an exercise page still waiting asks every 10 seconds while it is
+visible. A signed-out page shows no status.
 
 Two Workers rate-limit bindings stop floods
 ([`limits`](../app/src/server/limits.ts)). Sign-in POSTs under `/api/auth/` are

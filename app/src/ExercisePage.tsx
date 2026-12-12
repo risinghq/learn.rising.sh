@@ -6,6 +6,7 @@ import {
   Switch,
   createMemo,
   createSignal,
+  onSettled,
 } from "solid-js";
 import { useParams } from "@solidjs/router";
 import {
@@ -102,7 +103,10 @@ function ExerciseView(props: {
   );
 }
 
-/** What the last check said, live from `rising read`. The public copy has no status. */
+/** How often a waiting exercise page asks the account for a solve made in the terminal. */
+const POLL_MS = 10_000;
+
+/** What the last check said: live from `rising read`, or from the account once signed in. */
 function Status(props: { exercise: Exercise }) {
   const reader = useReader();
   const words = () => reader.words;
@@ -112,6 +116,13 @@ function Status(props: { exercise: Exercise }) {
         const solved = () => progress().solved().has(props.exercise.name);
         const state = () =>
           !progress().connected() ? "offline" : solved() ? "solved" : "waiting";
+        onSettled(() => {
+          const timer = setInterval(() => {
+            if (document.visibilityState === "visible" && !solved())
+              progress().refresh?.();
+          }, POLL_MS);
+          return () => clearInterval(timer);
+        });
         return (
           <div class="status" data-state={state()} role="status">
             <span class="status-dot">
