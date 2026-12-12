@@ -52,9 +52,9 @@ mise run check
 file. When one task fails, the others still run to the end. `mise run fix`
 applies the safe fixes and the format.
 
-`mise run build:reader` builds the app that `rising read` serves.
-`mise run build:site` writes the read-only copy into `web/dist`.
-`mise run deploy` builds it for the current commit and publishes it.
+`mise run build:reader` builds the app that `rising read` serves. `mise run dev`
+runs the site with the working tree's courses. `mise run deploy` publishes the
+courses and deploys the site.
 
 ## More
 

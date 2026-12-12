@@ -1,18 +1,23 @@
-// Compile every course for the site and the CLI.
+// Compile every course into the layout of the course bucket, or as `rising` installs it.
 //
 //   bun packages/course/src/build.ts COURSES_DIR OUT_DIR
 //   bun packages/course/src/build.ts --installed COURSES_DIR OUT_DIR
 //
-// For each course with lessons: OUT/<slug>/course.json and its figures, and a card in
-// OUT/courses.json. For every course: the archive `rising` downloads, OUT/courses/<slug>.tar.gz,
-// and its line in OUT/courses/index.json.
+// The bucket layout is one immutable folder per revision and one mutable index:
+//
+//   courses/<slug>/<revision>/course.json     what the pages read
+//   courses/<slug>/<revision>/course.tar.gz   what `rising` installs
+//   courses/<slug>/<revision>/figures/*.js    the lessons' figure scripts
+//   courses/index.json                        one card per course, naming its live revision
+//
+// A revision hashes the files a learner gets, so a published folder never changes and an
+// unchanged course publishes nothing. The publisher writes the index last.
 //
 // With --installed, OUT/<slug>/ holds each course unpacked, as `rising` installs it from the
 // archive. RISING_COURSES points at that folder to read and pull the working tree's courses.
 
 import {
   chmodSync,
-  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -22,18 +27,9 @@ import {
 import { dirname, join } from "node:path";
 import { archive, members, mode, revision, type File } from "./bundle";
 import { card, compile } from "./compile";
-import { Syllabus } from "./syllabus";
 import type { Card, Course } from "./types";
 
-type Learner = {
-  slug: string;
-  revision: string;
-  title: string;
-  lang: string;
-  /** What the archive carries: the course's files and, for a course with lessons, course.json. */
-  files: File[];
-  course?: Course;
-};
+type Built = { course: Course; files: File[] };
 
 function write(path: string, data: string | Uint8Array) {
   mkdirSync(dirname(path), { recursive: true });
@@ -47,51 +43,61 @@ function folders(courses: string): string[] {
     .filter((folder) => existsSync(join(folder, "course.toml")));
 }
 
-function learner(folder: string): Learner {
+/** A course compiled at its revision, and the files its archive carries, course.json included. */
+function learner(folder: string): Built {
   const files = members(folder);
-  const rev = revision(files);
-  const { slug, manifest } = new Syllabus(folder);
-  const found: Learner = {
-    slug,
-    revision: rev,
-    title: manifest.title,
-    lang: manifest.lang,
-    files,
+  const course = compile(folder, revision(files));
+  const json = new TextEncoder().encode(JSON.stringify(course));
+  return { course, files: [...files, { path: "course.json", body: json }] };
+}
+
+/** One object of the bucket: its key and body. */
+export type BucketObject = { key: string; body: Uint8Array };
+
+/** One revision of a course as bucket objects, which never change once published. */
+export type Revision = { card: Card; objects: BucketObject[] };
+
+export const INDEX_KEY = "courses/index.json";
+
+/** Every course in COURSES_DIR at its current revision. */
+export function revisions(courses: string): Revision[] {
+  return folders(courses).map((folder) => {
+    const { course, files } = learner(folder);
+    const dir = `courses/${course.slug}/${course.revision}`;
+    const objects = [
+      { key: `${dir}/course.tar.gz`, body: archive(files) },
+      ...files
+        .filter(
+          (file) =>
+            file.path === "course.json" || file.path.startsWith("figures/"),
+        )
+        .map((file) => ({ key: `${dir}/${file.path}`, body: file.body })),
+    ];
+    return { card: card(course), objects };
+  });
+}
+
+/** The index object that makes these revisions live. */
+export function index(live: Revision[]): BucketObject {
+  const cards = live.map((item) => item.card);
+  return {
+    key: INDEX_KEY,
+    body: new TextEncoder().encode(JSON.stringify(cards)),
   };
-  if (existsSync(join(folder, "lessons"))) {
-    found.course = compile(folder, rev);
-    const json = new TextEncoder().encode(JSON.stringify(found.course));
-    found.files = [...files, { path: "course.json", body: json }];
-  }
-  return found;
 }
 
 export function build(courses: string, out: string) {
-  const cards: Card[] = [];
-  const index: Pick<Learner, "slug" | "revision" | "title" | "lang">[] = [];
-  for (const folder of folders(courses)) {
-    const { files, course, ...line } = learner(folder);
-    if (course) {
-      write(join(out, line.slug, "course.json"), JSON.stringify(course));
-      if (existsSync(join(folder, "figures")))
-        cpSync(join(folder, "figures"), join(out, line.slug, "figures"), {
-          recursive: true,
-        });
-      cards.push(card(course));
-    }
-    write(join(out, "courses", `${line.slug}.tar.gz`), archive(files));
-    index.push(line);
-  }
-  write(join(out, "courses.json"), JSON.stringify(cards));
-  write(join(out, "courses", "index.json"), JSON.stringify(index));
+  const live = revisions(courses);
+  for (const object of [...live.flatMap((item) => item.objects), index(live)])
+    write(join(out, object.key), object.body);
 }
 
 export function installed(courses: string, out: string) {
   for (const folder of folders(courses)) {
-    const { slug, files } = learner(folder);
-    rmSync(join(out, slug), { recursive: true, force: true });
+    const { course, files } = learner(folder);
+    rmSync(join(out, course.slug), { recursive: true, force: true });
     for (const file of files) {
-      const path = join(out, slug, file.path);
+      const path = join(out, course.slug, file.path);
       write(path, file.body);
       chmodSync(path, mode(file.path));
     }

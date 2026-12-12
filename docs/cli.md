@@ -79,12 +79,12 @@ Progress is kept in the user's state folder and is never sent anywhere.
 ## Courses
 
 The tool ships no course. The first command that names a course, such as
-`rising pull qiskit/1.2`, downloads `learn.rising.sh/courses/<course>.tar.gz`
-into the user's data folder (`~/.local/share/rising/courses` on Linux). With
-nothing installed, `rising list` prints the courses of
-`learn.rising.sh/courses/index.json`. `rising update` downloads every installed
-course again and replaces it whole; the learner's exercise folders and progress
-live elsewhere and stay.
+`rising pull qiskit/1.2`, finds the course's live revision in the catalog at
+`learn.rising.sh/api/v1/courses` and downloads its archive into the user's data
+folder (`~/.local/share/rising/courses` on Linux). With nothing installed,
+`rising list` prints the courses of the catalog. `rising update` downloads every
+installed course again and replaces it whole; the learner's exercise folders and
+progress live elsewhere and stay.
 
 Two variables point `rising` elsewhere:
 

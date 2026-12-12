@@ -13,10 +13,18 @@ COURSES = Path("courses").resolve()
 QGCHECK = Path("qgcheck").resolve()
 
 
+class CourseApi(SimpleHTTPRequestHandler):
+    """The site's course API over the bucket layout: /api/v1/courses/X reads courses/X."""
+
+    def translate_path(self, path: str) -> str:
+        path = path.split("?")[0].removeprefix("/api/v1")
+        return super().translate_path("/courses/index.json" if path == "/courses" else path)
+
+
 @pytest.fixture
 def site(site_root: Path) -> Iterator[str]:
-    """The course archives `build:site` publishes, served over HTTP; yields the site's URL."""
-    handler = partial(SimpleHTTPRequestHandler, directory=site_root)
+    """The course API over the compiled courses, served over HTTP; yields the site's URL."""
+    handler = partial(CourseApi, directory=site_root)
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}"

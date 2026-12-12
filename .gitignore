@@ -1,6 +1,5 @@
 .cache/
-web/dist/
-web/.ssr/
+app/public/dl/
 cli/src/rising/reader/app/
 shots/
 __pycache__/
@@ -8,4 +7,3 @@ __pycache__/
 .venv/
 node_modules/
 .cloudflare/
-.wrangler/

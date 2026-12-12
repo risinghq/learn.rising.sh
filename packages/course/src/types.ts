@@ -35,6 +35,19 @@ export type Course = {
   figures: string[];
 };
 
+/** An exercise as the outline names it: enough to link to it and count it as solved. */
+export type TaskRef = { name: string; id: string; title: string };
+
+export type LessonRef = { id: string; title: string; tasks: TaskRef[] };
+
+/**
+ * A course without its reading and exercise bodies. Every page of a course needs it; only the
+ * lesson and exercise pages need a full `Lesson`.
+ */
+export type Outline = Omit<Course, "lessons" | "figures"> & {
+  lessons: LessonRef[];
+};
+
 export type Card = {
   slug: string;
   revision: string;

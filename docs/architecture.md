@@ -1,8 +1,9 @@
 # Architecture
 
 Everything a learner does runs on their machine. The `rising` tool serves the
-lessons, creates the exercises and checks them. A small static site is a
-read-only copy of the lessons. No server holds accounts, progress or code.
+lessons, creates the exercises and checks them. The site, learn.rising.sh,
+renders the published lessons and serves the course API the tool installs from.
+No server holds accounts, progress or code yet.
 
 ## Folders
 
@@ -12,7 +13,7 @@ read-only copy of the lessons. No server holds accounts, progress or code.
 | `packages/course/` | The course compiler: a course folder to `course.json`, its revision and its archive. |
 | `cli/`             | The `rising` package: commands and the local server.                                 |
 | `qgcheck/`         | The exercise grader: runs a learner's code and returns the result of each case.      |
-| `web/`             | The reader app, its public build and the Cloudflare config of the read-only site.    |
+| `app/`             | The Solid app: the site Worker, the local reader build and the publish script.       |
 | `tests/`           | Tests of the exercises, the grader, the course download and the reader server.       |
 | `stubs/`           | Types of `qiskit` and `qiskit_aer` for mypy.                                         |
 
@@ -24,12 +25,18 @@ The compiler owns the facts; the app owns every screen and word.
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/course/`       | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns; `bundle` hashes the learner's files and packs the archive. No markup of the reader. |
 | `cli/src/rising/reader/` | The local server: the app, `/api/course`, `/api/status` (solved exercises as server-sent events) and the course figures.                                                                                                                                               |
-| `web/src/`               | The Solid app: routes, screens, styles and `words.ts`, every word it shows by language.                                                                                                                                                                                |
-| `web/src/entries/`       | One entry per use: `local` (`rising read`), `public` (a course on the site) and `catalog` (the site's home).                                                                                                                                                           |
+| `app/src/`               | The Solid app: screens, styles and `words.ts`, every word it shows by language.                                                                                                                                                                                        |
+| `app/src/routes/`        | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                        |
+| `app/src/server/`        | The only code that reads the course bucket.                                                                                                                                                                                                                            |
+| `app/src/entries/local`  | The entry of the local reader (`rising read`), a client-rendered build of the same screens.                                                                                                                                                                            |
 
-The same components render both copies. `reader.tsx` is the one place that knows
-which copy runs: the local one reads `/api/status` and shows progress; the
-public one shows a read-only line and the install command.
+The same components render the site and the local reader. `reader.tsx` is the
+one place that knows which one runs. Both hand the screens a course outline
+(`Outline`: units, lessons and exercise names, no text) and a function that
+loads one lesson. The local reader holds the whole course and reads
+`/api/status` for progress. The site loads each lesson through a server
+function, so a page carries the outline and one lesson whatever the course's
+length.
 
 The commands in `cli/src/rising/` do the same:
 
@@ -65,32 +72,28 @@ Each part has its own document:
   run `check.sh` in the folder.
 - The learner's progress is a file in the user's state folder. Nothing sends it
   anywhere.
-- `mise run build:site` prerenders the same app as static HTML that hydrates in
-  the browser. That is the read-only copy. Its home page lists the courses and
-  the install command.
+- The site renders the same screens in a Cloudflare Worker from the published
+  courses. Its home page lists the courses and the install command.
 
 ## The package
 
 The wheel holds the tool and no course, so a course changes without a new
 release of `rising`. It carries the built app in `rising/reader/app/`, which
 `mise run build:reader` writes; run it before you build the wheel. A learner
-needs no clone of this repository: `build:site` publishes the wheels under
-`learn.rising.sh/dl/`, and the install command names the `rising` one
-([lessons.md](lessons.md#the-read-only-site)).
+needs no clone of this repository: `mise run build:wheels` writes the wheels
+into `app/public/dl/`, the site serves them under `learn.rising.sh/dl/`, and the
+install command names the `rising` one.
 
 Nothing is released before the architecture settles. Both packages stay at
 version 0.0.0, every deploy replaces the wheels, and the install command passes
 `--reinstall` so uv fetches the current bytes ([cli.md](cli.md#install)). The
 first release, 0.0.1, ends this.
 
-`build:site` also publishes each course as `/courses/<slug>.tar.gz` and lists
-them in `/courses/index.json` with their revision
-([`build`](../packages/course/src/build.ts)). The archive holds the files a
-learner gets (no solution) and `course.json`. The revision is the first 12 hex
-digits of a sha256 over those files, so it changes only when they do, and two
-builds of one commit give the same bytes. The first command that names a course
-downloads it into the user's data folder, and `rising update` downloads every
-installed course again ([cli.md](cli.md#courses)).
+The first command that names a course reads the catalog at `/api/v1/courses` and
+downloads the live revision's archive into the user's data folder.
+`rising update` downloads every installed course again
+([cli.md](cli.md#courses)). The archive holds the files a learner gets (no
+solution) and `course.json`.
 
 `rising` does not depend on `qgcheck` or on any course library. It installs
 `qgcheck` and the packages a course's `runtime/` lock pins into that course's
@@ -98,13 +101,39 @@ environment ([`runtime`](../cli/src/rising/runtime.py)), so a course that does
 not use Qiskit never installs it, and a grader release needs no `rising`
 release.
 
-## The read-only site
+## The site
 
-`web/` holds the config of a Cloudflare Worker named `duo`. The Worker has no
-code. It serves static files from `web/dist`, which `mise run build:site` writes
-([lessons.md](lessons.md#the-read-only-site)). The home page and every course
-index carry `<meta name="revision" content="COMMIT">`. After a deploy, the CI
-job checks that the live pages show the commit it deployed.
+`app/cloudflare.config.ts` declares a Cloudflare Worker named `duo` and its R2
+bucket of courses. The Worker renders the pages with Solid on the server
+(`@solidjs/vite-plugin`, hosted in workerd by `@cloudflare/vite-plugin`, in
+`vite` dev and in the build) and serves the course API.
+
+Courses live in the bucket, not in the Worker. Each revision is one folder that
+never changes ([`build`](../packages/course/src/build.ts)):
+
+| Key                                   | Contents                                  |
+| ------------------------------------- | ----------------------------------------- |
+| `courses/<slug>/<rev>/course.json`    | The compiled course the pages read.       |
+| `courses/<slug>/<rev>/course.tar.gz`  | The archive `rising` installs.            |
+| `courses/<slug>/<rev>/figures/<f>.js` | The lessons' figure scripts.              |
+| `courses/index.json`                  | One card per course, naming its live rev. |
+
+The revision is the first 12 hex digits of a sha256 over the files a learner
+gets, so it changes only when they do. `mise run publish` uploads the revisions
+the bucket lacks, then the index, so readers see the old revisions whole until
+the index names the new ones. A new course or a lesson fix goes live without a
+Worker deploy.
+
+The course API answers from the bucket:
+
+| Path                                      | Answer                             |
+| ----------------------------------------- | ---------------------------------- |
+| `GET /api/v1/courses`                     | The cards; cached for a minute.    |
+| `GET /api/v1/courses/<slug>/<rev>/<file>` | A revision's file; cached forever. |
+
+`mise run deploy` publishes the courses, then deploys the Worker. After a deploy
+on master, CI checks that `/api/v1/courses` lists the commit's revisions and
+that the pages, an archive and the wheel answer.
 
 The config also holds tombstones for three Durable Object classes of the earlier
 accounts-and-runner Worker. They delete the stored counters on the next deploy.

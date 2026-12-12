@@ -53,11 +53,15 @@ jobs:
         with:
           install_args: bun
       - run: bun install --frozen-lockfile
-      - run: bun packages/course/src/build.ts courses "$RUNNER_TEMP/site"
+      # The upload keeps paths under the pattern's root, so the revision
+      # directory is dropped here to give the platform jobs a fixed name.
+      - run: |
+          bun packages/course/src/build.ts courses "$RUNNER_TEMP/site"
+          cp "$RUNNER_TEMP"/site/courses/git/*/course.tar.gz "$RUNNER_TEMP/course.tar.gz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: git-course
-          path: ${{ runner.temp }}/site/courses/git.tar.gz
+          path: ${{ runner.temp }}/course.tar.gz
           if-no-files-found: error
 
   git-floor:
@@ -90,7 +94,7 @@ jobs:
       - name: Install the course archive
         run: |
           mkdir -p "$RUNNER_TEMP/courses/git"
-          tar -xzf "$RUNNER_TEMP/git.tar.gz" -C "$RUNNER_TEMP/courses/git"
+          tar -xzf "$RUNNER_TEMP/course.tar.gz" -C "$RUNNER_TEMP/courses/git"
           echo "RISING_COURSES=$RUNNER_TEMP/courses" >>"$GITHUB_ENV"
       - run: git --version
       - run: bash courses/git/test.sh
@@ -126,7 +130,7 @@ jobs:
       - name: Install the course archive
         run: |
           mkdir -p "$RUNNER_TEMP/courses/git"
-          tar -xzf "$RUNNER_TEMP/git.tar.gz" -C "$RUNNER_TEMP/courses/git"
+          tar -xzf "$RUNNER_TEMP/course.tar.gz" -C "$RUNNER_TEMP/courses/git"
           echo "RISING_COURSES=$RUNNER_TEMP/courses" >>"$GITHUB_ENV"
       - run: bash --version && git --version
       - run: bash courses/git/test.sh
@@ -166,28 +170,29 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: mise run deploy
+      # The catalog must list this commit's course revisions, and the pages, an archive and the
+      # wheel must answer.
       - name: Smoke check
-        env:
-          SHA: ${{ github.sha }}
         run: |
-          host="$(sed -n 's/^const HOME_HOST = "\(.*\)";$/\1/p' web/cloudflare.config.ts)"
-          slug="$(jq -r '.[0].slug' web/dist/courses.json)"
-          if [ -z "$host" ] || [ -z "$slug" ]; then
-            echo "::error::Could not read HOME_HOST or a course slug"
+          host="$(sed -n 's/^const HOME_HOST = "\(.*\)";$/\1/p' app/cloudflare.config.ts)"
+          bun packages/course/src/build.ts courses "$RUNNER_TEMP/site"
+          want="$(jq -c 'map({slug, revision})' "$RUNNER_TEMP/site/courses/index.json")"
+          live=""
+          for _ in 1 2 3 4 5 6; do
+            got="$(curl -fsSL "https://$host/api/v1/courses" | jq -c 'map({slug, revision})')" || got=""
+            if [ "$got" = "$want" ]; then
+              live=1
+              break
+            fi
+            sleep 10
+          done
+          if [ -z "$live" ]; then
+            echo "::error::https://$host/api/v1/courses does not list this commit's revisions"
             exit 1
           fi
-          for path in / "/$slug/"; do
-            live=""
-            for _ in 1 2 3 4 5 6; do
-              if html="$(curl -fsSL "https://$host$path")" && grep -q "$SHA" <<<"$html"; then
-                live=1
-                break
-              fi
-              sleep 10
-            done
-            if [ -z "$live" ]; then
-              echo "::error::https://$host$path does not serve revision $SHA"
-              exit 1
-            fi
-            echo "https://$host$path serves revision $SHA"
+          slug="$(jq -r '.[0].slug' <<<"$want")"
+          revision="$(jq -r '.[0].revision' <<<"$want")"
+          for path in / "/$slug/" "/api/v1/courses/$slug/$revision/course.tar.gz" /dl/rising-0.0.0-py3-none-any.whl; do
+            curl -fsS -o /dev/null "https://$host$path" || { echo "::error::https://$host$path failed"; exit 1; }
+            echo "https://$host$path answers"
           done
