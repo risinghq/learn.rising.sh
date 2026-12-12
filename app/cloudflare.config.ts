@@ -14,6 +14,17 @@ export default defineConfig({
       // The compiled courses, one immutable folder per revision and courses/index.json
       // (packages/course/src/build.ts). `mise run publish` writes it.
       COURSES: bindings.r2({ name: "learn-courses" }),
+      // Accounts and progress. Its schema is the SQL under migrations/, applied in order by
+      // `mise run deploy`, and to the local database by `mise run dev`.
+      DB: bindings.d1({
+        name: "learn",
+        id: "d9b9ff5b-f28e-4312-9062-fc236aca4ea3",
+      }),
+      BETTER_AUTH_SECRET: bindings.secret(),
+      GITHUB_CLIENT_ID: bindings.secret(),
+      GITHUB_CLIENT_SECRET: bindings.secret(),
+      GOOGLE_CLIENT_ID: bindings.secret(),
+      GOOGLE_CLIENT_SECRET: bindings.secret(),
     },
     // The accounts-and-runner Worker that held these classes is gone. The
     // tombstones delete their namespaces on the next deploy. They hold only the

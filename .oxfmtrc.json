@@ -6,6 +6,7 @@
     ".cache/**",
     "**/.cloudflare/**",
     "app/public/dl/**",
+    "app/file-routes.d.ts",
     "**/bun.lock",
     "**/*.html",
     "**/*.css",

@@ -135,7 +135,7 @@ run = [
 description = "Run the site on vite with the working tree's courses in its local bucket"
 depends = ["build:wheels"]
 dir = "app"
-run = ["bun scripts/publish.ts --local", "vite"]
+run = ["bun scripts/publish.ts --local", "cf d1 migrations apply d9b9ff5b-f28e-4312-9062-fc236aca4ea3 --local", "vite"]
 
 [tasks.publish]
 description = "Upload the course revisions the live bucket lacks, then the index that makes them live; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
@@ -143,10 +143,16 @@ dir = "app"
 run = "bun scripts/publish.ts"
 
 [tasks.deploy]
-description = "Publish the courses, then build and deploy the site Worker with cf; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
+description = "Publish the courses, apply the database migrations, then build and deploy the site Worker with cf; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
 depends = ["build:wheels"]
 dir = "app"
-run = ["bun scripts/publish.ts", "cf deploy"]
+# Migrations only add, so the Worker still running during the deploy keeps working on the new
+# schema.
+run = [
+  "bun scripts/publish.ts",
+  "cf d1 migrations apply d9b9ff5b-f28e-4312-9062-fc236aca4ea3",
+  "cf deploy",
+]
 
 [tasks.check]
 description = "Run lint, typecheck and test, and finish every task even when one fails. Writes nothing tracked."

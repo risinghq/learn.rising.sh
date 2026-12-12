@@ -106,6 +106,32 @@ const es: Words = {
 
 export const words = { en, es };
 
+/** The page where a learner signs in and lets `rising` act for their account. */
+export const device = {
+  title: "Conectar la terminal",
+  signInLead: "Inicia sesión para guardar tu avance en tu cuenta.",
+  github: "Continuar con GitHub",
+  google: "Continuar con Google",
+  signedInAs: (name: string) => `Sesión iniciada como ${name}.`,
+  askLead: "Escribe el código que muestra rising en tu terminal.",
+  codeLabel: "Código",
+  next: "Continuar",
+  pendingLead:
+    "rising, en tu terminal, pide acceso a tu cuenta con este código:",
+  warning:
+    "Aprueba solo si tú ejecutaste rising y tu terminal muestra este mismo código. Si alguien te envió este enlace, recházalo.",
+  approve: "Aprobar",
+  deny: "Rechazar",
+  approved:
+    "Listo. Vuelve a la terminal: rising ya está conectado a tu cuenta.",
+  denied: "Rechazaste el acceso. La terminal no quedó conectada.",
+  done: "Este código ya se usó. Si no fuiste tú, cierra la sesión de rising en tu terminal.",
+  invalid: "Ese código no existe. Revisa que sea el que muestra tu terminal.",
+  expired:
+    "Ese código venció. Ejecuta rising login otra vez para obtener uno nuevo.",
+  failed: "No se pudo completar. Recarga la página e inténtalo de nuevo.",
+};
+
 export const catalog = {
   description:
     "Cursos de programación que haces en tu máquina: lees la lección en el navegador y resuelves los ejercicios en tu editor.",
