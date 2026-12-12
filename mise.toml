@@ -69,7 +69,9 @@ run = "uv run --project courses/qiskit/runtime --with-requirements .cache/tools.
 
 [tasks."typecheck:ts"]
 description = "Check the TypeScript of the app, its build scripts, the Worker config and the course compiler with tsc"
-run = ["tsc -p app", "tsc -p packages/course"]
+# cf workers types writes the ignored app/.cloudflare/types that declare
+# cloudflare:workers and the Worker's bindings.
+run = ["cd app && cf workers types", "tsc -p app", "tsc -p packages/course"]
 
 [tasks.typecheck]
 description = "Run every type check"

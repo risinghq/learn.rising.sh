@@ -53,11 +53,15 @@ jobs:
         with:
           install_args: bun
       - run: bun install --frozen-lockfile
-      - run: bun packages/course/src/build.ts courses "$RUNNER_TEMP/site"
+      # The upload keeps paths under the pattern's root, so the revision
+      # directory is dropped here to give the platform jobs a fixed name.
+      - run: |
+          bun packages/course/src/build.ts courses "$RUNNER_TEMP/site"
+          cp "$RUNNER_TEMP"/site/courses/git/*/course.tar.gz "$RUNNER_TEMP/course.tar.gz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: git-course
-          path: ${{ runner.temp }}/site/courses/git/*/course.tar.gz
+          path: ${{ runner.temp }}/course.tar.gz
           if-no-files-found: error
 
   git-floor:
