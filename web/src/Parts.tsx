@@ -1,6 +1,7 @@
 // Small pieces several screens share.
-import { For } from "solid-js";
-import { SunIcon } from "./Icons";
+import { For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { ArrowIcon, SunIcon } from "./Icons";
 import { INSTALL_URL } from "./install";
 import { useReader } from "./reader";
 import { toggleTheme } from "./theme";
@@ -14,11 +15,11 @@ export function Ticks(props: { text: string }) {
   );
 }
 
-export function ThemeButton(props: { label: string; class?: string }) {
+export function ThemeButton(props: { label: string }) {
   return (
     <button
       type="button"
-      class={["icon-btn quiet", props.class]}
+      class="icon-btn"
       aria-label={props.label}
       title={props.label}
       onClick={toggleTheme}
@@ -28,15 +29,59 @@ export function ThemeButton(props: { label: string; class?: string }) {
   );
 }
 
-/** What the public copy says where progress would be: how to get the real thing. */
-export function ReadOnlyNote() {
-  const reader = useReader();
-  const words = () => reader.words;
+/** The screen's one way forward: a small verb over the place it leads, and an arrow. */
+export function GoButton(props: {
+  href: string;
+  label: string;
+  children: JSX.Element;
+}) {
   return (
-    <>
-      {words().readOnlyLine}. <a href={INSTALL_URL}>{words().installRising}</a>{" "}
-      {words().runBefore} <code>rising read {reader.course.slug}</code>{" "}
-      {words().toDoExercises}
-    </>
+    <a class="go" href={props.href}>
+      <span class="go-text">
+        <span class="go-label">{props.label}</span>
+        <span class="go-title">{props.children}</span>
+      </span>
+      <ArrowIcon />
+    </a>
+  );
+}
+
+/** Where the public copy would show progress: a pointer to the install steps. */
+export function GetRising() {
+  const reader = useReader();
+  return (
+    <Show when={!reader.progress}>
+      <p class="get-rising">
+        {reader.words.noRisingBefore}{" "}
+        <a href={INSTALL_URL}>{reader.words.noRisingLink}</a>
+      </p>
+    </Show>
+  );
+}
+
+type PagerLink = { href: string; title: JSX.Element };
+
+/** The previous and next page at the end of a lesson or exercise. */
+export function Pager(props: { previous?: PagerLink; next?: PagerLink }) {
+  const reader = useReader();
+  return (
+    <nav class="pager">
+      <Show when={props.previous}>
+        {(link) => (
+          <a class="pager-link" rel="prev" href={link().href}>
+            <span class="pager-label">← {reader.words.previous}</span>
+            <span class="pager-title">{link().title}</span>
+          </a>
+        )}
+      </Show>
+      <Show when={props.next}>
+        {(link) => (
+          <a class="pager-link pager-next" rel="next" href={link().href}>
+            <span class="pager-label">{reader.words.next} →</span>
+            <span class="pager-title">{link().title}</span>
+          </a>
+        )}
+      </Show>
+    </nav>
   );
 }

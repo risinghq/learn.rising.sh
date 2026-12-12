@@ -1,17 +1,17 @@
-/* The app frame of the lesson and exercise pages: top bar, the unit sidebar, and the reading
-   card. Below 900px the sidebar becomes a drawer that takes the card's place. */
+/* The frame of the lesson and exercise pages: a bar of icons, the unit's sidebar, and the
+   reading card. Below 900px the sidebar becomes a drawer that takes the card's place. */
 
 .topbar {
-  height: 56px;
+  height: 60px;
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0 12px;
+  padding: 0 16px;
 }
 
 .app {
   display: grid;
-  grid-template-columns: 288px minmax(0, 1fr);
+  grid-template-columns: 304px minmax(0, 1fr);
   align-items: start;
 }
 .app.single {
@@ -22,48 +22,38 @@
   --t-bg: var(--frame);
   --t-line: var(--f-line2);
   --t-dot: var(--f-accent);
-  --t-halo: rgb(76 195 173 / 0.22);
+  --t-halo: rgb(169 164 255 / 0.22);
   position: sticky;
   top: 0;
   max-height: 100vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 8px 16px 40px 20px;
+  gap: 28px;
+  padding: 12px 20px 40px 28px;
 }
 .side-unit {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   text-decoration: none;
 }
 .side-unit-label {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--f-muted);
 }
 .side-unit-name {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.25;
 }
-.side-next {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--f-line);
-  font-size: 14px;
-  color: var(--f-muted);
-  text-decoration: none;
-}
-.side-next:hover {
-  color: var(--f-ink);
+.side-unit:hover .side-unit-name {
+  color: var(--f-accent);
 }
 
 .card {
   margin: 0 16px 16px 0;
-  min-height: 828px;
+  min-height: calc(100vh - 76px);
   background: var(--card);
   color: var(--ink);
   border-radius: var(--r-lg);
@@ -73,9 +63,9 @@
   margin: 0 16px 16px;
 }
 .read {
-  max-width: 720px;
+  max-width: 750px;
   margin: 0 auto;
-  padding: 72px 48px 96px;
+  padding: 80px 48px 96px;
 }
 
 @media (max-width: 900px) {
@@ -86,7 +76,7 @@
     display: none;
     position: static;
     max-height: none;
-    padding: 12px 20px 40px;
+    padding: 12px 24px 40px;
   }
   .app[data-open] .sidebar {
     display: flex;
@@ -97,10 +87,10 @@
   .card,
   .single > .card {
     margin: 0 8px 8px;
-    min-height: 780px;
+    min-height: calc(100vh - 68px);
   }
   .read {
-    padding: 32px 20px 48px;
+    padding: 36px 20px 56px;
   }
 }
 @media (min-width: 901px) {
@@ -108,19 +98,9 @@
     display: none !important;
   }
 }
-@media (max-width: 900px) {
-  .wide {
-    display: none !important;
-  }
-}
 
-/* The lesson tree. Its container sets the colours: the dark sidebar or a light unit card. */
-.unit-card {
-  --t-bg: var(--card);
-  --t-line: var(--line2);
-  --t-dot: var(--accent);
-  --t-halo: var(--accent-soft);
-}
+/* The lesson tree, in the sidebar and in the course page's module cards. Its container sets
+   the colours through the --t-* properties. */
 .tree {
   position: relative;
   list-style: none;
@@ -143,8 +123,8 @@
 .tree-node {
   display: flex;
   gap: 12px;
-  padding: 5px 0;
-  font-size: 15px;
+  padding: 6px 0;
+  font-size: 16px;
   line-height: 20px;
   font-weight: 500;
   color: var(--f-muted);
@@ -175,9 +155,6 @@ a.tree-node:hover {
   z-index: 1;
   color: var(--t-bg);
 }
-.tree-node[data-state="open"] .tree-dot::after {
-  border-color: var(--t-dot);
-}
 .tree-node[aria-current],
 .tree-node[data-current] {
   color: var(--f-ink);
@@ -193,9 +170,6 @@ a.tree-node:hover {
   height: 14px;
   border: 0;
   background: var(--t-dot);
-}
-.tree-n {
-  min-width: 18px;
 }
 
 .tree-sub {
@@ -225,7 +199,6 @@ a.tree-node:hover {
 .tree-sub .tree-node {
   gap: 10px;
   padding: 4px 8px 4px 0;
-  border-radius: 6px;
   font-size: 14px;
   line-height: 18px;
   font-weight: 400;

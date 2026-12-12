@@ -67,12 +67,18 @@ def hint_items(text: str) -> list[str]:
 
 def course(folder: Path) -> Json:
     found = syllabus(folder)
+    data = manifest(folder)
+    summaries = {module["title"]: module.get("summary", "") for module in data["modules"]}
     return {
         "slug": found.slug,
         "title": found.title,
         "lang": found.lang,
-        "summary": manifest(folder).get("summary", ""),
-        "units": [{"title": unnumbered(title), "lessons": stems} for title, stems in found.units],
+        "tagline": data.get("tagline", ""),
+        "summary": data.get("summary", ""),
+        "units": [
+            {"title": unnumbered(title), "summary": summaries[title], "lessons": stems}
+            for title, stems in found.units
+        ],
         "lessons": [
             {
                 "id": stem,
@@ -92,7 +98,8 @@ def card(data: Json) -> Json:
         "slug": data["slug"],
         "title": data["title"],
         "lang": data["lang"],
-        "summary": data["summary"],
+        "tagline": data["tagline"],
+        "first": {"id": lessons[0]["id"], "title": lessons[0]["title"]} if lessons else None,
         "lessons": len(lessons),
         "exercises": sum("exercise" in item for lesson in lessons for item in lesson["steps"]),
     }

@@ -1,11 +1,13 @@
 title = "Git"
 lang = "en"
-summary = "Git for people who do research: commits, branches, undo and rescue, and what is inside the repository."
+tagline = "Git for people who do research, from everyday commits to Git's own source."
+summary = "A hands-on Git course for researchers. We'll learn the commands we use every day, look inside the repository to see how Git really works, and practice undoing and rescuing work without fear."
 # Module 0's merge.conflictStyle=zdiff3 needs 2.37, and CI tests the course on 2.39.
 min_git = "2.39"
 
 [[modules]]
 title = "1. Everyday git"
+summary = "We start with the loop you'll repeat every day: stage, commit, read the log. Along the way we'll write good commit messages and keep junk out of the repository."
 exercises = [
   "1.1-three-places",
   "1.2-commit-part-of-a-file",
@@ -17,6 +19,7 @@ exercises = [
 
 [[modules]]
 title = "2. Inside git"
+summary = "Git stops being magic once you see its objects. We'll read blobs, trees and commits, then build a commit and a branch by hand."
 exercises = [
   "2.1-read-objects",
   "2.2-snapshots-and-renames",
@@ -27,6 +30,7 @@ exercises = [
 
 [[modules]]
 title = "3. Branches and merge"
+summary = "A branch is just a pointer, and that makes it cheap. We'll merge, rebase, resolve a conflict and share work through a remote."
 exercises = [
   "3.1-fast-forward",
   "3.2-merge-commit",
@@ -39,6 +43,7 @@ exercises = [
 
 [[modules]]
 title = "4. Undo and rescue"
+summary = "Almost nothing in Git is lost for good. We'll squash, move and revert commits, restore files, dig work out of the reflog and find a bug with bisect."
 exercises = [
   "4.1-squash-with-reset",
   "4.2-move-a-commit",
@@ -50,6 +55,7 @@ exercises = [
 
 [[modules]]
 title = "5. Git in a research group"
+summary = "Research code needs to say which version made which result. We'll tag releases, trace a result back to its commit and keep large data out of history."
 exercises = [
   "5.1-tag-a-release",
   "5.2-which-version",
@@ -58,6 +64,7 @@ exercises = [
 
 [[modules]]
 title = "6. Reading the git source"
+summary = "To finish, we open Git itself. We'll find where a command lives in the C source and read how it does its work."
 exercises = [
   "08-read-the-source",
 ]

@@ -1,39 +1,40 @@
-/* Tokens and the parts every screen shares, ported from the approved Claude Design export
-   (learn redesign, 2026-12). The dark frame holds the bar and the sidebar; the card holds the
-   reading. `color-scheme` picks each light-dark() pair: the system's by default, or the one the
-   theme button stored in data-theme. */
+/* Tokens and the parts every screen shares. The frame (bar, sidebar, dashboard, course hero)
+   stays dark in both themes; the reading card and course cards follow the theme. `color-scheme`
+   picks each light-dark() pair: the system's by default, or the one the theme button stored in
+   data-theme. */
 
 :root {
   color-scheme: light dark;
-  --frame: light-dark(#0f1513, #080c0b);
-  --f-raise: light-dark(#18201e, #111816);
-  --f-line: light-dark(#26302d, #1e2725);
-  --f-line2: light-dark(#3a4643, #2f3a37);
-  --f-ink: light-dark(#e8eeec, #e3eae7);
-  --f-muted: light-dark(#98a7a2, #8d9c97);
-  --f-accent: #4cc3ad;
-  --card: light-dark(#f7f8f7, #141b19);
-  --raise: light-dark(#eef1f0, #1b2422);
-  --code: light-dark(#edf0ee, #0f1513);
-  --line: light-dark(#dfe4e2, #26312e);
-  --line2: light-dark(#c6cecb, #35423e);
-  --ink: light-dark(#17201d, #e2e9e6);
-  --muted: light-dark(#5a6662, #98a6a1);
-  --accent: light-dark(#0b6b5c, #4cc3ad);
-  --accent-ink: light-dark(#ffffff, #06201b);
-  --accent-soft: light-dark(#e0efeb, #16322d);
+  --frame: #0d0f12;
+  --f-raise: #171a20;
+  --f-line: #262a33;
+  --f-line2: #3a3f4b;
+  --f-ink: #eceef3;
+  --f-muted: #9097a6;
+  --f-accent: #a9a4ff;
+  --card: light-dark(#f2f2f4, #1b1d24);
+  --raise: light-dark(#e7e7ec, #242731);
+  --code: light-dark(#e8e8ee, #14161c);
+  --line: light-dark(#d9d9e0, #2c2f3a);
+  --line2: light-dark(#bdbdc8, #3d4150);
+  --ink: light-dark(#23232b, #e6e7ee);
+  --muted: light-dark(#5d5e6b, #9ea2b1);
+  --accent: light-dark(#3d36d6, #a9a4ff);
+  --go: #4b4bf5;
+  --go-hover: #5c5cff;
+  --pink: #ff1a8c;
   --ok: light-dark(#1c7a43, #5fcf8c);
-  --ok-soft: light-dark(#e4f3ea, #12291b);
-  --ok-line: light-dark(#b4dcc2, #275a3c);
-  --term: light-dark(#0c1210, #0a0f0e);
-  --term-ink: #dfe7e4;
-  --term-muted: #7f908b;
+  --ok-soft: light-dark(#e1f2e7, #15291d);
+  --ok-line: light-dark(#acd8bb, #285a3c);
+  --term: #0b0c10;
+  --term-ink: #e3e5ec;
+  --term-muted: #7d8394;
   --euler: light-dark(#b83d0c, #ff922b);
   --leapfrog: light-dark(#0b7285, #3bc9db);
   --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --r-sm: 8px;
-  --r-lg: 12px;
+  --r-lg: 14px;
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -61,7 +62,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--f-accent);
   outline-offset: 2px;
 }
 
@@ -69,47 +70,17 @@ a {
   flex: 1;
 }
 
-/* Buttons: one .btn-primary per screen. */
-.btn {
+.brand {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 13px 20px;
-  border: 0;
-  border-radius: var(--r-sm);
-  font: 650 15px var(--sans);
-  text-decoration: none;
-  cursor: pointer;
-}
-.btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.btn-primary:hover {
-  filter: brightness(1.08);
-}
-.frame .btn-primary {
-  background: var(--f-accent);
-  color: #06201b;
-}
-.btn-secondary {
-  padding: 12px 16px;
-  background: transparent;
-  border: 1px solid var(--line2);
-  color: var(--ink);
-  font-weight: 600;
-}
-.btn-secondary:hover {
-  background: var(--raise);
-}
-.frame .btn-secondary {
-  border-color: var(--f-line2);
+  height: 40px;
+  padding: 0 4px;
   color: var(--f-ink);
+  font: 700 20px var(--sans);
+  letter-spacing: -0.01em;
+  text-decoration: none;
 }
-.frame .btn-secondary:hover {
-  background: var(--f-raise);
-}
+
 .icon-btn {
   flex: none;
   width: 40px;
@@ -117,17 +88,54 @@ a {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: var(--r-sm);
+  border-radius: 50%;
   background: transparent;
-  color: var(--f-ink);
+  color: var(--f-muted);
   cursor: pointer;
 }
 .icon-btn:hover,
 .icon-btn[aria-expanded="true"] {
   background: var(--f-raise);
+  color: var(--f-ink);
 }
-.icon-btn.quiet {
-  color: var(--f-muted);
+
+/* The one strong action on a screen: a label over a title, and an arrow. */
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+  padding: 10px 18px 10px 20px;
+  border-radius: var(--r-sm);
+  background: var(--go);
+  color: #fff;
+  text-decoration: none;
+}
+.go:hover {
+  background: var(--go-hover);
+}
+.go:hover svg {
+  transform: translateX(3px);
+}
+.go svg {
+  flex: none;
+  transition: transform 150ms ease-out;
+}
+.go-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.go-label {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.go-title {
+  font-size: 16px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The copy action: a corner button on code blocks, a quiet one inside .cmd. */
@@ -157,7 +165,7 @@ a {
   gap: 12px;
   background: var(--term);
   border-radius: var(--r-sm);
-  padding: 10px 8px 10px 16px;
+  padding: 12px 8px 12px 18px;
 }
 .cmd code {
   flex: 1;
@@ -187,27 +195,41 @@ a {
   color: var(--f-accent);
 }
 
-/* The brand: a diamond and the tool's name. */
-.brand {
-  display: inline-flex;
+/* Progress: a pink bar and the share done. */
+.meter {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 8px;
-  color: var(--f-ink);
-  font: 700 16px var(--sans);
-  text-decoration: none;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--f-muted);
 }
-.brand::before {
-  content: "◆";
-  color: var(--f-accent);
-  font-size: 12px;
+.meter b {
+  color: var(--f-ink);
+}
+.meter-track {
+  flex: 1;
+  max-width: 240px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--f-line);
+  overflow: hidden;
+}
+.meter-fill {
+  width: var(--pct);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pink);
 }
 
-.ro-label {
-  font-size: 13px;
-  color: var(--f-muted);
-  white-space: nowrap;
+.get-rising {
+  margin: 16px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.get-rising a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 
 .banner {

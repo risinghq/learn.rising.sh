@@ -11,7 +11,7 @@ export function Missing() {
         <div class="missing">
           <h1>{words().missing}</h1>
           <p>{words().missingHelp(reader.course.title)}</p>
-          <a class="btn btn-secondary" href={courseHref(reader.base)}>
+          <a class="missing-back" href={courseHref(reader.base)}>
             ← {words().toCourse}
           </a>
         </div>
