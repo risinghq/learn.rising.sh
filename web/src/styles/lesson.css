@@ -1,0 +1,325 @@
+/* Inside the reading card: the lesson page, the exercise page and the missing page. */
+
+.read h1 {
+  margin: 0 0 12px;
+  font-size: 44px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 750;
+  text-wrap: balance;
+}
+.read h2 {
+  margin: 64px 0 18px;
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--accent);
+  scroll-margin-top: 24px;
+}
+.read .first-section h2 {
+  margin-top: 56px;
+}
+.meta {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.meta a {
+  text-decoration-color: var(--line2);
+  text-underline-offset: 3px;
+}
+.meta a:hover {
+  color: var(--accent);
+}
+.lede {
+  margin-top: 32px;
+}
+
+/* The exercise list that closes a lesson. */
+.read h2.ex-title {
+  margin: 64px 0 8px;
+}
+.ex-lead {
+  margin: 0 0 20px;
+  font-size: 16px;
+  color: var(--muted);
+}
+.ex-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.ex-list li + li {
+  border-top: 1px solid var(--line);
+}
+.ex-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px;
+  text-decoration: none;
+}
+.ex-row:hover {
+  background: var(--raise);
+}
+.ex-row[data-next] {
+  background: var(--raise);
+}
+.ex-id {
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+.ex-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ex-name b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.ex-slug {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.ex-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ex-state.ok {
+  color: var(--ok);
+}
+.ex-state.next {
+  color: var(--accent);
+}
+.ro-note {
+  margin: 16px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.ro-note a {
+  color: var(--accent);
+}
+.end-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+.next-link {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.next-link:hover {
+  color: var(--accent);
+}
+
+/* The exercise page: the task, then the terminal loop and the status box rising test drives. */
+.task {
+  margin-top: 28px;
+  font-size: 20px;
+  line-height: 1.65;
+}
+.loop {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 40px;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.step-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font: 600 13px var(--mono);
+}
+.step-text {
+  margin: 0;
+  font-size: 16px;
+  color: var(--muted);
+}
+.step-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.read :is(.step-text, .step-note, .status-sub, .ro-note, .status-public) code {
+  font: 0.9em var(--mono);
+}
+
+.status {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--raise);
+}
+.status-title {
+  font-size: 16px;
+  font-weight: 650;
+}
+.status-sub {
+  font-size: 14px;
+  color: var(--muted);
+}
+.status-dot {
+  flex: none;
+}
+.status[data-state="waiting"] .status-dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.8s ease-out infinite;
+}
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0 rgb(76 195 173 / 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 10px rgb(76 195 173 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status[data-state="waiting"] .status-dot {
+    animation: none;
+  }
+}
+.status[data-state="solved"] {
+  align-items: center;
+  background: var(--ok-soft);
+  border-color: var(--ok-line);
+}
+.status[data-state="solved"] .status-dot {
+  color: var(--ok);
+}
+.status[data-state="solved"] .status-title {
+  color: var(--ok);
+  font-size: 18px;
+}
+.status[data-state="offline"] {
+  background: none;
+  border: 1px dashed var(--line2);
+}
+.status[data-state="offline"] .status-dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  border: 2px solid var(--line2);
+}
+.status-public {
+  margin: 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+  color: var(--muted);
+}
+.status-public a {
+  color: var(--accent);
+}
+
+.hints {
+  margin-top: 28px;
+}
+.hints-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  font-size: 15px;
+}
+.hints-bar button {
+  padding: 9px 14px;
+  border: 1px solid var(--line2);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: 600 14px var(--sans);
+  cursor: pointer;
+}
+.hints-bar button:hover {
+  background: var(--raise);
+}
+.hint {
+  margin-top: 12px;
+  padding: 16px 20px;
+  border-left: 2px solid var(--accent);
+  background: var(--raise);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 64px 0;
+}
+.read .missing h1 {
+  margin: 0;
+}
+.missing p {
+  margin: 0;
+  font-size: 18px;
+  color: var(--muted);
+}
+.missing .btn {
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .read h1 {
+    font-size: 32px;
+  }
+  .read h2 {
+    font-size: 24px;
+  }
+  .task {
+    font-size: 18px;
+  }
+}

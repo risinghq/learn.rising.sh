@@ -29,8 +29,20 @@ export function useReader(): Reader {
   return useContext(ReaderContext);
 }
 
-export function href(base: string, lesson?: string, n?: number): string {
-  return lesson === undefined ? `${base}/` : `${base}/${lesson}/${n ?? 1}`;
+export function courseHref(base: string): string {
+  return `${base}/`;
+}
+
+export function lessonHref(base: string, id: string, section?: string): string {
+  return `${base}/${id}${section ? `#${section}` : ""}`;
+}
+
+export function exerciseHref(
+  base: string,
+  lesson: string,
+  name: string,
+): string {
+  return `${base}/${lesson}/${name}`;
 }
 
 type ProviderProps = { course: Course; base: string; children: JSX.Element };
