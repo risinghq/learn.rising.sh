@@ -4,6 +4,7 @@
 the archive's root, and lists them all in `/courses/index.json`.
 """
 
+import importlib.metadata
 import io
 import json
 import os
@@ -21,9 +22,14 @@ from rising.errors import CliError
 SITE = os.environ.get("RISING_SITE", "https://learn.rising.sh")
 
 
+# Cloudflare answers 403 to urllib's default `Python-urllib` user agent.
+AGENT = f"rising/{importlib.metadata.version('rising')}"
+
+
 def download(path: str) -> bytes:
+    request = urllib.request.Request(f"{SITE}/{path}", headers={"User-Agent": AGENT})
     try:
-        with urllib.request.urlopen(f"{SITE}/{path}", timeout=60) as response:
+        with urllib.request.urlopen(request, timeout=60) as response:
             body: bytes = response.read()
             return body
     except urllib.error.HTTPError as e:
