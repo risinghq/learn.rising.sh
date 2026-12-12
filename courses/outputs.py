@@ -7,9 +7,11 @@ that needs an account or a QPU.
 
 import contextlib
 import io
+import os
 import re
 import sys
 import traceback
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 FENCE = re.compile(r"^```([^\n]*)\n(.*?)^```$", re.M | re.S)
@@ -46,6 +48,11 @@ def check(lesson: Path) -> bool:
 
 
 if __name__ == "__main__":
-    # A list, so that every lesson reports and not only the first that fails.
-    results = [check(Path(name)) for name in sys.argv[1:]]
+    # Each lesson is its own program, so lessons run in parallel. A list, so that every lesson
+    # reports and not only the first that fails. One BLAS thread per lesson: the pool already fills
+    # every core, and set before any worker imports numpy.
+    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ.setdefault(name, "1")
+    with ProcessPoolExecutor() as pool:
+        results = list(pool.map(check, map(Path, sys.argv[1:])))
     sys.exit(0 if all(results) else 1)

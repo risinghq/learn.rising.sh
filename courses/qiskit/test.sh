@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Through the installed `rising`: every exercise folder is listed in course.toml,
-# fails with its starter and passes with its solution, and `read` serves the
-# lessons and figures.
+# Through the installed `rising`: every exercise folder is listed in course.toml
+# and pulls, one exercise fails with its starter and passes with its solution,
+# and `read` serves the lessons and figures.
 set -euo pipefail
 
 course=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -25,27 +25,36 @@ if [ "$listed" != "$folders" ]; then
 fi
 
 # shellcheck disable=SC2329 # xargs runs it.
-one() {
+pull() {
 	name=$1
 	# `rising` treats a folder named after an exercise as that exercise.
 	mkdir -p "$work/learner/in-$name"
 	cd "$work/learner/in-$name"
 	"$rising" pull "qiskit/${name%%-*}" >/dev/null
-	if (cd "$name" && "$rising" test) >out 2>&1; then
-		echo "FAIL $name: test passes before any work"
-		return 1
-	fi
-	cp "$course/exercises/$name/solution.py" "$name/${name#*-}.py"
-	if ! (cd "$name" && "$rising" test) >out 2>&1; then
-		echo "FAIL $name: test fails with the solution"
-		cat out
+	if [ ! -f "$name/${name#*-}.py" ]; then
+		echo "FAIL $name: pull wrote no ${name#*-}.py"
 		return 1
 	fi
 }
-export -f one
-# Grading imports Qiskit twice per exercise, so run one exercise per core.
+export -f pull
 # shellcheck disable=SC2016
-xargs -P "$(nproc)" -I{} bash -c 'one "$1"' _ {} <<<"$folders" || status=1
+xargs -P "$(nproc)" -I{} bash -c 'pull "$1"' _ {} <<<"$folders" || status=1
+
+# tests/exercises_test.py grades every starter and solution in-process; one
+# exercise through `rising test` covers the CLI's side of grading.
+name=$(head -1 <<<"$folders")
+cd "$work/learner/in-$name/$name"
+if "$rising" test >"$work/out" 2>&1; then
+	echo "FAIL $name: test passes before any work"
+	status=1
+fi
+cp "$course/exercises/$name/solution.py" "${name#*-}.py"
+if ! "$rising" test >"$work/out" 2>&1; then
+	echo "FAIL $name: test fails with the solution"
+	cat "$work/out"
+	status=1
+fi
+cd "$root"
 
 MPLBACKEND=Agg "$work/env/bin/python" "$course/../outputs.py" "$course"/lessons/*.md || status=1
 
