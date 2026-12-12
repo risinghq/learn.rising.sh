@@ -8,15 +8,16 @@ code yet.
 
 ## Folders
 
-| Folder             | Contents                                                                             |
-| ------------------ | ------------------------------------------------------------------------------------ |
-| `courses/`         | One folder per course: lessons, figures, exercises and the test of the course.       |
-| `packages/course/` | The course compiler: a course folder to `course.json`, its revision and its archive. |
-| `cli/`             | The `rising` command, in TypeScript, compiled to one native binary per system.       |
-| `qgcheck/`         | The Python grader: runs a learner's code and returns the result of each case.        |
-| `app/`             | The Solid app: the site Worker, the install script and the publish script.           |
-| `tests/`           | Tests of the Python exercises: each solution passes, each starter and mutant fails.  |
-| `stubs/`           | Types of `qiskit` and `qiskit_aer` for mypy.                                         |
+| Folder             | Contents                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `courses/`         | One folder per course: lessons, figures, exercises and the test of the course.        |
+| `packages/course/` | The course compiler: a course folder to `course.json`, its revision and its archive.  |
+| `cli/`             | The `rising` command, in TypeScript, compiled to one native binary per system.        |
+| `qgcheck/`         | The Python grader: runs a learner's code and returns the result of each case.         |
+| `app/`             | The Solid app: the site Worker, the install script and the publish script.            |
+| `runner/`          | The grading image of a course runtime, for checks that run off the learner's machine. |
+| `tests/`           | Tests of the Python exercises: each solution passes, each starter and mutant fails.   |
+| `stubs/`           | Types of `qiskit` and `qiskit_aer` for mypy.                                          |
 
 ## Layers
 
@@ -192,6 +193,28 @@ The config also holds tombstones for three Durable Object classes of the earlier
 accounts-and-runner Worker. They delete the stored counters on the next deploy.
 Remove them once a deploy reports them stale.
 
+## The runner
+
+The runner grades an exercise off the learner's machine with the same
+`rising test --json` the learner runs. Each course runtime gets one image,
+`rising-runner:<slug>-<runtime>`, built by [`image.sh`](../runner/image.sh) from
+the course's `runtime/` folder:
+
+- [`python.Dockerfile`](../runner/python.Dockerfile) builds the environment as
+  [`runtime`](../cli/src/runtime.ts) does, from the uv lock, into the cache
+  folder where `rising` looks for it, and drops uv. A Julia or Node runtime adds
+  its own Dockerfile of the same shape.
+- The image holds no course, so it changes only when the lock does. A course
+  without a runtime, such as Git, has no image.
+
+A run is offline. [`grade`](../runner/grade) takes the slug, revision and
+exercise as arguments and a tar on stdin: `course.tar.gz`, the revision's
+archive from the bucket, and `exercise/`, the learner's folder. It unpacks the
+archive where `rising` keeps downloaded revisions, writes the workspace marker,
+and prints the JSON record. It kills the check after 60 seconds
+(`GRADE_SECONDS`). A run starts a fresh container, so one learner's run never
+sees another's files.
+
 ## Checks
 
 `mise run check` runs lint, types and tests. `test:ts` compiles every course and
@@ -199,4 +222,6 @@ checks its lessons, figures and archive. `test:exercises` grades every Python
 exercise (the starter and the mutants fail, the solution passes) in each
 course's own environment. `test:courses` builds the `rising` binary and runs
 each course's `test.sh` through it, from a fresh state folder. CI also runs the
-Git course on the oldest Git it supports and on macOS.
+Git course on the oldest Git it supports and on macOS, and
+`mise run test:runner`, which builds the computational-physics image with docker
+and grades each exercise's starter and solution through it with no network.
