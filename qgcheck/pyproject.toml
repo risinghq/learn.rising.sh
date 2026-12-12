@@ -1,6 +1,6 @@
 [project]
 name = "qgcheck"
-version = "0.1.0"
+version = "0.2.0"
 description = "Grade a learner's Python against the cases of an exercise, in a separate process"
 requires-python = ">=3.15"
 dependencies = ["numpy"]

@@ -1,6 +1,9 @@
 [project]
 name = "rising"
-version = "0.1.0"
+# learn.rising.sh publishes every build under this version, and uv caches a wheel by its name, so
+# a change to the CLI or qgcheck ships only with a new version. The site build refuses to publish
+# different bytes under a version that is already live.
+version = "0.2.0"
 description = "Read rising.sh courses and do their exercises in your editor, on your machine"
 requires-python = ">=3.15"
 dependencies = [
@@ -9,11 +12,11 @@ dependencies = [
     "mdit-py-plugins>=0.7.0",
     "numpy>=2.5.4",
     "platformdirs",
-    "qgcheck",
+    "qgcheck>=0.2.0",
 ]
 
 [project.optional-dependencies]
-# What the exercises of the web courses import. Local courses do not need it.
+# What the Qiskit course imports: the modules its course.toml lists in `requires`.
 web = ["qgcheck[courses]"]
 
 [project.scripts]

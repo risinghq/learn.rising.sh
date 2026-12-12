@@ -1177,7 +1177,7 @@ wheels = [
 
 [[package]]
 name = "qgcheck"
-version = "0.1.0"
+version = "0.2.0"
 source = { directory = "qgcheck" }
 dependencies = [
     { name = "numpy" },
@@ -1443,7 +1443,7 @@ wheels = [
 
 [[package]]
 name = "rising"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "cli" }
 dependencies = [
     { name = "latex2mathml" },
