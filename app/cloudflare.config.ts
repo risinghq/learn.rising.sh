@@ -20,11 +20,12 @@ export default defineConfig({
         name: "learn",
         id: "d9b9ff5b-f28e-4312-9062-fc236aca4ea3",
       }),
+      // A declared secret blocks the deploy until it is set. The GOOGLE_CLIENT_ID and
+      // GOOGLE_CLIENT_SECRET pair is optional, so it stays undeclared; src/server/auth.ts offers
+      // Google once both are set on the Worker.
       BETTER_AUTH_SECRET: bindings.secret(),
       GITHUB_CLIENT_ID: bindings.secret(),
       GITHUB_CLIENT_SECRET: bindings.secret(),
-      GOOGLE_CLIENT_ID: bindings.secret(),
-      GOOGLE_CLIENT_SECRET: bindings.secret(),
     },
     // The accounts-and-runner Worker that held these classes is gone. The
     // tombstones delete their namespaces on the next deploy. They hold only the

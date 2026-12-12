@@ -7,14 +7,17 @@ import { plugins } from "./auth-schema";
 const HOST = "learn.rising.sh";
 const DAY = 60 * 60 * 24;
 
+// Secrets that cloudflare.config.ts leaves undeclared, so the Worker may lack them.
+const optional = env as unknown as Partial<Record<string, string>>;
+
 const clients = {
   github: {
     clientId: env.GITHUB_CLIENT_ID,
     clientSecret: env.GITHUB_CLIENT_SECRET,
   },
   google: {
-    clientId: env.GOOGLE_CLIENT_ID,
-    clientSecret: env.GOOGLE_CLIENT_SECRET,
+    clientId: optional.GOOGLE_CLIENT_ID ?? "",
+    clientSecret: optional.GOOGLE_CLIENT_SECRET ?? "",
   },
 };
 
