@@ -4,10 +4,10 @@
 import { query } from "@solidjs/router";
 import { getRequestEvent } from "@solidjs/web";
 import { APIError } from "better-auth/api";
-import { auth, sessionOf } from "../server/auth";
+import { auth, providers, sessionOf, type Provider } from "../server/auth";
 
 export type DeviceState =
-  | { kind: "signed-out" }
+  | { kind: "signed-out"; providers: Provider[] }
   | { kind: "ask"; name: string }
   | { kind: "pending"; name: string; code: string }
   | { kind: "done" | "invalid" | "expired"; name: string };
@@ -21,7 +21,7 @@ export const getDevice = query(async (code: string): Promise<DeviceState> => {
   "use server";
   const headers = getRequestEvent()?.request.headers ?? new Headers();
   const session = await sessionOf(headers);
-  if (!session) return { kind: "signed-out" };
+  if (!session) return { kind: "signed-out", providers };
   const name = session.user.name || session.user.email;
   if (!code) return { kind: "ask", name };
   try {

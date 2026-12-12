@@ -134,8 +134,9 @@ The course API answers from the bucket:
 ### Accounts and progress
 
 The Worker signs people in with [Better Auth](https://better-auth.com) over the
-D1 database `learn`, with GitHub or Google. Better Auth answers every path under
-`/api/auth/` ([`auth`](../app/src/server/auth.ts)).
+D1 database `learn`, with GitHub or Google. A provider whose client secrets the
+Worker lacks is left out, and `/device` offers only the others. Better Auth
+answers every path under `/api/auth/` ([`auth`](../app/src/server/auth.ts)).
 
 The terminal signs in with the OAuth device flow. It asks
 `/api/auth/device/code` for a code as the client `rising-cli`, the learner

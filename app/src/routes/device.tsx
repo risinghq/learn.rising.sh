@@ -4,8 +4,9 @@
 import { Title } from "@solidjs/meta";
 import { useSearchParams, type RouteDefinition } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal } from "solid-js";
+import { createMemo, createSignal, For } from "solid-js";
 import { cleanCode, getDevice, type DeviceState } from "../lib/device";
+import type { Provider } from "../server/auth";
 import { ThemeButton } from "../Parts";
 import { catalog, device } from "../words";
 
@@ -55,7 +56,8 @@ function view(
   outcome: Outcome | undefined,
   decide: (code: string, approve: boolean) => void,
 ): JSX.Element {
-  if (state.kind === "signed-out") return <SignIn />;
+  if (state.kind === "signed-out")
+    return <SignIn providers={state.providers} />;
   const who = <p class="device-who">{device.signedInAs(state.name)}</p>;
   if (outcome) return [who, <p class="device-note">{device[outcome]}</p>];
   if (state.kind === "ask") return [who, <CodeForm />];
@@ -99,7 +101,7 @@ function CodeForm() {
 }
 
 /** Social sign-in comes back to this same address, code included. */
-async function signIn(provider: "github" | "google") {
+async function signIn(provider: Provider) {
   const response = await fetch("/api/auth/sign-in/social", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -112,13 +114,16 @@ async function signIn(provider: "github" | "google") {
   if (url) location.assign(url);
 }
 
-function SignIn() {
+function SignIn(props: { providers: Provider[] }) {
   return (
     <>
       <p>{device.signInLead}</p>
       <div class="device-actions">
-        <button onClick={() => signIn("github")}>{device.github}</button>
-        <button onClick={() => signIn("google")}>{device.google}</button>
+        <For each={props.providers}>
+          {(provider) => (
+            <button onClick={() => signIn(provider)}>{device[provider]}</button>
+          )}
+        </For>
       </div>
     </>
   );
