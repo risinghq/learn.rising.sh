@@ -13,8 +13,6 @@ rising=${RISING:-$root/cli/dist/rising}
 bun "$root/packages/course/src/build.ts" --installed "$root/courses" "$work/courses"
 export HOME=$work/home XDG_STATE_HOME=$work/state XDG_DATA_HOME=$work/data \
 	XDG_CONFIG_HOME=$work/config XDG_CACHE_HOME=$work/cache RISING_COURSES=$work/courses
-# The course environment grades with this checkout's qgcheck, not the published one.
-export RISING_GRADER=$root/qgcheck
 
 status=0
 mkdir "$work/learner"
@@ -29,8 +27,10 @@ for dir in "$course"/exercises/*/; do
 		continue
 	fi
 	cp "$dir/solution.py" "$place/${name#*-}.py"
-	if ! (cd "$place" && "$rising" test) >"$work/out" 2>&1; then
-		echo "FAIL $name: test fails with the solution"
+	# The record a runner reads: one JSON object on stdout.
+	if ! (cd "$place" && "$rising" test --json) >"$work/out" ||
+		! command grep -q '"passed":true' "$work/out"; then
+		echo "FAIL $name: test --json fails with the solution"
 		cat "$work/out"
 		status=1
 		continue

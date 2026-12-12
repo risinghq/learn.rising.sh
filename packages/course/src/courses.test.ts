@@ -42,6 +42,15 @@ for (const name of folders) {
       ).toEqual([]);
     });
 
+    test("only a course of Python exercises carries qgcheck and a runtime", () => {
+      const python = readdirSync(join(folder, "exercises")).some((exercise) =>
+        existsSync(join(folder, "exercises", exercise, "check.py")),
+      );
+      const paths = members(folder).map((file) => file.path);
+      expect(paths.includes("graders/qgcheck/__main__.py")).toBe(python);
+      expect(learner(folder).course.runtime !== null).toBe(python);
+    });
+
     if (!existsSync(join(folder, "lessons"))) return;
     const { course } = learner(folder);
 

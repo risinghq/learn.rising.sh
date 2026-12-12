@@ -216,7 +216,9 @@ runs `check.sh` by hand; `rising` prints its own in the course's language.
 
 A grader for a new language, such as Julia or JavaScript, is platform code that
 gives this same result. A course chooses one by the files of its exercises and
-its `runtime/`, never by a command written in `course.toml`.
+its `runtime/`, never by a command written in `course.toml`. A grader written in
+the course's language travels in the course's archive, as `qgcheck` does in
+`graders/qgcheck/` ([`bundle`](../packages/course/src/bundle.ts)).
 
 ## Check the exercises
 

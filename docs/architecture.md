@@ -92,8 +92,8 @@ anyway.
 
 The binary holds no course, so a course changes without a new build of `rising`.
 Nothing is released before the architecture settles: every deploy replaces the
-binaries and the grader wheel, and the install command fetches the current
-bytes. The first release, 0.0.1, ends this.
+binaries, and the install command fetches the current bytes. The first release,
+0.0.1, ends this.
 
 The first command that names a course reads the catalog at `/api/v1/courses` and
 downloads the live revision's archive into the user's data folder. A workspace
@@ -101,10 +101,13 @@ stays on the revision it was made from until `rising update` moves it
 ([cli.md](cli.md#exercises)). The archive holds the files a learner gets (no
 solution) and `course.json`.
 
-`rising` does not depend on `qgcheck` or on any course library. It installs
-`qgcheck` and the packages a course's `runtime/` lock pins into that course's
-environment ([`runtime`](../cli/src/runtime.ts)), so a course that does not use
-Qiskit never installs it, and a grader change needs no new `rising`.
+`rising` does not depend on `qgcheck` or on any course library. It installs the
+packages a course's `runtime/` lock pins into that course's environment
+([`runtime`](../cli/src/runtime.ts)), so a course that does not use Qiskit never
+installs it. The compiler copies each grader a course's exercises use into its
+archive (`graders/qgcheck/` for `check.py`), so a revision pins its grader and a
+grader change needs no new `rising`. `course.json` carries `runtime`, a hash of
+the lock that names the learner's environment.
 
 ## The site
 

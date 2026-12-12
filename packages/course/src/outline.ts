@@ -42,6 +42,7 @@ export function outline(course: Course): Outline {
     figures: _figures,
     exercises: _exercises,
     requires: _requires,
+    runtime: _runtime,
     ...rest
   } = course;
   return { ...rest, lessons: lessons.map(lessonRef) };
