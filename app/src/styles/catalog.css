@@ -96,24 +96,12 @@
   line-height: 1.6;
   color: var(--f-muted);
 }
-.how ol {
-  margin: 0 0 16px;
-  padding-left: 20px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-.how li::marker {
-  color: var(--f-muted);
-}
-.how li p {
-  color: var(--f-ink);
-}
 .how code {
   font: 0.9em var(--mono);
   color: var(--f-ink);
 }
 .how .cmd {
+  margin-bottom: 16px;
   border: 1px solid var(--f-line);
 }
 /* The aside is narrow: scroll a long command instead of breaking it mid-word. */

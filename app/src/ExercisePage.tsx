@@ -63,7 +63,7 @@ function ExerciseText(props: { lesson: LessonRef; task: TaskRef }) {
 
 /**
  * One exercise: its task, the commands that fetch and check it on the learner's machine, and
- * the state the check leaves, which updates live while `rising read` runs.
+ * whether the learner's account holds a solve of it.
  */
 function ExerciseView(props: {
   lesson: LessonRef;
@@ -106,7 +106,7 @@ function ExerciseView(props: {
 /** How often a waiting exercise page asks the account for a solve made in the terminal. */
 const POLL_MS = 10_000;
 
-/** What the last check said: live from `rising read`, or from the account once signed in. */
+/** Whether the signed-in learner's account holds a solve of this exercise. */
 function Status(props: { exercise: Exercise }) {
   const reader = useReader();
   const words = () => reader.words;
@@ -114,8 +114,7 @@ function Status(props: { exercise: Exercise }) {
     <Show when={reader.progress}>
       {(progress) => {
         const solved = () => progress().solved().has(props.exercise.name);
-        const state = () =>
-          !progress().connected() ? "offline" : solved() ? "solved" : "waiting";
+        const state = () => (solved() ? "solved" : "waiting");
         onSettled(() => {
           const timer = setInterval(() => {
             if (document.visibilityState === "visible" && !solved())
@@ -132,10 +131,6 @@ function Status(props: { exercise: Exercise }) {
             </span>
             <div>
               <Switch>
-                <Match when={state() === "offline"}>
-                  <div class="status-title">{words().offlineTitle}</div>
-                  <div class="status-sub">{words().offlineSub(solved())}</div>
-                </Match>
                 <Match when={state() === "solved"}>
                   <div class="status-title">{words().solved}</div>
                   <div class="status-sub">{words().solvedSub}</div>

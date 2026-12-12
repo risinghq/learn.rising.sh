@@ -7,8 +7,6 @@ import { GoButton, ThemeButton } from "./Parts";
 import { catalog } from "./words";
 
 const REPOSITORY = "https://github.com/risinghq/learn.rising.sh";
-const UV = "https://docs.astral.sh/uv/";
-const UV_COMMAND = "curl -LsSf https://astral.sh/uv/install.sh | sh";
 
 /** The public home page: one card per course, and beside them how to install rising. */
 export function Catalog(props: { cards: Card[] }) {
@@ -33,29 +31,14 @@ export function Catalog(props: { cards: Card[] }) {
           <section class="how" id="install">
             <h2 class="dash-title">{catalog.howTitle}</h2>
             <p>{catalog.howLead}</p>
-            <ol>
-              <li>
-                <p>
-                  {catalog.uvBefore} <a href={UV}>uv</a>
-                  {catalog.uvAfter}
-                </p>
-                <Command
-                  lines={[UV_COMMAND]}
-                  copy={catalog.copy}
-                  copied={catalog.copied}
-                />
-              </li>
-              <li>
-                <p>{catalog.risingStep}</p>
-                <Command
-                  lines={[INSTALL_COMMAND]}
-                  copy={catalog.copy}
-                  copied={catalog.copied}
-                />
-              </li>
-            </ol>
+            <p>{catalog.risingStep}</p>
+            <Command
+              lines={[INSTALL_COMMAND]}
+              copy={catalog.copy}
+              copied={catalog.copied}
+            />
             <p>
-              {catalog.afterBefore} <code>rising read {first()}</code>{" "}
+              {catalog.afterBefore} <code>rising list {first()}</code>{" "}
               {catalog.afterAfter}
             </p>
           </section>

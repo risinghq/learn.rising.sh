@@ -102,9 +102,6 @@
 .empty p {
   margin: 0 0 12px;
 }
-.empty-help {
-  color: var(--f-muted);
-}
 
 @media (max-width: 760px) {
   .course-in {

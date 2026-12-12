@@ -66,6 +66,15 @@ export function compile(folder: string, revision: string): Course {
       steps: steps.map((item) => step(found, item)),
     })),
     figures: found.figures,
+    exercises: manifest.modules.flatMap((module) =>
+      module.exercises.map((name) => ({
+        name,
+        id: short(name),
+        title: found.exerciseTitle(name),
+        unit: unnumbered(module.title),
+      })),
+    ),
+    requires: manifest.requires ?? {},
   };
 }
 

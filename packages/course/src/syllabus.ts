@@ -26,6 +26,8 @@ export type Manifest = {
   lang: "en" | "es";
   tagline?: string;
   summary?: string;
+  /** The oldest version of each tool the exercises run, as in `git = "2.39"`. */
+  requires?: Record<string, string>;
   modules: Module[];
 };
 

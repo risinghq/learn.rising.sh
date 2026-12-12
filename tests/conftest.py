@@ -1,5 +1,4 @@
 import os
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -26,11 +25,3 @@ if workers := os.environ.get("PYTEST_XDIST_WORKER_COUNT"):
 
 def pytest_xdist_auto_num_workers(config: pytest.Config) -> int:
     return cores()
-
-
-@pytest.fixture(scope="session")
-def site_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """The compiled courses in the course bucket's layout, as `publish` uploads them."""
-    root = tmp_path_factory.mktemp("site")
-    subprocess.run(["bun", "packages/course/src/build.ts", "courses", root], check=True)
-    return root

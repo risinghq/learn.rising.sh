@@ -1,10 +1,10 @@
 # Architecture
 
-Everything a learner does runs on their machine. The `rising` tool serves the
-lessons, creates the exercises and checks them. The site, learn.rising.sh,
-renders the published lessons and serves the course API the tool installs from.
-It also keeps accounts and which exercises each learner solved; no server runs a
-learner's code yet.
+Every check a learner runs runs on their machine. The `rising` tool creates the
+exercises and checks them. The site, learn.rising.sh, renders the published
+lessons and serves the course API the tool downloads from. It also keeps
+accounts and which exercises each learner solved; no server runs a learner's
+code yet.
 
 ## Folders
 
@@ -12,46 +12,52 @@ learner's code yet.
 | ------------------ | ------------------------------------------------------------------------------------ |
 | `courses/`         | One folder per course: lessons, figures, exercises and the test of the course.       |
 | `packages/course/` | The course compiler: a course folder to `course.json`, its revision and its archive. |
-| `cli/`             | The `rising` package: commands and the local server.                                 |
-| `qgcheck/`         | The exercise grader: runs a learner's code and returns the result of each case.      |
-| `app/`             | The Solid app: the site Worker, the local reader build and the publish script.       |
-| `tests/`           | Tests of the exercises, the grader, the course download and the reader server.       |
+| `cli/`             | The `rising` command, in TypeScript, compiled to one native binary per system.       |
+| `qgcheck/`         | The Python grader: runs a learner's code and returns the result of each case.        |
+| `app/`             | The Solid app: the site Worker, the install script and the publish script.           |
+| `tests/`           | Tests of the Python exercises: each solution passes, each starter and mutant fails.  |
 | `stubs/`           | Types of `qiskit` and `qiskit_aer` for mypy.                                         |
 
 ## Layers
 
 The compiler owns the facts; the app owns every screen and word.
 
-| Layer                    | Concern                                                                                                                                                                                                                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/course/`       | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns; `bundle` hashes the learner's files and packs the archive. No markup of the reader. |
-| `cli/src/rising/reader/` | The local server: the app, `/api/course`, `/api/status` (solved exercises as server-sent events) and the course figures.                                                                                                                                               |
-| `app/src/`               | The Solid app: screens, styles and `words.ts`, every word it shows by language.                                                                                                                                                                                        |
-| `app/src/routes/`        | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                        |
-| `app/src/server/`        | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                          |
-| `app/src/entries/local`  | The entry of the local reader (`rising read`), a client-rendered build of the same screens.                                                                                                                                                                            |
+| Layer              | Concern                                                                                                                                                                                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/course/` | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns; `bundle` hashes the learner's files and packs the archive. No markup of the reader. |
+| `app/src/`         | The Solid app: screens, styles and `words.ts`, every word it shows by language.                                                                                                                                                                                        |
+| `app/src/routes/`  | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                        |
+| `app/src/server/`  | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                          |
+| `cli/src/`         | The `rising` command. It reads `course.json` through the types of `packages/course`.                                                                                                                                                                                   |
 
-The same components render the site and the local reader. `reader.tsx` is the
-one place that knows which one runs. Both hand the screens a course outline
-(`Outline`: units, lessons and exercise names, no text) and a function that
-loads one lesson. The local reader holds the whole course and reads
-`/api/status` for progress. The site loads each lesson through a server
-function, so a page carries the outline and one lesson whatever the course's
-length.
+The screens get a course outline (`Outline`: units, lessons and exercise names,
+no text) and a function that loads one lesson, through `reader.tsx`. The site
+loads each lesson through a server function, so a page carries the outline and
+one lesson whatever the course's length.
 
-The commands in `cli/src/rising/` do the same:
+The modules of `cli/src/`:
 
-| Part       | Concern                                                                 |
-| ---------- | ----------------------------------------------------------------------- |
-| `cli`      | Argument parsing and one function per command. No logic of its own.     |
-| `course`   | The installed courses, and which exercise a name or a folder refers to. |
-| `install`  | Downloading a course from learn.rising.sh, and the list of courses.     |
-| `exercise` | Creating, showing, checking and resetting one exercise.                 |
-| `watch`    | Checking again when the exercise's folder changes.                      |
-| `progress` | Which exercises are solved. The only code that writes the state file.   |
-| `messages` | What the commands print, by language, from `messages.toml`.             |
-| `grade`    | Runs a Python exercise's checks and prints the result.                  |
-| `runtime`  | Builds and finds each Python course's own environment.                  |
+| Module      | Concern                                                                        |
+| ----------- | ------------------------------------------------------------------------------ |
+| `main`      | Argument parsing and one function per command. No logic of its own.            |
+| `store`     | The catalog and the course revisions on this machine; downloads a missing one. |
+| `tar`       | Unpacks a course archive.                                                      |
+| `course`    | Reads a revision's `course.json`, and which exercise a name refers to.         |
+| `workspace` | The folder of a learner's exercises and the revision it was made from.         |
+| `exercise`  | Creating, showing, checking and resetting one exercise.                        |
+| `graders`   | One grader per kind of exercise, chosen by its check file.                     |
+| `runtime`   | Builds and finds each Python course's own environment.                         |
+| `tools`     | The tools a course's `[requires]` names, and their versions.                   |
+| `watch`     | Checking again when the exercise's folder changes.                             |
+| `progress`  | Which exercises are solved. The only code that writes the progress files.      |
+| `auth`      | The account token, from the device flow.                                       |
+| `site`      | Every call to learn.rising.sh.                                                 |
+| `dirs`      | Where the data, state, cache and config folders are on each system.            |
+| `messages`  | What the commands print, by language.                                          |
+
+A new kind of exercise, such as Julia or a web app, adds a grader to `graders`
+and, when it needs one, a runtime keyed by a file in the course's `runtime/`.
+Nothing else in `rising` or the site changes.
 
 Each part has its own document:
 
@@ -63,44 +69,42 @@ Each part has its own document:
 
 ## What runs where
 
-- `rising read <course>` starts a server on `127.0.0.1` over the installed
-  course, whose archive carries its compiled `course.json`. The app it serves
-  fetches the course from `/api/course` and follows `/api/status`, so a solved
-  exercise shows without a reload. It needs no network.
 - `rising pull`, `next` and `reset` create an exercise in the current folder.
   `rising test` and `watch` check it on the same machine. Python exercises run
   in the course's own environment, through `python -m qgcheck`. Shell exercises
   run `check.sh` in the folder.
-- The learner's progress is a file in the user's state folder. Nothing sends it
-  anywhere.
-- The site renders the same screens in a Cloudflare Worker from the published
+- The learner's progress is a file in the user's state folder. Signed in, each
+  solve also goes to the account
+  ([Accounts and progress](#accounts-and-progress)).
+- The site renders the lessons in a Cloudflare Worker from the published
   courses. Its home page lists the courses and the install command.
 
-## The package
+## The binary
 
-The wheel holds the tool and no course, so a course changes without a new
-release of `rising`. It carries the built app in `rising/reader/app/`, which
-`mise run build:reader` writes; run it before you build the wheel. A learner
-needs no clone of this repository: `mise run build:wheels` writes the wheels
-into `app/public/dl/`, the site serves them under `learn.rising.sh/dl/`, and the
-install command names the `rising` one.
+`rising` is TypeScript compiled ahead of time by scriptc (`tui build --strict`)
+into one native binary of about 3 MB, with no runtime to install.
+`mise run build:dl` cross-compiles it with zig for Linux (static, musl) and
+macOS, on x64 and arm64, into `app/public/dl/`. The site serves them under
+`learn.rising.sh/dl/`, and [`install.sh`](../app/public/install.sh) downloads
+the one for the learner's system ([cli.md](cli.md#install)). scriptc has no
+Windows target, so Windows learners use WSL, which the shell exercises need
+anyway.
 
-Nothing is released before the architecture settles. Both packages stay at
-version 0.0.0, every deploy replaces the wheels, and the install command passes
-`--reinstall` so uv fetches the current bytes ([cli.md](cli.md#install)). The
-first release, 0.0.1, ends this.
+The binary holds no course, so a course changes without a new build of `rising`.
+Nothing is released before the architecture settles: every deploy replaces the
+binaries and the grader wheel, and the install command fetches the current
+bytes. The first release, 0.0.1, ends this.
 
 The first command that names a course reads the catalog at `/api/v1/courses` and
-downloads the live revision's archive into the user's data folder.
-`rising update` downloads every installed course again
-([cli.md](cli.md#courses)). The archive holds the files a learner gets (no
+downloads the live revision's archive into the user's data folder. A workspace
+stays on the revision it was made from until `rising update` moves it
+([cli.md](cli.md#exercises)). The archive holds the files a learner gets (no
 solution) and `course.json`.
 
 `rising` does not depend on `qgcheck` or on any course library. It installs
 `qgcheck` and the packages a course's `runtime/` lock pins into that course's
-environment ([`runtime`](../cli/src/rising/runtime.py)), so a course that does
-not use Qiskit never installs it, and a grader release needs no `rising`
-release.
+environment ([`runtime`](../cli/src/runtime.ts)), so a course that does not use
+Qiskit never installs it, and a grader change needs no new `rising`.
 
 ## The site
 
@@ -119,11 +123,12 @@ never changes ([`build`](../packages/course/src/build.ts)):
 | `courses/<slug>/<rev>/figures/<f>.js` | The lessons' figure scripts.              |
 | `courses/index.json`                  | One card per course, naming its live rev. |
 
-The revision is the first 12 hex digits of a sha256 over the files a learner
-gets, so it changes only when they do. `mise run publish` uploads the revisions
-the bucket lacks, then the index, so readers see the old revisions whole until
-the index names the new ones. A new course or a lesson fix goes live without a
-Worker deploy.
+The revision is the first 12 hex digits of a sha256 over everything the archive
+carries: the files a learner gets and the compiled `course.json`. It changes
+when either does, so a compiler change republishes every course and a published
+folder never changes. `mise run publish` uploads the revisions the bucket lacks,
+then the index, so readers see the old revisions whole until the index names the
+new ones. A new course or a lesson fix goes live without a Worker deploy.
 
 The course API answers from the bucket:
 
@@ -178,7 +183,7 @@ values); the deployed ones are Worker secrets.
 
 `mise run deploy` publishes the courses, then deploys the Worker. After a deploy
 on master, CI checks that `/api/v1/courses` lists the commit's revisions and
-that the pages, an archive and the wheel answer.
+that the pages, an archive, the install script and a binary answer.
 
 The config also holds tombstones for three Durable Object classes of the earlier
 accounts-and-runner Worker. They delete the stored counters on the next deploy.
@@ -187,7 +192,8 @@ Remove them once a deploy reports them stale.
 ## Checks
 
 `mise run check` runs lint, types and tests. `test:ts` compiles every course and
-checks its lessons, figures and archive. `test:py` tests `rising` and serves the
-built reader. `test:exercises` grades every exercise (the starter fails, the
-solution passes) in each course's own environment. `test:courses` installs
-`rising` into a fresh environment and runs each course's `test.sh` through it.
+checks its lessons, figures and archive. `test:exercises` grades every Python
+exercise (the starter and the mutants fail, the solution passes) in each
+course's own environment. `test:courses` builds the `rising` binary and runs
+each course's `test.sh` through it, from a fresh state folder. CI also runs the
+Git course on the oldest Git it supports and on macOS.

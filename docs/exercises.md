@@ -205,7 +205,7 @@ or `null`.
 ## One result for every kind of exercise
 
 `rising test` shows every exercise's check through one result
-([`grade`](../cli/src/rising/grade.py)). It holds `passed`, `tests` (each with
+([`graders`](../cli/src/graders.ts)). It holds `passed`, `tests` (each with
 `name`, `passed` and `message`), the `stdout` the work printed and the `error`
 that stopped it. A Python exercise gets it from `qgcheck` as above, with its
 extra keys. A shell exercise gets it from its `check.sh`: each `  ok    NAME`

@@ -53,7 +53,7 @@ function accountProgress(
   const names = createMemo(() => getSolved(slug()));
   const solved = createMemo<ReadonlySet<string>>(() => new Set(names() ?? []));
   const refresh = () => refreshSolved(slug());
-  const progress: Progress = { solved, connected: () => true, refresh };
+  const progress: Progress = { solved, refresh };
   const onVisible = () => {
     if (document.visibilityState === "visible") refresh();
   };

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# For every exercise of the Git course, through the installed `rising` command:
+# For every exercise of the Git course, through the built `rising` binary:
 # create it, expect `hint` to print the hints and `test` to fail. When solutions
 # are given, apply one and expect `test` to pass. Then check the manifest, the
 # progress commands, `watch` and that setup is deterministic.
@@ -15,17 +15,16 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 solutions=${GIT_COURSE_SOLUTIONS:-}
 
-uv venv --quiet "$work/env"
-env -u UV_LOCKED uv pip install --quiet --python "$work/env/bin/python" "$root/cli"
-rising=$work/env/bin/rising
+rising=${RISING:-$root/cli/dist/rising}
 
 # Solutions run git porcelain, so they need an identity and no user hooks.
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME=Tester GIT_AUTHOR_EMAIL=tester@example.org
 export GIT_COMMITTER_NAME=Tester GIT_COMMITTER_EMAIL=tester@example.org
-# Progress goes here, not into the tester's own state. macOS ignores
-# XDG_STATE_HOME, so HOME moves too.
-export HOME=$work/home XDG_STATE_HOME=$work/state
+# Progress and downloads go here, not into the tester's own folders. macOS
+# ignores the XDG variables, so HOME moves too.
+export HOME=$work/home XDG_STATE_HOME=$work/state XDG_DATA_HOME=$work/data \
+	XDG_CONFIG_HOME=$work/config XDG_CACHE_HOME=$work/cache
 # The working tree's courses as `rising` installs them. CI's platform jobs have
 # no bun: they set RISING_COURSES to the unpacked archive a learner downloads.
 if [ -z "${RISING_COURSES:-}" ]; then
@@ -36,18 +35,19 @@ fi
 status=0
 mkdir "$work/learner"
 cd "$work/learner"
+# `rising pull` creates each exercise in ./git/.
 for dir in "$exercises"/[0-9]*/; do
 	name=$(basename "$dir")
 	id=${name%%-*}
 	"$rising" pull "git/$id" >/dev/null
 	# Captured, not piped: `grep -q` exits at the first match and the writer
 	# then fails on the closed pipe.
-	if ! command grep -q '^# Hints' <<<"$(cd "$name" && "$rising" hint)"; then
+	if ! command grep -q '^# Hints' <<<"$(cd "git/$name" && "$rising" hint)"; then
 		echo "FAIL $name: rising hint does not print the hints"
 		status=1
 		continue
 	fi
-	if (cd "$name" && "$rising" test) >"$work/out" 2>&1; then
+	if (cd "git/$name" && "$rising" test) >"$work/out" 2>&1; then
 		echo "FAIL $name: test passes before any work"
 		status=1
 		continue
@@ -56,7 +56,7 @@ for dir in "$exercises"/[0-9]*/; do
 		echo "ok   $name fails before any work"
 		continue
 	fi
-	if ! (cd "$name" && bash "$solutions/$id.sh" && "$rising" test) >"$work/out" 2>&1; then
+	if ! (cd "git/$name" && bash "$solutions/$id.sh" && "$rising" test) >"$work/out" 2>&1; then
 		echo "FAIL $name: test fails after the solution"
 		cat "$work/out"
 		status=1
@@ -96,15 +96,15 @@ fi
 
 # watch checks again after a change and stops when the exercise passes.
 if [ -n "$solutions" ]; then
-	(cd 1.1-three-places && "$rising" reset >/dev/null)
+	(cd git/1.1-three-places && "$rising" reset >/dev/null)
 	# macOS has no `timeout`, so both waits count their own seconds.
-	(cd 1.1-three-places && exec "$rising" watch) >"$work/watch" 2>&1 &
+	(cd git/1.1-three-places && exec "$rising" watch) >"$work/watch" 2>&1 &
 	watcher=$!
 	for _ in $(seq 150); do
 		command grep -q '^Watching' "$work/watch" 2>/dev/null && break
 		sleep 0.2
 	done
-	(cd 1.1-three-places && bash "$solutions/1.1.sh") >/dev/null 2>&1
+	(cd git/1.1-three-places && bash "$solutions/1.1.sh") >/dev/null 2>&1
 	for _ in $(seq 150); do
 		kill -0 "$watcher" 2>/dev/null || break
 		sleep 0.2

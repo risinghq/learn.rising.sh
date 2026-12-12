@@ -10,8 +10,11 @@ import { join, relative, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const PARTS = ["course.toml", "runtime", "exercises", "lessons", "figures"];
-// solution.py serves the course's own tests; __pycache__ and runtime/.venv come from running them.
-const SKIP = new Set(["solution.py", "__pycache__", ".venv"]);
+// A solution, in any language, serves the course's own tests; __pycache__ and runtime/.venv come
+// from running them.
+const SKIP = new Set(["__pycache__", ".venv"]);
+const skipped = (part: string) =>
+  SKIP.has(part) || /^solution(\.|$)/.test(part);
 
 export type File = { path: string; body: Uint8Array };
 
@@ -19,7 +22,7 @@ export function members(folder: string): File[] {
   const found: File[] = [];
   const walk = (path: string) => {
     const name = relative(folder, path).split(sep);
-    if (name.some((part) => SKIP.has(part))) return;
+    if (name.some(skipped)) return;
     if (statSync(path).isDirectory()) {
       for (const entry of readdirSync(path)) walk(join(path, entry));
     } else {

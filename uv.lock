@@ -7,12 +7,6 @@ resolution-markers = [
     "sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
-[manifest]
-members = [
-    "learn-rising-sh",
-    "rising",
-]
-
 [[package]]
 name = "ast-serialize"
 version = "0.13.1"
@@ -95,7 +89,6 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-xdist" },
-    { name = "rising" },
     { name = "ruff" },
 ]
 
@@ -106,7 +99,6 @@ dev = [
     { name = "mypy", specifier = ">=2.4.1" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "pytest-xdist", git = "https://github.com/pytest-dev/pytest-xdist?rev=9243bc1c844e27e2e8141f6223b33f12d9d5d39e" },
-    { name = "rising", editable = "cli" },
     { name = "ruff", specifier = ">=0.17.3" },
 ]
 
@@ -206,15 +198,6 @@ wheels = [
 ]
 
 [[package]]
-name = "platformdirs"
-version = "4.14.5"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d7/9a/8475be631fb33ca1466915e70fd594c42a4e84b512db650eaa14f90fe75d/platformdirs-4.14.5.tar.gz", hash = "sha256:32e9921db7385aa8169bee4fe9501923e5715ba9fb7ea3b9c69b0d8e0639f7a1", size = 71464, upload-time = "2026-11-04T16:54:50.358Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/7c/ae/ecbbbfd0e4343a6a521d49b3c8656fb4643dee2a4f6eaf941cf3280391a8/platformdirs-4.14.5-py3-none-any.whl", hash = "sha256:8e778c6fa421516f4d3369449f8df3b0e1b72c0e0005fe88e3ec772d0a14e750", size = 35402, upload-time = "2026-11-04T16:54:48.875Z" },
-]
-
-[[package]]
 name = "pluggy"
 version = "1.7.0"
 source = { registry = "https://pypi.org/simple" }
@@ -256,17 +239,6 @@ dependencies = [
     { name = "execnet" },
     { name = "pytest" },
 ]
-
-[[package]]
-name = "rising"
-version = "0.0.0"
-source = { editable = "cli" }
-dependencies = [
-    { name = "platformdirs" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "platformdirs" }]
 
 [[package]]
 name = "ruff"

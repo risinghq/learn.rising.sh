@@ -3,10 +3,10 @@
 # learn.rising.sh
 
 Courses where you learn by writing and running code, on your own machine. You
-install one tool, `rising`, and pick a course. Lessons open in your browser.
-Exercises are files you edit in your own editor, and `rising` checks them. It
-needs no account and no network once installed. Your progress stays on your
-machine.
+read the lessons at <https://learn.rising.sh> and install one tool, `rising`.
+Exercises are files you edit in your own editor, and `rising` checks them on
+your machine. It needs no account, and once a course is downloaded, no network.
+Sign in to keep your progress in your account and see it on the site.
 
 | Course                  | Language | Subject                                                                |
 | ----------------------- | -------- | ---------------------------------------------------------------------- |
@@ -16,18 +16,19 @@ machine.
 
 ## Install
 
-You need [uv](https://docs.astral.sh/uv/).
+On Linux or macOS (on Windows, inside WSL):
 
 ```sh
-uv tool install --reinstall --python 3.15 https://learn.rising.sh/dl/rising-0.0.0-py3-none-any.whl
+curl -fsSL https://learn.rising.sh/install.sh | sh
 ```
 
-Run it again to update.
+Run it again to update. Python courses also need
+[uv](https://docs.astral.sh/uv/), and `rising` says so when it is missing.
 
 ## Use
 
 ```sh
-rising read git          # lessons, in your browser
+rising list git          # the course's exercises
 rising next git          # creates the first unsolved exercise here
 rising test              # checks it
 rising watch             # checks again after every save
@@ -35,8 +36,7 @@ rising watch             # checks again after every save
 
 [docs/cli.md](docs/cli.md) lists every command.
 
-The site at <https://learn.rising.sh> is a free read-only copy of the lessons,
-with the install command. It runs no code.
+The site runs no code: every check runs on your machine.
 
 ## Develop
 
@@ -52,9 +52,9 @@ mise run check
 file. When one task fails, the others still run to the end. `mise run fix`
 applies the safe fixes and the format.
 
-`mise run build:reader` builds the app that `rising read` serves. `mise run dev`
-runs the site with the working tree's courses. `mise run deploy` publishes the
-courses and deploys the site.
+`mise run build:cli` builds `rising` for this machine into `cli/dist/`.
+`mise run dev` runs the site with the working tree's courses. `mise run deploy`
+publishes the courses and deploys the site.
 
 ## More
 

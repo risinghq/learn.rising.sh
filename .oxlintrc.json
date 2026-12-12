@@ -1,5 +1,5 @@
 {
-  "$schema": "./web/node_modules/oxlint/configuration_schema.json",
+  "$schema": "./app/node_modules/oxlint/configuration_schema.json",
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -9,5 +9,18 @@
     "browser": true,
     "es2022": true
   },
-  "ignorePatterns": [".cache/**", "**/node_modules/**", "web/dist/**"]
+  "ignorePatterns": [
+    ".cache/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "app/public/dl/**"
+  ],
+  "overrides": [
+    {
+      "files": ["cli/src/**"],
+      "rules": {
+        "no-await-in-loop": "off"
+      }
+    }
+  ]
 }
