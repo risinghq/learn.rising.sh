@@ -36,7 +36,6 @@ export const POST: APIHandler = async ({ request }) => {
     course,
     exercise,
     revision,
-    source: "local",
   });
   return Response.json({ first }, { status: first ? 201 : 200 });
 };

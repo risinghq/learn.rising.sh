@@ -1,11 +1,6 @@
 import { env } from "cloudflare:workers";
 
-export type Solve = {
-  course: string;
-  exercise: string;
-  revision: string;
-  source: "local" | "runner";
-};
+export type Solve = { course: string; exercise: string; revision: string };
 
 /** Records a solve. True when it is the learner's first solve of that exercise. */
 export async function recordSolve(
@@ -14,14 +9,13 @@ export async function recordSolve(
 ): Promise<boolean> {
   const result = await env.DB.prepare(
     `insert into progress ("userId", course, exercise, revision, source, "solvedAt")
-     values (?, ?, ?, ?, ?, ?) on conflict do nothing`,
+     values (?, ?, ?, ?, 'local', ?) on conflict do nothing`,
   )
     .bind(
       userId,
       solve.course,
       solve.exercise,
       solve.revision,
-      solve.source,
       new Date().toISOString(),
     )
     .run();

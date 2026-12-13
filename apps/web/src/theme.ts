@@ -14,11 +14,6 @@ function stored(): Theme | undefined {
   }
 }
 
-export function applyTheme(): void {
-  const theme = stored();
-  if (theme) document.documentElement.dataset.theme = theme;
-}
-
 export function toggleTheme(): void {
   const now =
     stored() ??

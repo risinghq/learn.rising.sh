@@ -2,9 +2,8 @@ import { existsSync } from "node:fs";
 import { relative, sep } from "node:path";
 import { names, type Course } from "./course";
 import { create, grade, recreate, text, type Place } from "./exercise";
-import { Fail } from "./fail";
 import { nextUnsolved, solved } from "./progress";
-import { summary, type Result } from "./result";
+import { summary } from "./result";
 import { POLL_MS, sleep, snapshot } from "./watch";
 
 function printed(output: string): void {
@@ -38,31 +37,6 @@ export async function check(place: Place): Promise<number> {
   if (nextUnsolved(course) !== undefined)
     console.log("Run `rising next` for the next one.");
   return 0;
-}
-
-type Graded = Result & { course: string; revision: string; exercise: string };
-
-/** A failure to grade is a record with its error, since a runner reads only the record. */
-export async function checkJson(place: Place): Promise<number> {
-  const { course, name } = place;
-  let result: Result;
-  try {
-    result = await grade(place);
-  } catch (error) {
-    if (!(error instanceof Fail)) throw error;
-    result = { passed: false, tests: [], stdout: "", error: error.message };
-  }
-  const record: Graded = {
-    course: course.slug,
-    revision: course.revision,
-    exercise: name,
-    passed: result.passed,
-    tests: result.tests,
-    stdout: result.stdout,
-    error: result.error,
-  };
-  console.log(JSON.stringify(record));
-  return result.passed ? 0 : 1;
 }
 
 export async function reset(place: Place): Promise<void> {

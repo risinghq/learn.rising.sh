@@ -8,7 +8,6 @@ import { GoButton, ThemeButton } from "./Parts";
 const REPOSITORY = "https://github.com/risinghq/learn.rising.sh";
 
 export function Catalog(props: { cards: Card[] }) {
-  const first = () => props.cards[0]?.slug ?? "qiskit";
   return (
     <div class="dash">
       <header class="dash-top">
@@ -34,11 +33,15 @@ export function Catalog(props: { cards: Card[] }) {
             </p>
             <p>Install it with this command, which also updates it:</p>
             <Command lines={[INSTALL_COMMAND]} />
-            <p>
-              Then list a course's exercises with{" "}
-              <code>rising list {first()}</code> and pull each one with rising
-              pull.
-            </p>
+            <Show when={props.cards[0]}>
+              {(card) => (
+                <p>
+                  Then list a course's exercises with{" "}
+                  <code>rising list {card().slug}</code> and pull each one with
+                  rising pull.
+                </p>
+              )}
+            </Show>
           </section>
           <section>
             <h2 class="dash-title">Links</h2>

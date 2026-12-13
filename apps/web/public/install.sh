@@ -8,12 +8,6 @@
 # the binaries this script downloads.
 set -eu
 
-es=
-case "${LC_ALL:-${LANG:-}}" in es*) es=1 ;; esac
-say() {
-	if [ -n "$es" ]; then echo "$2"; else echo "$1"; fi
-}
-
 system="$(uname -s) $(uname -m)"
 case $system in
 "Linux x86_64") target=linux-x64 ;;
@@ -21,8 +15,7 @@ case $system in
 "Darwin x86_64") target=darwin-x64 ;;
 "Darwin arm64") target=darwin-arm64 ;;
 *)
-	say "rising has no build for $system. On Windows, run this command inside WSL." \
-		"rising no tiene versión para $system. En Windows, ejecuta este comando dentro de WSL." >&2
+	echo "rising has no build for $system. On Windows, run this command inside WSL." >&2
 	exit 1
 	;;
 esac
@@ -37,11 +30,8 @@ chmod 755 "$part"
 mv "$part" "$bin/rising"
 trap - EXIT
 
-say "rising is installed in $bin/rising." "rising está instalado en $bin/rising."
+echo "rising is installed in $bin/rising."
 case ":$PATH:" in
 *":$bin:"*) ;;
-*)
-	say "Add $bin to your PATH to run it as rising." \
-		"Añade $bin a tu PATH para ejecutarlo como rising."
-	;;
+*) echo "Add $bin to your PATH to run it as rising." ;;
 esac

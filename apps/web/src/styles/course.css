@@ -39,13 +39,6 @@
   color: var(--f-muted);
   text-wrap: pretty;
 }
-.course-hero .banner {
-  margin-top: 8px;
-  border: 1px solid var(--f-line);
-  border-radius: var(--r-sm);
-  background: var(--f-raise);
-  color: var(--f-muted);
-}
 .way {
   display: flex;
   flex-direction: column;

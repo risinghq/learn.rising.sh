@@ -42,8 +42,8 @@ run = "gitleaks dir . --no-banner --redact"
 [tasks."lint:sh"]
 description = "Check the install script and the shell scripts of the courses with shellcheck and shfmt"
 run = [
-  "shellcheck apps/web/public/install.sh courses/*/support/*.sh courses/*/exercises/*/*.sh courses/*/exercises/*/.meta/*.sh runner/grade runner/*.sh",
-  "shfmt --diff apps/web/public/install.sh courses runner",
+  "shellcheck apps/web/public/install.sh courses/*/support/*.sh courses/*/exercises/*/*.sh courses/*/exercises/*/.meta/*.sh",
+  "shfmt --diff apps/web/public/install.sh courses",
 ]
 
 [tasks.lint]
@@ -75,14 +75,9 @@ wait_for = ["lint", "typecheck"]
 run = ["bun test packages", "cd apps/cli && bun test --timeout 60000"]
 
 [tasks."test:courses"]
-description = "Grade every exercise's starter, solution and mutants through the graders of `rising`, and run every lesson's Python against the output it shows"
+description = "Grade every exercise's starter, solution and mutants through the language modules of `rising`, and run every lesson's code against the output it shows"
 wait_for = ["test:ts"]
 run = "bun apps/cli/src/verify.ts courses/*/"
-
-[tasks."test:runner"]
-description = "Build the computational-physics runner image with docker and grade every exercise's starter and solution through it, offline"
-depends = ["build:cli"]
-run = "bash runner/test.sh computational-physics"
 
 [tasks.test]
 description = "Run every test that needs no service, network or secret"
@@ -114,7 +109,7 @@ done
 [tasks.dev]
 description = "Run the site on vite with the working tree's courses in its local bucket"
 dir = "apps/web"
-run = ["bun scripts/publish.ts --local", "cf d1 migrations apply d9b9ff5b-f28e-4312-9062-fc236aca4ea3 --local", "vite"]
+run = ["bun scripts/publish.ts --local", "bun scripts/migrate.ts --local", "vite"]
 
 [tasks.publish]
 description = "Upload the course revisions the live bucket lacks, then the index that makes them live; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
@@ -129,7 +124,7 @@ dir = "apps/web"
 # schema.
 run = [
   "bun scripts/publish.ts",
-  "cf d1 migrations apply d9b9ff5b-f28e-4312-9062-fc236aca4ea3",
+  "bun scripts/migrate.ts",
   "cf deploy",
 ]
 
