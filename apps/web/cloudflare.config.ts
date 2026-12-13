@@ -1,10 +1,11 @@
-import { HOST } from "@learn/course/site";
 import { bindings, defineConfig } from "cf/config";
 
+// The Cloudflare Vite plugin refuses to serve any module this file imports, so importing HOST
+// from @learn/course/site would break every page that reads it in dev.
 export default defineConfig({
   worker: {
     name: "learn",
-    domains: [HOST],
+    domains: ["learn.rising.sh"],
     workersDev: false,
     compatibilityDate: "2026-10-01",
     entrypoint: "./src/worker.ts",
