@@ -44,10 +44,10 @@ The modules of `apps/cli/src/`:
 | `course`    | Reads a revision's `course.json`, and which exercise a name refers to.         |
 | `workspace` | The folder of a learner's exercises and the revision it was made from.         |
 | `exercise`  | Creating, showing, checking and resetting one exercise.                        |
-| `graders`   | One grader per course language, each giving the same result.                   |
+| `languages` | One module per course language; `uv` builds each Python course's environment.  |
+| `result`    | The one result every language's grade gives, and how it prints.                |
 | `junit`     | Reads the JUnit XML a test framework writes.                                   |
 | `verify`    | The course authors' check: every starter fails, solution passes, mutant fails. |
-| `runtime`   | Builds and finds each Python course's own environment.                         |
 | `tools`     | The tools a course's `[requires]` names, and their versions.                   |
 | `watch`     | Checking again when the exercise's folder changes.                             |
 | `progress`  | Which exercises are solved. The only code that writes the progress files.      |
@@ -60,18 +60,22 @@ The modules of `apps/cli/src/`:
 | `fail`      | An error the learner can act on; `main` prints its message alone.              |
 | `run`       | Runs another program without blocking, its output captured.                    |
 
-A new language, such as Julia or a web app, adds a grader to `graders` that runs
-the language's standard test framework and, when it needs one, a runtime keyed
-by a file in the course's `runtime/`. Nothing else in `rising` or the site
-changes.
+A language module owns everything `rising` knows about that language: readying
+its toolchain, creating an exercise, putting a solution or mutant in place,
+grading with the language's standard test framework, running a lesson's code,
+and any check of its own. [`languages`](../apps/cli/src/languages/index.ts)
+states that contract, and `exercise` and `verify` call only it. A new language,
+such as Julia or a web app, is one new module there and, when it needs one, a
+runtime keyed by a file in the course's `runtime/`. Nothing else in `rising` or
+the site changes.
 
 Each part has its own document:
 
-| Part                              | Document                     |
-| --------------------------------- | ---------------------------- |
-| `courses/`                        | [lessons.md](lessons.md)     |
-| `courses/*/exercises/`, `graders` | [exercises.md](exercises.md) |
-| `apps/cli/`                       | [cli.md](cli.md)             |
+| Part                                | Document                     |
+| ----------------------------------- | ---------------------------- |
+| `courses/`                          | [lessons.md](lessons.md)     |
+| `courses/*/exercises/`, `languages` | [exercises.md](exercises.md) |
+| `apps/cli/`                         | [cli.md](cli.md)             |
 
 ## What runs where
 
@@ -109,7 +113,7 @@ tests included, and `course.json`; no `.meta/` folder, so no solution.
 
 `rising` depends on no course library. It installs the packages a course's
 `runtime/` lock pins, pytest included, into that course's environment
-([`runtime`](../apps/cli/src/runtime.ts)), so a course that does not use Qiskit
+([`uv`](../apps/cli/src/languages/uv.ts)), so a course that does not use Qiskit
 never installs it. `course.json` carries `runtime`, a hash of the lock that
 names the learner's environment.
 
@@ -205,7 +209,7 @@ The runner grades an exercise off the learner's machine with the same
 the course's `runtime/` folder:
 
 - [`python.Dockerfile`](../runner/python.Dockerfile) builds the environment as
-  [`runtime`](../apps/cli/src/runtime.ts) does, from the uv lock, into the cache
+  [`uv`](../apps/cli/src/languages/uv.ts) does, from the uv lock, into the cache
   folder where `rising` looks for it, and drops uv. A Julia or Node runtime adds
   its own Dockerfile of the same shape.
 - The image holds no course, so it changes only when the lock does. A course
@@ -224,8 +228,8 @@ sees another's files.
 `mise run check` runs lint, types and tests. `test:ts` compiles every course and
 checks its lessons, figures and archive. `test:courses` runs
 [`verify`](../apps/cli/src/verify.ts) on every course: it grades each exercise's
-starter, solution and mutants through the graders of `rising`, and runs each
-lesson's Python against the output it shows
+starter, solution and mutants through the language modules of `rising`, and runs
+each lesson's code against the output it shows
 ([exercises.md](exercises.md#check-the-exercises)).
 
 CI runs lint, types and `test:ts` in one job, and `verify` in one job per

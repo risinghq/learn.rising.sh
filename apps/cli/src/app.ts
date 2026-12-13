@@ -17,9 +17,9 @@ import {
 import { names, type Course } from "./course";
 import { create, grade, text as read, type Place } from "./exercise";
 import { Fail } from "./fail";
-import { summary, type Result } from "./graders";
 import { onNotice } from "./notice";
 import { nextUnsolved, solved } from "./progress";
+import { summary, type Result } from "./result";
 import { catalog, open } from "./store";
 import { snapshot } from "./watch";
 import {

@@ -1,4 +1,4 @@
-import type { Test } from "./graders";
+import type { Test } from "./result";
 
 const TESTCASE = /<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g;
 const PROBLEM =

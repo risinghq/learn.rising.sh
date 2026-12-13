@@ -16,7 +16,7 @@ import { find, type Course } from "./course";
 import type { Place } from "./exercise";
 import { Fail } from "./fail";
 import { nextUnsolved, sync } from "./progress";
-import { python } from "./runtime";
+import { interpreter } from "./languages/uv";
 import { catalog, latest, localCourses, open } from "./store";
 import { POLL_MS } from "./watch";
 import {
@@ -128,7 +128,7 @@ async function runPython(args: string[]): Promise<number> {
     args = args.slice(2);
   }
   const { course } = await inWorkspace(courseSlug(named));
-  const done = spawnSync(await python(course), args, { stdio: "inherit" });
+  const done = spawnSync(await interpreter(course), args, { stdio: "inherit" });
   return done.status ?? 1;
 }
 

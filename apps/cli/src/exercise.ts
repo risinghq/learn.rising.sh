@@ -2,7 +2,8 @@ import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { exerciseDir, ref, type Course } from "./course";
 import { Fail } from "./fail";
-import { graderFor, type Result } from "./graders";
+import { languageOf } from "./languages";
+import type { Result } from "./result";
 import { record } from "./progress";
 import { warnRequires } from "./tools";
 
@@ -17,7 +18,7 @@ export async function create(place: Place): Promise<string> {
     );
   }
   warnRequires(course);
-  return graderFor(course).create(course, name, target);
+  return languageOf(course).create(course, name, target);
 }
 
 export function recreate(place: Place): Promise<string> {
@@ -41,7 +42,7 @@ export async function grade(place: Place): Promise<Result> {
     );
   }
   warnRequires(course);
-  const result = await graderFor(course).grade(course, name, target);
+  const result = await languageOf(course).grade(course, name, target);
   if (result.passed) await record(course, name);
   return result;
 }

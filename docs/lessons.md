@@ -39,10 +39,10 @@ summary = "We start by comparing Euler with leapfrog."
 lessons = ["euler-leapfrog", "pendulum", "kepler"]
 ```
 
-`language` picks the grader: `python` or `shell`. Each unit lists its lessons by
-slug, and that list is the course order. The build fails when a lesson file is
-in no unit, a unit names a missing lesson, an exercise folder is in no lesson, a
-lesson names a missing exercise, or a name appears twice
+`language` picks the language module: `python` or `shell`. Each unit lists its
+lessons by slug, and that list is the course order. The build fails when a
+lesson file is in no unit, a unit names a missing lesson, an exercise folder is
+in no lesson, a lesson names a missing exercise, or a name appears twice
 ([`syllabus`](../packages/course/src/syllabus.ts)). `[requires]` names each
 program the exercises run and the oldest `x.y` version they work with, such as
 `git = "2.39"`; `rising` warns when one is missing or older, and reads the
@@ -52,7 +52,7 @@ A Python course holds `runtime/`, a uv project with `package = false`. Its
 `pyproject.toml` names the Python version and the packages the exercises and
 lessons import, pytest included, and its `uv.lock` pins every version. The first
 `rising test` builds the course's own environment from that lock with uv in the
-user's cache, and grades there ([`runtime`](../apps/cli/src/runtime.ts)). A
+user's cache, and grades there ([`uv`](../apps/cli/src/languages/uv.ts)). A
 changed lock builds a new environment, so a course moves to new packages without
 a release of `rising`. `rising python` runs that environment's interpreter.
 
