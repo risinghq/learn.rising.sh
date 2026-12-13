@@ -1,5 +1,6 @@
 import { createEffect, createSignal, getOwner, runWithOwner } from "solid-js";
 import { render } from "@solidjs/web";
+import { fileUrl } from "@learn/course/layout";
 import { useCourse } from "../lib/course-context";
 import { CopyButton } from "./Copy";
 
@@ -34,7 +35,7 @@ async function drawFigure(
   revision: string,
   root: HTMLElement,
 ): Promise<void> {
-  const url = `/api/v1/courses/${course}/${revision}/figures/${root.dataset.figure}.js`;
+  const url = fileUrl(course, revision, `figures/${root.dataset.figure}.js`);
   const figure = (await import(/* @vite-ignore */ url)) as {
     default: (root: HTMLElement) => void;
   };

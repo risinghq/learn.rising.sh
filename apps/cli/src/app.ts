@@ -82,7 +82,7 @@ export function learn(from: string, host: Host) {
     const place = session.place(exercise.name);
     const lines: Line[] = [plain(exercise.unit), []];
     lines.push(
-      ...markdown.lines(read(place, hints ? "hints.md" : "readme.md"), columns),
+      ...markdown.lines(read(place, hints ? "hints" : "task"), columns),
     );
     if (active?.name !== exercise.name) return lines;
     const where = relative(from, place.target) || ".";

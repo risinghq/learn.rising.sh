@@ -6,16 +6,16 @@ import {
   type Lesson,
   type Outline,
 } from "../lib/course";
+import {
+  CONTENT,
+  INDEX_KEY,
+  objectKey,
+  PACK_MANIFEST,
+} from "@learn/course/layout";
 import type { Pack } from "@learn/course/types";
 
-const INDEX = "courses/index.json";
-
-export function revisionKey(slug: string, rev: string, file: string): string {
-  return `courses/${slug}/${rev}/${file}`;
-}
-
 export async function cards(): Promise<Card[]> {
-  const object = await env.COURSES.get(INDEX);
+  const object = await env.COURSES.get(INDEX_KEY);
   return object ? object.json<Card[]>() : [];
 }
 
@@ -34,7 +34,7 @@ function lastRevision<T>(
   return async (slug, rev) => {
     const hit = kept.get(slug);
     if (hit?.rev === rev) return hit.value;
-    const object = await env.COURSES.get(revisionKey(slug, rev, file));
+    const object = await env.COURSES.get(objectKey(slug, rev, file));
     if (!object) return undefined;
     const value = await read(object);
     kept.set(slug, { rev, value });
@@ -42,15 +42,12 @@ function lastRevision<T>(
   };
 }
 
-const content = lastRevision(
-  "content.json",
-  async (object): Promise<Parsed> => {
-    const course = await object.json<Course>();
-    return { course, outline: outline(course) };
-  },
-);
+const content = lastRevision(CONTENT, async (object): Promise<Parsed> => {
+  const course = await object.json<Course>();
+  return { course, outline: outline(course) };
+});
 
-const exercises = lastRevision("course.json", async (object) =>
+const exercises = lastRevision(PACK_MANIFEST, async (object) =>
   (await object.json<Pack>()).exercises.map((item) => item.name),
 );
 
@@ -83,7 +80,7 @@ export async function revisionFile(
   file: string,
   type: string,
 ): Promise<Response> {
-  const object = await env.COURSES.get(revisionKey(slug, rev, file));
+  const object = await env.COURSES.get(objectKey(slug, rev, file));
   if (!object) return new Response("Not found", { status: 404 });
   return new Response(object.body, {
     headers: {

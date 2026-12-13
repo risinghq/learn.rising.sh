@@ -72,8 +72,9 @@ to `runtime/pyproject.toml`, run `uv lock --project courses/<slug>/runtime`.
 
 A course is published as two artifacts. The exercise pack is one archive of
 `runtime/`, `support/`, `exercises/` and the compiled `course.json`, without any
-`.meta/` folder; `rising` installs it ([cli.md](cli.md#courses)). The site
-content is `content.json` with the lessons and the `figures/` scripts
+`.meta/` folder and with each task and its hints in `course.json` instead of
+`readme.md` and `hints.md`; `rising` installs it ([cli.md](cli.md#courses)). The
+site content is `content.json` with the lessons and the `figures/` scripts
 ([`build`](../packages/course/src/build.ts),
 [`bundle`](../packages/course/src/bundle.ts)).
 

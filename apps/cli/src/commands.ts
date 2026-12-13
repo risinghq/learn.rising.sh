@@ -2,7 +2,14 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { relative, sep } from "node:path";
 import { names, type Course } from "./course";
-import { create, grade, recreate, text, type Place } from "./exercise";
+import {
+  create,
+  grade,
+  recreate,
+  text,
+  type Place,
+  type Sheet,
+} from "./exercise";
 import { Fail } from "./fail";
 import { languageOf } from "./languages";
 import { openHere, placeIn } from "./locate";
@@ -16,14 +23,14 @@ function printed(output: string): void {
   if (output) process.stdout.write(output);
 }
 
-export function print(place: Place, file: "readme.md" | "hints.md"): void {
-  console.log(text(place, file));
+export function print(place: Place, sheet: Sheet): void {
+  console.log(text(place, sheet));
 }
 
 export async function start(place: Place): Promise<void> {
   const created = !existsSync(place.target);
   if (created) printed(await create(place));
-  print(place, "readme.md");
+  print(place, "task");
   const where = relative(process.cwd(), place.target) || ".";
   console.log(
     created

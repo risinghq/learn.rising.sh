@@ -10,4 +10,4 @@ export type {
   TaskRef,
   Unit,
 } from "./types";
-export { exercise, lessonRef, outline, taskTitle } from "./outline";
+export { exercise, lessonRef, outline } from "./outline";

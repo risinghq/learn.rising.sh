@@ -1,7 +1,6 @@
 import {
   exercise,
   lessonRef,
-  taskTitle,
   type Exercise,
   type Lesson,
   type LessonRef,
@@ -89,8 +88,7 @@ export function findExercise(
 ): { exercise: Exercise; title: string } | undefined {
   for (const step of item.steps) {
     const found = exercise(step);
-    if (found?.name === name)
-      return { exercise: found, title: taskTitle(step, found) };
+    if (found?.name === name) return { exercise: found, title: step.title };
   }
   return undefined;
 }

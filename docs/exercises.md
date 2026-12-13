@@ -14,8 +14,8 @@ A Python exercise:
 
 | File                      | Contents                                                                |
 | ------------------------- | ----------------------------------------------------------------------- |
-| `readme.md`               | The statement.                                                          |
-| `hints.md`                | The hints, one top-level bullet each.                                   |
+| `readme.md`               | A `#` title, then the statement.                                        |
+| `hints.md`                | The hints, one top-level list item each.                                |
 | `<module>.py`             | The starter the learner edits. `<module>` is the slug with `_` for `-`. |
 | `<module>_test.py`        | The pytest suite.                                                       |
 | `.meta/solution.py`       | The reference. It replaces `<module>.py` and passes the suite.          |
@@ -25,8 +25,8 @@ A shell exercise of the Git course:
 
 | File                | Contents                                                                   |
 | ------------------- | -------------------------------------------------------------------------- |
-| `readme.md`         | The statement.                                                             |
-| `hints.md`          | The hints.                                                                 |
+| `readme.md`         | A `#` title, then the statement.                                           |
+| `hints.md`          | The hints, one top-level list item each.                                   |
 | `setup.sh TARGET`   | Creates the exercise in `TARGET`. It must be deterministic.                |
 | `test.sh`           | Runs inside the target and prints TAP: one `ok` or `not ok` line per test. |
 | `.meta/solution.sh` | Runs inside the target and solves it.                                      |

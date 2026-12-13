@@ -18,12 +18,7 @@ const TIMEOUT = 60_000;
 const LESSON_TIMEOUT = 600_000;
 const MARK = "\u001eend of block\u001e";
 
-const NOT_FOR_LEARNER = new Set([
-  "readme.md",
-  "hints.md",
-  ".meta",
-  "__pycache__",
-]);
+const NOT_FOR_LEARNER = new Set([".meta", "__pycache__"]);
 
 function forLearner(path: string): boolean {
   const name = basename(path);

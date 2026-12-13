@@ -19,9 +19,18 @@ for (const name of folders) {
       expect(inside).toContain("course.json");
       expect(
         inside.filter((path) =>
-          /(^|\/)\.meta\/|^lessons\/|^figures\/|^course\.toml$/.test(path),
+          /(^|\/)\.meta\/|^lessons\/|^figures\/|^course\.toml$|(readme|hints)\.md$/.test(
+            path,
+          ),
         ),
       ).toEqual([]);
+    });
+
+    test("every exercise in the pack has a task and hints", () => {
+      for (const item of exercisePack(folder).pack.exercises) {
+        expect(item.task, item.name).not.toBe("");
+        expect(item.hints.length, item.name).toBeGreaterThan(0);
+      }
     });
 
     if (!existsSync(join(folder, "lessons"))) return;
