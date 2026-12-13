@@ -3,7 +3,9 @@ import type { RouteDefinition } from "@solidjs/router";
 import { createMemo } from "solid-js";
 import { Catalog } from "../Catalog";
 import { getCards } from "../lib/courses";
-import { catalog } from "../words";
+
+const DESCRIPTION =
+  "Programming courses you do on your machine: read the lesson in the browser and solve the exercises in your editor.";
 
 export const route = {
   preload: () => void getCards(),
@@ -14,7 +16,7 @@ export default function Home() {
   return (
     <>
       <Title>rising</Title>
-      <Meta name="description" content={catalog.description} />
+      <Meta name="description" content={DESCRIPTION} />
       <Catalog cards={cards()} />
     </>
   );

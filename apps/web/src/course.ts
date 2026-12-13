@@ -25,6 +25,22 @@ export type {
 } from "@learn/course";
 export { outline } from "@learn/course";
 
+export function courseHref(slug: string): string {
+  return `/${slug}/`;
+}
+
+export function lessonHref(slug: string, id: string): string {
+  return `/${slug}/${id}`;
+}
+
+export function exerciseHref(
+  slug: string,
+  lessonId: string,
+  name: string,
+): string {
+  return `/${slug}/${lessonId}/${name}`;
+}
+
 export function lesson(course: Outline, id: string): LessonRef | undefined {
   return course.lessons.find((item) => item.id === id);
 }
@@ -89,49 +105,36 @@ export function findExercise(
   return undefined;
 }
 
-/**
- * A unit as the screens show it. "Unidad 1 · Tu primer circuito" splits into a label and a
- * name; a title without the separator is all name, and the screen numbers it.
- */
 export type UnitView = {
   n: number;
-  label?: string;
-  name: string;
+  title: string;
   summary: string;
-  lessons: { lesson: LessonRef; n: number }[];
+  lessons: LessonRef[];
 };
 
 export function units(course: Outline): UnitView[] {
-  return course.units.map((unit, i) => {
-    const cut = unit.title.indexOf(" · ");
-    return {
-      n: i + 1,
-      label: cut < 0 ? undefined : unit.title.slice(0, cut),
-      name: cut < 0 ? unit.title : unit.title.slice(cut + 3),
-      summary: unit.summary,
-      lessons: unit.lessons.flatMap((id) => {
-        const found = lesson(course, id);
-        return found ? [{ lesson: found, n: lessonNumber(course, id) }] : [];
-      }),
-    };
-  });
+  return course.units.map((unit, i) => ({
+    n: i + 1,
+    title: unit.title,
+    summary: unit.summary,
+    lessons: unit.lessons.flatMap((id) => lesson(course, id) ?? []),
+  }));
 }
 
-/** The lesson's 1-based position in the course, as in "Lesson 2". */
-export function lessonNumber(course: Outline, id: string): number {
-  return course.lessons.findIndex((item) => item.id === id) + 1;
+function position(course: Outline, id: string): number {
+  return course.lessons.findIndex((item) => item.id === id);
 }
 
 export function nextLesson(course: Outline, id: string): LessonRef | undefined {
-  return course.lessons[lessonNumber(course, id)];
+  return course.lessons[position(course, id) + 1];
 }
 
 export function previousLesson(
   course: Outline,
   id: string,
 ): LessonRef | undefined {
-  const n = lessonNumber(course, id);
-  return n > 1 ? course.lessons[n - 2] : undefined;
+  const i = position(course, id);
+  return i > 0 ? course.lessons[i - 1] : undefined;
 }
 
 /** A task with the lesson it belongs to. */

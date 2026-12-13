@@ -1,9 +1,8 @@
-// Small pieces several screens share.
 import { For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { useCourse } from "./course-context";
 import { ArrowIcon, SunIcon } from "./Icons";
 import { INSTALL_URL } from "./install";
-import { useReader } from "./reader";
 import { toggleTheme } from "./theme";
 
 /** A title as the course writes it: text between backticks is code. */
@@ -19,13 +18,13 @@ export function Ticks(props: { text: string }) {
   );
 }
 
-export function ThemeButton(props: { label: string }) {
+export function ThemeButton() {
   return (
     <button
       type="button"
       class="icon-btn"
-      aria-label={props.label}
-      title={props.label}
+      aria-label="Switch theme"
+      title="Switch theme"
       onClick={toggleTheme}
     >
       <SunIcon />
@@ -50,14 +49,14 @@ export function GoButton(props: {
   );
 }
 
-/** Where the public copy would show progress: a pointer to the install steps. */
+/** Shown where progress would be when nobody is signed in. */
 export function GetRising() {
-  const reader = useReader();
+  const course = useCourse();
   return (
-    <Show when={!reader.progress}>
+    <Show when={!course.progress}>
       <p class="get-rising">
-        {reader.words.noRisingBefore}{" "}
-        <a href={INSTALL_URL}>{reader.words.noRisingLink}</a>
+        Don't have rising yet?{" "}
+        <a href={INSTALL_URL}>Install it with one command.</a>
       </p>
     </Show>
   );
@@ -65,15 +64,13 @@ export function GetRising() {
 
 type PagerLink = { href: string; title: JSX.Element };
 
-/** The previous and next page at the end of a lesson or exercise. */
 export function Pager(props: { previous?: PagerLink; next?: PagerLink }) {
-  const reader = useReader();
   return (
     <nav class="pager">
       <Show when={props.previous}>
         {(link) => (
           <a class="pager-link" rel="prev" href={link().href}>
-            <span class="pager-label">← {reader.words.previous}</span>
+            <span class="pager-label">← Previous</span>
             <span class="pager-title">{link().title}</span>
           </a>
         )}
@@ -81,7 +78,7 @@ export function Pager(props: { previous?: PagerLink; next?: PagerLink }) {
       <Show when={props.next}>
         {(link) => (
           <a class="pager-link pager-next" rel="next" href={link().href}>
-            <span class="pager-label">{reader.words.next} →</span>
+            <span class="pager-label">Next →</span>
             <span class="pager-title">{link().title}</span>
           </a>
         )}

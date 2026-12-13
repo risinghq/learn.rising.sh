@@ -8,44 +8,48 @@ import {
   type ParentProps,
 } from "solid-js";
 import { httpStatus } from "@solidjs/web";
+import { CourseContext, type Progress } from "../course-context";
 import { getLesson, getOutline } from "../lib/courses";
 import { getSolved, refreshSolved } from "../lib/progress";
-import { PublicReader, type Progress } from "../reader";
 import NotFound from "./[...404]";
 
 export const route = {
   preload: ({ params }) => void getOutline(params.course!),
 } satisfies RouteDefinition;
 
-/** Every page of one course: loads its live outline and gives it to the pages below. */
 export default function CourseLayout(
   props: ParentProps<RouteProps<"/:course">>,
 ) {
-  const course = createMemo(() => getOutline(props.params.course!));
+  const outline = createMemo(() => getOutline(props.params.course!));
   const progress = accountProgress(() => props.params.course!);
   return (
-    <Show when={course()} fallback={<Gone />}>
+    <Show when={outline()} fallback={<Gone />}>
       {(found) => (
-        <PublicReader
-          course={found()}
-          lesson={async (id) =>
-            (await getLesson(found().slug, found().revision, id)) ?? undefined
-          }
-          base={`/${found().slug}`}
-          progress={progress()}
+        <CourseContext
+          value={{
+            get outline() {
+              return found();
+            },
+            lesson: async (id) =>
+              (await getLesson(found().slug, found().revision, id)) ??
+              undefined,
+            get progress() {
+              return progress();
+            },
+          }}
         >
           <Title>{found().title}</Title>
           <Meta name="description" content={found().summary} />
           {props.children}
-        </PublicReader>
+        </CourseContext>
       )}
     </Show>
   );
 }
 
 /**
- * The signed-in learner's progress in a course, or undefined when nobody is signed in. A solve
- * arrives from the terminal, so the page asks again whenever the learner comes back to the tab.
+ * The signed-in learner's progress, or undefined when nobody is signed in. A solve arrives
+ * from the terminal, so the page asks again whenever the learner comes back to the tab.
  */
 function accountProgress(
   slug: Accessor<string>,

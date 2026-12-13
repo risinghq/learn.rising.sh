@@ -1,4 +1,5 @@
-import { courseHref, useReader } from "./reader";
+import { courseHref } from "./course";
+import { useCourse } from "./course-context";
 import { Shell } from "./Shell";
 
 /** An address inside the course that leads to no lesson or exercise. */
@@ -12,15 +13,17 @@ export function Missing() {
 
 /** The missing page's card, for a page whose frame is already drawn. */
 export function MissingText() {
-  const reader = useReader();
-  const words = () => reader.words;
+  const course = useCourse();
   return (
     <article class="read">
       <div class="missing">
-        <h1>{words().missing}</h1>
-        <p>{words().missingHelp(reader.course.title)}</p>
-        <a class="missing-back" href={courseHref(reader.base)}>
-          ← {words().toCourse}
+        <h1>This page doesn't exist.</h1>
+        <p>
+          The address doesn't lead to any lesson or exercise in{" "}
+          {course.outline.title}.
+        </p>
+        <a class="missing-back" href={courseHref(course.outline.slug)}>
+          ← Back to the course
         </a>
       </div>
     </article>

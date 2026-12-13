@@ -23,15 +23,16 @@ The compiler owns the facts; the app owns every screen and word.
 | Layer                  | Concern                                                                                                                                                                                                                                                                |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/course/`     | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns; `bundle` hashes the learner's files and packs the archive. No markup of the reader. |
-| `apps/web/src/`        | The Solid app: screens, styles and `words.ts`, every word it shows.                                                                                                                                                                                                    |
+| `apps/web/src/`        | The Solid app: screens and styles. Each component holds the words it shows.                                                                                                                                                                                            |
 | `apps/web/src/routes/` | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                        |
 | `apps/web/src/server/` | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                          |
 | `apps/cli/src/`        | The `rising` command. It reads `course.json` through the types of `packages/course`.                                                                                                                                                                                   |
 
 The screens get a course outline (`Outline`: units, lessons and exercise names,
-no text) and a function that loads one lesson, through `reader.tsx`. The site
-loads each lesson through a server function, so a page carries the outline and
-one lesson whatever the course's length.
+no text) and a function that loads one lesson, through `CourseContext` in
+`course-context.tsx`. The course layout route provides it. The site loads each
+lesson through a server function, so a page carries the outline and one lesson
+whatever the course's length.
 
 The modules of `apps/cli/src/`:
 
