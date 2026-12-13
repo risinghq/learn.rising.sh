@@ -17,11 +17,8 @@ UV_LOCKED = "1"
 _.path = ["node_modules/.bin", "apps/web/node_modules/.bin"]
 
 [tasks.install]
-description = "Install the course environments and the JavaScript dependencies from the lockfiles"
-run = [
-  "for project in courses/*/runtime; do uv sync --locked --compile-bytecode --project \"$project\" || exit 1; done",
-  "bun install --frozen-lockfile",
-]
+description = "Install the JavaScript dependencies from the lockfile"
+run = "bun install --frozen-lockfile"
 
 [tasks."lint:py"]
 description = "Check Python with ruff"

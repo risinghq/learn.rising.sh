@@ -24,7 +24,7 @@ if printf '%s\n' "$file" | command grep -qE '^(<<<<<<<|=======|>>>>>>>)'; then
 	fail "constants.py still has conflict markers"
 fi
 
-values=$(printf '%s\n' "$file" | "$(python_cmd)" -c '
+values=$(printf '%s\n' "$file" | python3 -c '
 import sys
 ns = {}
 exec(sys.stdin.read(), ns)

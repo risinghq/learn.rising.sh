@@ -3,14 +3,18 @@ language = "shell"
 tagline = "Git for people who do research, from everyday commits to Git's own source."
 summary = "A hands-on Git course for researchers. We'll learn the commands we use every day, look inside the repository to see how Git really works, and practice undoing and rescuing work without fear."
 
-# The setup lesson's merge.conflictStyle=zdiff3 needs 2.37, and CI tests the course on 2.39.
+# The setup lesson's merge.conflictStyle=zdiff3 needs git 2.37; large-data's
+# random.randbytes needs Python 3.9.
 [requires]
 git = "2.39"
+python3 = "3.9"
 
 # A learner's git has an identity and may hold any other setting, so the verifier
-# grades with an identity and no configuration.
+# grades with an identity and no configuration. Debian bookworm ships git 2.39.
 [verify]
 fingerprint = ["git", "rev-parse", "--all"]
+platforms = ["linux", "macos"]
+images = ["debian:bookworm"]
 
 [verify.environment]
 GIT_CONFIG_GLOBAL = "/dev/null"

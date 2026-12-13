@@ -54,7 +54,11 @@ version from `<tool> --version`.
 identity and empty configuration. `fingerprint` is a command run in a freshly
 created exercise: the check creates the exercise twice and fails when the two
 outputs differ. The Git course uses `["git", "rev-parse", "--all"]`, so setup
-must give the same hash for every branch, tag and stash each time.
+must give the same hash for every branch, tag and stash each time. `platforms`
+lists the systems CI checks the course on, `linux` and `macos`, and is `linux`
+alone when unset. `images` lists Linux container images CI also checks it in,
+such as one whose packages hold the oldest version `[requires]` names. The Git
+course lists both platforms and `debian:bookworm`, which ships git 2.39.
 
 A Python course holds `runtime/`, a uv project with `package = false`. Its
 `pyproject.toml` names the Python version and the packages the exercises and

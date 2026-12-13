@@ -3,7 +3,7 @@ set -euo pipefail
 isolate_git
 new_repo "$1"
 cat >"$1/blob.py" <<'EOF'
-"""Stores FILE as a git blob and prints its hash. Usage: python blob.py FILE"""
+"""Stores FILE as a git blob and prints its hash. Usage: python3 blob.py FILE"""
 
 import hashlib
 import sys

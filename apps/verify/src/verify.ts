@@ -266,6 +266,8 @@ export type Verification = { checks: Check[]; unchanged: number };
  * read different ledgers still cover every unit. */
 export type Shard = { index: number; count: number };
 
+export type Pending = { pack: Pack; checking: Checking; count: number };
+
 async function timed(job: Job): Promise<Check> {
   const start = performance.now();
   const check = await job();
@@ -314,11 +316,11 @@ export class Verifier {
   }
 
   /** How many exercises and lessons of the course lack a passing entry in the ledger. */
-  async pending(folder: string): Promise<{ slug: string; count: number }> {
+  async pending(folder: string): Promise<Pending> {
     const bench = this.bench(folder);
     const all = await units(bench, this.binary);
     const count = all.filter((unit) => !this.ledger.has(unit.key)).length;
-    return { slug: bench.pack.slug, count };
+    return { pack: bench.pack, checking: bench.checking, count };
   }
 
   private bench(folder: string): Bench {
