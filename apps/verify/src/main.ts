@@ -2,6 +2,7 @@ import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { Ledger } from "./ledger";
+import { plan } from "./plan";
 import { Verifier, type Check, type Shard } from "./verify";
 
 const BINARY = resolve(import.meta.dir, "../../cli/dist/rising");
@@ -37,7 +38,7 @@ async function main(args: string[]): Promise<number> {
     allowPositionals: true,
     options: {
       all: { type: "boolean", default: false },
-      pending: { type: "boolean", default: false },
+      plan: { type: "boolean", default: false },
       ledger: { type: "string", default: join(cache(), "rising", "verified") },
       shard: { type: "string", default: "1/1" },
       rising: { type: "string", default: BINARY },
@@ -48,11 +49,11 @@ async function main(args: string[]): Promise<number> {
     new Ledger(resolve(values.ledger)),
   );
   try {
-    if (values.pending) {
-      for (const folder of folders) {
-        const { slug, count } = await verifier.pending(folder);
-        if (count > 0) console.log(`${slug} ${count}`);
-      }
+    if (values.plan) {
+      const pending = [];
+      for (const folder of folders)
+        pending.push(await verifier.pending(folder));
+      console.log(JSON.stringify(plan(pending)));
       return 0;
     }
     const options = { again: values.all, shard: shardOf(values.shard) };

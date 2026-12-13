@@ -155,10 +155,10 @@ or not (python and uv for Python, bash for shell), and each one the course's
 unit whose hash is in the ledger and records a unit when all its checks pass, so
 a second run checks only what changed.
 
-| Flag            | Effect                                                                      |
-| --------------- | --------------------------------------------------------------------------- |
-| `--all`         | Check every unit, whatever the ledger holds.                                |
-| `--pending`     | Print each course with units the ledger lacks, and how many; check nothing. |
-| `--ledger DIR`  | Keep the ledger in `DIR`.                                                   |
-| `--shard I/N`   | Check only every Nth unit of each course, starting at the Ith.              |
-| `--rising PATH` | Check with this `rising` binary instead of `apps/cli/dist/rising`.          |
+| Flag            | Effect                                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--all`         | Check every unit, whatever the ledger holds.                                                                                |
+| `--plan`        | Print CI's course jobs as JSON: a shard per 30 units the ledger lacks, with the language's tools and caches; check nothing. |
+| `--ledger DIR`  | Keep the ledger in `DIR`.                                                                                                   |
+| `--shard I/N`   | Check only every Nth unit of each course, starting at the Ith.                                                              |
+| `--rising PATH` | Check with this `rising` binary instead of `apps/cli/dist/rising`.                                                          |

@@ -23,10 +23,8 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.cache/uv
             ~/.bun/install/cache
-          key:
-            check-${{ runner.os }}-${{ hashFiles('**/uv.lock', '**/bun.lock') }}
+          key: check-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
           restore-keys: check-${{ runner.os }}-
       - run: bun install --frozen-lockfile
       - run:
@@ -59,16 +57,13 @@ jobs:
           name: rising-linux
           path: apps/cli/dist/rising
           retention-days: 1
-      # One shard per 30 pending exercises and lessons keeps each course job to a few minutes.
       - id: pick
         env:
           LEDGER: ${{ runner.temp }}/verified
         run: |
-          pending="$(bun apps/verify/src/main.ts --pending --ledger "$LEDGER" courses/*/)"
-          echo "list=$(jq -Rnc '[inputs | select(length > 0) | split(" ")[0]]' <<<"$pending")" | tee -a "$GITHUB_OUTPUT"
-          echo "shards=$(jq -Rnc '[inputs | select(length > 0) | split(" ") | .[0] as $course
-            | ((.[1] | tonumber) + 29) / 30 | floor | . as $count
-            | range(1; $count + 1) | {course: $course, index: ., count: $count}]' <<<"$pending")" | tee -a "$GITHUB_OUTPUT"
+          plan="$(bun apps/verify/src/main.ts --plan --ledger "$LEDGER" courses/*/)"
+          echo "list=$(jq -c .courses <<<"$plan")" | tee -a "$GITHUB_OUTPUT"
+          echo "shards=$(jq -c .jobs <<<"$plan")" | tee -a "$GITHUB_OUTPUT"
 
   verify:
     name: Course ${{ matrix.course }} ${{ matrix.index }}/${{ matrix.count }}
@@ -85,7 +80,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
         with:
-          install_args: bun python uv
+          install_args: bun ${{ matrix.tools }}
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/verified
@@ -94,8 +89,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.cache/uv
-            ~/.cache/rising/runtimes
+            ${{ matrix.caches }}
             ~/.bun/install/cache
           key:
             verify-${{ matrix.course }}-${{
@@ -228,7 +222,7 @@ jobs:
             echo "::error::The deploy job needs these secrets on the production environment:$missing"
             exit 1
           fi
-      - run: mise run install
+      - run: bun install --frozen-lockfile
       - name: Deploy to Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
