@@ -53,8 +53,8 @@ version from `<tool> --version`.
 `[verify.environment]` sets variables for every grade, such as the Git course's
 identity and empty configuration. `fingerprint` is a command run in a freshly
 created exercise: the check creates the exercise twice and fails when the two
-outputs differ. The Git course uses `["git", "rev-parse", "HEAD"]`, so setup
-must give the same commit each time.
+outputs differ. The Git course uses `["git", "rev-parse", "--all"]`, so setup
+must give the same hash for every branch, tag and stash each time.
 
 A Python course holds `runtime/`, a uv project with `package = false`. Its
 `pyproject.toml` names the Python version and the packages the exercises and

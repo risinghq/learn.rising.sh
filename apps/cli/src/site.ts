@@ -4,7 +4,7 @@ export const SITE = (
   process.env.RISING_SITE || "https://learn.rising.sh"
 ).replace(/\/$/, "");
 
-export const VERSION = "0.0.0";
+const VERSION = "0.0.0";
 
 /** Cloudflare answers 403 to a client without its own user agent. */
 const AGENT = `rising/${VERSION}`;

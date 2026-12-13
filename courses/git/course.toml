@@ -10,7 +10,7 @@ git = "2.39"
 # A learner's git has an identity and may hold any other setting, so the verifier
 # grades with an identity and no configuration.
 [verify]
-fingerprint = ["git", "rev-parse", "HEAD"]
+fingerprint = ["git", "rev-parse", "--all"]
 
 [verify.environment]
 GIT_CONFIG_GLOBAL = "/dev/null"

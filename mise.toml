@@ -14,7 +14,7 @@ zig = "0.17.1"
 # uv takes the Python on PATH, which mise puts first, and never one it manages.
 UV_PYTHON_PREFERENCE = "only-system"
 UV_LOCKED = "1"
-_.path = ["apps/web/node_modules/.bin"]
+_.path = ["node_modules/.bin", "apps/web/node_modules/.bin"]
 
 [tasks.install]
 description = "Install the course environments and the JavaScript dependencies from the lockfiles"
@@ -60,7 +60,7 @@ run = [
 ]
 
 [tasks."typecheck:ts"]
-description = "Check the TypeScript of the app, its build scripts, the Worker config, the course compiler and the CLI with tsc"
+description = "Check the TypeScript of the app, its build scripts, the Worker config, the course compiler, the CLI and the verifier with tsc"
 # cf workers types writes the ignored apps/web/.cloudflare/types that declare
 # cloudflare:workers and the Worker's bindings.
 run = ["cd apps/web && cf workers types", "tsc -p apps/web", "tsc -p packages/course", "tsc -p apps/cli", "tsc -p apps/verify"]

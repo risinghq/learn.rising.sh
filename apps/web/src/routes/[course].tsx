@@ -1,7 +1,6 @@
 import { Meta, Title } from "@solidjs/meta";
 import type { RouteDefinition, RouteProps } from "@solidjs/router";
 import { Show, createMemo, type ParentProps } from "solid-js";
-import { httpStatus } from "@solidjs/web";
 import { CourseContext } from "../lib/course-context";
 import { getLesson, getOutline } from "../lib/courses";
 import { accountProgress } from "../lib/progress";
@@ -17,7 +16,7 @@ export default function CourseLayout(
   const outline = createMemo(() => getOutline(props.params.course!));
   const progress = accountProgress(() => props.params.course!);
   return (
-    <Show when={outline()} fallback={<Gone />}>
+    <Show when={outline()} fallback={<NotFound />}>
       {(found) => (
         <CourseContext
           value={{
@@ -39,9 +38,4 @@ export default function CourseLayout(
       )}
     </Show>
   );
-}
-
-function Gone() {
-  httpStatus(404);
-  return <NotFound />;
 }

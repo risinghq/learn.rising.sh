@@ -19,7 +19,7 @@ export type Host = {
 };
 
 /** `opened` null means the catalog is showing. `busy` wins over `status` on screen. */
-export type State = {
+type State = {
   cards: Card[] | null;
   opened: Opened | null;
   highlighted: string;

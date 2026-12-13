@@ -21,7 +21,7 @@ import {
   type Result,
 } from "./rising";
 
-export type Verdict = { label: string; good: boolean; detail: string };
+type Verdict = { label: string; good: boolean; detail: string };
 type Outcome = Verdict & { course: string; subject: string };
 export type Check = Outcome & { seconds: number };
 type Job = () => Promise<Outcome>;

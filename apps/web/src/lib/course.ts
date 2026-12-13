@@ -16,7 +16,6 @@ export type {
   LessonRef,
   Outline,
   TaskRef,
-  Unit,
 } from "@learn/course";
 export { outline } from "@learn/course";
 
@@ -40,7 +39,7 @@ export function lesson(course: Outline, id: string): LessonRef | undefined {
   return course.lessons.find((item) => item.id === id);
 }
 
-export type Section = { id: string; title: string; html: string };
+type Section = { id: string; title: string; html: string };
 
 /** The first step is the intro when it has the lesson's title or none. */
 export type LessonPage = {

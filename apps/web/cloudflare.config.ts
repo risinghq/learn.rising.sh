@@ -11,17 +11,13 @@ export default defineConfig({
     compatibilityDate: "2026-10-01",
     entrypoint: "./src/worker.ts",
     env: {
-      // The compiled courses, one immutable folder per revision and courses/index.json
-      // (packages/course/src/build.ts). `mise run publish` writes it.
       COURSES: bindings.r2({ name: "learn-courses" }),
-      // Accounts and progress. Its schema is the SQL under migrations/, applied in order by
-      // `mise run deploy`, and to the local database by `mise run dev`.
       DB: bindings.d1({
         name: "learn",
         id: "d9b9ff5b-f28e-4312-9062-fc236aca4ea3",
       }),
-      // Rate limits, counted per Cloudflare location (src/server/limits.ts). A namespace id is
-      // account-wide, so another Worker that reused one would share its counters.
+      // A namespace id is account-wide, so another Worker that reused one would share its
+      // counters.
       SIGN_IN_LIMIT: bindings.rateLimit({
         namespace: "7101",
         simple: { limit: 60, period: 60 },
@@ -30,9 +26,8 @@ export default defineConfig({
         namespace: "7102",
         simple: { limit: 60, period: 60 },
       }),
-      // A declared secret blocks the deploy until it is set. The GOOGLE_CLIENT_ID and
-      // GOOGLE_CLIENT_SECRET pair is optional, so it stays undeclared; src/server/auth.ts offers
-      // Google once both are set on the Worker.
+      // A declared secret blocks the deploy until it is set, so the optional GOOGLE_* pair
+      // stays undeclared.
       BETTER_AUTH_SECRET: bindings.secret(),
       GITHUB_CLIENT_ID: bindings.secret(),
       GITHUB_CLIENT_SECRET: bindings.secret(),
