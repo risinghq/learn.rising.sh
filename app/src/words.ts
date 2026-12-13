@@ -1,10 +1,9 @@
-// Every word the reader shows, by course language. The catalog is the public home page and is
-// always in Spanish. A key ending in Before or After surrounds code or a link the screen adds.
+// A key ending in Before, Middle or After surrounds code or a link the screen adds.
 
 const plural = (one: string, many: string) => (n: number) =>
   `${n} ${n === 1 ? one : many}`;
 
-const en = {
+export const words = {
   copy: "Copy",
   copied: "Copied",
   failed: "The course could not be loaded.",
@@ -45,98 +44,51 @@ const en = {
   noLessons: "This course has no lessons yet.",
 };
 
-export type Words = typeof en;
-
-const es: Words = {
-  copy: "Copiar",
-  copied: "Copiado",
-  failed: "No se pudo cargar el curso.",
-  theme: "Cambiar el tema",
-  openOutline: "Abrir el índice",
-  closeOutline: "Cerrar el índice",
-  toCourse: "Volver al curso",
-  toCatalog: "Todos los cursos",
-  unit: (n) => `Unidad ${n}`,
-  lessons: plural("lección", "lecciones"),
-  exercises: plural("ejercicio", "ejercicios"),
-  percentDone: "completado",
-  start: "Empezar por",
-  continue: "Seguir con",
-  review: "Repasar desde",
-  practiceTitle: "Ahora te toca",
-  practiceLead:
-    "Cada ejercicio se hace en tu máquina. Lo descargas con rising, lo resuelves en tu editor y rising te avisa cuando funciona.",
-  noRisingBefore: "¿Todavía no tienes rising?",
-  noRisingLink: "Se instala con un comando.",
-  terminalTitle: "En tu terminal",
-  watchBefore:
-    "Abre la carpeta en tu editor y resuelve lo que pide el enunciado.",
-  watchMiddle:
-    "comprueba tu código ahora y cada vez que guardas, hasta que pase. Para comprobarlo una sola vez, usa",
-  solved: "Resuelto",
-  waitingTitle: "Esperando tu solución",
-  waitingSub: "Esta página se actualiza sola cuando la comprobación pase.",
-  solvedSub: "La comprobación pasó en tu máquina.",
-  hintsLead: (n) =>
-    n === 1
-      ? "¿Te atascaste? Hay una pista."
-      : `¿Te atascaste? Hay ${n} pistas.`,
-  showHint: (i) => `Ver la pista ${i}`,
-  previous: "Anterior",
-  next: "Siguiente",
-  missing: "Esta página no existe.",
-  missingHelp: (course) =>
-    `La dirección no lleva a ninguna lección ni ejercicio de ${course}.`,
-  allSolved: "Resolviste todos los ejercicios. ¡Bien hecho!",
-  noLessons: "Este curso todavía no tiene lecciones.",
-};
-
-export const words = { en, es };
+export type Words = typeof words;
 
 /** The page where a learner signs in and lets `rising` act for their account. */
 export const device = {
-  title: "Conectar la terminal",
-  signInLead: "Inicia sesión para guardar tu avance en tu cuenta.",
-  github: "Continuar con GitHub",
-  google: "Continuar con Google",
-  signedInAs: (name: string) => `Sesión iniciada como ${name}.`,
-  askLead: "Escribe el código que muestra rising en tu terminal.",
-  codeLabel: "Código",
-  next: "Continuar",
+  title: "Connect your terminal",
+  signInLead: "Sign in to keep your progress in your account.",
+  github: "Continue with GitHub",
+  google: "Continue with Google",
+  signedInAs: (name: string) => `Signed in as ${name}.`,
+  askLead: "Enter the code rising shows in your terminal.",
+  codeLabel: "Code",
+  next: "Continue",
   pendingLead:
-    "rising, en tu terminal, pide acceso a tu cuenta con este código:",
+    "rising, in your terminal, asks for access to your account with this code:",
   warning:
-    "Aprueba solo si tú ejecutaste rising y tu terminal muestra este mismo código. Si alguien te envió este enlace, recházalo.",
-  approve: "Aprobar",
-  deny: "Rechazar",
+    "Approve only if you ran rising yourself and your terminal shows this same code. If someone sent you this link, deny it.",
+  approve: "Approve",
+  deny: "Deny",
   approved:
-    "Listo. Vuelve a la terminal: rising ya está conectado a tu cuenta.",
-  denied: "Rechazaste el acceso. La terminal no quedó conectada.",
-  done: "Este código ya se usó. Si no fuiste tú, cierra la sesión de rising en tu terminal.",
-  invalid: "Ese código no existe. Revisa que sea el que muestra tu terminal.",
-  expired:
-    "Ese código venció. Ejecuta rising login otra vez para obtener uno nuevo.",
-  failed: "No se pudo completar. Recarga la página e inténtalo de nuevo.",
+    "Done. Go back to your terminal: rising is now connected to your account.",
+  denied: "You denied access. The terminal is not connected.",
+  done: "This code was already used. If that wasn't you, run rising logout in your terminal.",
+  invalid:
+    "That code doesn't exist. Check that it is the one your terminal shows.",
+  expired: "That code expired. Run rising login again to get a new one.",
+  failed: "That didn't work. Reload the page and try again.",
 };
 
 export const catalog = {
   description:
-    "Cursos de programación que haces en tu máquina: lees la lección en el navegador y resuelves los ejercicios en tu editor.",
-  courses: "Cursos",
-  start: "Empezar por",
-  english: "En inglés",
-  howTitle: "Cómo empezar",
+    "Programming courses you do on your machine: read the lesson in the browser and solve the exercises in your editor.",
+  courses: "Courses",
+  start: "Start with",
+  howTitle: "How to start",
   howLead:
-    "Las lecciones se leen aquí. Los ejercicios se hacen en tu máquina con rising, nuestra herramienta de terminal.",
-  risingStep: "Instálala con este comando, que también la actualiza:",
-  afterBefore: "Luego mira los ejercicios de un curso con",
-  afterAfter: "y descarga cada uno con rising pull.",
-  linksTitle: "Enlaces",
-  source: "Código fuente en GitHub",
-  failed: "No se pudo cargar la página.",
-  theme: es.theme,
-  copy: es.copy,
-  copied: es.copied,
-  lessons: es.lessons,
-  exercises: es.exercises,
+    "You read the lessons here. You do the exercises on your machine with rising, our terminal tool.",
+  risingStep: "Install it with this command, which also updates it:",
+  afterBefore: "Then list a course's exercises with",
+  afterAfter: "and pull each one with rising pull.",
+  linksTitle: "Links",
+  source: "Source on GitHub",
+  failed: "The page could not be loaded.",
+  theme: words.theme,
+  copy: words.copy,
+  copied: words.copied,
+  lessons: words.lessons,
+  exercises: words.exercises,
 };

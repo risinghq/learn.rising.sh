@@ -134,15 +134,15 @@ commits each candidate reaches and picks the one closest to half.
 ## Exercises
 
 ```exercise
-4.1
-4.2
-4.3
-4.4
+squash-with-reset
+move-a-commit
+revert
+restore-a-file
 ```
 
 ## Challenges
 
 ```exercise
-03
-06
+reflog-rescue
+bisect
 ```

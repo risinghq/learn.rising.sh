@@ -1,2 +1,0 @@
-def propiedades(backend):
-    return {}

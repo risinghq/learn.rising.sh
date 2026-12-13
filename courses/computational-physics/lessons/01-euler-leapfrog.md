@@ -1,200 +1,192 @@
-# Euler contra leapfrog: por qué la energía se desvía
+# Euler versus leapfrog: why the energy drifts
 
-Dos métodos de coste casi igual integran el mismo oscilador. Uno gana energía en
-cada paso y el otro no. La causa cabe en una cuenta de una línea.
+Two methods of almost the same cost integrate the same oscillator. One gains
+energy at every step and the other does not. The cause fits in a one-line
+calculation.
 
-Necesitas saber escribir un bucle en Python y recordar qué es la energía de un
-muelle.
+You need to know how to write a loop in Python and remember what the energy of a
+spring is.
 
-## El sistema
+## The system
 
-Una masa colgada de un muelle, con la masa y la constante del muelle iguales a
+A mass hangs from a spring, with the mass and the spring constant both equal to
 1:
 
 $$\ddot x = -x$$
 
-Si la sueltas en reposo desde $x = 1$, la solución exacta es $x(t) = \cos(t)$,
-$v(t) = -\sin(t)$. Lo que importa aquí es lo que no cambia, la energía:
+If you release it at rest from $x = 1$, the exact solution is $x(t) = \cos(t)$,
+$v(t) = -\sin(t)$. What matters here is what does not change, the energy:
 
 $$E = \tfrac12 v^2 + \tfrac12 x^2 = \tfrac12$$
 
-Cualquier simulación de este sistema debería mantener $E$ en 0,5.
+Any simulation of this system should keep $E$ at 0.5.
 
-## El método de Euler
+## Euler's method
 
-Un ordenador no resuelve la ecuación: avanza en pasos de tamaño $\Delta t$. El
-método de Euler es el más directo. La posición avanza con la velocidad actual y
-la velocidad cambia con la aceleración actual:
+A computer does not solve the equation: it moves forward in steps of size
+$\Delta t$. Euler's method is the most direct. The position moves with the
+current velocity and the velocity changes with the current acceleration:
 
 $$x_{n+1} = x_n + v_n\,\Delta t \qquad v_{n+1} = v_n - x_n\,\Delta t$$
 
 ```python
 dt = 0.1
 x, v = 1.0, 0.0
-for paso in range(200):
+for step in range(200):
     x, v = x + dt * v, v - dt * x
-energia = 0.5 * (x**2 + v**2)
-print(f"E = {energia:.3f}")
+energy = 0.5 * (x**2 + v**2)
+print(f"E = {energy:.3f}")
 ```
 
-La asignación doble importa: las dos expresiones de la derecha usan los valores
-viejos de `x` y `v`.
+The double assignment matters: both expressions on the right use the old values
+of `x` and `v`.
 
-### Antes de ejecutarlo, apuesta
+### Before you run it, guess
 
-Con $\Delta t = 0{,}1$ y 200 pasos, el reloj llega a $t = 20$, unas tres
-oscilaciones. La energía empezó en 0,5. ¿Cuánto vale al final?
+With $\Delta t = 0.1$ and 200 steps, the clock reaches $t = 20$, about three
+oscillations. The energy started at 0.5. What is it at the end?
 
-1. 0,5: un método que avanza en el tiempo no crea energía.
-2. Un poco menos de 0,5.
-3. Entre 0,5 y 1.
-4. Más de 1,5.
+1. 0.5: a method that moves forward in time does not create energy.
+2. A little less than 0.5.
+3. Between 0.5 and 1.
+4. More than 1.5.
 
-Elige una y ejecuta el código.
+Pick one and run the code.
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-Imprime `E = 3.658`, siete veces la energía inicial. Ninguna fuerza empuja la
-masa: esa energía la fabrica el método.
+It prints `E = 3.658`, seven times the starting energy. No force pushes the
+mass: the method makes that energy.
 
 </details>
 
-## Muévelo
+## Move it
 
-El deslizador cambia $\Delta t$. El tiempo final no cambia, siempre es 20. Mira
-dos cosas: la trayectoria en el plano posición y velocidad, donde el movimiento
-exacto es un círculo, y la energía a lo largo del tiempo.
+The slider changes $\Delta t$. The final time stays at 20. Watch two things: the
+path in the position and velocity plane, where the exact motion is a circle, and
+the energy over time.
 
 ```figure
-paso
+step
 ```
 
-Euler dibuja una espiral que se abre. Con un paso menor se abre más despacio,
-pero se sigue abriendo.
+Euler draws a spiral that opens up. With a smaller step it opens more slowly,
+but it still opens.
 
-## Por qué crece
+## Why it grows
 
-Sustituye un paso de Euler en la energía:
+Put one Euler step into the energy:
 
 $$E_{n+1} = \tfrac12\left[(x + v\,\Delta t)^2 + (v - x\,\Delta t)^2\right]$$
 
-Al desarrollar los cuadrados, los términos cruzados $\pm 2xv\,\Delta t$ se
-cancelan:
+When you expand the squares, the cross terms $\pm 2xv\,\Delta t$ cancel:
 
 $$E_{n+1} = \tfrac12 (x^2 + v^2)(1 + \Delta t^2) = E_n\,(1 + \Delta t^2)$$
 
-La energía se multiplica en cada paso por el mismo número, mayor que 1. Por
-tanto:
+At every step the energy is multiplied by the same number, greater than 1. So:
 
 $$E_n = E_0\,(1 + \Delta t^2)^n$$
 
-No es un error de redondeo ni un paso mal elegido. Es el método.
+It is not a rounding error or a badly chosen step. It is the method.
 
-**Calcula.** Con $\Delta t = 0{,}1$, ¿por qué número se multiplica la energía
-tras 100 pasos?
+**Calculate.** With $\Delta t = 0.1$, by what number is the energy multiplied
+after 100 steps?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-$(1 + 0{,}1^2)^{100} = 1{,}01^{100} \approx 2{,}70$. Tras 200 pasos el factor es
-7,32, y $0{,}5 \cdot 7{,}32 = 3{,}66$, lo que imprimió el código.
+$(1 + 0.1^2)^{100} = 1.01^{100} \approx 2.70$. After 200 steps the factor is
+7.32, and $0.5 \cdot 7.32 = 3.66$, what the code printed.
 
 </details>
 
-**Piensa.** Reduces $\Delta t$ a la mitad y simulas hasta el mismo tiempo final.
-¿La energía de Euler deja de crecer, crece más despacio o crece igual?
+**Think.** You halve $\Delta t$ and simulate to the same final time. Does
+Euler's energy stop growing, grow more slowly, or grow the same?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-Crece más despacio, pero no se detiene. Con $n = t/\Delta t$ pasos,
+It grows more slowly, but it does not stop. With $n = t/\Delta t$ steps,
 
 $$(1 + \Delta t^2)^{t/\Delta t} \approx e^{\,t\,\Delta t}$$
 
-La mitad de paso reduce el exponente a la mitad: en $t = 20$ la energía baja de
-3,7 a 1,4. Cuesta el doble de pasos y el problema sigue ahí.
+Half the step halves the exponent: at $t = 20$ the energy drops from 3.7 to 1.4.
+It costs twice the steps and the problem is still there.
 
 </details>
 
 ## Leapfrog
 
-Leapfrog (salto de rana) cuesta casi lo mismo y divide cada paso en tres:
+Leapfrog costs almost the same and splits each step in three:
 
-1. **kick**: medio paso de velocidad, $v \leftarrow v + \tfrac12\,a(x)\,\Delta
-   t$
-2. **drift**: un paso entero de posición, $x \leftarrow x + v\,\Delta t$
-3. **kick**: otro medio paso de velocidad, con la aceleración en la posición
-   nueva
+1. **kick**: half a velocity step, $v \leftarrow v + \tfrac12\,a(x)\,\Delta t$
+2. **drift**: a whole position step, $x \leftarrow x + v\,\Delta t$
+3. **kick**: another half velocity step, with the acceleration at the new
+   position
 
-La aceleración del tercer punto es la del primer punto del paso siguiente, así
-que en un problema real se calcula una sola vez por paso, igual que en Euler.
+The acceleration of the third point is the one the next step starts with, so in
+a real problem it is computed once per step, as in Euler.
 
 ```python
 dt = 0.1
 x, v = 1.0, 0.0
-energias = []
-for paso in range(200):
+energies = []
+for step in range(200):
     v -= 0.5 * dt * x
     x += dt * v
     v -= 0.5 * dt * x
-    energias.append(0.5 * (x**2 + v**2))
-print(f"E mínima = {min(energias):.4f}")
-print(f"E máxima = {max(energias):.4f}")
+    energies.append(0.5 * (x**2 + v**2))
+print(f"lowest E = {min(energies):.4f}")
+print(f"highest E = {max(energies):.4f}")
 ```
 
 ```text
-E mínima = 0.4988
-E máxima = 0.5000
+lowest E = 0.4988
+highest E = 0.5000
 ```
 
-La energía ya no crece: oscila un poco por debajo de 0,5 y vuelve. En la figura
-de arriba, leapfrog recorre casi el mismo círculo que la solución exacta, vuelta
-tras vuelta.
+The energy no longer grows: it dips a little below 0.5 and comes back. In the
+figure above, leapfrog traces almost the same circle as the exact solution, lap
+after lap.
 
-La razón es que leapfrog conserva exactamente una cantidad muy parecida a la
-energía:
+The reason is that leapfrog keeps a quantity very close to the energy exactly:
 
 $$\tilde E = \tfrac12 v^2 + \tfrac12\left(1 - \tfrac{\Delta t^2}{4}\right) x^2$$
 
-Sus puntos están sobre una elipse apenas achatada que se cierra sobre sí misma.
-Por eso $E$ no puede escaparse. Puedes comprobarlo añadiendo $\tilde E$ al bucle
-de arriba.
+Its points lie on a barely flattened ellipse that closes on itself. That is why
+$E$ cannot escape. You can check it by adding $\tilde E$ to the loop above.
 
-## Tu turno
+## Your turn
 
-Dos ejercicios, en tu editor y en tu máquina. En una terminal:
+In the first exercise you write a leapfrog step. In the second you fix an Euler
+that does not grow the way it should.
 
-```sh
-rising pull computational-physics/1.1
-cd 1.1-leapfrog
-rising watch
+```exercise
+leapfrog
+fix-euler
 ```
 
-`rising watch` comprueba tu archivo cada vez que lo guardas. En el primero
-escribes un paso de leapfrog. En el segundo, `computational-physics/1.2`,
-arreglas un Euler que no crece como debe.
+## To think about
 
-## Para pensar
+A method is not only wrong: it is wrong in one direction.
 
-Un método no solo se equivoca: se equivoca en una dirección.
+- Euler and leapfrog cost almost the same per step. What would you look at to
+  choose one for a simulation of millions of steps?
+- Leapfrog also changes the energy. What is the difference between an error that
+  oscillates and one that piles up?
 
-- Euler y leapfrog cuestan casi lo mismo por paso. ¿Qué mirarías para elegir en
-  una simulación de millones de pasos?
-- Leapfrog también cambia la energía. ¿Qué diferencia hay entre un error que
-  oscila y uno que se acumula?
+## Summary
 
-## Resumen
+- Euler multiplies the oscillator's energy by $1 + \Delta t^2$ at every step: it
+  grows without end.
+- Leapfrog alternates half a velocity step, a position step and half a velocity
+  step.
+- Its energy oscillates a little, but it does not escape.
+- You choose a method by what it keeps, not only by its accuracy over one step.
 
-- Euler multiplica la energía del oscilador por $1 + \Delta t^2$ en cada paso:
-  crece sin parar.
-- Leapfrog alterna medio paso de velocidad, un paso de posición y medio paso de
-  velocidad.
-- Su energía oscila un poco, pero no se escapa.
-- Un método se elige por lo que conserva, no solo por su precisión en un paso.
+To go further on your own:
 
-Para seguir por tu cuenta:
-
-- Repite el experimento de Euler con $\Delta t = 0{,}01$ y comprueba que la
-  energía en $t = 20$ concuerda con $0{,}5\,e^{0{,}01 \cdot 20}$.
-- Cambia el oscilador a $a = -4x$ y busca la energía que se conserva.
+- Repeat the Euler experiment with $\Delta t = 0.01$ and check that the energy
+  at $t = 20$ matches $0.5\,e^{0.01 \cdot 20}$.
+- Change the oscillator to $a = -4x$ and find the energy that is kept.

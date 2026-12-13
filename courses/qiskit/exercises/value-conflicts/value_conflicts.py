@@ -1,0 +1,2 @@
+def conflicts(values):
+    return []

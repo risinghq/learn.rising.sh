@@ -1,9 +1,9 @@
-title = "Física computacional"
-lang = "es"
-tagline = "Simula el movimiento en Python, del péndulo a la órbita de un planeta."
-summary = "Un curso práctico de física computacional. Vamos a integrar ecuaciones de movimiento en Python, ver por qué un método conserva la energía y otro no, y simular un péndulo y la órbita de un planeta."
+title = "Computational physics"
+language = "python"
+tagline = "Simulate motion in Python, from the pendulum to a planet's orbit."
+summary = "A hands-on course in computational physics. We integrate equations of motion in Python, see why one method keeps the energy and another does not, and simulate a pendulum and a planet's orbit."
 
-[[modules]]
-title = "Parte I · Integrar el movimiento"
-summary = "Empezamos comparando Euler con leapfrog para ver por qué la energía se desvía. Después usamos leapfrog para medir el periodo de un péndulo y trazar la órbita de Kepler."
-exercises = ["1.1-leapfrog", "1.2-euler-roto", "1.3-periodo", "1.4-periodo-roto", "1.5-orbita"]
+[[units]]
+title = "Integrating motion"
+summary = "We start by comparing Euler with leapfrog to see why the energy drifts. Then we use leapfrog to measure a pendulum's period and trace a Kepler orbit."
+exercises = ["leapfrog", "fix-euler", "period", "fix-period", "orbit"]

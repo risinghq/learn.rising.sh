@@ -12,7 +12,7 @@ import { forget, token } from "./auth";
 import { names, type Course } from "./course";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
-import { say, userLang } from "./messages";
+import { say } from "./messages";
 import { notice } from "./notice";
 import { call, json } from "./site";
 
@@ -76,7 +76,7 @@ async function push(slug: string, bearer: string): Promise<boolean> {
 
 function ended(): void {
   forget();
-  notice(say(userLang(), "session_ended"));
+  notice(say("session_ended"));
 }
 
 /** Record a solve here, then in the account when the learner is signed in. */
@@ -100,7 +100,7 @@ type Solve = { exercise: string; revision: string; solvedAt: string };
 /** Send the local solves and take the account's; prints how many the account holds. */
 export async function sync(course: Course): Promise<void> {
   const bearer = token();
-  if (bearer === undefined) throw new Fail(say(userLang(), "signed_out"));
+  if (bearer === undefined) throw new Fail(say("signed_out"));
   if (!(await push(course.slug, bearer))) {
     ended();
     return;
@@ -127,7 +127,5 @@ export async function sync(course: Course): Promise<void> {
     }
   }
   write(course.slug, entries);
-  console.log(
-    say(course.lang, "synced", { count: account.length, course: course.title }),
-  );
+  console.log(say("synced", { count: account.length, course: course.title }));
 }

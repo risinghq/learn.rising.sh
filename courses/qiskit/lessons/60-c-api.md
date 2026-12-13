@@ -1,30 +1,30 @@
-# La API de C de Qiskit
+# Qiskit's C API
 
-El núcleo de Qiskit está escrito en Rust y expone una API de C. Vas a ver sus
-dos usos: programas en C que llaman a Qiskit y extensiones de Python con la
-parte crítica escrita en C.
+Qiskit's core is written in Rust and exposes a C API. You will see its two uses:
+C programs that call Qiskit, and Python extensions whose critical part is
+written in C.
 
-Necesitas saber qué es un observable (`SparsePauliOp`, unidad 2) y qué es un
-pase del transpilador (unidad 4). No necesitas compilador: los ejercicios se
-hacen desde Python.
+You need to know what an observable is (`SparsePauliOp`, unit 2) and what a
+transpiler pass is (unit 4). You do not need a compiler: the exercises are done
+from Python.
 
-## Para qué sirve
+## What it is for
 
-- **Biblioteca independiente**: usar Qiskit desde programas en C, por ejemplo en
-  supercomputación.
-- **Extensiones de Python**: escribir en C las partes críticas de una extensión,
-  como un pase del transpilador, para acelerarlas.
+- **Standalone library**: use Qiskit from C programs, for example in
+  supercomputing.
+- **Python extensions**: write the critical parts of an extension in C, such as
+  a transpiler pass, to speed them up.
 
-Es experimental: no hay todavía una interfaz binaria estable. Una extensión
-compilada con Qiskit 2.4.0 funciona con la 2.4.1, pero puede fallar con la
-2.5.0. Solo se garantiza compatibilidad dentro de la misma versión menor.
+It is experimental: there is no stable binary interface yet. An extension
+compiled with Qiskit 2.4.0 works with 2.4.1, but it may fail with 2.5.0.
+Compatibility is only guaranteed within the same minor version.
 
-## Un observable en C
+## An observable in C
 
-Este programa construye un observable de cien qubits. Empieza con un observable
-cero y le añade un término: un coeficiente complejo, tres operadores de Pauli y
-los índices de los qubits que tocan. Imprime sus propiedades y libera la memoria
-al final, como en todo programa en C.
+This program builds a hundred-qubit observable. It starts with a zero observable
+and adds one term to it: a complex coefficient, three Pauli operators and the
+indices of the qubits they act on. It prints its properties and frees the memory
+at the end, as in any C program.
 
 ```c
 #include <stdio.h>
@@ -46,26 +46,26 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-### Antes de compilar, apuesta
+### Before compiling, place a bet
 
-El observable se creó con cien qubits, pero solo le añadimos un término, y ese
-término toca tres qubits. ¿Qué imprime `qk_obs_num_terms(obs)`?
+The observable was created with one hundred qubits, but we only added one term,
+and that term touches three qubits. What does `qk_obs_num_terms(obs)` print?
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-`1`. Un término de Pauli es un producto de operadores sobre varios qubits, no
-uno por cada operador ni por cada qubit.
+`1`. A Pauli term is a product of operators over several qubits, not one per
+operator or one per qubit.
 
 </details>
 
-## Compilar y ejecutar
+## Compile and run
 
-Necesitas un compilador de Rust, un compilador de C compatible con C11,
-`cbindgen` para generar la cabecera y la biblioteca de Python, que solo se usa
-al enlazar. En la raíz del código de Qiskit, `make c` genera la biblioteca
-compartida y la cabecera `qiskit.h`. Después compilas tu programa enlazando con
-ella y añades su carpeta a la ruta de bibliotecas.
+You need a Rust compiler, a C compiler compatible with C11, `cbindgen` to
+generate the header, and the Python library, which is only used when linking. In
+the root of the Qiskit source, `make c` generates the shared library and the
+`qiskit.h` header. Then you compile your program linking against it and add its
+folder to the library path.
 
 ```sh
 make c
@@ -79,15 +79,15 @@ num_qubits: 100
 num_terms: 1
 ```
 
-En Windows hay dos caminos: para extensiones de Python basta el compilador de
-Visual C++, porque las cabeceras vienen con el paquete `qiskit`; para la
-biblioteca independiente hacen falta pasos adicionales.
+On Windows there are two paths: for Python extensions the Visual C++ compiler is
+enough, because the headers come with the `qiskit` package; for the standalone
+library you need extra steps.
 
-## El mismo observable desde Python
+## The same observable from Python
 
-El equivalente en Python es `SparsePauliOp.from_sparse_list`: recibe una lista
-de tuplas `(pauli, qubits, coeficiente)` y el número de qubits. Cada tupla es un
-solo término, aunque tenga varios operadores.
+The Python equivalent is `SparsePauliOp.from_sparse_list`. It takes a list of
+`(pauli, qubits, coefficient)` tuples and the number of qubits. Each tuple is a
+single term, even if it has several operators.
 
 ```python
 from qiskit.quantum_info import SparsePauliOp
@@ -100,13 +100,15 @@ print(obs.num_qubits, len(obs))
 100 1
 ```
 
-Las etiquetas de cada término salen de `paulis.to_labels()` y los coeficientes
-de `coeffs`. Con un observable de cuatro qubits se ven mejor:
+The label of each term comes from `paulis.to_labels()` and the coefficients from
+`coeffs`. They are easier to see with a four-qubit observable:
 
 ```python
-otro = SparsePauliOp.from_sparse_list([("XYZ", [0, 1, 2], 2.0), ("ZZ", [1, 3], -1.0)], num_qubits=4)
-print(otro.paulis.to_labels())
-print([float(c.real) for c in otro.coeffs])
+other = SparsePauliOp.from_sparse_list(
+    [("XYZ", [0, 1, 2], 2.0), ("ZZ", [1, 3], -1.0)], num_qubits=4
+)
+print(other.paulis.to_labels())
+print([float(c.real) for c in other.coeffs])
 ```
 
 ```text
@@ -114,24 +116,23 @@ print([float(c.real) for c in otro.coeffs])
 [2.0, -1.0]
 ```
 
-**Piensa.** En la etiqueta `'IZYX'`, ¿en qué posición está el operador del qubit
-0?
+**Think.** In the label `'IZYX'`, which position holds the operator of qubit 0?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-A la derecha. Como en las cadenas de bits, el qubit 0 es el último carácter: `X`
-en el qubit 0, `Y` en el 1, `Z` en el 2 e `I` en el 3.
+On the right. As in bit strings, qubit 0 is the last character: `X` on qubit 0,
+`Y` on 1, `Z` on 2 and `I` on 3.
 
 </details>
 
-## Una extensión de Python en C
+## A Python extension in C
 
-La otra forma de usar la API es una extensión: un paquete con la interfaz en
-Python y el código rápido en C. La guía construye como ejemplo una versión en C
-del pase `AddSpectatorMeasures`, que viste en la postselección. La estructura es
-un `pyproject.toml` y un `setup.py` para compilar, un `__init__.py` con la
-interfaz de Python y el archivo C.
+The other way to use the API is an extension: a package with the interface in
+Python and the fast code in C. The guide builds, as an example, a C version of
+the `AddSpectatorMeasures` pass, which you saw in postselection. The structure
+is a `pyproject.toml` and a `setup.py` to build, an `__init__.py` with the
+Python interface and the C file.
 
 ```text
 extension-module
@@ -142,8 +143,9 @@ extension-module
     └── _coremodule.c
 ```
 
-Desde Qiskit 2.4, las cabeceras de C vienen con el paquete de Python y
-`qiskit.capi.get_include()` te da su carpeta, que pasas a `setuptools`:
+Since Qiskit 2.4, the C headers come with the Python package, and
+`qiskit.capi.get_include()` gives you their folder, which you pass to
+`setuptools`:
 
 ```python
 import os
@@ -160,22 +162,23 @@ print(sorted(os.listdir(qiskit.capi.get_include())))
 ['qiskit', 'qiskit.h']
 ```
 
-## Dos capas: Python y C
+## Two layers: Python and C
 
-El pase tiene dos capas. En Python, la clase hereda de `TransformationPass` y su
-`run` delega en la función de C:
+The pass has two layers. In Python, the class inherits from `TransformationPass`
+and its `run` delegates to the C function:
 
 ```text
 class AddSpectatorMeasures(TransformationPass):
     def run(self, dag):
-        _core.add_spectator_measures(dag, self.target, ...)   # en C
+        _core.add_spectator_measures(dag, self.target, ...)   # in C
         return dag
 ```
 
-En C, se define la macro `QISKIT_PYTHON_EXTENSION` antes de incluir `qiskit.h`,
-y `Python.h` va primero. La lógica se escribe con tipos de la API de C, como
-`QkDag` y `QkTarget`, sin tocar el intérprete. Y una función puente convierte
-los argumentos de Python con los conversores `qk_convert_from_python`.
+In C, you define the `QISKIT_PYTHON_EXTENSION` macro before including
+`qiskit.h`, and `Python.h` goes first. The logic is written with C API types,
+such as `QkDag` and `QkTarget`, without touching the interpreter. A bridge
+function converts the Python arguments with the `qk_convert_from_python`
+converters.
 
 ```c
 #define QISKIT_PYTHON_EXTENSION
@@ -185,59 +188,57 @@ static uint32_t add_spectator_measures(QkDag *dag, QkTarget *target, ...);
 static PyObject *py_add_spectator_measures(PyObject *self, PyObject *args, PyObject *kwargs);
 ```
 
-Al final, `pip install .` compila el paquete y el pase se usa como cualquier
-otro.
+At the end, `pip install .` builds the package and the pass is used like any
+other.
 
-**Piensa.** Compilaste tu extensión con Qiskit 2.4.0. ¿Con qué versión de Qiskit
-está garantizado que funcione al ejecutarse?
+**Think.** You compiled your extension with Qiskit 2.4.0. With which Qiskit
+version is it guaranteed to work at run time?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-Con la 2.4.1: solo se garantiza dentro de la misma versión menor (2.4.x); con la
-2.5.0 puede romperse. Por eso la guía fija la dependencia con `qiskit~=2.4.0`:
-admite parches, no la siguiente menor.
+With 2.4.1: it is only guaranteed within the same minor version (2.4.x); with
+2.5.0 it may break. That is why the guide pins the dependency with
+`qiskit~=2.4.0`: it admits patches, not the next minor.
 
 </details>
 
-## Tu turno
+## Your turn
 
-Tres ejercicios, todos en Python: resumir un observable de cien qubits, obtener
-las etiquetas de Pauli de sus términos y escribir la restricción de versión que
-deja pasar solo una versión menor.
+Three exercises, all in Python: summarize a hundred-qubit observable, get the
+Pauli labels of its terms, and write the version constraint that lets only one
+minor version through.
 
-```sh
-rising pull qiskit/8.28
-cd 8.28-resumen-observable
-rising watch
+```exercise
+observable-summary
+observable-labels
+version-constraint
 ```
 
-Los otros dos son `qiskit/8.29` y `qiskit/8.30`.
+## To think about
 
-## Para pensar
+- A colleague wants to rewrite all their Qiskit code in C "to make it faster".
+  What would you ask before advising them to do it?
+- The C API only guarantees compatibility within the same minor version. What
+  would you do in a project so that a Qiskit update does not break your
+  extension without you noticing?
 
-- Un colega quiere reescribir en C todo su código de Qiskit «para que vaya más
-  rápido». ¿Qué le preguntarías antes de aconsejarle que lo haga?
-- La API de C solo garantiza compatibilidad dentro de la misma versión menor.
-  ¿Qué harías en un proyecto para que una actualización de Qiskit no rompa tu
-  extensión sin que te enteres?
+## Summary
 
-## Resumen
-
-- La API de C es experimental y sirve para usar Qiskit desde C y para acelerar
-  extensiones de Python.
-- La biblioteca independiente se compila con `make c` (Rust, `cbindgen` y un
-  compilador C11).
-- Las extensiones usan `qiskit.capi.get_include()` y la macro
-  `QISKIT_PYTHON_EXTENSION`.
-- La compatibilidad solo está garantizada dentro de la misma versión menor: fija
+- The C API is experimental and is used to call Qiskit from C and to speed up
+  Python extensions.
+- The standalone library is built with `make c` (Rust, `cbindgen` and a C11
+  compiler).
+- Extensions use `qiskit.capi.get_include()` and the `QISKIT_PYTHON_EXTENSION`
+  macro.
+- Compatibility is only guaranteed within the same minor version: pin
   `qiskit~=2.4.0`.
 
-Para seguir por tu cuenta:
+To continue on your own:
 
-- Lee la
-  [referencia de la API de C](https://quantum.cloud.ibm.com/docs/en/api/qiskit-c)
-  y busca las funciones para construir un circuito.
-- Guías originales:
-  [install-c-api](https://quantum.cloud.ibm.com/docs/en/guides/install-c-api) y
+- Read the [C API reference](https://quantum.cloud.ibm.com/docs/en/api/qiskit-c)
+  and find the functions that build a circuit.
+- Original guides:
+  [install-c-api](https://quantum.cloud.ibm.com/docs/en/guides/install-c-api)
+  and
   [c-extension-for-python](https://quantum.cloud.ibm.com/docs/en/guides/c-extension-for-python).

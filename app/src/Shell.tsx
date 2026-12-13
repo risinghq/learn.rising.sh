@@ -180,7 +180,6 @@ function LessonNode(props: { lesson: LessonRef; here?: Here }) {
                 >
                   <Dot done={solved(task.name)} />
                   <span>
-                    <span class="tree-id">{task.id}</span>
                     <Ticks text={task.title} />
                   </span>
                 </a>

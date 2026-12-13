@@ -17,12 +17,10 @@ export type Place = { course: Course; name: string; target: string };
 export async function create(place: Place): Promise<string> {
   const { course, name, target } = place;
   if (existsSync(target)) {
-    throw new Fail(
-      say(course.lang, "exists", { target, ref: ref(course, name) }),
-    );
+    throw new Fail(say("exists", { target, ref: ref(course, name) }));
   }
   warnRequires(course);
-  return graderFor(course, name).create(course, name, target);
+  return graderFor(course).create(course, name, target);
 }
 
 /** Delete the learner's work and create the exercise again. */
@@ -42,12 +40,10 @@ export function text(place: Place, file: "readme.md" | "hints.md"): string {
 export async function grade(place: Place): Promise<Result> {
   const { course, name, target } = place;
   if (!existsSync(target) || !statSync(target).isDirectory()) {
-    throw new Fail(
-      say(course.lang, "missing", { target, ref: ref(course, name) }),
-    );
+    throw new Fail(say("missing", { target, ref: ref(course, name) }));
   }
   warnRequires(course);
-  const result = await graderFor(course, name).grade(course, name, target);
+  const result = await graderFor(course).grade(course, name, target);
   if (result.passed) await record(course, name);
   return result;
 }

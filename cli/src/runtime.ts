@@ -1,7 +1,6 @@
-// A course's Python environment: the uv project in the course's `runtime/` folder, synced from
-// its lock. One environment per lock, named by the course's `runtime` hash, built once into the
-// cache and replaced whole, so a half-built one is never used. The grader is not installed: it
-// comes in the course's `graders/` folder (graders.ts).
+// A course's Python environment: the uv project in its `runtime/` folder, synced from the lock.
+// One environment per lock, named by the course's `runtime` hash, built in a staging folder and
+// renamed into place, so a half-built one is never used.
 
 import {
   existsSync,
@@ -27,8 +26,8 @@ function interpreter(env: string): string {
 }
 
 async function build(course: Course, target: string): Promise<void> {
-  if (!onPath("uv")) throw new Fail(say(course.lang, "no_uv"));
-  notice(say(course.lang, "preparing", { course: course.title }));
+  if (!onPath("uv")) throw new Fail(say("no_uv"));
+  notice(say("preparing", { course: course.title }));
   const staging = `${target}.${process.pid}`;
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
@@ -45,7 +44,7 @@ async function build(course: Course, target: string): Promise<void> {
     );
     if (done.code !== 0) {
       const why = (done.error ?? done.stderr).trim();
-      throw new Fail(`${say(course.lang, "env_failed")}\n${why}`);
+      throw new Fail(`${say("env_failed")}\n${why}`);
     }
     writeFileSync(join(staging, ".ready"), "");
     renameSync(staging, target);
@@ -66,8 +65,7 @@ function prune(slug: string, keep: string): void {
 
 /** The Python of course's environment, built first when it is not there yet. */
 export async function python(course: Course): Promise<string> {
-  if (!course.runtime)
-    throw new Fail(say(course.lang, "no_python", { slug: course.slug }));
+  if (!course.runtime) throw new Fail(say("no_python", { slug: course.slug }));
   const name = `${course.slug}-${course.runtime}`;
   const target = join(dir("cache"), "runtimes", name);
   if (!existsSync(join(target, ".ready"))) {

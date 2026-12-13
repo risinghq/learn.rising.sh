@@ -8,8 +8,8 @@ Do this before the first session. It takes about 20 minutes.
 - macOS: `xcode-select --install` brings git. Get Python from Homebrew or
   python.org.
 - Windows: use WSL with Ubuntu. The challenges are bash scripts, and the checker
-  for challenge 02 needs symbolic links, which Git Bash does not create
-  correctly.
+  for the object-in-python challenge needs symbolic links, which Git Bash does
+  not create correctly.
 
 Check the versions. The course uses git 2.53 and needs 2.39 or later. Older git
 stops with `unknown style 'zdiff3'` once you apply the configuration below.

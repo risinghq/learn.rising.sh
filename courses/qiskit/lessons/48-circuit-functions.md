@@ -1,35 +1,35 @@
-# Funciones de circuito
+# Circuit functions
 
-Las funciones de circuito sustituyen a las primitivas: reciben PUBs y se
-encargan de transpilar, suprimir y mitigar. Hay cuatro en el catálogo. Vas a
-compararlas, a medir lo que cuesta pedir precisión y a elegir cuál conviene a
-cada circuito.
+Circuit functions replace the primitives: they take PUBs and handle transpiling,
+suppressing and mitigating. There are four in the catalog. You will compare
+them, measure what asking for precision costs and choose which one fits each
+circuit.
 
-Necesitas recordar qué es un PUB, `Estimator`, `Sampler` y la mitigación de la
-unidad anterior.
+You need to remember what a PUB is, `Estimator`, `Sampler` and the mitigation
+from the previous unit.
 
-## Cuatro funciones de circuito
+## Four circuit functions
 
-| Función                | Proveedor        | Mejor para                                                |
-| ---------------------- | ---------------- | --------------------------------------------------------- |
-| TEM                    | Algorithmiq      | observables de bajo peso, circuitos sin bucles            |
-| QESEM                  | Qedma            | puertas fraccionales, observables de alto peso, sin sesgo |
-| Performance Management | Q-CTRL           | circuitos paramétricos o profundos, muchas ejecuciones    |
-| Orbit                  | Quantum Elements | tiempos ociosos, circuitos dinámicos, corrección          |
+| Function               | Provider         | Best for                                           |
+| ---------------------- | ---------------- | -------------------------------------------------- |
+| TEM                    | Algorithmiq      | low-weight observables, circuits without loops     |
+| QESEM                  | Qedma            | fractional gates, high-weight observables, no bias |
+| Performance Management | Q-CTRL           | parametric or deep circuits, many runs             |
+| Orbit                  | Quantum Elements | idle times, dynamic circuits, error correction     |
 
-## TEM, de Algorithmiq
+## TEM, from Algorithmiq
 
-TEM, mitigación de errores con redes de tensores, mitiga el ruido por completo
-en el posprocesamiento clásico. Mide el circuito con una medición
-informacionalmente completa y construye una red de tensores que representa la
-inversa del canal de ruido global.
+TEM, tensor-network error mitigation, mitigates the noise entirely in classical
+postprocessing. It measures the circuit with an informationally complete
+measurement and builds a tensor network that represents the inverse of the
+global noise channel.
 
-- Sobrecosto de mediciones óptimo según las cotas teóricas.
-- No añade circuitos extra al QPU.
-- Muchos observables con los mismos datos.
-- Mitigación de lectura incluida.
+- Measurement overhead that is optimal according to the theoretical bounds.
+- Adds no extra circuits to the QPU.
+- Many observables from the same data.
+- Readout mitigation included.
 
-Se llama con PUBs, el backend y opciones como la precisión deseada:
+You call it with PUBs, the backend and options such as the precision you want:
 
 ```python no-run
 tem = catalog.load("algorithmiq/tem")
@@ -37,68 +37,69 @@ pub = (qc, [SparsePauliOp("IYX")])
 job = tem.run(pubs=[pub], backend_name="ibm_marrakesh", options={"default_precision": 0.02})
 ```
 
-## QESEM, de Qedma
+## QESEM, from Qedma
 
-QESEM produce estimaciones sin sesgo, con garantías teóricas, hasta la precisión
-que pidas. Para ello caracteriza el dispositivo para tu circuito, transpila
-teniendo en cuenta el ruido y aplica supresión y mitigación.
+QESEM produces unbiased estimates, with theoretical guarantees, up to the
+precision you ask for. To do that it characterizes the device for your circuit,
+transpiles taking the noise into account and applies suppression and mitigation.
 
-### Antes de QESEM, apuesta
+### Before QESEM, bet
 
-QESEM te deja elegir la precisión: el error máximo de tu estimación. Con un
-error de $0{,}02$ el trabajo tarda diez minutos de QPU. Si pides la mitad del
-error, $0{,}01$, ¿cuánto tarda?
+QESEM lets you choose the precision: the maximum error of your estimate. With an
+error of $0.02$ the job takes ten minutes of QPU time. If you ask for half the
+error, $0.01$, how long does it take?
 
-| Error pedido | Tiempo de QPU |
-| ------------ | ------------- |
-| $0{,}02$     | 10 min        |
-| $0{,}01$     | ?             |
+| Requested error | QPU time |
+| --------------- | -------- |
+| $0.02$          | 10 min   |
+| $0.01$          | ?        |
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-El cuádruple, unos 40 minutos. El sobrecosto de QPU crece con el inverso del
-cuadrado de la precisión, así que la mitad del error cuesta cuatro veces más.
+Four times as long, about 40 minutes. The QPU overhead grows with the inverse of
+the square of the precision, so half the error costs four times more.
 
 </details>
 
-Su modelo de costo es, aproximadamente:
+Its cost model is, roughly:
 
 $$T_{QPU} \approx a\,\frac{e^{\alpha\,IF \cdot V_a}}{\epsilon^2} + b$$
 
-donde $V_a$ es el volumen activo del circuito (las puertas de dos qubits que
-afectan al observable), $IF$ la infidelidad de las puertas nativas y $\epsilon$
-la precisión pedida. Crece con $1/\epsilon^2$ y de forma exponencial con el
-volumen activo. En el código, `alfa` agrupa $\alpha \cdot IF$:
+where $V_a$ is the active volume of the circuit (the two-qubit gates that affect
+the observable), $IF$ the infidelity of the native gates and $\epsilon$ the
+requested precision. It grows with $1/\epsilon^2$ and exponentially with the
+active volume. In the code, `alpha` groups $\alpha \cdot IF$:
 
 ```python
 import math
 
 
-def tiempo_qpu(eps, va, a=0.004, alfa=0.35, b=60.0):
-    return a * math.exp(alfa * va) / eps**2 + b
+def qpu_time(eps, va, a=0.004, alpha=0.35, b=60.0):
+    return a * math.exp(alpha * va) / eps**2 + b
 
 
 va = 10
 for eps in (0.02, 0.01):
-    t = tiempo_qpu(eps, va)
-    print(f"eps={eps}: {t:.0f} s en total, {t - 60:.0f} s de parte variable")
+    t = qpu_time(eps, va)
+    print(f"eps={eps}: {t:.0f} s in total, {t - 60:.0f} s of variable part")
 ```
 
 ```text
-eps=0.02: 391 s en total, 331 s de parte variable
-eps=0.01: 1385 s en total, 1325 s de parte variable
+eps=0.02: 391 s in total, 331 s of variable part
+eps=0.01: 1385 s in total, 1325 s of variable part
 ```
 
-La parte variable se multiplicó por cuatro al pedir la mitad de error. Los
-deslizadores muestran el costo completo: mueve $\epsilon$ y el volumen activo.
+The variable part grew fourfold when asking for half the error. The sliders show
+the full cost: move $\epsilon$ and the active volume.
 
 ```figure
 48-circuit-functions
 ```
 
-Por eso QESEM tiene un modo para estimar el tiempo antes de gastar:
-`estimate_time_only`. Con un backend simulado, como `fake_fez`, no gasta QPU.
+That is why QESEM has a mode to estimate the time before you spend any:
+`estimate_time_only`. With a simulated backend, such as `fake_fez`, it uses no
+QPU time.
 
 ```python no-run
 job = qesem.run(
@@ -109,14 +110,14 @@ job = qesem.run(
 job.result()[0].metadata["time_estimation_sec"]
 ```
 
-## Performance Management, de Q-CTRL
+## Performance Management, from Q-CTRL
 
-Performance Management, de Fire Opal, aplica automáticamente supresión de
-errores guiada por IA, sin configuración. No añade tiempo de QPU ni qubits
-extra: a diferencia de la mitigación, evita que los errores ocurran.
+Performance Management, from Fire Opal, automatically applies AI-guided error
+suppression, with no configuration. It adds no QPU time and no extra qubits:
+unlike mitigation, it stops the errors from happening.
 
-Ofrece dos primitivas, Sampler y Estimator, compatibles con las de IBM: solo
-cambias quién las ejecuta.
+It offers two primitives, Sampler and Estimator, compatible with IBM's: you only
+change who runs them.
 
 ```python no-run
 perf_mgmt = catalog.load("q-ctrl/performance-management")
@@ -124,23 +125,22 @@ job = perf_mgmt.run(primitive="estimator", pubs=estimator_pubs, backend_name="ib
 job = perf_mgmt.run(primitive="sampler", pubs=sampler_pubs, backend_name="ibm_fez")
 ```
 
-En sus pruebas en Fez, dos ejemplos con éxito total:
+In their tests on Fez, two examples with full success:
 
-| Ejemplo            | Qubits | Éxito |
-| ------------------ | ------ | ----- |
-| Bernstein-Vazirani | 50     | 100 % |
-| QFT                | 30     | 100 % |
+| Example            | Qubits | Success |
+| ------------------ | ------ | ------- |
+| Bernstein-Vazirani | 50     | 100 %   |
+| QFT                | 30     | 100 %   |
 
-## Orbit, de Quantum Elements
+## Orbit, from Quantum Elements
 
-Orbit combina tres técnicas: transpilación optimizada, desacoplamiento dinámico
-y mitigación de errores de lectura. Brilla en circuitos con periodos ociosos,
-como los dinámicos con mediciones a mitad del circuito o la corrección de
-errores.
+Orbit combines three techniques: optimized transpilation, dynamical decoupling
+and readout error mitigation. It shines on circuits with idle periods, such as
+dynamic circuits with mid-circuit measurements or error correction.
 
-No es una caja negra: puedes activar o desactivar cada componente y comparar
-configuraciones. Por ejemplo, el mismo circuito en modo `raw`, sin Orbit, como
-referencia, y en modo `orbit`:
+It is not a black box: you can turn each component on or off and compare
+configurations. For example, the same circuit in `raw` mode, without Orbit, as a
+reference, and in `orbit` mode:
 
 ```python no-run
 orbit = catalog.load("quantum-elements/orbit")
@@ -152,64 +152,63 @@ job = orbit.run(
 )
 ```
 
-En una transformada de Fourier dinámica de diez qubits, la fidelidad pasó de un
-2 % a cerca de un 55 %.
+On a ten-qubit dynamic Fourier transform, the fidelity went from 2 % to about 55
+%.
 
-**Piensa.** Necesitas un valor esperado sin sesgo con una precisión garantizada,
-y quieres saber antes cuánto tiempo de QPU costará. ¿Qué función encaja mejor?
+**Think.** You need an unbiased expectation value with a guaranteed precision,
+and you want to know beforehand how much QPU time it will cost. Which function
+fits best?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-QESEM: da resultados sin sesgo con precisión elegida, y su modo
-`estimate_time_only` estima el tiempo de QPU antes de ejecutar. Orbit y
-Performance Management suprimen errores, pero no garantizan sesgo cero ni
-estiman tiempos.
+QESEM: it gives unbiased results with a precision you choose, and its
+`estimate_time_only` mode estimates the QPU time before running. Orbit and
+Performance Management suppress errors, but they do not guarantee zero bias or
+estimate times.
 
 </details>
 
-## Tu turno
+## Your turn
 
-Tres ejercicios sobre el costo de pedir precisión: un barrido que mide la
-dispersión de un estimador para varias precisiones, la corrección del exponente
-en la fórmula de tiempo de QPU y la función inversa `precision_alcanzable`.
+Three exercises on the cost of asking for precision: a sweep that measures the
+spread of an estimator for several precisions, the fix of the exponent in the
+QPU time formula and the inverse function `reachable_precision`.
 
-```sh
-rising pull qiskit/7.10
-cd 7.10-barrido-precision
-rising watch
+```exercise
+precision-sweep
+qpu-time
+reachable-precision
 ```
 
-Los otros dos son `qiskit/7.11` y `qiskit/7.12`.
+## To think about
 
-## Para pensar
+- If the cost grows with the inverse of the square of the precision, how would
+  you decide what error you can afford in an experiment with a limited QPU
+  budget?
+- You have a deep Trotter circuit and a high-weight observable. Which circuit
+  function would you choose and why?
 
-- Si el costo crece con el inverso del cuadrado de la precisión, ¿cómo
-  decidirías qué error te puedes permitir en un experimento con presupuesto de
-  QPU limitado?
-- Tienes un circuito de Trotter profundo y un observable de alto peso. ¿Qué
-  función de circuito elegirías y por qué?
+## Summary
 
-## Resumen
-
-- TEM (Algorithmiq): mitigación en posprocesamiento con redes de tensores y
-  medidas IC.
-- QESEM (Qedma): valores sin sesgo con precisión garantizada · estimación de
-  tiempo previa · costo $\propto e^{\alpha\,V_a}/\epsilon^2$.
-- Performance Management (Q-CTRL): supresión automática con IA · `sampler` y
+- TEM (Algorithmiq): mitigation in postprocessing with tensor networks and IC
+  measurements.
+- QESEM (Qedma): unbiased values with guaranteed precision · time estimate
+  beforehand · cost $\propto e^{\alpha\,V_a}/\epsilon^2$.
+- Performance Management (Q-CTRL): automatic AI suppression · `sampler` and
   `estimator`.
-- Orbit (Quantum Elements): transpilación, desacoplamiento dinámico y mitigación
-  de lectura · modos `raw`/`orbit`.
+- Orbit (Quantum Elements): transpilation, dynamical decoupling and readout
+  mitigation · `raw`/`orbit` modes.
 
-Para seguir por tu cuenta:
+To go further on your own:
 
-- Lee la sección de benchmarks de cada función y anota qué tamaño de circuito
-  manejan.
-- Si tienes acceso, compara en un mismo circuito el resultado de `Estimator` con
-  `resilience_level=2` y el de una función de circuito.
-- Guías originales:
+- Read the benchmarks section of each function and note what circuit size they
+  handle.
+- If you have access, compare on one circuit the result of `Estimator` with
+  `resilience_level=2` and that of a circuit function.
+- Original guides:
   [algorithmiq-tem](https://quantum.cloud.ibm.com/docs/en/guides/algorithmiq-tem),
   [qedma-qesem](https://quantum.cloud.ibm.com/docs/en/guides/qedma-qesem),
   [q-ctrl-performance-management](https://quantum.cloud.ibm.com/docs/en/guides/q-ctrl-performance-management)
-  y
+  and
   [quantum-elements-orbit](https://quantum.cloud.ibm.com/docs/en/guides/quantum-elements-orbit).

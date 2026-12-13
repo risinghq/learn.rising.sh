@@ -23,7 +23,7 @@ import { names, type Course } from "./course";
 import { create, grade, text as read, type Place } from "./exercise";
 import { Fail } from "./fail";
 import { summary, type Result } from "./graders";
-import { say, userLang, type Lang } from "./messages";
+import { say } from "./messages";
 import { onNotice } from "./notice";
 import { nextUnsolved, solved } from "./progress";
 import { catalog, open } from "./store";
@@ -75,10 +75,6 @@ export function learn(from: string, host: Host) {
     host.redraw();
   });
 
-  function lang(): Lang {
-    return opened ? opened.course.lang : userLang();
-  }
-
   /** Runs an action; a Fail goes to the status line. */
   async function act(action: () => Promise<void>): Promise<void> {
     try {
@@ -98,7 +94,7 @@ export function learn(from: string, host: Host) {
   }
 
   async function regrade(place: Place): Promise<void> {
-    busy = say(place.course.lang, "app_checking");
+    busy = say("app_checking");
     host.redraw();
     const graded = await grade(place);
     // Taken after the grade, so what the grade itself writes does not count as a change.
@@ -115,7 +111,7 @@ export function learn(from: string, host: Host) {
       }
       const place = placeOf(name);
       if (!existsSync(place.target)) {
-        busy = say(course.lang, "app_creating", { name });
+        busy = say("app_creating", { name });
         host.redraw();
         await create(place);
       }
@@ -127,7 +123,7 @@ export function learn(from: string, host: Host) {
   }
 
   async function openCourse(slug: string, at?: string): Promise<void> {
-    busy = say(lang(), "app_loading");
+    busy = say("app_loading");
     host.redraw();
     const workspace = placeFor(slug, from);
     const course = await open(slug, workspace.revision || undefined);
@@ -145,7 +141,7 @@ export function learn(from: string, host: Host) {
     opened = null;
     active = null;
     if (cards) return;
-    busy = say(lang(), "app_loading");
+    busy = say("app_loading");
     host.redraw();
     cards = await catalog();
   }
@@ -175,7 +171,7 @@ export function learn(from: string, host: Host) {
 
   function coursesView(frame: Frame): void {
     const [top, body, bottom] = split(frame.rect, "rows", [1, -1, 1]);
-    header(frame, top.y, say(lang(), "app_courses"), "learn.rising.sh");
+    header(frame, top.y, say("app_courses"), "learn.rising.sh");
     const items = (cards ?? []).map((card) => ({
       value: card.slug,
       label: `${card.title}  ·  ${card.exercises}`,
@@ -184,7 +180,7 @@ export function learn(from: string, host: Host) {
       frame,
       {
         id: "courses",
-        label: say(lang(), "app_courses"),
+        label: say("app_courses"),
         items,
         autoFocus: true,
         typeahead: false,
@@ -194,7 +190,7 @@ export function learn(from: string, host: Host) {
       (root) =>
         Listbox.Content(root, { ...body, x: 1, columns: body.columns - 2 }),
     );
-    footer(frame, bottom.y, say(lang(), "app_courses_keys"));
+    footer(frame, bottom.y, say("app_courses_keys"));
   }
 
   /** The highlighted exercise: its unit, its task or hints, and the result once it is active. */
@@ -213,12 +209,8 @@ export function learn(from: string, host: Host) {
     );
     if (active?.name !== exercise.name) return lines;
     const where = relative(from, place.target) || ".";
-    lines.push(
-      [],
-      plain(say(course.lang, "app_work", { where }), frame.theme.info),
-      [],
-    );
-    for (const line of result ? summary(course, result) : []) {
+    lines.push([], plain(say("app_work", { where }), frame.theme.info), []);
+    for (const line of result ? summary(result) : []) {
       const mark: StyleInput = line.startsWith("✓")
         ? frame.theme.success
         : line.startsWith("✗")
@@ -232,7 +224,7 @@ export function learn(from: string, host: Host) {
   function courseView(frame: Frame, { course }: Opened): void {
     const [top, body, bottom] = split(frame.rect, "rows", [1, -1, 1]);
     const done = solved(course);
-    const count = say(course.lang, "count", {
+    const count = say("count", {
       done: done.size,
       total: names(course).length,
     });
@@ -241,7 +233,7 @@ export function learn(from: string, host: Host) {
     const [left, right] = split(body, "columns", [width, -1], 2);
     const items = course.exercises.map((exercise) => ({
       value: exercise.name,
-      label: `${done.has(exercise.name) ? "✓" : " "} ${exercise.id.padEnd(4)} ${exercise.title}`,
+      label: `${done.has(exercise.name) ? "✓" : " "} ${exercise.title}`,
     }));
     Listbox.Root(
       frame,
@@ -280,7 +272,7 @@ export function learn(from: string, host: Host) {
           drawLines(frame, viewport.rect, lines, viewport.api.offset()),
         ),
     );
-    footer(frame, bottom.y, say(course.lang, "app_course_keys"));
+    footer(frame, bottom.y, say("app_course_keys"));
   }
 
   function view(frame: Frame): void {

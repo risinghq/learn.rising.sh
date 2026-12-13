@@ -1,89 +1,88 @@
-# Entradas y salidas: PUBs y broadcasting
+# Inputs and outputs: PUBs and broadcasting
 
-`run` recibe una lista de tuplas. Cada tupla es un PUB, un bloque unificado de
-primitiva: la unidad básica de trabajo. Esta lección es sobre qué va dentro de
-cada tupla, cómo se combinan las formas de los arreglos y cómo se lee lo que
-vuelve.
+`run` takes a list of tuples. Each tuple is a PUB, a primitive unified bloc: the
+basic unit of work. This lesson is about what goes inside each tuple, how the
+shapes of arrays combine, and how to read what comes back.
 
-Necesitas la lección anterior: qué hacen `Estimator` y `Sampler`, y qué es un
-`SparsePauliOp`.
+You need the previous lesson: what `Estimator` and `Sampler` do, and what a
+`SparsePauliOp` is.
 
-## Qué lleva un PUB
+## What a PUB carries
 
-- Un PUB de `Estimator` tiene hasta cuatro elementos: el circuito, que puede
-  tener parámetros; un arreglo de observables; los valores de los parámetros, si
-  hacen falta; y, opcionalmente, la precisión.
+- An `Estimator` PUB has up to four elements: the circuit, which may have
+  parameters; an array of observables; the parameter values, if needed; and,
+  optionally, the precision.
 
   ```text
-  (circuito, observables, parámetros, precisión)
+  (circuit, observables, parameters, precision)
   ```
 
-- Un PUB de `Sampler` tiene hasta tres: el circuito, que debe incluir
-  mediciones; los valores de los parámetros; y, opcionalmente, el número de
-  disparos.
+- A `Sampler` PUB has up to three: the circuit, which must include measurements;
+  the parameter values; and, optionally, the number of shots.
 
   ```text
-  (circuito, parámetros, disparos)
+  (circuit, parameters, shots)
   ```
 
 ```text
 estimator.run([pub1, pub2, ...])
 ```
 
-Un detalle importante. Si dos observables que conmutan van en PUBs distintos con
-el mismo circuito, no se miden juntos: cada PUB representa una base de medición
-y necesita sus propias mediciones. Para que se estimen con la misma medición,
-ponlos en el mismo PUB:
+One important detail. If two commuting observables go in different PUBs with the
+same circuit, they are not measured together: each PUB stands for a measurement
+basis and needs its own measurements. To estimate them with the same
+measurement, put them in the same PUB:
 
-- `[(qc, "ZZ"), (qc, "ZI")]` son dos rondas de medición.
-- `[(qc, ["ZZ", "ZI"])]` es una sola ronda que sirve para los dos.
+- `[(qc, "ZZ"), (qc, "ZI")]` are two measurement rounds.
+- `[(qc, ["ZZ", "ZI"])]` is a single round that serves both.
 
 ## Broadcasting
 
-Los observables y los valores de los parámetros se combinan con las mismas
-reglas de broadcasting que NumPy. Las formas se comparan de derecha a izquierda.
-Dos dimensiones son compatibles si son iguales o si una vale 1. Si un arreglo
-tiene menos dimensiones, se completan con unos a la izquierda. El resultado
-toma, en cada dimensión, el tamaño mayor:
+Observables and parameter values combine with the same broadcasting rules as
+NumPy. Shapes are compared from right to left. Two dimensions are compatible if
+they are equal or if one of them is 1. If an array has fewer dimensions, it is
+padded with ones on the left. The result takes the larger size in each
+dimension:
 
-| A        | B           | resultado                   |
-| -------- | ----------- | --------------------------- |
-| `(5,)`   | `()`        | `(5,)`                      |
-| `(5,)`   | `(5,)`      | `(5,)`, elemento a elemento |
-| `(1, 6)` | `(4, 1)`    | `(4, 6)`, producto exterior |
-| `(3, 6)` | `(2, 3, 1)` | `(2, 3, 6)`                 |
-| `(5,)`   | `(3,)`      | error: incompatibles        |
+| A        | B           | result                     |
+| -------- | ----------- | -------------------------- |
+| `(5,)`   | `()`        | `(5,)`                     |
+| `(5,)`   | `(5,)`      | `(5,)`, element by element |
+| `(1, 6)` | `(4, 1)`    | `(4, 6)`, outer product    |
+| `(3, 6)` | `(2, 3, 1)` | `(2, 3, 6)`                |
+| `(5,)`   | `(3,)`      | error: incompatible        |
 
-`Estimator` devuelve un valor esperado por cada elemento de la forma resultante.
+`Estimator` returns one expectation value for each element of the resulting
+shape.
 
-Ojo con qué cuenta como un elemento. Un `SparsePauliOp` es un solo elemento,
-tenga los términos que tenga: su forma es `()`. Una lista de tres tiene forma
-`(3,)`: tres observables, tres valores esperados. Y una lista de listas de un
-elemento tiene forma `(3, 1)`, la columna que se combina con los parámetros en
-producto exterior:
+Be careful about what counts as one element. A `SparsePauliOp` is a single
+element, however many terms it has: its shape is `()`. A list of three has shape
+`(3,)`: three observables, three expectation values. And a list of one-element
+lists has shape `(3, 1)`, the column that combines with the parameters as an
+outer product:
 
 ```python
 from qiskit.quantum_info import SparsePauliOp
 
-a = SparsePauliOp.from_list([("XX", 1), ("XY", 1), ("IZ", 1)])  # forma ()
-b = [SparsePauliOp("XX"), SparsePauliOp("XY"), SparsePauliOp("IZ")]  # forma (3,)
-c = [[SparsePauliOp("XX")], [SparsePauliOp("XY")], [SparsePauliOp("IZ")]]  # forma (3, 1)
+a = SparsePauliOp.from_list([("XX", 1), ("XY", 1), ("IZ", 1)])  # shape ()
+b = [SparsePauliOp("XX"), SparsePauliOp("XY"), SparsePauliOp("IZ")]  # shape (3,)
+c = [[SparsePauliOp("XX")], [SparsePauliOp("XY")], [SparsePauliOp("IZ")]]  # shape (3, 1)
 ```
 
-Y otra cosa: los valores de los parámetros llevan un último eje del tamaño del
-número de parámetros del circuito. Con un solo parámetro, cinco valores se
-escriben con forma `(5, 1)`, cuya forma de broadcasting es `(5,)`.
+And another thing: the parameter values carry a last axis with the size of the
+number of parameters of the circuit. With a single parameter, five values are
+written with shape `(5, 1)`, whose broadcast shape is `(5,)`.
 
-### Antes de ejecutar, apuesta
+### Before you run, bet
 
-Un circuito de tres qubits con un parámetro `a`. Los observables van como una
-columna de cuatro, forma `(4, 1)`. Los valores del parámetro son seis, en una
-fila, forma `(1, 6)`. ¿Qué forma tiene `evs`?
+A three-qubit circuit with a parameter `a`. The observables go as a column of
+four, shape `(4, 1)`. The parameter values are six, in a row, shape `(1, 6)`.
+What shape does `evs` have?
 
 1. `(4, 6)`
 2. `(6, 4)`
 3. `(24,)`
-4. Error: son incompatibles
+4. Error: they are incompatible
 
 ```python
 import numpy as np
@@ -98,10 +97,10 @@ circ.cx(0, 1)
 circ.cx(1, 2)
 estimator = StatevectorEstimator()
 
-obs_uno_a_uno = [SparsePauliOp(p) for p in ["III", "XXX", "YYY", "ZZZ", "XYZ"]]
-r1 = estimator.run([(circ, obs_uno_a_uno, np.linspace(0, 1, 5)[:, None])]).result()
-obs_columna = [[SparsePauliOp(p)] for p in ["III", "XXX", "YYY", "ZZZ"]]
-r2 = estimator.run([(circ, obs_columna, np.linspace(0, 1, 6)[None, :, None])]).result()
+obs_pairwise = [SparsePauliOp(p) for p in ["III", "XXX", "YYY", "ZZZ", "XYZ"]]
+r1 = estimator.run([(circ, obs_pairwise, np.linspace(0, 1, 5)[:, None])]).result()
+obs_column = [[SparsePauliOp(p)] for p in ["III", "XXX", "YYY", "ZZZ"]]
+r2 = estimator.run([(circ, obs_column, np.linspace(0, 1, 6)[None, :, None])]).result()
 print(r1[0].data.evs.shape, r2[0].data.evs.shape)
 ```
 
@@ -110,65 +109,65 @@ print(r1[0].data.evs.shape, r2[0].data.evs.shape)
 ```
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-Era la opción 1: `(4, 6)`. El primer `run` empareja cinco observables con cinco
-valores, uno a uno: forma `(5,)`. El segundo combina cada uno de los cuatro
-observables con cada uno de los seis valores: producto exterior, forma `(4, 6)`.
-Todo en una llamada: así se hacen barridos enormes de forma eficiente.
+It was option 1: `(4, 6)`. The first `run` pairs five observables with five
+values, one to one: shape `(5,)`. The second combines each of the four
+observables with each of the six values: outer product, shape `(4, 6)`. All in
+one call: this is how huge sweeps are done efficiently.
 
 </details>
 
-**Piensa.** Los valores de los parámetros tienen forma `(10, 2)`, diez juegos de
-dos parámetros, y los observables `(3, 1)`. ¿Qué forma tiene `evs`?
+**Think.** The parameter values have shape `(10, 2)`, ten sets of two
+parameters, and the observables `(3, 1)`. What shape does `evs` have?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-`(3, 10)`. La última dimensión de los parámetros recorre los parámetros del
-circuito, así que su forma de broadcasting es `(10,)`. Y `(3, 1)` con `(10,)` da
+`(3, 10)`. The last dimension of the parameters runs over the parameters of the
+circuit, so their broadcast shape is `(10,)`. And `(3, 1)` with `(10,)` gives
 `(3, 10)`.
 
 </details>
 
-## La estructura de la salida
+## The structure of the output
 
-Cuando un trabajo termina devuelve un `PrimitiveResult`: una lista con un
-`PubResult` por cada PUB enviado. Cada `PubResult` tiene `data` y `metadata`:
+When a job finishes it returns a `PrimitiveResult`: a list with one `PubResult`
+for each PUB sent. Each `PubResult` has `data` and `metadata`:
 
 ```text
 PrimitiveResult
 ├── PubResult[0]
 │   ├── data     → evs, stds      (Estimator)
-│   │            → meas, c, ...   (Sampler: un BitArray por registro)
+│   │            → meas, c, ...   (Sampler: one BitArray per register)
 │   └── metadata → shots, target_precision, ...
 ├── PubResult[1]
 └── ...
 ```
 
-Para `Estimator`, `data.evs` son los valores esperados y `data.stds` sus
-desviaciones, con la forma del PUB. Para `Sampler`, `data` contiene un
-`BitArray` por cada registro clásico del circuito, accesible por su nombre.
-`measure_all` crea el registro `meas`; `QuantumCircuit(2, 2)` crea uno llamado
-`c`. La `metadata` depende de la implementación: los disparos usados, por
-ejemplo.
+For `Estimator`, `data.evs` are the expectation values and `data.stds` their
+standard deviations, with the shape of the PUB. For `Sampler`, `data` holds one
+`BitArray` for each classical register of the circuit, reachable by its name.
+`measure_all` creates the register `meas`. `QuantumCircuit(2, 2)` creates one
+called `c`. The `metadata` depends on the implementation: the shots used, for
+example.
 
-**Piensa.** Ejecutas un circuito hecho con `QuantumCircuit(2, 2)`, sin
-`measure_all`. ¿Cómo lees los conteos?
+**Think.** You run a circuit made with `QuantumCircuit(2, 2)`, without
+`measure_all`. How do you read the counts?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-`result[0].data.c.get_counts()`. El registro de dos bits clásicos se llama `c`;
-`meas` solo existe si usaste `measure_all`.
+`result[0].data.c.get_counts()`. The two-bit classical register is called `c`.
+`meas` only exists if you used `measure_all`.
 
 </details>
 
 ## BitArray
 
-`BitArray` guarda los disparos en orden, empaquetados como bytes: una fila por
-disparo y una columna por byte. Aquí, un GHZ de diez qubits con dos registros:
-`alpha`, con el qubit 0, y `beta`, con los otros nueve:
+`BitArray` stores the shots in order, packed as bytes: one row per shot and one
+column per byte. Here, a ten-qubit GHZ with two registers: `alpha`, with qubit
+0, and `beta`, with the other nine:
 
 ```python
 from qiskit import QuantumRegister, ClassicalRegister
@@ -193,13 +192,12 @@ print(data.beta.get_counts())
 {'000000000': 532, '111111111': 492}
 ```
 
-`beta` ocupa dos bytes por disparo. `get_counts` y `get_bitstrings` convierten a
-cadenas cuando hace falta.
+`beta` takes two bytes per shot. `get_counts` and `get_bitstrings` convert to
+strings when needed.
 
-Los arreglos son mucho más rápidos que los diccionarios, así que conviene
-posprocesar directamente con `BitArray`. Se puede postseleccionar, recortar bits
-o disparos, calcular valores esperados de operadores diagonales y unir
-registros:
+Arrays are much faster than dictionaries, so it pays to postprocess directly
+with `BitArray`. You can postselect, trim bits or shots, compute expectation
+values of diagonal operators and join registers:
 
 ```python
 mask = data.alpha.array == 1
@@ -220,46 +218,44 @@ print(BitArray.concatenate_bits([data.alpha, data.beta]).num_bits)
 10
 ```
 
-La primera línea postselecciona los disparos en que `alpha` valió 1: solo queda
-`111111111`. Luego `slice_bits` recorta `beta` a tres bits, `slice_shots` se
-queda con cinco disparos, `expectation_values` calcula $\langle Z^{\otimes
-9}\rangle$ sobre las muestras y `concatenate_bits` junta los dos registros en un
-`BitArray` de diez bits.
+The first line postselects the shots where `alpha` was 1: only `111111111`
+remains. Then `slice_bits` trims `beta` to three bits, `slice_shots` keeps five
+shots, `expectation_values` computes $\langle Z^{\otimes 9}\rangle$ over the
+samples and `concatenate_bits` joins the two registers into a ten-bit
+`BitArray`.
 
-## Tu turno
+## Your turn
 
-Tres ejercicios: apostar las formas de los dos barridos de la lección, corregir
-la forma de unos observables para que `evs` salga `(3, 10)` y calcular la
-probabilidad de medir 1 posprocesando un `BitArray` sin diccionarios.
+Three exercises: bet the shapes of the two sweeps of the lesson, fix the shape
+of some observables so that `evs` comes out `(3, 10)`, and compute the
+probability of measuring 1 by postprocessing a `BitArray` without dictionaries.
 
-```sh
-rising pull qiskit/3.4
-cd 3.4-formas
-rising watch
+```exercise
+result-shapes
+observables-3x10
+probability-one
 ```
 
-Los otros dos son `qiskit/3.5` y `qiskit/3.6`.
+## To think about
 
-## Para pensar
+- Explain in your own words why observables of shape `(3, 1)` and parameters of
+  shape `(10,)` give `(3, 10)` and not `(10, 3)`.
+- You want to estimate `ZZ` and `ZI` of the same circuit. Would you put them in
+  the same PUB or in different PUBs? Why?
 
-- Explica con tus palabras por qué observables de forma `(3, 1)` y parámetros de
-  forma `(10,)` dan `(3, 10)` y no `(10, 3)`.
-- Quieres estimar `ZZ` y `ZI` del mismo circuito. ¿Los pondrías en el mismo PUB
-  o en PUBs distintos? ¿Por qué?
+## Summary
 
-## Resumen
+- An `Estimator` PUB carries circuit, observables, parameters and precision.
+- A `Sampler` PUB carries circuit, parameters and shots.
+- Observables and parameters combine with the NumPy broadcasting rules.
+- The output is a `PrimitiveResult` with one `PubResult` per PUB. In `data` you
+  find `evs` and `stds`, or one `BitArray` per register.
 
-- Un PUB de `Estimator` lleva circuito, observables, parámetros y precisión.
-- Un PUB de `Sampler` lleva circuito, parámetros y disparos.
-- Observables y parámetros se combinan con las reglas de broadcasting de NumPy.
-- La salida es un `PrimitiveResult` con un `PubResult` por PUB; en `data`, `evs`
-  y `stds`, o un `BitArray` por registro.
+To go further on your own:
 
-Para seguir por tu cuenta:
-
-- Reproduce el ejemplo de la guía con observables de forma `(3, 1)` y diez
-  juegos de dos parámetros, y dibuja cada fila de `evs`.
-- Postselecciona un GHZ de cinco qubits quedándote con los disparos en que el
-  qubit 0 midió 0, usando solo `BitArray`.
-- Guía original:
+- Reproduce the example of the guide with observables of shape `(3, 1)` and ten
+  sets of two parameters, and plot each row of `evs`.
+- Postselect a five-qubit GHZ keeping the shots where qubit 0 measured 0, using
+  only `BitArray`.
+- Original guide:
   [primitive-input-output](https://quantum.cloud.ibm.com/docs/en/guides/primitive-input-output).

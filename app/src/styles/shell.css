@@ -273,8 +273,3 @@ a.tree-node:hover::before {
   width: 8px;
   height: 8px;
 }
-.tree-id {
-  font-family: var(--mono);
-  font-size: 12px;
-  margin-right: 6px;
-}

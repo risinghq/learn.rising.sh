@@ -133,8 +133,8 @@ reaches the commits you make there.
 2. `git commit-tree TREE -p PARENT` creates the commit object.
 3. `git update-ref refs/heads/main COMMIT` moves the branch.
 
-Challenge 01 asks you to make a commit this way, without `git add` or
-`git commit`.
+The commit-by-hand challenge asks you to make a commit this way, without
+`git add` or `git commit`.
 
 ## Read the code
 
@@ -210,14 +210,14 @@ find .git/objects -type f
 ## Exercises
 
 ```exercise
-2.1
-2.2
-2.3
+read-objects
+snapshots-and-renames
+branch-by-hand
 ```
 
 ## Challenges
 
 ```exercise
-01
-02
+commit-by-hand
+object-in-python
 ```

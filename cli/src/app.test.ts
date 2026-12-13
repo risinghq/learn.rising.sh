@@ -74,9 +74,9 @@ test("the catalog lists every course, and enter opens the highlighted one", asyn
   await ui.start();
   const listed = await until("Courses");
   for (const title of ["Git", "Qiskit"]) expect(listed).toContain(title);
-  // Courses sort by slug, so the first is computational-physics, in Spanish.
+  // Courses sort by slug, so the first is computational-physics.
   app.press("enter");
-  await until("Física computacional");
+  await until("Computational physics");
 });
 
 test("an exercise is created and graded, and graded again only once its directory changes", async () => {
@@ -93,14 +93,14 @@ test("an exercise is created and graded, and graded again only once its director
 
   app.press("enter");
   const graded = await until("✗");
-  expect(graded).toContain("Work in 1.1-three-places.");
+  expect(graded).toContain("Work in three-places.");
   expect(graded).toContain("Not solved yet.");
 
   const unchanged = ui.tick();
   expect(screen()).not.toContain("Checking…");
   await unchanged;
 
-  writeFileSync(join(workspace, "1.1-three-places", "notes.txt"), "hello\n");
+  writeFileSync(join(workspace, "three-places", "notes.txt"), "hello\n");
   const changed = ui.tick();
   expect(screen()).toContain("Checking…");
   await changed;

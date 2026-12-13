@@ -61,7 +61,7 @@ export function Catalog(props: { cards: Card[] }) {
 
 function CourseCard(props: { card: Card }) {
   return (
-    <li class="course-card" lang={props.card.lang}>
+    <li class="course-card">
       <div class="course-card-body">
         <h3>
           <a href={`/${props.card.slug}/`}>{props.card.title}</a>
@@ -78,10 +78,9 @@ function CourseCard(props: { card: Card }) {
           )}
         </Show>
       </div>
-      <p class="course-card-foot" lang="es">
+      <p class="course-card-foot">
         {catalog.lessons(props.card.lessons)} ·{" "}
         {catalog.exercises(props.card.exercises)}
-        <Show when={props.card.lang === "en"}> · {catalog.english}</Show>
       </p>
     </li>
   );

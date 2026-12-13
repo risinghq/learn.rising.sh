@@ -14,10 +14,10 @@ import {
   start,
   watch,
 } from "./commands";
-import { resolve, type Course } from "./course";
+import { find, type Course } from "./course";
 import type { Place } from "./exercise";
 import { Fail } from "./fail";
-import { say, userLang } from "./messages";
+import { say } from "./messages";
 import { nextUnsolved, sync } from "./progress";
 import { python } from "./runtime";
 import { catalog, latest, localCourses, open } from "./store";
@@ -47,7 +47,7 @@ async function inWorkspace(
   return { course, workspace };
 }
 
-/** The exercise `wanted` ("git/1.1") names, or the one the current directory is in. */
+/** The exercise `wanted` ("git/three-places") names, or the one the current directory is in. */
 async function locate(
   wanted: string | undefined,
   mark = false,
@@ -55,20 +55,19 @@ async function locate(
   if (wanted === undefined) {
     const workspace = around(process.cwd());
     const name = workspace ? exerciseAt(workspace, process.cwd()) : undefined;
-    if (!workspace || name === undefined)
-      throw new Fail(say(userLang(), "outside"));
+    if (!workspace || name === undefined) throw new Fail(say("outside"));
     const course = await open(workspace.course, workspace.revision);
     if (!course.exercises.some((exercise) => exercise.name === name)) {
-      throw new Fail(say(course.lang, "outside"));
+      throw new Fail(say("outside"));
     }
     return { course, name, target: join(workspace.root, name) };
   }
   const slash = wanted.indexOf("/");
   if (slash < 1 || slash === wanted.length - 1) {
-    throw new Fail(say(userLang(), "bad_ref", { ref: wanted }));
+    throw new Fail(say("bad_ref", { ref: wanted }));
   }
   const { course, workspace } = await inWorkspace(wanted.slice(0, slash), mark);
-  const name = resolve(course, wanted.slice(slash + 1));
+  const name = find(course, wanted.slice(slash + 1));
   return { course, name, target: join(workspace.root, name) };
 }
 
@@ -76,7 +75,7 @@ async function locate(
 function courseSlug(named: string | undefined): string {
   if (named !== undefined) return named;
   const workspace = around(process.cwd());
-  if (!workspace) throw new Fail(say(userLang(), "pick"));
+  if (!workspace) throw new Fail(say("pick"));
   return workspace.course;
 }
 
@@ -84,7 +83,7 @@ async function list(named: string | undefined): Promise<void> {
   if (named === undefined && !around(process.cwd())) {
     for (const card of await catalog())
       console.log(`${card.slug.padEnd(24)} ${card.title}`);
-    console.log(`\n${say(userLang(), "catalog_more")}`);
+    console.log(`\n${say("catalog_more")}`);
     return;
   }
   listing((await inWorkspace(courseSlug(named))).course);
@@ -93,19 +92,19 @@ async function list(named: string | undefined): Promise<void> {
 async function next(named: string | undefined): Promise<void> {
   const { course, workspace } = await inWorkspace(courseSlug(named), true);
   const name = nextUnsolved(course);
-  if (name === undefined) console.log(say(course.lang, "done"));
+  if (name === undefined) console.log(say("done"));
   else await start({ course, name, target: join(workspace.root, name) });
 }
 
 /** Move the workspace around the current directory to its course's latest revision. */
 async function update(): Promise<void> {
-  if (localCourses()) throw new Fail(say(userLang(), "local"));
+  if (localCourses()) throw new Fail(say("local"));
   const workspace = around(process.cwd());
-  if (!workspace) throw new Fail(say(userLang(), "pick"));
+  if (!workspace) throw new Fail(say("pick"));
   const course = await open(workspace.course, await latest(workspace.course));
   workspace.revision = course.revision;
   save(workspace);
-  console.log(say(course.lang, "updated", { course: course.title }));
+  console.log(say("updated", { course: course.title }));
 }
 
 /** `rising python [--course C] ARGS`: the course's Python, with its packages. */
@@ -148,7 +147,7 @@ async function run(argv: string[]): Promise<number> {
   const arg = rest.find((word) => !word.startsWith("--"));
   switch (verb) {
     case "pull": {
-      if (arg === undefined) throw new Fail(say(userLang(), "help"));
+      if (arg === undefined) throw new Fail(say("help"));
       const place = await locate(arg, true);
       if (rest.includes("--force")) await reset(place);
       else await start(place);
@@ -185,22 +184,22 @@ async function run(argv: string[]): Promise<number> {
       return 0;
     case "logout":
       forget();
-      console.log(say(userLang(), "logout_done"));
+      console.log(say("logout_done"));
       return 0;
     case "sync":
       await sync((await inWorkspace(courseSlug(arg))).course);
       return 0;
     case undefined:
       if (process.stdin.isTTY && process.stdout.isTTY) return app();
-      console.log(say(userLang(), "help"));
+      console.log(say("help"));
       return 0;
     case "help":
     case "--help":
     case "-h":
-      console.log(say(userLang(), "help"));
+      console.log(say("help"));
       return 0;
     default:
-      throw new Fail(say(userLang(), "usage", { verb }));
+      throw new Fail(say("usage", { verb }));
   }
 }
 

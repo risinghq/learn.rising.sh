@@ -1,21 +1,21 @@
-# Pass managers y desacoplamiento dinámico
+# Pass managers and dynamical decoupling
 
-No tienes por qué usar el pass manager de serie: puedes armar el tuyo con los
-pases de `qiskit.transpiler.passes`, organizarlo por etapas o cambiar etapas de
-uno prediseñado. Y un ejemplo avanzado: un pass manager que añade
-desacoplamiento dinámico.
+You do not have to use the stock pass manager. You can build your own from the
+passes in `qiskit.transpiler.passes`, organize it by stages, or swap stages of a
+preset one. And an advanced example: a pass manager that adds dynamical
+decoupling.
 
-Necesitas las lecciones anteriores de esta unidad.
+You need the previous lessons of this unit.
 
-## Un pass manager propio
+## Your own pass manager
 
-El módulo `qiskit.transpiler.passes` tiene muchísimos pases para armar tu propio
-pass manager. Basta con pasarle una lista a `PassManager`.
+The `qiskit.transpiler.passes` module has a great many passes for building your
+own pass manager. It is enough to pass a list to `PassManager`.
 
-Este junta las puertas de dos qubits seguidas en bloques (`Collect2qBlocks`),
-consolida cada bloque en una sola unitaria (`ConsolidateBlocks`) y la sintetiza
-en `rx`, `ry` y `rxx` (`UnitarySynthesis`), las puertas de un computador de
-iones atrapados:
+This one gathers consecutive two-qubit gates into blocks (`Collect2qBlocks`),
+consolidates each block into a single unitary (`ConsolidateBlocks`) and
+synthesizes it into `rx`, `ry` and `rxx` (`UnitarySynthesis`), the gates of a
+trapped-ion computer:
 
 ```python
 from qiskit import QuantumCircuit
@@ -41,12 +41,12 @@ print(sorted(translate.run(circuit).count_ops()))
 ['rx', 'rxx', 'ry']
 ```
 
-Las dos `cx` se consolidan y re-sintetizan en la base de iones.
+The two `cx` gates are consolidated and re-synthesized in the ion basis.
 
-## Un pass manager por etapas
+## A staged pass manager
 
-Un `StagedPassManager` está un nivel más arriba: en vez de pases, contiene pass
-managers, uno por etapa. Aquí declaramos dos, `init` y `translation`:
+A `StagedPassManager` is one level up. Instead of passes, it contains pass
+managers, one per stage. Here we declare two, `init` and `translation`:
 
 ```python
 from qiskit.transpiler import StagedPassManager
@@ -56,25 +56,25 @@ init = PassManager([UnitarySynthesis(basis_gates, min_qubits=3), Unroll3qOrMore(
 staged_pm = StagedPassManager(stages=["init", "translation"], init=init, translation=translate)
 ```
 
-`init` sintetiza las unitarias de tres o más qubits y desarma las puertas
-grandes; `translation` es el pass manager de antes. No hay límite al número de
-etapas.
+`init` synthesizes the unitaries on three or more qubits and breaks down large
+gates. `translation` is the pass manager from before. There is no limit to the
+number of stages.
 
-## Modificar un pass manager prediseñado
+## Modifying a preset pass manager
 
-Otra forma muy útil: partir de uno prediseñado y cambiar algunas etapas. Cada
-una de las seis etapas tiene además una etapa previa, `pre_*`, y otra posterior,
-`post_*`, vacías por defecto.
+Another very useful way is to start from a preset one and change some stages.
+Each of the six stages also has a stage before it, `pre_*`, and one after it,
+`post_*`, empty by default.
 
-### Antes de ejecutar, apuesta
+### Before you run it, bet
 
-¿Cuántas etapas verá el pass manager en total, contando las `pre_` y las
-`post_`?
+How many stages will the pass manager see in total, counting the `pre_` and
+`post_` ones?
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-18: seis etapas, cada una con su `pre_` y su `post_`.
+18: six stages, each with its `pre_` and its `post_`.
 
 </details>
 
@@ -105,50 +105,50 @@ print(len(pass_manager.expanded_stages))
 18
 ```
 
-Aquí añadimos una etapa `pre_layout` con `InverseCancellation`, que elimina
-pares de puertas inversas, como `t` seguida de `t`†, antes de elegir el layout.
-Las funciones generadoras de etapas, como `generate_embed_passmanager`, ayudan a
-construir etapas comunes.
+Here we add a `pre_layout` stage with `InverseCancellation`. It removes pairs of
+inverse gates, such as `t` followed by `t`†, before the layout is chosen. The
+stage-generating functions, such as `generate_embed_passmanager`, help build
+common stages.
 
-**Piensa.** Quieres un pase que se ejecute justo después de calcular los tiempos
-de cada puerta. ¿Qué atributo asignas: `pre_scheduling`, `post_scheduling`,
-`post_init` o `pre_init`?
+**Think.** You want a pass that runs right after the timing of each gate is
+computed. Which attribute do you assign: `pre_scheduling`, `post_scheduling`,
+`post_init` or `pre_init`?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-`post_scheduling`: corre tras la etapa de scheduling, cuando ya existen las
-esperas. `pre_scheduling` va antes de calcular los tiempos, y las de `init` van
-mucho antes.
+`post_scheduling`. It runs after the scheduling stage, when the delays already
+exist. `pre_scheduling` goes before the timings are computed, and the `init`
+ones are much earlier.
 
 </details>
 
-## Desacoplamiento dinámico
+## Dynamical decoupling
 
-El desacoplamiento dinámico es una técnica de supresión de errores. Mientras un
-qubit espera ocioso, el entorno lo va desfasando. Si le aplicamos una secuencia
-de pulsos que en total es la identidad, por ejemplo X, Y, X, Y, lo volteamos
-sobre la esfera de Bloch y el efecto del ruido se cancela, como los pulsos de
-reenfoque en resonancia magnética nuclear.
+Dynamical decoupling is an error suppression technique. While a qubit waits
+idle, the environment slowly dephases it. If we apply a sequence of pulses that
+is the identity in total, for example X, Y, X, Y, we flip it on the Bloch sphere
+and the effect of the noise cancels, like the refocusing pulses in nuclear
+magnetic resonance.
 
-$$XYXY = \mathbb{1} \quad (\text{salvo fase})$$
+$$XYXY = \mathbb{1} \quad (\text{up to phase})$$
 
-Funciona mejor cuando hay mucho tiempo ocioso: qubits esperando mientras otros
-trabajan.
+It works best when there is a lot of idle time: qubits waiting while others
+work.
 
-## El pass manager de DD
+## The DD pass manager
 
-Paso a paso:
+Step by step:
 
-1. Primero transpilamos el circuito al backend: el desacoplamiento se añade
-   después de transpilar y programar los tiempos.
-2. La puerta `y` no es base de Sherbrooke, así que hay que añadirla al `Target`
-   con la duración y el error de la `x`, que son iguales.
-3. Luego, un `PassManager` con dos pases: `ALAPScheduleAnalysis`, que calcula
-   cuándo empieza cada instrucción, y `PadDynamicalDecoupling`, que llena las
-   esperas con la secuencia.
-4. Por último, `BasisTranslator` convierte las `y` en puertas base. El circuito
-   queda listo, con instrucciones `delay` explícitas.
+1. First we transpile the circuit to the backend. Decoupling is added after
+   transpiling and scheduling the timings.
+2. The `y` gate is not a basis gate of Sherbrooke, so you have to add it to the
+   `Target` with the duration and error of the `x`, which are equal.
+3. Then, a `PassManager` with two passes: `ALAPScheduleAnalysis`, which computes
+   when each instruction starts, and `PadDynamicalDecoupling`, which fills the
+   waits with the sequence.
+4. Last, `BasisTranslator` converts the `y` gates into basis gates. The circuit
+   is ready, with explicit `delay` instructions.
 
 ```python
 from qiskit.circuit.library import XGate, YGate, efficient_su2
@@ -189,55 +189,54 @@ print("delay" in qc_dd.count_ops(), "y" in qc_dd.count_ops())
 True False
 ```
 
-**Piensa.** Aplicas `PadDynamicalDecoupling` a un circuito abstracto, antes de
-transpilar. ¿Qué problema hay?
+**Think.** You apply `PadDynamicalDecoupling` to an abstract circuit, before
+transpiling. What is the problem?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-Que aún no se sabe cuánto esperará cada qubit: las esperas dependen del layout,
-del routing y de la duración real de cada puerta. Por eso el DD va al final.
+It is not yet known how long each qubit will wait. The waits depend on the
+layout, the routing and the real duration of each gate. That is why DD goes at
+the end.
 
 </details>
 
-## Tu turno
+## Your turn
 
-Tres ejercicios: armar el pass manager que traduce a las puertas de un
-computador de iones atrapados, cambiar el pase de cancelación de la etapa
-`pre_layout` de uno prediseñado, y construir el pass manager de desacoplamiento
-dinámico sobre un circuito ya programado.
+Three exercises. Build the pass manager that translates to the gates of a
+trapped-ion computer. Replace the cancellation pass in the `pre_layout` stage of
+a preset one. Build the dynamical decoupling pass manager over a circuit that is
+already scheduled.
 
-```sh
-rising pull qiskit/4.13
-cd 4.13-traducir-iones
-rising watch
+```exercise
+translate-ions
+cancel-pairs
+dd-pass-manager
 ```
 
-Los otros dos son `qiskit/4.14` y `qiskit/4.15`.
+## To think about
 
-## Para pensar
+- `PadDynamicalDecoupling` needs the gate durations. What information in the
+  `Target` would an invented chip need so that you could use it?
+- In your Ising chain, the qubits at the ends wait while those in the middle
+  work. At which stage of the pass manager would you put a pass to take
+  advantage of that, and why there?
 
-- `PadDynamicalDecoupling` necesita las duraciones de las puertas. ¿Qué
-  información del `Target` le haría falta a un chip inventado para poder usarlo?
-- En tu cadena Ising, los qubits de los extremos esperan mientras los del centro
-  trabajan. ¿En qué etapa del pass manager pondrías un pase para aprovechar eso,
-  y por qué ahí?
+## Summary
 
-## Resumen
+- A `PassManager` is a list of passes.
+- A `StagedPassManager` organizes pass managers by stages.
+- You can replace any stage of a preset one, including the `pre_` and `post_`
+  ones.
+- Dynamical decoupling is added at the end: timing analysis and padding.
 
-- Un `PassManager` es una lista de pases.
-- Un `StagedPassManager` organiza pass managers por etapas.
-- Puedes sustituir cualquier etapa de uno prediseñado, incluidas las `pre_` y
-  `post_`.
-- El desacoplamiento dinámico se añade al final: análisis de tiempos y relleno.
+To go further on your own:
 
-Para seguir por tu cuenta:
-
-- Dibuja `qc_dd` con `timeline_drawer`, pasando `idle_wires=False` y el
-  `target`, y busca las secuencias XYXY.
-- Prueba la secuencia `[XGate(), XGate()]` y compara cuántas puertas añade
-  frente a XYXY.
-- Guías originales:
+- Draw `qc_dd` with `timeline_drawer`, passing `idle_wires=False` and the
+  `target`, and look for the XYXY sequences.
+- Try the sequence `[XGate(), XGate()]` and compare how many gates it adds
+  against XYXY.
+- Original guides:
   [transpile with pass managers](https://quantum.cloud.ibm.com/docs/en/guides/transpile-with-pass-managers)
   ·
   [dynamical decoupling pass manager](https://quantum.cloud.ibm.com/docs/en/guides/dynamical-decoupling-pass-manager).

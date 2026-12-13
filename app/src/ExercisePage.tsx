@@ -82,7 +82,7 @@ function ExerciseView(props: {
       <h2>{words().terminalTitle}</h2>
       <Command
         lines={[
-          `rising pull ${reader.course.slug}/${ex().id}`,
+          `rising pull ${reader.course.slug}/${ex().name}`,
           `cd ${ex().name}`,
           "rising watch",
         ]}
@@ -192,11 +192,7 @@ function ExercisePager(props: { lesson: LessonRef; name: string }) {
     if ("task" in found)
       return {
         href: exerciseHref(reader.base, props.lesson.id, found.task.name),
-        title: (
-          <>
-            {found.task.id} <Ticks text={found.task.title} />
-          </>
-        ),
+        title: <Ticks text={found.task.title} />,
       };
     return {
       href: lessonHref(reader.base, found.lesson.id),

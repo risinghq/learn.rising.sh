@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./build": "./src/build.ts",
+    "./compile": "./src/compile.ts",
     "./types": "./src/types.ts"
   },
   "dependencies": {

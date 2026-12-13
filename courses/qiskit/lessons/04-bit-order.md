@@ -1,0 +1,217 @@
+# Bit order
+
+With $n$ qubits, they are numbered from 0 to $n-1$. The question is in what
+order they are written, in memory and on screen. Each program picks a
+convention, and Qiskit uses little endian: qubit 0 is the least significant bit.
+Here you will see how to read that convention in diagrams, strings, integers,
+statevectors and matrices.
+
+You need to know how to build and measure circuits.
+
+## Where each qubit is
+
+A circuit keeps its qubits in a list, `qc.qubits`, and the index in the list is
+the qubit's label. In diagrams, qubit 0 is at the top and the last one at the
+bottom.
+
+### Before you measure, make a bet
+
+This circuit puts an X on qubit 1, the one at the bottom, and measures both.
+Which string does `get_counts()` return?
+
+<details>
+<summary>Result</summary>
+
+`'10'`. Qubit 0 is the least significant bit and goes on the right of the
+string. If you bet `'01'`, you read the string with qubit 0 on the left: it is
+the most common mistake.
+
+</details>
+
+```python
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+
+sampler = StatevectorSampler(seed=7)
+
+qc = QuantumCircuit(2)
+qc.x(1)
+qc.measure_all()
+print(sampler.run([qc], shots=1024).result()[0].data.meas.get_counts())
+```
+
+```text
+{'10': 1024}
+```
+
+## From the string to the number
+
+When you read the bits as a number, bit $k$ is worth $2^k$: bit 0 is the least
+significant. The X on qubit 1 gives the number 2. When you write the string, bit
+$n-1$ goes on the left and bit 0 on the right, as we write numbers: the most
+significant digit first.
+
+$$\underbrace{1}_{q_1}\ \underbrace{0}_{q_0}\ =\ 1\cdot2^1 + 0\cdot2^0 = 2$$
+
+`get_counts` returns strings; `get_int_counts` returns the same results as
+integers:
+
+```python
+q3 = QuantumCircuit(3)
+q3.x(2)
+q3.measure_all()
+res = sampler.run([q3], shots=1024).result()[0].data.meas
+print(res.get_counts())
+print(res.get_int_counts())
+```
+
+```text
+{'100': 1024}
+{4: 1024}
+```
+
+The X is on qubit 2, so the integer is $2^2 = 4$ and the string is `'100'`.
+Click the qubits and see where each one lands:
+
+```figure
+04-bit-order
+```
+
+## From the index to the state
+
+The same rule works to create states from a string.
+`Statevector.from_label("0+")` puts qubit 0 in $|+\rangle$ and qubit 1 in
+$|0\rangle$: the label on the right is the one for qubit 0.
+
+And in the statevector, the amplitude at index $x$ corresponds to the basis
+state $x$ written in binary: index 1 is $|01\rangle$ and index 2 is
+$|10\rangle$.
+
+```python
+from qiskit.quantum_info import Statevector
+
+sv = Statevector.from_label("0+")
+print(sv.probabilities())
+print(sv[1])
+print(sv[2])
+```
+
+```text
+[0.5 0.5 0.  0. ]
+(0.7071067811865475+0j)
+0j
+```
+
+The probabilities split half to $|00\rangle$ and half to $|01\rangle$: qubit 0
+is in superposition and qubit 1 is 0.
+
+**Think.** A three-qubit vector has its only nonzero amplitude at index 6. Which
+qubits are 1?
+
+<details>
+<summary>Answer</summary>
+
+$q_2$ and $q_1$: $6 = 110_2$, so $q_2 = 1$, $q_1 = 1$ and $q_0 = 0$.
+
+</details>
+
+## The matrix of a controlled gate
+
+Controlled gates follow the order control, target: `cx(0, 1)` puts the control
+on qubit 0 and the target on qubit 1. With Qiskit's convention, this CX swaps
+$|01\rangle$ with $|11\rangle$: when qubit 0, the one on the right, is 1, it
+flips the one on the left.
+
+$$ \mathrm{CX}_{0\to1} = \begin{pmatrix}
+1&0&0&0\\
+0&0&0&1\\
+0&0&1&0\\
+0&1&0&0
+\end{pmatrix}$$
+
+Rows and columns follow the order
+$|00\rangle, |01\rangle, |10\rangle, |11\rangle$. It is not the matrix that
+appears in many books, where the control is usually the qubit on the left.
+Qiskit gives you its own directly:
+
+```python
+from qiskit.circuit.library import CXGate
+from qiskit.quantum_info import Operator
+
+print(Operator(CXGate()).data.real)
+```
+
+```text
+[[1. 0. 0. 0.]
+ [0. 0. 0. 1.]
+ [0. 0. 1. 0.]
+ [0. 1. 0. 0.]]
+```
+
+## Flip the view
+
+`qc.draw(reverse_bits=True)` draws qubit 0 at the bottom. It only changes the
+drawing. In contrast, `qc.reverse_bits()` returns a new circuit with the labels
+reversed: there the X does move to act on qubit 1.
+
+```python
+qc = QuantumCircuit(2)
+qc.x(0)
+print(qc.draw(reverse_bits=True))
+print(qc.reverse_bits().draw())
+```
+
+```text
+
+q_1: ─────
+     ┌───┐
+q_0: ┤ X ├
+     └───┘
+
+q_0: ─────
+     ┌───┐
+q_1: ┤ X ├
+     └───┘
+```
+
+A note on the IBM primitives: the bit results of `Sampler` and `Estimator` come
+in big endian order by default, while `Executor` uses little endian.
+
+## Your turn
+
+Four exercises: predict the string of a circuit, prepare
+$|q_2q_1q_0\rangle = |011\rangle$, write `prepare(k, n)` for any basis index,
+and fix a version that reverses the bits.
+
+```exercise
+read-bitstring
+prepare-011
+prepare-index
+prepare-index-fix
+```
+
+## To think about
+
+- In the diagram qubit 0 is at the top, but in the string it goes on the right.
+  How would you explain it to someone so they do not get confused when reading
+  counts?
+- In your Ising project you measure each spin. In the string `'0010'`, which
+  character corresponds to spin 0, and how would you get it in code?
+
+## Summary
+
+- Diagrams: qubit 0 at the top.
+- Integers: bit $k$ is worth $2^k$ (bit 0 is the least significant).
+- Strings: bit 0 on the right.
+- Statevector: index $x$ is $|x\rangle$.
+- `draw(reverse_bits=True)` only changes the drawing.
+
+To go further on your own:
+
+- Work out `Operator(CXGate())` by hand and compare it with Qiskit's output; do
+  the same with `qc.cx(1, 0)`.
+- Prepare $|q_2q_1q_0\rangle = |110\rangle$ with X gates and check it with
+  `Statevector(qc).probabilities_dict()`.
+- The
+  [original IBM guide](https://quantum.cloud.ibm.com/docs/en/guides/bit-ordering).
+$$

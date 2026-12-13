@@ -92,11 +92,11 @@ Each exercise is one short task that `rising test` checks. `rising next git`
 creates the first one you have not solved.
 
 ```exercise
-1.1
-1.2
-1.3
-1.4
-1.5
+three-places
+commit-part-of-a-file
+read-the-log
+commit-message
+gitignore
 ```
 
 Then push a repository of your own to GitHub as private, and open a pull request
@@ -105,5 +105,5 @@ from a branch.
 ## Challenge
 
 ```exercise
-10
+split-commits
 ```
