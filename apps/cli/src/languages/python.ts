@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { basename, delimiter, join } from "node:path";
 import { exerciseDir, type Course } from "../course";
 import { Fail } from "../fail";
-import { report } from "../junit";
+import { report } from "./junit";
 import { environment, run } from "../run";
 import type { Language, Printed } from ".";
 import { interpreter } from "./uv";
@@ -123,4 +123,11 @@ export const python: Language = {
   },
   lessons: { fence: "python", run: runBlocks },
   checks: [],
+  isolation: {
+    OMP_NUM_THREADS: "1",
+    OPENBLAS_NUM_THREADS: "1",
+    MKL_NUM_THREADS: "1",
+    MPLBACKEND: "Agg",
+  },
+  interpreter,
 };

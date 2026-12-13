@@ -86,4 +86,13 @@ export const shell: Language = {
   },
   lessons: null,
   checks: [sameCommit],
+  isolation: {
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_AUTHOR_NAME: "Tester",
+    GIT_AUTHOR_EMAIL: "tester@example.org",
+    GIT_COMMITTER_NAME: "Tester",
+    GIT_COMMITTER_EMAIL: "tester@example.org",
+  },
+  interpreter: null,
 };

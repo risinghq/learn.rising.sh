@@ -54,7 +54,8 @@ lessons import, pytest included, and its `uv.lock` pins every version. The first
 `rising test` builds the course's own environment from that lock with uv in the
 user's cache, and grades there ([`uv`](../apps/cli/src/languages/uv.ts)). A
 changed lock builds a new environment, so a course moves to new packages without
-a release of `rising`. `rising python` runs that environment's interpreter.
+a release of `rising`. `rising run` runs that environment's interpreter. The
+environment's name is a hash of every file in `runtime/`.
 
 Each course locks on its own, so two courses may pin versions that conflict. The
 files are the language's own: a Julia course would hold `Project.toml` and

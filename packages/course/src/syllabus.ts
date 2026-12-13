@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "smol-toml";
 import { h2Lines } from "./markdown";
-import type { Language } from "./types";
+import { LANGUAGES, type Language } from "./types";
 
 const EXERCISE_BLOCK = /^```exercise\n([\s\S]*?)^```\n?/gm;
 
@@ -66,7 +66,7 @@ export class Syllabus {
 
   constructor(readonly folder: string) {
     this.slug = basename(folder);
-    this.manifest = parse(read(join(folder, "course.toml"))) as Manifest;
+    this.manifest = this.readManifest();
     this.lessons = this.manifest.units.flatMap((unit) => unit.lessons);
     this.check();
     this.plan = new Map(this.lessons.map((stem) => [stem, this.steps(stem)]));
@@ -103,6 +103,25 @@ export class Syllabus {
 
   lessonTitle(stem: string): string {
     return heading(lines(this.lessonText(stem))[0] ?? "");
+  }
+
+  private readManifest(): Manifest {
+    const data = parse(read(join(this.folder, "course.toml")));
+    const faults: string[] = [];
+    if (typeof data.title !== "string") faults.push("course.toml has no title");
+    if (!LANGUAGES.includes(data.language as Language))
+      faults.push(
+        `course.toml names language ${String(data.language)}; rising knows ${LANGUAGES.join(", ")}`,
+      );
+    const units = Array.isArray(data.units) ? data.units : [];
+    if (units.length === 0) faults.push("course.toml has no [[units]]");
+    units.forEach((unit, at) => {
+      const { title, lessons } = unit as Partial<ManifestUnit>;
+      if (typeof title !== "string" || !Array.isArray(lessons))
+        faults.push(`unit ${at + 1} in course.toml needs a title and lessons`);
+    });
+    if (faults.length > 0) this.fail(faults);
+    return data as Manifest;
   }
 
   private check(): void {

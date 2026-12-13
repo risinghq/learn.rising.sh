@@ -66,7 +66,7 @@ what it returns, and the app draws it.
 | `rising watch`                   | Checks again after every change, until it passes.          |
 | `rising reset [<course>/<slug>]` | Creates the exercise again, discarding the learner's work. |
 | `rising update`                  | Moves the workspace to the course's latest revision.       |
-| `rising python [--course <c>]`   | Runs the course environment's Python with the arguments.   |
+| `rising run [--course <c>]`      | Runs the course's own program, such as its Python.         |
 | `rising login`, `logout`, `sync` | Keep the progress in the learner's account.                |
 
 `<course>` may be left out inside a workspace.

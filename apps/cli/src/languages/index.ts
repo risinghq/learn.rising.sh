@@ -31,6 +31,11 @@ export type Language = {
   } | null;
   /** Checks the verifier runs on each exercise beyond starter, solution and mutants. */
   checks: ((course: Course, name: string) => Promise<Verdict>)[];
+  /** The verifier grades with these variables set, so a verdict does not depend on the
+   * machine's configuration or on how many exercises grade at once. */
+  isolation: Record<string, string>;
+  /** The program `rising run` starts; null when the course has none. */
+  interpreter: ((course: Course) => Promise<string>) | null;
 };
 
 const languages: Record<Name, Language> = { python, shell };

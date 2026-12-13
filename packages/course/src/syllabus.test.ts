@@ -69,3 +69,13 @@ test("an exercise named twice, missing or never named fails the build", () => {
       "  exercise unused is in exercises/ but not in the lessons",
   );
 });
+
+test("a language rising has no module for fails the build", () => {
+  const broken = course({
+    "course.toml": manifest(["one"]).replace('"shell"', '"cobol"'),
+    "lessons/one.md": lesson("One"),
+  });
+  expect(() => compile(broken, "rev")).toThrow(
+    "course.toml names language cobol; rising knows python, shell",
+  );
+});

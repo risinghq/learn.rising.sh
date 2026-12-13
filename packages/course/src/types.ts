@@ -1,4 +1,6 @@
-export type Language = "python" | "shell";
+export const LANGUAGES = ["python", "shell"] as const;
+
+export type Language = (typeof LANGUAGES)[number];
 
 export type Exercise = {
   name: string;

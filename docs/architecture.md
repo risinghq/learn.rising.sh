@@ -43,9 +43,8 @@ The modules of `apps/cli/src/`:
 | `course`    | Reads a revision's `course.json`, and which exercise a name refers to.         |
 | `workspace` | The folder of a learner's exercises and the revision it was made from.         |
 | `exercise`  | Creating, showing, checking and resetting one exercise.                        |
-| `languages` | One module per course language; `uv` builds each Python course's environment.  |
+| `languages` | One module per course language, with `uv` and `junit` as Python's helpers.     |
 | `result`    | The one result every language's grade gives, and how it prints.                |
-| `junit`     | Reads the JUnit XML a test framework writes.                                   |
 | `verify`    | The course authors' check: every starter fails, solution passes, mutant fails. |
 | `tools`     | The tools a course's `[requires]` names, and their versions.                   |
 | `watch`     | Checking again when the exercise's folder changes.                             |
@@ -62,11 +61,13 @@ The modules of `apps/cli/src/`:
 A language module owns everything `rising` knows about that language: readying
 its toolchain, creating an exercise, putting a solution or mutant in place,
 grading with the language's standard test framework, running a lesson's code,
-and any check of its own. [`languages`](../apps/cli/src/languages/index.ts)
-states that contract, and `exercise` and `verify` call only it. A new language,
-such as Julia or a web app, is one new module there and, when it needs one, a
-runtime keyed by a file in the course's `runtime/`. Nothing else in `rising` or
-the site changes.
+any check of its own, the environment variables that make the verifier's verdict
+repeatable, and the program `rising run` starts.
+[`languages`](../apps/cli/src/languages/index.ts) states that contract, and
+`exercise`, `verify` and `main` call only it. The compiler rejects a course
+whose `language` has no module. A new language, such as Julia or a web app, is
+one new module there and, when it needs one, a runtime keyed by a file in the
+course's `runtime/`. Nothing else in `rising` or the site changes.
 
 Each part has its own document:
 
@@ -113,8 +114,8 @@ tests included, and `course.json`; no `.meta/` folder, so no solution.
 `rising` depends on no course library. It installs the packages a course's
 `runtime/` lock pins, pytest included, into that course's environment
 ([`uv`](../apps/cli/src/languages/uv.ts)), so a course that does not use Qiskit
-never installs it. `course.json` carries `runtime`, a hash of the lock that
-names the learner's environment.
+never installs it. `course.json` carries `runtime`, a hash of every file in
+`runtime/` that names the learner's environment.
 
 ## The site
 

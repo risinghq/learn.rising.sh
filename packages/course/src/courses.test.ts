@@ -37,11 +37,6 @@ for (const name of folders) {
       expect(inside.filter((path) => path.includes(".meta/"))).toEqual([]);
     });
 
-    test("a Python course has a locked runtime", () => {
-      const { course } = learner(folder);
-      expect(course.runtime !== null).toBe(course.language === "python");
-    });
-
     if (!existsSync(join(folder, "lessons"))) return;
     const { course } = learner(folder);
 

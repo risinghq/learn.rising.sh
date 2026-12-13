@@ -16,7 +16,7 @@ const SKIP = new Set([".meta", "__pycache__", ".venv"]);
 
 export type File = { path: string; body: Uint8Array };
 
-export function members(folder: string): File[] {
+export function members(folder: string, parts = PARTS): File[] {
   const found: File[] = [];
   const walk = (path: string) => {
     const name = relative(folder, path).split(sep);
@@ -27,7 +27,7 @@ export function members(folder: string): File[] {
       found.push({ path: name.join("/"), body: readFileSync(path) });
     }
   };
-  for (const part of PARTS) {
+  for (const part of parts) {
     if (existsSync(join(folder, part))) walk(join(folder, part));
   }
   return found.toSorted((a, b) =>
@@ -36,15 +36,9 @@ export function members(folder: string): File[] {
 }
 
 /** Null for a course without a runtime project. */
-export function environment(folder: string): string | null {
-  const runtime = join(folder, "runtime");
-  if (!existsSync(join(runtime, "uv.lock"))) return null;
-  return revision(
-    ["pyproject.toml", "uv.lock"].map((name) => ({
-      path: name,
-      body: readFileSync(join(runtime, name)),
-    })),
-  );
+export function runtimeRevision(folder: string): string | null {
+  const files = members(folder, ["runtime"]);
+  return files.length > 0 ? revision(files) : null;
 }
 
 export function revision(files: File[]): string {

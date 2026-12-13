@@ -8,7 +8,7 @@ import { find, type Course } from "./course";
 import type { Place } from "./exercise";
 import { Fail } from "./fail";
 import { nextUnsolved, sync } from "./progress";
-import { interpreter } from "./languages/uv";
+import { languageOf } from "./languages";
 import { catalog, latest, localCourses, open } from "./store";
 import { POLL_MS } from "./watch";
 import {
@@ -30,7 +30,7 @@ const HELP = `rising: courses from learn.rising.sh on your machine.
   rising reset [COURSE/EXERCISE]          delete your work and create it again
   rising list [COURSE]                    list the courses, or one course's exercises
   rising update                           move this course to its latest revision
-  rising python [--course C] ARGS         run the course's Python, with its packages
+  rising run [--course C] ARGS            run the course's own program, such as its Python
   rising login | logout | sync            keep your progress in your account`;
 
 const OUTSIDE =
@@ -113,13 +113,15 @@ async function update(): Promise<void> {
   console.log(`${course.title} is at its latest revision.`);
 }
 
-async function runPython(args: string[]): Promise<number> {
+async function runProgram(args: string[]): Promise<number> {
   let named: string | undefined;
   if (args[0] === "--course") {
     named = args[1];
     args = args.slice(2);
   }
   const { course } = await inWorkspace(courseSlug(named));
+  const { interpreter } = languageOf(course);
+  if (!interpreter) throw new Fail(`${course.slug} has no program to run.`);
   const done = spawnSync(await interpreter(course), args, { stdio: "inherit" });
   return done.status ?? 1;
 }
@@ -179,8 +181,8 @@ async function run(argv: string[]): Promise<number> {
     case "update":
       await update();
       return 0;
-    case "python":
-      return runPython(rest);
+    case "run":
+      return runProgram(rest);
     case "login":
       await login();
       return 0;
