@@ -226,7 +226,13 @@ checks its lessons, figures and archive. `test:courses` runs
 [`verify`](../apps/cli/src/verify.ts) on every course: it grades each exercise's
 starter, solution and mutants through the graders of `rising`, and runs each
 lesson's Python against the output it shows
-([exercises.md](exercises.md#check-the-exercises)). CI also verifies the Git
-course on the oldest Git it supports and on macOS with the system bash, and
-`mise run test:runner`, which builds the computational-physics image with docker
-and grades each exercise's starter and solution through it with no network.
+([exercises.md](exercises.md#check-the-exercises)).
+
+CI runs lint, types and `test:ts` in one job, and `verify` in one job per
+course. A pull request that changes only course folders and Markdown verifies
+just the courses it changes. Any other change verifies every course, and so does
+master. The Git course also runs on the oldest Git it supports and on macOS with
+the system bash. The computational-physics course also runs
+`mise run test:runner`, which builds its image with docker and grades each
+exercise's starter and solution through it with no network. A deploy waits for
+all of these.
