@@ -1,0 +1,158 @@
+# Project: three bodies in a figure eight
+
+Two bodies follow an ellipse forever. Three bodies have no general solution, and
+most starting points end in chaos. A few special starts repeat. In the most
+famous one, three equal stars chase each other along a figure eight. You will
+build a simulator for any number of bodies and find that orbit.
+
+You need the leapfrog loop from the Kepler lesson and to know what a NumPy array
+is.
+
+## Every body pulls on every other
+
+With $G = 1$, body $i$ feels the pull of each other body $j$:
+
+$$\vec a_i = \sum_{j \neq i} m_j \frac{\vec r_j - \vec r_i}{|\vec r_j - \vec r_i|^3}$$
+
+A Python loop over pairs works, but its cost grows with the square of the number
+of bodies, and each step runs it again. NumPy computes every pair in one
+expression. Keep the positions in an array of shape `(N, 2)`, one row per body.
+Indexing with `None` adds an axis, and NumPy broadcasts the subtraction over
+every pair:
+
+```python
+import numpy as np
+
+positions = np.array([[0.0, 0.0], [2.0, 0.0], [0.0, 1.0]])
+d = positions[None, :, :] - positions[:, None, :]
+print(d.shape)
+print(d[0])
+r = np.sqrt((d**2).sum(axis=-1))
+print(r)
+```
+
+```text
+(3, 3, 2)
+[[0. 0.]
+ [2. 0.]
+ [0. 1.]]
+[[0.         2.         1.        ]
+ [2.         0.         2.23606798]
+ [1.         2.23606798 0.        ]]
+```
+
+`d[i, j]` is the vector from body $i$ to body $j$, and `r[i, j]` its length. Row
+0 holds what body 0 sees: itself at distance 0, body 1 two units to the right,
+body 2 one unit up.
+
+### Before you divide, guess
+
+The formula divides `d` by `r**3`. What does the diagonal, where $j = i$, give?
+
+<details>
+<summary>Result</summary>
+
+$0 / 0$, which NumPy turns into `nan` with a warning. One `nan` in a sum makes
+the whole acceleration `nan`, and the next step spreads it to every body. The
+sum must skip $j = i$. Setting the diagonal of `r**3` to infinity makes those
+terms exactly zero.
+
+</details>
+
+## Your turn: the pull
+
+```exercise
+pairwise-gravity
+```
+
+## What the simulation must keep
+
+Three quantities stay fixed for any number of bodies, and each one checks the
+simulation.
+
+- **Momentum**, $\sum_i m_i \vec v_i$. Body $i$ pulls on $j$ as hard as $j$
+  pulls on $i$, in the opposite direction, so the forces cancel in the sum.
+  Leapfrog keeps it up to rounding.
+- **Energy**, the kinetic energy of each body plus the potential energy of each
+  pair:
+
+  $$E = \sum_i \tfrac12 m_i v_i^2 - \sum_{i < j} \frac{m_i m_j}{r_{ij}}$$
+
+  Leapfrog keeps it within a small error that does not grow.
+
+- **Angular momentum**, the same as for one planet, summed over the bodies.
+
+**Think.** The potential sum runs over $i < j$. What goes wrong if you sum every
+entry of the matrix $m_i m_j / r_{ij}$?
+
+<details>
+<summary>Answer</summary>
+
+Each pair appears twice, as $(i, j)$ and $(j, i)$, so the potential energy
+doubles. The diagonal adds $m_i^2 / 0$ as well. Sum the upper triangle, or sum
+everything without the diagonal and halve it.
+
+</details>
+
+```exercise
+system-energy
+```
+
+## The figure eight
+
+In 2000, Alain Chenciner and Richard Montgomery proved that three equal masses
+can share one figure-eight path. Carles Simó had found it numerically a few
+years before. With $G = m = 1$ the orbit starts here:
+
+| Body | Position                    | Velocity                     |
+| ---- | --------------------------- | ---------------------------- |
+| 1    | $(-0.97000436, 0.24308753)$ | $(0.46620369, 0.43236573)$   |
+| 2    | $(0.97000436, -0.24308753)$ | $(0.46620369, 0.43236573)$   |
+| 3    | $(0, 0)$                    | $(-0.93240737, -0.86473146)$ |
+
+The middle body moves at twice the speed of the others, in the opposite
+direction, so the total momentum is zero. After a period $T = 6.32591398$ each
+body is back where it started.
+
+### Before you simulate, guess
+
+You integrate one period with 633 steps. Leapfrog lands within $2 \times
+10^{-4}$ of the start. How far off does Euler land with the same steps?
+
+1. About the same.
+2. Ten times farther.
+3. Farther than the size of the orbit.
+
+<details>
+<summary>Result</summary>
+
+The third: Euler ends 1.2 away, on an orbit of size 2. Its energy rises by 0.25
+in one lap, a fifth of the total. The stars fly apart where leapfrog keeps them
+on the eight.
+
+</details>
+
+## Your turn: the orbit
+
+Put the pull and the leapfrog loop together, and check that the eight closes.
+
+```exercise
+figure-eight
+```
+
+## To think about
+
+- Change one starting coordinate in the eighth decimal and run ten periods. Is
+  the orbit stable, or does a small error grow?
+- Your `accelerations` builds an `(N, N, 2)` array. For a galaxy of a million
+  stars, how much memory would that take? What would you do instead?
+
+## Summary
+
+- NumPy broadcasting computes every pair of bodies at once; the diagonal has to
+  be removed.
+- Momentum, energy and angular momentum stay fixed for any number of bodies, and
+  each one tests the simulation.
+- The potential energy counts each pair once.
+- Leapfrog closes the figure eight after one period; Euler throws the stars
+  apart.

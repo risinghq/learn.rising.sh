@@ -1,0 +1,7 @@
+import numpy as np
+
+
+def accelerations(positions, masses):
+    d = positions[None, :, :] - positions[:, None, :]
+    r3 = ((d**2).sum(axis=-1)) ** 1.5
+    return (masses[None, :, None] * d / r3[:, :, None]).sum(axis=1)
