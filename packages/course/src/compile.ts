@@ -1,4 +1,4 @@
-import { environment } from "./bundle";
+import { runtimeRevision } from "./bundle";
 import { render } from "./markdown";
 import { lines, Syllabus, type Step as Source } from "./syllabus";
 import type { Card, Course, Step } from "./types";
@@ -61,7 +61,7 @@ export function compile(folder: string, revision: string): Course {
         })),
     ),
     requires: manifest.requires ?? {},
-    runtime: environment(folder),
+    runtime: runtimeRevision(folder),
   };
 }
 

@@ -1,19 +1,15 @@
 import { For, Match, Show, Switch, createMemo } from "solid-js";
 import {
-  allExercises,
   exerciseHref,
   lessonHref,
-  names,
-  nextUnsolved,
-  percent,
-  tally,
   units,
   type LessonRef,
   type UnitView,
-} from "../../course";
-import { useCourse } from "../../course-context";
-import { GoButton, ThemeButton, Ticks } from "../../Parts";
-import { Dot } from "../../Shell";
+} from "../../lib/course";
+import { useCourse } from "../../lib/course-context";
+import { finished, nextUnsolved, tally } from "../../lib/progress";
+import { GoButton, ThemeButton, Ticks } from "../../components/Parts";
+import { Dot } from "../../components/Shell";
 
 export default function CourseHome() {
   const course = useCourse();
@@ -63,12 +59,12 @@ function Way() {
     <Show when={course.progress} fallback={start("Start with")}>
       {(progress) => {
         const count = createMemo(() =>
-          tally(allExercises(course.outline), progress().solved()),
+          tally(course.outline, progress().solved()),
         );
         const next = createMemo(() =>
           nextUnsolved(course.outline, progress().solved()),
         );
-        const pct = () => percent(count().done, count().total);
+        const pct = () => count().percent;
         return (
           <div class="way">
             <Switch fallback={start("Start with")}>
@@ -137,23 +133,17 @@ function Module(props: { unit: UnitView }) {
 
 function LessonRow(props: { lesson: LessonRef; current: boolean }) {
   const course = useCourse();
-  const finished = () => {
-    const list = names(props.lesson);
-    return (
-      !!course.progress &&
-      list.length > 0 &&
-      list.every((name) => course.progress!.solved().has(name))
-    );
-  };
+  const done = () =>
+    !!course.progress && finished(props.lesson, course.progress.solved());
   return (
     <li>
       <a
         class="tree-node"
         href={lessonHref(course.outline.slug, props.lesson.id)}
-        data-state={finished() ? "done" : undefined}
+        data-state={done() ? "done" : undefined}
         data-current={props.current ? "" : undefined}
       >
-        <Dot done={finished()} />
+        <Dot done={done()} />
         <span>{props.lesson.title}</span>
       </a>
     </li>

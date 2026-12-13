@@ -1,9 +1,9 @@
 import { For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { useCourse } from "./course-context";
+import { useCourse } from "../lib/course-context";
+import { INSTALL_URL } from "../lib/install";
+import { toggleTheme } from "../lib/theme";
 import { ArrowIcon, SunIcon } from "./Icons";
-import { INSTALL_URL } from "./install";
-import { toggleTheme } from "./theme";
 
 /** Text between backticks is code. */
 export function Ticks(props: { text: string }) {

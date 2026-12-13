@@ -16,18 +16,6 @@ type Check = Verdict & { course: string; subject: string };
 type Job = () => Promise<Check>;
 
 const JOBS = availableParallelism();
-const ISOLATED = {
-  GIT_CONFIG_GLOBAL: "/dev/null",
-  GIT_CONFIG_NOSYSTEM: "1",
-  GIT_AUTHOR_NAME: "Tester",
-  GIT_AUTHOR_EMAIL: "tester@example.org",
-  GIT_COMMITTER_NAME: "Tester",
-  GIT_COMMITTER_EMAIL: "tester@example.org",
-  OMP_NUM_THREADS: "1",
-  OPENBLAS_NUM_THREADS: "1",
-  MKL_NUM_THREADS: "1",
-  MPLBACKEND: "Agg",
-};
 
 function load(folder: string): Course {
   return { ...compile(folder, "source"), folder: resolve(folder) };
@@ -136,7 +124,7 @@ function blocks(source: string): Block[] {
   }));
 }
 
-function lines(text: string): string {
+function withoutTrailingSpace(text: string): string {
   return text
     .trimEnd()
     .split("\n")
@@ -184,7 +172,7 @@ async function lesson(
       )
         return;
       const output = printed.outputs[at] ?? "";
-      if (lines(output) !== lines(after.code)) {
+      if (withoutTrailingSpace(output) !== withoutTrailingSpace(after.code)) {
         wrong.push(
           `line ${block.line} prints\n${output}but the lesson shows\n${after.code}`,
         );
@@ -196,8 +184,11 @@ async function lesson(
   }
 }
 
-async function verify(course: Course): Promise<Check[]> {
+/** Grades every exercise's starter, solution and mutants, and runs every lesson's code. */
+export async function verify(folder: string): Promise<Check[]> {
+  const course = load(folder);
   const language = languageOf(course);
+  Object.assign(process.env, language.isolation);
   await language.prepare(course);
   const lessons = language.lessons;
   const lessonFiles = readdirSync(join(course.folder, "lessons"))
@@ -214,16 +205,21 @@ async function verify(course: Course): Promise<Check[]> {
   return pool(jobs, (job) => job());
 }
 
-Object.assign(process.env, ISOLATED);
-let bad = 0;
-for (const folder of process.argv.slice(2)) {
-  for (const check of await verify(load(folder))) {
-    if (!check.good) bad++;
-    const mark = check.good ? "ok  " : "BAD ";
-    const head = `${mark} ${check.course}/${check.subject}`.padEnd(48);
-    const detail = check.good ? check.detail.split("\n")[0] : check.detail;
-    console.log(`${head} ${check.label.padEnd(20)} ${detail}`);
-  }
+function describe(check: Check): string {
+  const mark = check.good ? "ok  " : "BAD ";
+  const head = `${mark} ${check.course}/${check.subject}`.padEnd(48);
+  const detail = check.good ? check.detail.split("\n")[0] : check.detail;
+  return `${head} ${check.label.padEnd(20)} ${detail}`;
 }
-if (bad) console.log(`${bad} BAD`);
-process.exit(bad ? 1 : 0);
+
+if (import.meta.main) {
+  let bad = 0;
+  for (const folder of process.argv.slice(2)) {
+    for (const check of await verify(folder)) {
+      if (!check.good) bad++;
+      console.log(describe(check));
+    }
+  }
+  if (bad) console.log(`${bad} BAD`);
+  process.exit(bad ? 1 : 0);
+}

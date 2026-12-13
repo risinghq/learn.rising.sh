@@ -1,5 +1,5 @@
-import { courseHref } from "./course";
-import { useCourse } from "./course-context";
+import { courseHref } from "../lib/course";
+import { useCourse } from "../lib/course-context";
 import { Shell } from "./Shell";
 
 export function Missing() {

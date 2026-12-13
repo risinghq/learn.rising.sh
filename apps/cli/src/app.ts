@@ -1,6 +1,4 @@
-import { existsSync } from "node:fs";
-import { join, relative } from "node:path";
-import type { Card } from "@learn/course/types";
+import { relative } from "node:path";
 import {
   createMarkdown,
   drawLines,
@@ -15,29 +13,12 @@ import {
   text,
 } from "tui";
 import { names, type Course } from "./course";
-import { create, grade, text as read, type Place } from "./exercise";
-import { Fail } from "./fail";
-import { onNotice } from "./notice";
-import { nextUnsolved, solved } from "./progress";
-import { summary, type Result } from "./result";
-import { catalog, open } from "./store";
-import { snapshot } from "./watch";
-import {
-  around,
-  exerciseAt,
-  placeFor,
-  save,
-  type Workspace,
-} from "./workspace";
+import { text as read } from "./exercise";
+import { solved } from "./progress";
+import { summary } from "./result";
+import { createSession, type Host, type Session } from "./session";
 
-export type Host = {
-  redraw: () => void;
-  stop: () => void;
-  /** An error that is not a Fail: the app stops and the caller rethrows it. */
-  crash: (error: Error) => void;
-};
-
-type Opened = { course: Course; workspace: Workspace };
+export type { Host } from "./session";
 
 function header(frame: Frame, y: number, left: string, right: string): void {
   text(frame, 1, y, left, frame.theme.heading);
@@ -50,139 +31,47 @@ function header(frame: Frame, y: number, left: string, right: string): void {
   );
 }
 
+function footer(
+  frame: Frame,
+  { state }: Session,
+  y: number,
+  help: string,
+): void {
+  const line = state.busy || state.status;
+  const style = state.busy ? frame.theme.info : frame.theme.warning;
+  text(frame, 1, y, line || help, line ? style : frame.theme.muted);
+}
+
+function coursesView(frame: Frame, session: Session): void {
+  const [top, body, bottom] = split(frame.rect, "rows", [1, -1, 1]);
+  header(frame, top.y, "Courses", "learn.rising.sh");
+  const items = (session.state.cards ?? []).map((card) => ({
+    value: card.slug,
+    label: `${card.title}  ·  ${card.exercises}`,
+  }));
+  Listbox.Root(
+    frame,
+    {
+      id: "courses",
+      label: "Courses",
+      items,
+      autoFocus: true,
+      typeahead: false,
+      spaceSelects: false,
+      onValueChange: (slug) => void session.open(slug),
+    },
+    (root) =>
+      Listbox.Content(root, { ...body, x: 1, columns: body.columns - 2 }),
+  );
+  footer(frame, session, bottom.y, "enter opens · q quits");
+}
+
 export function learn(from: string, host: Host) {
-  let cards: Card[] | null = null;
-  let opened: Opened | null = null;
-  let highlighted = "";
-  let hints = false;
-  let active: Place | null = null;
-  let result: Result | null = null;
-  let busy = "";
-  let status = "";
-  let seenAfterGrade = "";
+  const session = createSession(from, host);
   let markdown: ReturnType<typeof createMarkdown> | null = null;
 
-  onNotice((line) => {
-    status = line;
-    host.redraw();
-  });
-
-  /** A Fail goes to the status line. */
-  async function act(action: () => Promise<void>): Promise<void> {
-    try {
-      await action();
-    } catch (error) {
-      if (error instanceof Fail) status = error.message;
-      else
-        host.crash(error instanceof Error ? error : new Error(String(error)));
-    }
-    busy = "";
-    host.redraw();
-  }
-
-  function placeOf(name: string): Place {
-    const { course, workspace } = opened!;
-    return { course, name, target: join(workspace.root, name) };
-  }
-
-  async function regrade(place: Place): Promise<void> {
-    busy = "Checking…";
-    host.redraw();
-    const graded = await grade(place);
-    // Taken after the grade, so what the grade itself writes does not count as a change.
-    seenAfterGrade = snapshot(place.target);
-    if (active === place) result = graded;
-  }
-
-  function begin(name: string): Promise<void> {
-    return act(async () => {
-      const { course, workspace } = opened!;
-      if (workspace.revision !== course.revision) {
-        workspace.revision = course.revision;
-        save(workspace);
-      }
-      const place = placeOf(name);
-      if (!existsSync(place.target)) {
-        busy = `Creating ${name}…`;
-        host.redraw();
-        await create(place);
-      }
-      active = place;
-      result = null;
-      status = "";
-      await regrade(place);
-    });
-  }
-
-  async function openCourse(slug: string, at?: string): Promise<void> {
-    busy = "Loading…";
-    host.redraw();
-    const workspace = placeFor(slug, from);
-    const course = await open(slug, workspace.revision || undefined);
-    opened = { course, workspace };
-    active = null;
-    result = null;
-    status = "";
-    hints = false;
-    const known = at !== undefined && names(course).includes(at);
-    highlighted = known ? at : (nextUnsolved(course) ?? names(course)[0] ?? "");
-    if (known && existsSync(placeOf(at).target)) await begin(at);
-  }
-
-  async function showCourses(): Promise<void> {
-    opened = null;
-    active = null;
-    if (cards) return;
-    busy = "Loading…";
-    host.redraw();
-    cards = await catalog();
-  }
-
-  function start(): Promise<void> {
-    return act(async () => {
-      const workspace = around(from);
-      if (!workspace) return showCourses();
-      await openCourse(workspace.course, exerciseAt(workspace, from));
-    });
-  }
-
-  async function tick(): Promise<void> {
-    if (!active || busy || snapshot(active.target) === seenAfterGrade) return;
-    const place = active;
-    await act(() => regrade(place));
-  }
-
-  function footer(frame: Frame, y: number, help: string): void {
-    const line = busy || status;
-    const style = busy ? frame.theme.info : frame.theme.warning;
-    text(frame, 1, y, line || help, line ? style : frame.theme.muted);
-  }
-
-  function coursesView(frame: Frame): void {
-    const [top, body, bottom] = split(frame.rect, "rows", [1, -1, 1]);
-    header(frame, top.y, "Courses", "learn.rising.sh");
-    const items = (cards ?? []).map((card) => ({
-      value: card.slug,
-      label: `${card.title}  ·  ${card.exercises}`,
-    }));
-    Listbox.Root(
-      frame,
-      {
-        id: "courses",
-        label: "Courses",
-        items,
-        autoFocus: true,
-        typeahead: false,
-        spaceSelects: false,
-        onValueChange: (slug) => void act(() => openCourse(slug)),
-      },
-      (root) =>
-        Listbox.Content(root, { ...body, x: 1, columns: body.columns - 2 }),
-    );
-    footer(frame, bottom.y, "enter opens · q quits");
-  }
-
   function taskLines(frame: Frame, course: Course, columns: number): Line[] {
+    const { highlighted, hints, active, result } = session.state;
     markdown ??= createMarkdown(frame.styles, frame.theme);
     const plain = (
       line: string,
@@ -190,7 +79,7 @@ export function learn(from: string, host: Host) {
     ): Line => [{ text: line, style: frame.styles.style(input) }];
     const exercise = course.exercises.find((each) => each.name === highlighted);
     if (!exercise) return [];
-    const place = placeOf(exercise.name);
+    const place = session.place(exercise.name);
     const lines: Line[] = [plain(exercise.unit), []];
     lines.push(
       ...markdown.lines(read(place, hints ? "hints.md" : "readme.md"), columns),
@@ -210,7 +99,8 @@ export function learn(from: string, host: Host) {
     return lines;
   }
 
-  function courseView(frame: Frame, { course }: Opened): void {
+  function courseView(frame: Frame, course: Course): void {
+    const { highlighted, hints } = session.state;
     const [top, body, bottom] = split(frame.rect, "rows", [1, -1, 1]);
     const done = solved(course);
     const count = `${done.size} of ${names(course).length} solved.`;
@@ -231,11 +121,8 @@ export function learn(from: string, host: Host) {
         typeahead: false,
         spaceSelects: false,
         highlighted,
-        onHighlight: (name) => {
-          highlighted = name;
-          hints = false;
-        },
-        onValueChange: (name) => void begin(name),
+        onHighlight: session.highlight,
+        onValueChange: (name) => void session.begin(name),
       },
       (root) =>
         Listbox.Content(root, {
@@ -260,14 +147,16 @@ export function learn(from: string, host: Host) {
     );
     footer(
       frame,
+      session,
       bottom.y,
       "enter starts · h hints · tab moves · esc courses · q quits",
     );
   }
 
   function view(frame: Frame): void {
-    if (opened) courseView(frame, opened);
-    else coursesView(frame);
+    const { opened } = session.state;
+    if (opened) courseView(frame, opened.course);
+    else coursesView(frame, session);
   }
 
   // `frame` keeps the signature runApp calls, which scriptc compiles without an adapter.
@@ -276,17 +165,17 @@ export function learn(from: string, host: Host) {
       host.stop();
       return true;
     }
-    if (!opened) return false;
+    if (!session.state.opened) return false;
     if (matchesShortcut(key, "h")) {
-      hints = !hints;
+      session.toggleHints();
       return true;
     }
     if (matchesShortcut(key, "escape")) {
-      void act(showCourses);
+      void session.back();
       return true;
     }
     return false;
   }
 
-  return { view, keys, start, tick };
+  return { view, keys, start: session.start, tick: session.tick };
 }

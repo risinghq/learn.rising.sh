@@ -1,8 +1,8 @@
 import { For, Show } from "solid-js";
-import type { Card } from "./course";
+import type { Card } from "../lib/course";
+import { INSTALL_COMMAND } from "../lib/install";
 import { Command } from "./Copy";
 import { ArrowIcon } from "./Icons";
-import { INSTALL_COMMAND } from "./install";
 import { GoButton, ThemeButton } from "./Parts";
 
 const REPOSITORY = "https://github.com/risinghq/learn.rising.sh";

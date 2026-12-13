@@ -4,7 +4,7 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For } from "solid-js";
 import { cleanCode, getDevice, type DeviceState } from "../lib/device";
 import type { Provider } from "../server/auth";
-import { ThemeButton } from "../Parts";
+import { ThemeButton } from "../components/Parts";
 
 export const route = {
   preload: ({ location }) =>

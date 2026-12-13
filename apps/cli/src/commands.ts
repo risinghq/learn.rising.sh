@@ -1,10 +1,16 @@
+import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { relative, sep } from "node:path";
 import { names, type Course } from "./course";
 import { create, grade, recreate, text, type Place } from "./exercise";
+import { Fail } from "./fail";
+import { languageOf } from "./languages";
+import { openHere, placeIn } from "./locate";
 import { nextUnsolved, solved } from "./progress";
 import { summary } from "./result";
+import { catalog, latest, localCourses, open } from "./store";
 import { POLL_MS, sleep, snapshot } from "./watch";
+import { around, save } from "./workspace";
 
 function printed(output: string): void {
   if (output) process.stdout.write(output);
@@ -63,7 +69,51 @@ export async function watch(place: Place): Promise<number> {
   }
 }
 
-export function listing(course: Course): void {
+export async function list(slug: string | undefined): Promise<void> {
+  if (slug === undefined && !around(process.cwd())) {
+    for (const card of await catalog())
+      console.log(`${card.slug.padEnd(24)} ${card.title}`);
+    console.log(
+      "\n`rising list COURSE` downloads a course and shows its exercises.",
+    );
+    return;
+  }
+  listing((await openHere(slug, process.cwd())).course);
+}
+
+export async function next(slug: string | undefined): Promise<void> {
+  const opened = await openHere(slug, process.cwd());
+  const name = nextUnsolved(opened.course);
+  if (name === undefined) console.log("You solved every exercise.");
+  else await start(placeIn(opened, name));
+}
+
+export async function update(): Promise<void> {
+  if (localCourses())
+    throw new Fail(
+      "RISING_COURSES points at your own courses: rising does not change them.",
+    );
+  const workspace = around(process.cwd());
+  if (!workspace) throw new Fail("Go into a course's workspace first.");
+  const course = await open(workspace.course, await latest(workspace.course));
+  workspace.revision = course.revision;
+  save(workspace);
+  console.log(`${course.title} is at its latest revision.`);
+}
+
+/** Runs the course's own program, such as its Python, with `args`. */
+export async function run(
+  slug: string | undefined,
+  args: string[],
+): Promise<number> {
+  const { course } = await openHere(slug, process.cwd());
+  const { interpreter } = languageOf(course);
+  if (!interpreter) throw new Fail(`${course.slug} has no program to run.`);
+  const done = spawnSync(await interpreter(course), args, { stdio: "inherit" });
+  return done.status ?? 1;
+}
+
+function listing(course: Course): void {
   const done = solved(course);
   const width = Math.max(...course.exercises.map((e) => e.name.length));
   let unit = "";

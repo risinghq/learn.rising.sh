@@ -27,13 +27,14 @@ export function lessonRef(item: Lesson): LessonRef {
 }
 
 export function outline(course: Course): Outline {
-  const {
-    lessons,
-    figures: _figures,
-    exercises: _exercises,
-    requires: _requires,
-    runtime: _runtime,
-    ...rest
-  } = course;
-  return { ...rest, lessons: lessons.map(lessonRef) };
+  return {
+    slug: course.slug,
+    revision: course.revision,
+    title: course.title,
+    language: course.language,
+    tagline: course.tagline,
+    summary: course.summary,
+    units: course.units,
+    lessons: course.lessons.map(lessonRef),
+  };
 }

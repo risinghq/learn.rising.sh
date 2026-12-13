@@ -1,4 +1,6 @@
-export type Language = "python" | "shell";
+export const LANGUAGES = ["python", "shell"] as const;
+
+export type Language = (typeof LANGUAGES)[number];
 
 export type Exercise = {
   name: string;
@@ -36,9 +38,9 @@ export type TaskRef = { name: string; title: string };
 
 export type LessonRef = { id: string; title: string; tasks: TaskRef[] };
 
-export type Outline = Omit<
+export type Outline = Pick<
   Course,
-  "lessons" | "figures" | "exercises" | "requires" | "runtime"
+  "slug" | "revision" | "title" | "language" | "tagline" | "summary" | "units"
 > & {
   lessons: LessonRef[];
 };

@@ -19,33 +19,34 @@ code.
 
 The compiler owns the facts; the app owns every screen and word.
 
-| Layer                  | Concern                                                                                                                                                                                                                                                                                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/course/`     | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns and which imports nothing, so a client takes the types without the compiler's dependencies; `bundle` hashes the learner's files and packs the archive. No markup of the reader. |
-| `apps/web/src/`        | The Solid app: screens and styles. Each component holds the words it shows.                                                                                                                                                                                                                                                                                       |
-| `apps/web/src/routes/` | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                                                                                                                   |
-| `apps/web/src/server/` | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                                                                                                                     |
-| `apps/cli/src/`        | The `rising` command. It reads `course.json` through the types of `packages/course`.                                                                                                                                                                                                                                                                              |
+| Layer                      | Concern                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/course/`         | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns and which imports nothing, so a client takes the types without the compiler's dependencies; `bundle` picks and hashes the learner's files; `tar` packs the archive and unpacks it, for the CLI too. No markup of the reader. |
+| `apps/web/src/`            | The Solid app's entry points: the document, the router, the Worker and the middleware.                                                                                                                                                                                                                                                                                                                         |
+| `apps/web/src/routes/`     | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                                                                                                                                                                |
+| `apps/web/src/components/` | The parts the pages share. Each component holds the words it shows.                                                                                                                                                                                                                                                                                                                                            |
+| `apps/web/src/lib/`        | What pages and components share that draws nothing: links and lesson pages (`course`), the course context, progress, the server functions the pages call, the theme.                                                                                                                                                                                                                                           |
+| `apps/web/src/server/`     | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                                                                                                                                                                  |
+| `apps/cli/src/`            | The `rising` command. It reads `course.json` through the types of `packages/course`.                                                                                                                                                                                                                                                                                                                           |
 
 The screens get a course outline (`Outline`: units, lessons and exercise names,
 no text) and a function that loads one lesson, through `CourseContext` in
-`course-context.tsx`. The course layout route provides it. The site loads each
-lesson through a server function, so a page carries the outline and one lesson
-whatever the course's length.
+`lib/course-context.tsx`. The course layout route provides it. The site loads
+each lesson through a server function, so a page carries the outline and one
+lesson whatever the course's length.
 
 The modules of `apps/cli/src/`:
 
 | Module      | Concern                                                                        |
 | ----------- | ------------------------------------------------------------------------------ |
-| `main`      | Argument parsing and one function per command. No logic of its own.            |
+| `main`      | Parses the arguments and calls one command. No logic of its own.               |
+| `locate`    | Which course and exercise a command means, from a folder or a name.            |
 | `store`     | The catalog and the course revisions on this machine; downloads a missing one. |
-| `tar`       | Unpacks a course archive.                                                      |
 | `course`    | Reads a revision's `course.json`, and which exercise a name refers to.         |
 | `workspace` | The folder of a learner's exercises and the revision it was made from.         |
 | `exercise`  | Creating, showing, checking and resetting one exercise.                        |
-| `languages` | One module per course language; `uv` builds each Python course's environment.  |
+| `languages` | One module per course language, with `uv` and `junit` as Python's helpers.     |
 | `result`    | The one result every language's grade gives, and how it prints.                |
-| `junit`     | Reads the JUnit XML a test framework writes.                                   |
 | `verify`    | The course authors' check: every starter fails, solution passes, mutant fails. |
 | `tools`     | The tools a course's `[requires]` names, and their versions.                   |
 | `watch`     | Checking again when the exercise's folder changes.                             |
@@ -53,8 +54,9 @@ The modules of `apps/cli/src/`:
 | `auth`      | The account token, from the device flow.                                       |
 | `site`      | Every call to learn.rising.sh.                                                 |
 | `dirs`      | Where the data, state, cache and config folders are on each system.            |
-| `commands`  | The verbs as they print to a terminal: start, check, reset, watch, list.       |
-| `app`       | The terminal app `rising` opens with no verb.                                  |
+| `commands`  | The verbs as they print to a terminal: start, check, list, next, update, run.  |
+| `session`   | The terminal app's state and the actions that change it.                       |
+| `app`       | Draws the session and maps keys to its actions.                                |
 | `notice`    | Side notes: on stderr for a command, on the status line in the app.            |
 | `fail`      | An error the learner can act on; `main` prints its message alone.              |
 | `run`       | Runs another program without blocking, its output captured.                    |
@@ -62,11 +64,13 @@ The modules of `apps/cli/src/`:
 A language module owns everything `rising` knows about that language: readying
 its toolchain, creating an exercise, putting a solution or mutant in place,
 grading with the language's standard test framework, running a lesson's code,
-and any check of its own. [`languages`](../apps/cli/src/languages/index.ts)
-states that contract, and `exercise` and `verify` call only it. A new language,
-such as Julia or a web app, is one new module there and, when it needs one, a
-runtime keyed by a file in the course's `runtime/`. Nothing else in `rising` or
-the site changes.
+any check of its own, the environment variables that make the verifier's verdict
+repeatable, and the program `rising run` starts.
+[`languages`](../apps/cli/src/languages/index.ts) states that contract, and
+`exercise`, `verify` and `main` call only it. The compiler rejects a course
+whose `language` has no module. A new language, such as Julia or a web app, is
+one new module there and, when it needs one, a runtime keyed by a file in the
+course's `runtime/`. Nothing else in `rising` or the site changes.
 
 Each part has its own document:
 
@@ -113,8 +117,8 @@ tests included, and `course.json`; no `.meta/` folder, so no solution.
 `rising` depends on no course library. It installs the packages a course's
 `runtime/` lock pins, pytest included, into that course's environment
 ([`uv`](../apps/cli/src/languages/uv.ts)), so a course that does not use Qiskit
-never installs it. `course.json` carries `runtime`, a hash of the lock that
-names the learner's environment.
+never installs it. `course.json` carries `runtime`, a hash of every file in
+`runtime/` that names the learner's environment.
 
 ## The site
 
@@ -172,11 +176,12 @@ that revision holds that exercise. The check ran on the learner's machine, so
 the server trusts the learner's report.
 
 The course pages show the same progress to a signed-in browser. Signing in on
-`/device` leaves a session cookie, and `getSolved`
-([`progress`](../apps/web/src/lib/progress.ts)) reads the course's solves from
-it. The solve comes from the terminal, so a page asks again when its tab becomes
-visible, and an exercise page still waiting asks every 10 seconds while it is
-visible. A signed-out page shows no status.
+`/device` leaves a session cookie, and
+[`progress`](../apps/web/src/lib/progress.ts) reads the course's solves from it.
+The same module derives what the pages show from them: the next exercise, the
+finished lessons and the count. The solve comes from the terminal, so a page
+asks again when its tab becomes visible, and an exercise page still waiting asks
+every 10 seconds while it is visible. A signed-out page shows no status.
 
 Two Workers rate-limit bindings stop floods
 ([`limits`](../apps/web/src/server/limits.ts)). Sign-in POSTs under `/api/auth/`

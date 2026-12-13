@@ -1,0 +1,9 @@
+title = "Second course"
+language = "shell"
+tagline = "Another course for the app's tests."
+summary = "One lesson to read."
+
+[[units]]
+title = "Reading"
+summary = "The one unit."
+lessons = ["notes"]

@@ -1,6 +1,6 @@
 import type { RouteDefinition } from "@solidjs/router";
 import { httpStatus } from "@solidjs/web";
-import { Missing } from "../../Missing";
+import { Missing } from "../../components/Missing";
 
 export const route = {
   preload: () => httpStatus(404),

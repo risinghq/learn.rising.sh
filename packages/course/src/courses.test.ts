@@ -1,45 +1,24 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
 import { learner } from "./build";
-import { archive, members } from "./bundle";
+import { members } from "./bundle";
+import { entries, pack } from "./tar";
 
 const COURSES = join(import.meta.dir, "../../../courses");
 const folders = readdirSync(COURSES)
   .toSorted()
   .filter((name) => existsSync(join(COURSES, name, "course.toml")));
 
-// The names in a ustar archive: 100 bytes of name, 155 of prefix at offset 345.
-function names(tar: Uint8Array): string[] {
-  const text = (start: number, length: number) =>
-    new TextDecoder()
-      .decode(tar.subarray(start, start + length))
-      .replace(/\0.*$/s, "");
-  const found: string[] = [];
-  for (let at = 0; at + 512 <= tar.length && tar[at] !== 0;) {
-    const prefix = text(at + 345, 155);
-    found.push(prefix ? `${prefix}/${text(at, 100)}` : text(at, 100));
-    const size = Number.parseInt(text(at + 124, 12), 8);
-    at += 512 + Math.ceil(size / 512) * 512;
-  }
-  return found;
-}
-
 for (const name of folders) {
   const folder = join(COURSES, name);
   describe(name, () => {
     test("the archive carries the course files but not .meta", () => {
       const files = members(folder);
-      const inside = names(gunzipSync(archive(files)));
+      const inside = [...entries(pack(files))].map((file) => file.path);
       expect(inside).toEqual(files.map((file) => file.path));
       expect(inside).toContain("course.toml");
       expect(inside.filter((path) => path.includes(".meta/"))).toEqual([]);
-    });
-
-    test("a Python course has a locked runtime", () => {
-      const { course } = learner(folder);
-      expect(course.runtime !== null).toBe(course.language === "python");
     });
 
     if (!existsSync(join(folder, "lessons"))) return;

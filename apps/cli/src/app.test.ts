@@ -16,7 +16,7 @@ beforeAll(() => {
     [
       join(root, "packages/course/src/build.ts"),
       "--installed",
-      join(root, "courses"),
+      join(import.meta.dir, "..", "test", "courses"),
       join(work, "courses"),
     ],
     { stdio: "inherit" },
@@ -73,34 +73,34 @@ test("the catalog lists every course, and enter opens the highlighted one", asyn
   const { ui, app, until } = open(join(work, "fresh"));
   await ui.start();
   const listed = await until("Courses");
-  for (const title of ["Git", "Qiskit"]) expect(listed).toContain(title);
-  // Courses sort by slug, so the first is computational-physics.
+  for (const title of ["First course", "Second course"])
+    expect(listed).toContain(title);
   app.press("enter");
-  await until("Computational physics");
+  await until("Basics");
 });
 
 test("an exercise is created and graded, and graded again only once its directory changes", async () => {
-  const workspace = join(work, "learner", "git");
+  const workspace = join(work, "learner", "first");
   mkdirSync(workspace, { recursive: true });
   writeFileSync(
     join(workspace, ".rising.json"),
-    JSON.stringify({ course: "git", revision: "" }),
+    JSON.stringify({ course: "first", revision: "" }),
   );
   // Inside a workspace the app opens its course, at the next exercise to solve.
   const { ui, app, screen, until } = open(workspace);
   await ui.start();
-  await until("Working tree, index and repository");
+  await until("Make a file");
 
   app.press("enter");
   const graded = await until("✗");
-  expect(graded).toContain("Work in three-places.");
+  expect(graded).toContain("Work in make-a-file.");
   expect(graded).toContain("Not solved yet.");
 
   const unchanged = ui.tick();
   expect(screen()).not.toContain("Checking…");
   await unchanged;
 
-  writeFileSync(join(workspace, "three-places", "notes.txt"), "hello\n");
+  writeFileSync(join(workspace, "make-a-file", "notes.txt"), "hello\n");
   const changed = ui.tick();
   expect(screen()).toContain("Checking…");
   await changed;

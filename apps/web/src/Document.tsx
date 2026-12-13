@@ -1,6 +1,6 @@
 import type { ParentProps } from "solid-js";
 import { HydrationScript } from "@solidjs/web";
-import { THEME_SCRIPT } from "./theme";
+import { THEME_SCRIPT } from "./lib/theme";
 
 export default function Document(props: ParentProps) {
   return (

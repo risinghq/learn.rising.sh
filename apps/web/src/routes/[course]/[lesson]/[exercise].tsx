@@ -19,14 +19,15 @@ import {
   type Exercise,
   type LessonRef,
   type TaskRef,
-} from "../../../course";
-import { useCourse, type Progress } from "../../../course-context";
-import { Command } from "../../../Copy";
-import { CheckIcon } from "../../../Icons";
-import { Missing, MissingText } from "../../../Missing";
-import { GetRising, Pager, Ticks } from "../../../Parts";
-import { Html } from "../../../Reading";
-import { Shell } from "../../../Shell";
+} from "../../../lib/course";
+import { useCourse } from "../../../lib/course-context";
+import type { Progress } from "../../../lib/progress";
+import { Command } from "../../../components/Copy";
+import { CheckIcon } from "../../../components/Icons";
+import { Missing, MissingText } from "../../../components/Missing";
+import { GetRising, Pager, Ticks } from "../../../components/Parts";
+import { Html } from "../../../components/Reading";
+import { Shell } from "../../../components/Shell";
 
 export default function ExerciseRoute(
   props: RouteProps<"/:course/:lesson/:exercise">,

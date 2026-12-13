@@ -7,13 +7,12 @@ import {
   statSync,
 } from "node:fs";
 import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
 import type { Card } from "@learn/course/types";
 import { load, type Course } from "./course";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
 import { call, json, refused } from "./site";
-import { unpack } from "./tar";
+import { unpack } from "@learn/course/tar";
 
 export function localCourses(): string | undefined {
   return process.env.RISING_COURSES || undefined;
@@ -86,10 +85,9 @@ async function download(
   );
   if (response.status === 404) throw missing(slug);
   if (!response.ok) throw refused(response.status);
-  const tar = gunzipSync(response.body);
   const staging = `${into}.${process.pid}`;
   rmSync(staging, { recursive: true, force: true });
-  unpack(tar, staging);
+  unpack(response.body, staging);
   mkdirSync(revisions(slug), { recursive: true });
   try {
     renameSync(staging, into);

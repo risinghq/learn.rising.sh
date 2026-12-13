@@ -33,7 +33,7 @@ export function CopyButton(props: { text: () => string }) {
 export function Command(props: { lines: string[] }) {
   return (
     <div class="cmd">
-      <code>
+      <code tabindex="0">
         <For each={props.lines}>{(line) => <span>{line}</span>}</For>
       </code>
       <CopyButton text={() => props.lines.join("\n")} />

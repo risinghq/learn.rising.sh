@@ -6,8 +6,8 @@ import {
   lessonHref,
   units,
   type LessonRef,
-} from "./course";
-import { useCourse } from "./course-context";
+} from "../lib/course";
+import { useCourse } from "../lib/course-context";
 import { CheckIcon, HomeIcon, MenuIcon, UpIcon } from "./Icons";
 import { ThemeButton, Ticks } from "./Parts";
 
