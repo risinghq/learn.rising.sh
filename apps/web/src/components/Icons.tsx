@@ -33,6 +33,29 @@ export function HomeIcon() {
   );
 }
 
+/** A sun half over the horizon. */
+export function BrandMark() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+      <defs>
+        <linearGradient id="brand-sun" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffb84d" />
+          <stop offset="1" stop-color="#ff1a8c" />
+        </linearGradient>
+      </defs>
+      <path d="M5 19a9 9 0 0 1 18 0z" fill="url(#brand-sun)" />
+      <rect
+        x="2"
+        y="21"
+        width="24"
+        height="2.5"
+        rx="1.25"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 export function ArrowIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" {...stroke}>

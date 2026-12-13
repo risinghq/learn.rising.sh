@@ -24,6 +24,24 @@ export async function recordSolve(
 
 export type Solved = { exercise: string; revision: string; solvedAt: string };
 
+/** Every exercise the learner solved, keyed by course. */
+export async function solvedByCourse(
+  userId: string,
+): Promise<Map<string, Set<string>>> {
+  const { results } = await env.DB.prepare(
+    `select course, exercise from progress where "userId" = ?`,
+  )
+    .bind(userId)
+    .all<{ course: string; exercise: string }>();
+  const byCourse = new Map<string, Set<string>>();
+  for (const row of results) {
+    const solved = byCourse.get(row.course) ?? new Set<string>();
+    solved.add(row.exercise);
+    byCourse.set(row.course, solved);
+  }
+  return byCourse;
+}
+
 /** The exercises the learner solved in one course, oldest first. */
 export async function solvedIn(
   userId: string,

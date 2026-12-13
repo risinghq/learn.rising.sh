@@ -4,7 +4,7 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For } from "solid-js";
 import { cleanCode, getDevice, type DeviceState } from "../lib/device";
 import type { Provider } from "../server/auth";
-import { ThemeButton } from "../components/Parts";
+import { SiteBar } from "../components/Parts";
 
 export const route = {
   preload: ({ location }) =>
@@ -48,13 +48,7 @@ export default function Device() {
   return (
     <div class="dash">
       <Title>Connect your terminal · rising</Title>
-      <header class="dash-top">
-        <a class="brand" href="/">
-          rising
-        </a>
-        <span class="grow" />
-        <ThemeButton />
-      </header>
+      <SiteBar />
       <main class="device">
         <h1 class="dash-title">Connect your terminal</h1>
         {view(state(), outcome(), decide)}

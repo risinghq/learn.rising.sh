@@ -3,7 +3,8 @@ import { getRequestEvent } from "@solidjs/web";
 import { createMemo, onSettled, type Accessor } from "solid-js";
 import type { LessonRef, Outline, TaskRef } from "./course";
 import { sessionOf } from "../server/auth";
-import { solvedIn } from "../server/progress";
+import { cards, liveOutline } from "../server/courses";
+import { solvedByCourse, solvedIn } from "../server/progress";
 
 export type Progress = {
   solved: Accessor<ReadonlySet<string>>;
@@ -39,6 +40,43 @@ export function accountProgress(
   });
   return () => (names() ? progress : undefined);
 }
+
+/** Where a learner stands in one course, as the catalog shows it. */
+export type Standing = {
+  percent: number;
+  done: number;
+  next: { lesson: string; task: string; title: string } | null;
+};
+
+/** Null when nobody is signed in; otherwise one entry per live course. */
+export const getStandings = query(
+  async (): Promise<Record<string, Standing> | null> => {
+    "use server";
+    const headers = getRequestEvent()?.request.headers ?? new Headers();
+    const session = await sessionOf(headers);
+    if (!session) return null;
+    const solved = await solvedByCourse(session.user.id);
+    const entries = await Promise.all(
+      (await cards()).map(async (card) => {
+        const course = await liveOutline(card.slug);
+        if (!course) return [];
+        const mine = solved.get(card.slug) ?? new Set<string>();
+        const { percent, done } = tally(course, mine);
+        const spot = nextUnsolved(course, mine);
+        const next = spot
+          ? {
+              lesson: spot.lesson.id,
+              task: spot.task.name,
+              title: spot.task.title,
+            }
+          : null;
+        return [[card.slug, { percent, done, next }] as const];
+      }),
+    );
+    return Object.fromEntries(entries.flat());
+  },
+  "standings",
+);
 
 export type Spot = { lesson: LessonRef; task: TaskRef };
 

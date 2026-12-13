@@ -8,7 +8,7 @@ import {
 } from "../../lib/course";
 import { useCourse } from "../../lib/course-context";
 import { finished, nextUnsolved, tally } from "../../lib/progress";
-import { GoButton, Meter, ThemeButton, Ticks } from "../../components/Parts";
+import { GoButton, Meter, SiteBar, Ticks } from "../../components/Parts";
 import { Dot } from "../../components/Shell";
 
 export default function CourseHome() {
@@ -18,13 +18,7 @@ export default function CourseHome() {
     <div class="course">
       <header class="course-hero">
         <div class="course-in">
-          <nav class="dash-top">
-            <a class="brand" href="/">
-              rising
-            </a>
-            <span class="grow" />
-            <ThemeButton />
-          </nav>
+          <SiteBar />
           <h1>{course.outline.title}</h1>
           <Show when={course.outline.summary}>
             <p class="course-summary">{course.outline.summary}</p>

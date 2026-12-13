@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { useCourse } from "../lib/course-context";
 import { INSTALL_URL } from "../lib/install";
 import { toggleTheme } from "../lib/theme";
-import { ArrowIcon, SunIcon } from "./Icons";
+import { ArrowIcon, BrandMark, SunIcon } from "./Icons";
 
 /** Text between backticks is code. */
 export function Ticks(props: { text: string }) {
@@ -15,6 +15,23 @@ export function Ticks(props: { text: string }) {
     >
       {(part) => (part.code ? <code>{part.text}</code> : part.text)}
     </For>
+  );
+}
+
+/** The bar above the pages outside a course's reading frame. */
+export function SiteBar() {
+  return (
+    <header class="dash-top">
+      <a class="brand" href="/">
+        <BrandMark />
+        <span class="brand-name">
+          rising
+          <small>learn</small>
+        </span>
+      </a>
+      <span class="grow" />
+      <ThemeButton />
+    </header>
   );
 }
 
@@ -61,9 +78,14 @@ export function GetRising() {
   );
 }
 
-export function Meter(props: { percent: number }) {
+/** "stack" sets the label above a bar as wide as its box. */
+export function Meter(props: { percent: number; layout?: "row" | "stack" }) {
   return (
-    <div class="meter" data-full={props.percent === 100 ? "" : undefined}>
+    <div
+      class="meter"
+      data-layout={props.layout ?? "row"}
+      data-full={props.percent === 100 ? "" : undefined}
+    >
       <div class="meter-track">
         <div class="meter-fill" style={{ "--pct": `${props.percent}%` }} />
       </div>

@@ -165,6 +165,7 @@ function Sidebar(props: { here: Here }) {
               <div class="side-progress">
                 <Meter
                   percent={tally(course.outline, progress().solved()).percent}
+                  layout="stack"
                 />
               </div>
             )}
