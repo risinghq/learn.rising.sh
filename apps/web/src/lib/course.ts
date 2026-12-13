@@ -112,26 +112,19 @@ function position(course: Outline, id: string): number {
   return course.lessons.findIndex((item) => item.id === id);
 }
 
-export function nextLesson(course: Outline, id: string): LessonRef | undefined {
-  return course.lessons[position(course, id) + 1];
-}
-
-export function previousLesson(
-  course: Outline,
-  id: string,
-): LessonRef | undefined {
-  const i = position(course, id);
-  return i > 0 ? course.lessons[i - 1] : undefined;
-}
-
-export function after(
+/**
+ * What follows a page in reading order. A lesson page lists its own exercises, so the lesson
+ * after it comes next; an exercise is followed by its sibling, then by the next lesson.
+ * Undefined at the end of the course.
+ */
+export function upNext(
   course: Outline,
   lessonId: string,
-  name: string,
+  taskName?: string,
 ): { task: TaskRef } | { lesson: LessonRef } | undefined {
-  const list = lesson(course, lessonId)?.tasks ?? [];
-  const task = list[list.findIndex((item) => item.name === name) + 1];
+  const list = taskName ? (lesson(course, lessonId)?.tasks ?? []) : [];
+  const task = list[list.findIndex((item) => item.name === taskName) + 1];
   if (task) return { task };
-  const lessonAfter = nextLesson(course, lessonId);
-  return lessonAfter ? { lesson: lessonAfter } : undefined;
+  const after = course.lessons[position(course, lessonId) + 1];
+  return after ? { lesson: after } : undefined;
 }

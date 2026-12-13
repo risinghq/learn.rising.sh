@@ -10,12 +10,8 @@ import {
 } from "solid-js";
 import type { RouteProps } from "@solidjs/router";
 import {
-  after,
-  courseHref,
-  exerciseHref,
   findExercise,
   lesson,
-  lessonHref,
   type Exercise,
   type LessonRef,
   type TaskRef,
@@ -25,7 +21,7 @@ import type { Progress } from "../../../lib/progress";
 import { Command } from "../../../components/Copy";
 import { CheckIcon } from "../../../components/Icons";
 import { Missing, MissingText } from "../../../components/Missing";
-import { GetRising, Pager, Ticks } from "../../../components/Parts";
+import { GetRising, Ticks } from "../../../components/Parts";
 import { Html } from "../../../components/Reading";
 import { Shell } from "../../../components/Shell";
 
@@ -101,7 +97,6 @@ function ExerciseView(props: {
       <Show when={ex().hints.length > 0}>
         <Hints exercise={ex()} />
       </Show>
-      <ExercisePager lesson={props.lesson} name={ex().name} />
     </article>
   );
 }
@@ -178,33 +173,5 @@ function Hints(props: { exercise: Exercise }) {
         )}
       </For>
     </section>
-  );
-}
-
-function ExercisePager(props: { lesson: LessonRef; name: string }) {
-  const course = useCourse();
-  const slug = () => course.outline.slug;
-  const next = createMemo(() => {
-    const found = after(course.outline, props.lesson.id, props.name);
-    if (!found)
-      return { href: courseHref(slug()), title: course.outline.title };
-    if ("task" in found)
-      return {
-        href: exerciseHref(slug(), props.lesson.id, found.task.name),
-        title: <Ticks text={found.task.title} />,
-      };
-    return {
-      href: lessonHref(slug(), found.lesson.id),
-      title: found.lesson.title,
-    };
-  });
-  return (
-    <Pager
-      previous={{
-        href: lessonHref(slug(), props.lesson.id),
-        title: props.lesson.title,
-      }}
-      next={next()}
-    />
   );
 }

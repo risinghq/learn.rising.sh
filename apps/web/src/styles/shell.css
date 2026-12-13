@@ -4,9 +4,15 @@
 .topbar {
   height: 60px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
   padding: 0 16px;
+}
+/* The bar's buttons hang from the top edge like tabs. */
+.topbar .icon-btn {
+  width: 48px;
+  height: 56px;
+  border-radius: 0 0 50% 50%;
 }
 
 .app {
@@ -51,9 +57,28 @@
 .side-unit:hover .side-unit-name {
   color: var(--f-accent);
 }
+.side-progress {
+  margin-top: 4px;
+}
+.side-progress .meter {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 10px;
+}
+.side-progress .meter-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+}
 
+.stage {
+  min-width: 0;
+  padding: 0 16px 16px 0;
+}
+.single .stage {
+  padding: 0 16px 16px;
+}
 .card {
-  margin: 0 16px 16px 0;
   min-height: calc(100vh - 76px);
   background: var(--card);
   color: var(--ink);
@@ -61,8 +86,47 @@
   overflow: hidden;
   transition: var(--theme-fade);
 }
-.single > .card {
-  margin: 0 16px 16px;
+
+/* The way on, set in the frame below the card, where the reading ends. */
+.next-up {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 846px;
+  margin: 0 auto;
+  padding: 56px 48px 120px;
+  text-align: right;
+  text-decoration: none;
+}
+.next-up-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--f-accent);
+}
+.next-up-title {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--f-ink);
+  transition: color 200ms;
+}
+.next-up:hover .next-up-title {
+  color: var(--f-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .next-up-label svg {
+    transition: transform 250ms var(--glide);
+  }
+  .next-up:hover .next-up-label svg {
+    transform: translateX(4px);
+  }
 }
 .read {
   max-width: 846px;
@@ -110,13 +174,21 @@
     opacity: 1;
     pointer-events: auto;
   }
-  .card,
-  .single > .card {
-    margin: 0 8px 8px;
+  .stage,
+  .single .stage {
+    padding: 0 8px 8px;
+  }
+  .card {
     min-height: calc(100vh - 68px);
   }
   .read {
     padding: 36px 20px 56px;
+  }
+  .next-up {
+    padding: 40px 24px 72px;
+  }
+  .next-up-title {
+    font-size: 24px;
   }
 }
 @media (min-width: 901px) {
@@ -133,12 +205,17 @@
   margin: 0;
   padding: 0;
 }
-.tree::before {
+/* Each lesson draws the line down to the next lesson's dot, so the line stops at the last dot
+   even when that lesson's exercises hang below it. */
+.tree > li {
+  position: relative;
+}
+.tree > li:not(:last-child)::before {
   content: "";
   position: absolute;
   left: 6px;
   top: 15px;
-  bottom: 15px;
+  bottom: -15px;
   width: 2px;
   background: var(--t-line);
 }
@@ -167,16 +244,18 @@ a.tree-node::before {
   position: absolute;
   z-index: -1;
   inset: 0 -10px;
-  border-radius: var(--r-sm);
+  border-radius: 16px;
   background: var(--t-hover, rgb(127 127 127 / 0.1));
   opacity: 0;
   transition: opacity 200ms;
 }
-a.tree-node:hover {
-  color: var(--f-ink);
-}
-a.tree-node:hover::before {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  a.tree-node:hover {
+    color: var(--f-ink);
+  }
+  a.tree-node:hover::before {
+    opacity: 1;
+  }
 }
 .tree-dot {
   flex: none;
@@ -243,9 +322,9 @@ a.tree-node:hover::before {
   content: "";
   position: absolute;
   left: 6px;
-  top: -8px;
+  top: -12px;
   width: 25px;
-  height: 24px;
+  height: 28px;
   border: solid var(--t-line);
   border-width: 0 0 2px 2px;
   border-bottom-left-radius: 10px;
