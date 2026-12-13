@@ -171,13 +171,6 @@ Serverless are for workloads in the cloud.
 
 </details>
 
-## Your turn
-
-Three exercises on the SDK modules. The first passes a Bell state through
-`circuit.library`, `quantum_info` and `transpiler`. The second builds the
-observable $Z$ of qubit 0 as a `SparsePauliOp`. The third computes the exact
-expectation value from the state vector.
-
 ```exercise
 bell-by-modules
 z-on-qubit-0

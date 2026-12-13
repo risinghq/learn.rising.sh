@@ -202,12 +202,6 @@ with `result[0]["measurement_flips.meas"]` before you count.
 
 </details>
 
-## Your turn
-
-Three exercises with the fake processor: run a `CircuitItem` and read the shape
-of its results, go from two to twenty randomizations with `shape`, and write the
-function that undoes the measurement twirling with an XOR.
-
 ```exercise
 circuit-item-arguments
 more-randomizations

@@ -107,11 +107,6 @@ $1 + 1/16 = 1.0625$. The integration gives 1.0663: the correction is off by
 
 </details>
 
-## Your turn
-
-In the first exercise you write `period`. In the second you fix a version that
-gives almost $2\pi$ for any amplitude.
-
 ```exercise
 period
 fix-period

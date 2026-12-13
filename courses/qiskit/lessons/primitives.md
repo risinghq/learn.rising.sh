@@ -154,12 +154,6 @@ give the primitive interface over any `BackendV2`.
 
 </details>
 
-## Your turn
-
-Three exercises on the primitives: bet the three expectation values of the Bell
-state, swap one implementation for another without touching the rest of the
-code, and compute an expectation value from counts.
-
 ```exercise
 two-views
 backend-sampler

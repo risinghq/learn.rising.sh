@@ -182,12 +182,6 @@ and every shot that passes `node` also passes `edge`.
 
 </details>
 
-## Your turn
-
-Three exercises. Compute the GHZ fidelity with the shots a mask keeps. Write the
-`node` mask, which requires every bit to pass the check. Write the `edge` mask,
-which requires one bit to pass on each edge.
-
 ```exercise
 filtered-fidelity
 node-mask

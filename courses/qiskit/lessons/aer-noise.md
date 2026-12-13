@@ -252,13 +252,6 @@ With these times the damage is smaller: 981 correct shots out of 1024, against
 481 for the bit-flip model. Each model tells a different story about the same
 circuit.
 
-## Your turn
-
-Three exercises. Bet on what fraction of the shots of a 6-qubit GHZ stays
-correct under depolarizing noise. Find the error probability that leaves about
-half of the shots correct. Write the function that builds an asymmetric readout
-error.
-
 ```exercise
 ideal-vs-noisy
 halve-error

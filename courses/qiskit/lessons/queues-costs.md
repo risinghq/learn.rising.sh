@@ -157,13 +157,6 @@ plan:
 
 And on the Workloads page, the Usage column shows the consumption of each job.
 
-## Your turn
-
-Now you estimate the cost before sending a job. The first exercise computes the
-usage of a Bell circuit with the formula. The second counts all the runs of a
-PUB with broadcasting, from `pub.shape` and `pub.shots`. The third turns the
-formula into a function for any circuit.
-
 ```exercise
 bell-usage
 pub-runs

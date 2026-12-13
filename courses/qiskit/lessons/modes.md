@@ -186,33 +186,10 @@ already sent finish. `cancel()`, in contrast, cancels them.
 
 </details>
 
-## Your turn
-
-Three exercises. Open a local batch and collect three results. Split twenty
-circuits into five jobs without losing or repeating any. Write the function that
-chooses `job`, `batch` or `session` from the workload and the plan.
-
 ```exercise
 three-jobs
 split-circuits
 choose-mode
-```
-
-## Your project: milestone 7
-
-Milestone 7 of the spin project brings together what this unit covers. First you
-compare the Ising chain with and without fractional gates. Your Trotter steps
-are exactly `rx` and `rzz`. Then you measure several time steps in a batch, each
-in its own job. And you prepare the second real run. A guard estimates the usage
-with the formula from the milestone 5 lesson. It lets you send only if the
-switch is on and the usage fits in what is left of your Open plan. These three
-exercises build the chain, the batch and the guard. The practice recomputes the
-results of the earlier milestones, so it does not depend on them.
-
-```exercise
-milestone7-chain
-milestone7-batch
-milestone7-guard
 ```
 
 ## To think about

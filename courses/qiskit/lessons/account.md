@@ -180,13 +180,6 @@ a little over the limit, and that is billed too.
 For teachers there are Classroom accounts: an Open plan for each student, no
 card, managed by the teacher.
 
-## Your turn
-
-You work with a local file and a fake key, without an account. The first
-exercise saves an account with `save_account` and bets how the key looks in the
-file. The second makes the second saved account the default. The third computes
-the minutes left in the rolling 28-day window of the Open plan.
-
 ```exercise
 save-account
 default-account
@@ -197,8 +190,8 @@ free-minutes
 
 - Your API key leaks in a public repository. Describe, step by step, what you
   would do and in which order.
-- In milestone V you will run on a real QPU with a budget of one minute. Which
-  plan would you use and which limit would you set before sending anything?
+- Your project runs on a real QPU with a budget of one minute. Which plan would
+  you use and which limit would you set before sending anything?
 
 ## Summary
 

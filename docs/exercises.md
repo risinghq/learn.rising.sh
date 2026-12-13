@@ -19,7 +19,7 @@ A Python exercise:
 | `<module>.py`             | The starter the learner edits. `<module>` is the slug with `_` for `-`. |
 | `<module>_test.py`        | The pytest suite.                                                       |
 | `.meta/solution.py`       | The reference. It replaces `<module>.py` and passes the suite.          |
-| `.meta/mutants/<name>.py` | Wrong programs the suite must fail. Optional.                           |
+| `.meta/mutants/<name>.py` | Wrong programs the suite must fail. At least one.                       |
 
 A shell exercise of the Git course:
 
@@ -33,8 +33,10 @@ A shell exercise of the Git course:
 
 Every language follows one contract: `.meta/solution.<ext>` solves the exercise
 and each `.meta/mutants/<name>.<ext>` must fail, where `<ext>` is the language's
-extension. The language module decides how a file goes in: the Python module
-copies it over the starter, the shell module runs it inside the target.
+extension. Every exercise has at least one mutant: name each after the mistake
+it makes, so a mutant that passes says which mistake the suite misses. The
+language module decides how a file goes in: the Python module copies it over the
+starter, the shell module runs it inside the target.
 
 `support/` holds what a course's exercises share: `lib.sh` for the Git course,
 Python modules for the others. The Python module puts it on `PYTHONPATH`.
@@ -132,4 +134,21 @@ language modules `rising` uses, in parallel. It checks that:
 5. Every lesson's code prints what its `text` blocks show, for a language that
    runs lesson code ([lessons.md](lessons.md#write-a-lesson)).
 
-It prints one `ok` or `BAD` line per check and exits 1 on any `BAD`.
+It prints one `ok` or `BAD` line per check, with the seconds it took, and exits
+1 on any `BAD`.
+
+A ledger in `~/.cache/rising/verified` (`~/Library/Caches/rising/verified` on
+macOS) holds one empty file per exercise or lesson that passed. Its name hashes
+everything the result depends on: the unit's own files, the course's `runtime`
+and `support` folders, the source modules `verify` loads, `mise.toml` and
+`bun.lock`, the system programs the language reports (bash and git for the shell
+module), and the platform. `verify` skips a unit whose hash is in the ledger and
+records a unit when all its checks pass, so a second run checks only what
+changed.
+
+| Flag           | Effect                                                                      |
+| -------------- | --------------------------------------------------------------------------- |
+| `--all`        | Check every unit, whatever the ledger holds.                                |
+| `--pending`    | Print each course with units the ledger lacks, and how many; check nothing. |
+| `--ledger DIR` | Keep the ledger in `DIR`.                                                   |
+| `--shard I/N`  | Check only every Nth unit of each course, starting at the Ith.              |

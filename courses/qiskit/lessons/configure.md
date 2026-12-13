@@ -143,12 +143,6 @@ can replace its values, with any compatible level.
 
 </details>
 
-## Your turn
-
-Three exercises. Read what an `Estimator` has by default and bet which level it
-is. Start from level 0 and turn on TREX and ZNE by hand. Write a function that
-prepares either primitive and rejects TREX or ZNE for `Sampler`.
-
 ```exercise
 default-options
 trex-and-zne

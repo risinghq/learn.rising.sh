@@ -60,8 +60,16 @@ async function sameCommit(course: Course, name: string): Promise<Verdict> {
   }
 }
 
+async function tools(): Promise<string> {
+  const versions = await Promise.all(
+    ["bash", "git"].map((program) => run(program, ["--version"])),
+  );
+  return versions.map((done) => done.stdout.split("\n")[0]).join("\n");
+}
+
 export const shell: Language = {
   extension: ".sh",
+  tools,
   prepare() {
     needBash();
     return Promise.resolve();

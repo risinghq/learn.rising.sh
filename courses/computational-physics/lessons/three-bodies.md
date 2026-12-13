@@ -59,8 +59,6 @@ terms exactly zero.
 
 </details>
 
-## Your turn: the pull
-
 ```exercise
 pairwise-gravity
 ```
@@ -131,10 +129,6 @@ in one lap, a fifth of the total. The stars fly apart where leapfrog keeps them
 on the eight.
 
 </details>
-
-## Your turn: the orbit
-
-Put the pull and the leapfrog loop together, and check that the eight closes.
 
 ```exercise
 figure-eight

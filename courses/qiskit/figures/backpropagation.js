@@ -1,0 +1,41 @@
+// OBP moves the last layers of the circuit into the observable: each absorbed
+// layer lowers the depth by one and the observable grows. The chain is the one
+// in the lesson: six spins, four steps and twelve layers.
+export default function mount(root) {
+  const TERMS = [6, 12, 16, 26, 64, 86, 150, 330, 370, 461, 615, 663, 774];
+  const MAX_TERMS = TERMS[TERMS.length - 1];
+  const MAX_DEPTH = TERMS.length - 1;
+  root.innerHTML = `
+    <label>absorbed layers = <output></output>
+      <input type="range" min="0" max="${MAX_DEPTH}" step="1" value="4"></label>
+    <div class="plots">
+      <figure>
+        <svg viewBox="0 0 100 24" preserveAspectRatio="none" role="img"
+             aria-label="Observable terms and circuit depth">
+          <rect class="terms" x="0" y="2" height="8" style="fill:var(--leapfrog)"/>
+          <rect class="depth" x="0" y="14" height="8" style="fill:#888"/>
+        </svg>
+        <figcaption>Top, Pauli terms of the observable (scaled to ${MAX_TERMS}).
+          Bottom, circuit depth (out of ${MAX_DEPTH}).</figcaption>
+      </figure>
+    </div>
+    <p class="readout"></p>`;
+
+  const slider = root.querySelector("input");
+  const terms = root.querySelector(".terms");
+  const depth = root.querySelector(".depth");
+
+  function draw() {
+    const k = Number(slider.value);
+    root.querySelector("output").value = k;
+    terms.setAttribute("width", ((100 * TERMS[k]) / MAX_TERMS).toFixed(2));
+    depth.setAttribute(
+      "width",
+      ((100 * (MAX_DEPTH - k)) / MAX_DEPTH).toFixed(2),
+    );
+    root.querySelector(".readout").textContent =
+      `${TERMS[k]} terms · depth ${MAX_DEPTH - k}`;
+  }
+  slider.addEventListener("input", draw);
+  draw();
+}

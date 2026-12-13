@@ -169,47 +169,18 @@ was how the old primitives, before 0.50, worked.
 
 </details>
 
-## Your turn
-
-Three exercises. Bet how many shots `Sampler` takes by default on a fake backend
-and run a Bell state. Swap the backend for an ideal `AerSimulator` without
-touching the rest of the program. Complete a function that estimates $\langle
-ZZ\rangle$ with and without mitigation.
-
 ```exercise
 bell-fake-backend
 noiseless-run
 noise-mitigation
 ```
 
-## Your project: milestone 4
-
-Milestone 4 answers the spin-chain question with simulators: how the
-magnetization evolves after the field is switched on, comparing the exact curve
-with a noisy Aer simulation:
-
-$$M(t) = \frac{1}{N} \sum_i \langle Z_i \rangle$$
-
-First you recompute what you already have, the Hamiltonian, the Trotter circuit
-and the observable, and complete the exact curve. Then you add depolarizing
-noise to the CX gates and simulate with Aer. Last, you write a function that
-tells you up to which time you can trust the noisy simulation: that time will
-tell you how many steps to ask of the QPU when you reach the hardware.
-
-The exercises write the exact curve, the noise model and the validity time.
-
-```exercise
-milestone4-curve
-milestone4-noise
-milestone4-validity
-```
-
 ## To think about
 
 - In your own words: why does IBM recommend simulating locally and running on
   hardware, if a noisy simulator already looks like the QPU?
-- In milestone 4 you used a simple depolarizing noise. What do you think it is
-  missing compared with the fake backend of a real QPU, and how would you check?
+- A fake backend carries the noise of a real QPU's snapshot. What can still
+  differ when you run on that QPU today?
 
 ## Summary
 

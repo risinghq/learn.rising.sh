@@ -235,18 +235,11 @@ The slider sweeps θ. The curve is $S(\theta) = 2\cos\theta - 2\sin\theta$. The
 dashed lines mark the classical bound $|S| = 2$.
 
 ```figure
-estimator-on-hardware
+chsh
 ```
 
 Near $\theta = 3\pi/4$ the value drops below $-2$. That is where the violation
 lives.
-
-## Your turn
-
-Three exercises with a fake five-qubit processor: reproduce the sweep of
-expected values, lower the standard error of $\langle ZZ \rangle$ by changing a
-single line, and write the function that combines the four CHSH observables into
-$S$.
 
 ```exercise
 parameter-sweep

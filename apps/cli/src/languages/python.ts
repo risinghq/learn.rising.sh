@@ -60,6 +60,7 @@ async function runBlocks(
 
 export const python: Language = {
   extension: ".py",
+  tools: () => Promise.resolve(""),
   async prepare(course) {
     await interpreter(course);
   },

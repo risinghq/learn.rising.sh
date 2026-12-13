@@ -1,8 +1,8 @@
 # Hints
 
-1. Compare the exponent you want with the one the gate applies: the angle is a
-   multiple of $J\,dt$ or of $h\,dt$.
-2. There are three lines: the angle of the `rzz` depends on `J` and `dt`. The
-   angles of the two `rx` depend on `h` and `dt`.
-3. Each angle is a product of three factors. The `rzz` and the `rx` gates carry
-   the same number in front.
+1. Qiskit defines each rotation with half the angle that appears in the
+   exponent.
+2. The angle of `rzz` depends on `J` and `dt`. The two angles of `rx` depend on
+   `h` and `dt`.
+3. Replace each `0.0` with the form `2 * ___ * dt`, with `J` in the `rzz` and
+   `h` in the two `rx`.

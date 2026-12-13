@@ -1,7 +1,6 @@
-(() => {
+export default function mount(root) {
   const DT = 0.01;
   const STEPS = 1200;
-  const root = document.getElementById("figure-orbit");
   root.innerHTML = `
     <label>v₀ = <output></output>
       <input type="range" min="0.7" max="1.2" step="0.05" value="0.8"></label>
@@ -37,14 +36,6 @@
   };
   const slider = root.querySelector("input");
 
-  function fit(points) {
-    const xs = points.map(([x]) => x).concat(0);
-    const ys = points.map(([, y]) => y).concat(0);
-    const [left, top] = [Math.min(...xs), Math.min(...ys)];
-    const [width, height] = [Math.max(...xs) - left, Math.max(...ys) - top];
-    return `${left - 0.1} ${top - 0.1} ${width + 0.2} ${height + 0.2}`;
-  }
-
   function draw() {
     const v0 = Number(slider.value);
     const momentum = {};
@@ -69,4 +60,12 @@
   }
   slider.addEventListener("input", draw);
   draw();
-})();
+}
+
+function fit(points) {
+  const xs = points.map(([x]) => x).concat(0);
+  const ys = points.map(([, y]) => y).concat(0);
+  const [left, top] = [Math.min(...xs), Math.min(...ys)];
+  const [width, height] = [Math.max(...xs) - left, Math.max(...ys) - top];
+  return `${left - 0.1} ${top - 0.1} ${width + 0.2} ${height + 0.2}`;
+}

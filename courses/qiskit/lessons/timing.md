@@ -142,12 +142,6 @@ starts at instant 1393, lasts 9 `dt` and is done with a `play` pulse.
 
 </details>
 
-## Your turn
-
-Three exercises. Convert the timing lines into records. Compute the end of each
-instruction and the total interval in nanoseconds with `backend.dt`. Return the
-schedule of a local ISA circuit with `op_start_times`.
-
 ```exercise
 read-pulse-lines
 finish-in-nanoseconds

@@ -14,11 +14,11 @@ const PARTS = [
 
 const SKIP = new Set([".meta", "__pycache__", ".venv"]);
 
-export function members(folder: string, parts = PARTS): File[] {
+export function members(folder: string, parts = PARTS, skip = SKIP): File[] {
   const found: File[] = [];
   const walk = (path: string) => {
     const name = relative(folder, path).split(sep);
-    if (name.some((part) => SKIP.has(part))) return;
+    if (name.some((part) => skip.has(part))) return;
     if (statSync(path).isDirectory()) {
       for (const entry of readdirSync(path)) walk(join(path, entry));
     } else {

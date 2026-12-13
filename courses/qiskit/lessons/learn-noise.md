@@ -154,13 +154,6 @@ or PEC use that model to mitigate.
 
 </details>
 
-## Your turn
-
-Three exercises. Build a Pauli-Lindblad model and compute what it costs to
-invert it (`model.inverse().gamma()`). Amplify it by multiplying its rates by 3,
-as PEA does. Learn a fidelity by measuring how an expectation value decays with
-depth.
-
 ```exercise
 layer-inversion-cost
 amplify-noise

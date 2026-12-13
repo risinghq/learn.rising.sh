@@ -181,12 +181,6 @@ to measure the observables you ask for.
 On IBM hardware you can also measure in the middle of a circuit. You will see
 that with dynamic circuits.
 
-## Your turn
-
-Three exercises: predict how many classical bits `measure_all` leaves, choose
-which bit each qubit goes to, and prepare the same entangled pair for `Sampler`
-and for `Estimator`.
-
 ```exercise
 classical-bits
 qubit-to-bit

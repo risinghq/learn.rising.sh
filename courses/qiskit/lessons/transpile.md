@@ -146,12 +146,6 @@ h (0,)
 ccx (0, 1, 2)
 ```
 
-## Your turn
-
-Three exercises. Transpile the circuit of the lesson at each level and compare
-the `cz`. Fix a pass manager that is missing the backend. Write the function
-that decides whether a circuit is ISA by asking the `Target`.
-
 ```exercise
 cz-per-level
 complete-pass-manager

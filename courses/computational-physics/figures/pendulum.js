@@ -1,7 +1,6 @@
-(() => {
+export default function mount(root) {
   const END = 25;
   const DT = 0.01;
-  const root = document.getElementById("figure-pendulum");
   root.innerHTML = `
     <label>θ₀ = <output></output>
       <input type="range" min="5" max="175" step="5" value="30"></label>
@@ -41,4 +40,4 @@
   }
   slider.addEventListener("input", draw);
   draw();
-})();
+}

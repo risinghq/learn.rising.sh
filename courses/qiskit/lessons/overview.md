@@ -118,12 +118,8 @@ Simulation is for debugging and comparing hypotheses, not for promising that a
 mitigation will give the same improvement on hardware. The next lessons show the
 service's tools and when to use them.
 
-## Your turn
-
-Three exercises. Reproduce the noisy Bell and count its wrong shots. Raise the
-CNOT error until more than 12% of the samples come out wrong. Write the total
-variation distance between the measured distribution and the ideal one, the
-number you will use to compare all the techniques in this unit:
+This unit compares every technique by the total variation distance between the
+measured distribution and the ideal one:
 
 $$\mathrm{TV}(a, b) = \tfrac{1}{2} \sum_x \left| p_a(x) - p_b(x) \right|$$
 

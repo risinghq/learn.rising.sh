@@ -1,6 +1,5 @@
-(() => {
+export default function mount(root) {
   const END = 20;
-  const root = document.getElementById("figure-step");
   root.innerHTML = `
     <label>Δt = <output></output>
       <input type="range" min="0.02" max="0.3" step="0.01" value="0.1"></label>
@@ -57,4 +56,4 @@
   }
   slider.addEventListener("input", draw);
   draw();
-})();
+}

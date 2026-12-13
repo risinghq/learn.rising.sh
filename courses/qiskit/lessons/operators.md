@@ -210,12 +210,6 @@ To compare without the phase there is `process_fidelity`, a measure of how
 similar two quantum channels are. For unitaries it does not depend on the global
 phase, and here it gives exactly 1.
 
-## Your turn
-
-Three exercises on operators: predict the product that `compose` computes, use
-`qargs` to place an operator on the qubits you choose, and write a function that
-builds the Heisenberg chain for any number of spins.
-
 ```exercise
 compose-order
 compose-qargs

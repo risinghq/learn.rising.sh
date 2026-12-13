@@ -139,11 +139,6 @@ $a = 1/(2 - 0.64) = 0.7353$ and $T = 2\pi\,a^{3/2} = 3.96$. With $\Delta t =
 
 </details>
 
-## Your turn
-
-Write the function that moves the planet and check that the energy and the
-angular momentum stay where they were.
-
 ```exercise
 orbit
 ```

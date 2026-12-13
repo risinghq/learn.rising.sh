@@ -154,12 +154,6 @@ extrapolating from results measured at several noise factors.
 
 </details>
 
-## Your turn
-
-Three exercises. Do ZNE with a line on the GHZ and bet whether it reaches the
-ideal value. Fix the fit so that it is an exponential. Write the PEC weights for
-one qubit, with a negative weight.
-
 ```exercise
 linear-zne
 exponential-zne

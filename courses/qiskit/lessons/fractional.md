@@ -139,12 +139,6 @@ have both.
 
 </details>
 
-## Your turn
-
-Three exercises: measure how many `cz` and `rzz` appear when you transpile the
-chain for the two kinds of backend, try a special angle that shortens the
-conventional decomposition, and write the parameterized Ising chain.
-
 ```exercise
 compare-chain-gates
 special-angle

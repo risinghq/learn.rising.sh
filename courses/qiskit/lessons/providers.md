@@ -200,14 +200,6 @@ has `t1`, `t2` and `frequency`.
 
 </details>
 
-## Your turn
-
-Everything runs on your machine: no account needed. The first exercise completes
-the `Target` of `MyQPU`, with its gates and the pairs where the CZ lives. The
-second adds durations to the `Target` to estimate how long a circuit lasts. The
-third implements `run` with `BasicSimulator` so that `BackendSamplerV2` uses
-your backend.
-
 ```exercise
 create-target
 target-durations

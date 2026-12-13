@@ -231,73 +231,10 @@ plt.show()
 For dynamic circuits on IBM hardware this drawing is not exact; for those there
 is another tool, which you will see in the timing lesson.
 
-## Your project: milestone 2
-
-Back to the spin chain. In milestone 1 you simulated two spins and one time
-step. Now you have everything to generalize it: the Hamiltonian of $n$ spins as
-a `SparsePauliOp`, a multi-step Trotter circuit and the magnetization as an
-observable.
-
-The Hamiltonian is the Ising model, with coefficients $J$ on the interaction and
-$h$ on the field:
-
-$$H = J \sum_{i=0}^{n-2} Z_i Z_{i+1} + h \sum_{i=0}^{n-1} X_i$$
-
-The triples for `from_sparse_list` come from the formula: one
-`("ZZ", [i, i + 1], J)` for each pair of neighbors and one `("X", [i], h)` for
-each spin.
-
-The Trotter step applies each term separately: an `rzz` between neighbors and an
-`rx` on each qubit. Watch the angle: Qiskit rotates by half the angle you pass,
-so each gate takes double $J \cdot dt$ or $h \cdot dt$:
-
-```python
-def step(n, J, h, dt):
-    qc = QuantumCircuit(n)
-    for i in range(n - 1):
-        qc.rzz(2 * J * dt, i, i + 1)
-    for i in range(n):
-        qc.rx(2 * h * dt, i)
-    return qc
-```
-
-And the expectation value of an observable on the state is requested with
-`expectation_value`, which returns a complex number whose real part is the
-value:
-
-```python
-state = Statevector(step(2, 1.0, 0.5, 0.2))
-print(state.expectation_value(SparsePauliOp("ZZ")).real)
-```
-
-```text
-0.9605304970014428
-```
-
-The project curve collects those expectation values: the magnetization $M_Z =
-\frac1n \sum_i \langle Z_i \rangle$ after 0, 1, ..., $K$ steps from
-$|0\dots0\rangle$. The Trotter step is not the exact evolution: it is an
-approximation that improves when $dt$ is small. Move the slider to see how the
-Trotter curve separates from the exact one as $dt$ grows:
-
-```figure
-visualize
-```
-
-## Your turn
-
-Six exercises: predict the probability of measuring `00` in the state of the
-lesson, customize a text drawing, plot the expectation values of an Estimator as
-bars, and the three parts of milestone 2 (the Hamiltonian, the Trotter step and
-the curve).
-
 ```exercise
 probability-00
 text-drawing
 expectation-bars
-milestone2-hamiltonian
-milestone2-trotter
-milestone2-curve
 ```
 
 ## To think about
