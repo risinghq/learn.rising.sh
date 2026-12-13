@@ -12,7 +12,7 @@ export type Ran = {
 /** The part of `rising test --json` the verifier reads. */
 export type Result = {
   passed: boolean;
-  tests: { passed: boolean }[];
+  tests: { name: string; passed: boolean; message: string | null }[];
   error: string | null;
 };
 

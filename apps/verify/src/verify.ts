@@ -59,7 +59,10 @@ async function pool<T, R>(
 
 function tally(result: Result): string {
   const passed = result.tests.filter((test) => test.passed).length;
-  return `${passed}/${result.tests.length} passed${result.error ? `, ${result.error}` : ""}`;
+  const failures = result.tests
+    .filter((test) => !test.passed)
+    .map((test) => `\n    ${test.name}: ${test.message ?? "failed"}`);
+  return `${passed}/${result.tests.length} passed${result.error ? `, ${result.error}` : ""}${failures.join("")}`;
 }
 
 async function verdict(label: string, work: () => Promise<Verdict>) {
