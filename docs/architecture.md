@@ -53,7 +53,8 @@ The modules of `apps/cli/src/`:
 | `site`      | Every call to learn.rising.sh.                                                 |
 | `dirs`      | Where the data, state, cache and config folders are on each system.            |
 | `commands`  | The verbs as they print to a terminal: start, check, list, next, update, run.  |
-| `app`       | The terminal app `rising` opens with no verb.                                  |
+| `session`   | The terminal app's state and the actions that change it.                       |
+| `app`       | Draws the session and maps keys to its actions.                                |
 | `notice`    | Side notes: on stderr for a command, on the status line in the app.            |
 | `fail`      | An error the learner can act on; `main` prints its message alone.              |
 | `run`       | Runs another program without blocking, its output captured.                    |
@@ -176,9 +177,9 @@ The course pages show the same progress to a signed-in browser. Signing in on
 `/device` leaves a session cookie, and
 [`progress`](../apps/web/src/lib/progress.ts) reads the course's solves from it.
 The same module derives what the pages show from them: the next exercise, the
-finished lessons and the count. The solve comes from the terminal, so a page asks again when its tab becomes
-visible, and an exercise page still waiting asks every 10 seconds while it is
-visible. A signed-out page shows no status.
+finished lessons and the count. The solve comes from the terminal, so a page
+asks again when its tab becomes visible, and an exercise page still waiting asks
+every 10 seconds while it is visible. A signed-out page shows no status.
 
 Two Workers rate-limit bindings stop floods
 ([`limits`](../apps/web/src/server/limits.ts)). Sign-in POSTs under `/api/auth/`
