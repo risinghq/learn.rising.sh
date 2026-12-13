@@ -1,8 +1,17 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { PACK_FORMAT, PACK_MANIFEST } from "@learn/course/layout";
+import { INSTALL_COMMAND } from "@learn/course/site";
 import { createTestApp } from "tui";
 import { learn } from "./app";
 
@@ -77,6 +86,28 @@ test("the catalog lists every course, and enter opens the highlighted one", asyn
     expect(listed).toContain(title);
   app.press("enter");
   await until("Basics");
+});
+
+test("a pack from a newer format tells the learner to update rising", () => {
+  const courses = join(work, "newer");
+  cpSync(join(work, "courses", "first"), join(courses, "first"), {
+    recursive: true,
+  });
+  const manifest = join(courses, "first", PACK_MANIFEST);
+  const pack = JSON.parse(readFileSync(manifest, "utf8"));
+  writeFileSync(manifest, JSON.stringify({ ...pack, format: PACK_FORMAT + 1 }));
+
+  const listed = spawnSync(
+    "bun",
+    [join(import.meta.dir, "main.ts"), "list", "first"],
+    {
+      env: { ...process.env, RISING_COURSES: courses },
+      encoding: "utf8",
+    },
+  );
+  expect(listed.status).toBe(1);
+  expect(listed.stderr).toContain("first needs a newer rising");
+  expect(listed.stderr).toContain(INSTALL_COMMAND);
 });
 
 test("an exercise is created and graded, and graded again only once its directory changes", async () => {

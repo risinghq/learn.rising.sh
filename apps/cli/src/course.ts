@@ -1,16 +1,29 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PACK_MANIFEST } from "@learn/course/layout";
+import { PACK_FORMAT, PACK_MANIFEST } from "@learn/course/layout";
+import { INSTALL_COMMAND } from "@learn/course/site";
 import type { Pack, PackExercise } from "@learn/course/types";
 import { Fail } from "./fail";
 
 export type Course = Pack & { folder: string };
 
+function readable(pack: Pack): Pack {
+  if (pack.format === PACK_FORMAT) return pack;
+  if (pack.format > PACK_FORMAT)
+    throw new Fail(
+      `${pack.slug} needs a newer rising. Update it, then try again:\n  ${INSTALL_COMMAND}`,
+    );
+  throw new Fail(
+    `The copy of ${pack.slug} on this machine is older than this rising. Connect to the internet and try again; rising downloads the current one.`,
+  );
+}
+
 export function load(folder: string): Course {
-  const pack = JSON.parse(
-    readFileSync(join(folder, PACK_MANIFEST), "utf8"),
-  ) as Pack;
+  const pack = readable(
+    JSON.parse(readFileSync(join(folder, PACK_MANIFEST), "utf8")) as Pack,
+  );
   return {
+    format: pack.format,
     slug: pack.slug,
     revision: pack.revision,
     title: pack.title,

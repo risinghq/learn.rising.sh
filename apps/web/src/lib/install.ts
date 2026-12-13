@@ -1,6 +1,3 @@
-import { ORIGIN } from "@learn/course/site";
-
-/** The script fetches the build the site serves now, so the same command updates. */
-export const INSTALL_COMMAND = `curl -fsSL ${ORIGIN}/install.sh | sh`;
+export { INSTALL_COMMAND } from "@learn/course/site";
 
 export const INSTALL_URL = "/#install";

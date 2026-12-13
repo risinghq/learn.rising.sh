@@ -126,6 +126,14 @@ folder, so no solution. The manifest carries each exercise's title, task and
 hints in Markdown, which the terminal renders, so the pack holds no `readme.md`
 or `hints.md`. Lessons and figures stay on the site.
 
+The manifest's `format` is `PACK_FORMAT` in `packages/course/src/layout.ts`.
+Raise it with any change an older `rising` cannot read. `rising` opens only a
+pack of its own format: a newer one asks the learner to reinstall, and an older
+one, which only an offline cache can hold, asks them to go online. The site
+serves the binary built with its packs, so reinstalling always matches. A format
+change also changes the pack's revision, because the revision hashes the
+manifest.
+
 `rising` depends on no course library. It installs the packages a course's
 `runtime/` lock pins, pytest included, into that course's environment
 ([`uv`](../apps/cli/src/languages/uv.ts)), so a course that does not use Qiskit
