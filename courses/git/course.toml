@@ -33,6 +33,11 @@ summary = "Research code needs to say which version made which result. We'll tag
 lessons = ["git-in-a-research-group"]
 
 [[units]]
+title = "Project: rescue a lab's repository"
+summary = "A lab's repository had a bad week. We'll recover a cleared stash, a staged file lost to a hard reset and undo a merge everyone has pulled."
+lessons = ["rescue-project"]
+
+[[units]]
 title = "Reading the git source"
 summary = "To finish, we open Git itself. We'll find where a command lives in the C source and read how it does its work."
 lessons = ["reading-git-source"]
