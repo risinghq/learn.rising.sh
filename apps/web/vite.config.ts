@@ -7,7 +7,7 @@ import { defineConfig } from "vite";
 // environment in workerd, in dev and in the build.
 export default defineConfig({
   plugins: [
-    fileRoutes({ httpMethods: true, types: true }),
+    fileRoutes({ httpMethods: true }),
     solid({
       // "async" sends one finished document, so <Title> and <Meta> land in <head>.
       start: { middleware: "./src/middleware.ts", renderMode: "async" },

@@ -4,7 +4,7 @@ import type { Result } from "../result";
 import { python } from "./python";
 import { shell } from "./shell";
 
-export type Program = { command: string; env: Record<string, string> };
+type Program = { command: string; env: Record<string, string> };
 
 export type Language = {
   /** Returns what the exercise's setup printed. */
