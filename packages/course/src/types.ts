@@ -16,6 +16,7 @@ export type Unit = { title: string; summary: string; lessons: string[] };
 
 /** What `rising` needs of a course: the manifest of its exercise pack. */
 export type Pack = {
+  format: number;
   slug: string;
   revision: string;
   title: string;

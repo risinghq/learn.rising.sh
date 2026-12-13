@@ -4,6 +4,8 @@ export const INDEX_KEY = "courses/index.json";
 
 export const PACK_ARCHIVE = "course.tar.gz";
 export const PACK_MANIFEST = "course.json";
+/** Raise it with any change to the pack that an older `rising` cannot read. */
+export const PACK_FORMAT = 1;
 export const CONTENT = "content.json";
 
 const SERVED: [RegExp, string][] = [

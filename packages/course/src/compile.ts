@@ -1,4 +1,5 @@
 import { runtimeRevision } from "./bundle";
+import { PACK_FORMAT } from "./layout";
 import { render } from "./markdown";
 import { Syllabus, type Step as Source } from "./syllabus";
 import type { Card, Course, Pack, Step } from "./types";
@@ -43,6 +44,7 @@ export function compile(found: Syllabus, revision: string): Course {
 export function compilePack(found: Syllabus, revision: string): Pack {
   const { manifest } = found;
   return {
+    format: PACK_FORMAT,
     slug: found.slug,
     revision,
     title: manifest.title,
