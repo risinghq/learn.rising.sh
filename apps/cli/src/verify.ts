@@ -7,13 +7,17 @@ import {
 } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { compile } from "@learn/course/compile";
 import { exerciseDir, type Course } from "./course";
+import { dir } from "./dirs";
 import { languageOf, type Language, type Verdict } from "./languages";
 import type { Result } from "./result";
+import { grader, inputs, key, Ledger } from "./verified";
 
-type Check = Verdict & { course: string; subject: string };
-type Job = () => Promise<Check>;
+type Outcome = Verdict & { course: string; subject: string };
+type Check = Outcome & { seconds: number };
+type Job = () => Promise<Outcome>;
 
 const JOBS = availableParallelism();
 
@@ -143,7 +147,7 @@ async function lesson(
   lessons: NonNullable<Language["lessons"]>,
   course: Course,
   file: string,
-): Promise<Check> {
+): Promise<Outcome> {
   const check = {
     course: course.slug,
     subject: basename(file),
@@ -191,42 +195,141 @@ async function lesson(
   }
 }
 
-/** Grades every exercise's starter, solution and mutants, and runs every lesson's code. */
-export async function verify(folder: string): Promise<Check[]> {
+/** An exercise or a lesson: its checks and the key of everything they read. */
+type Unit = { key: string; jobs: Job[] };
+
+async function units(course: Course, language: Language): Promise<Unit[]> {
+  const shared = [
+    grader(),
+    await language.tools(),
+    inputs(course.folder, ["runtime", "support"]),
+    course.slug,
+    course.language,
+    process.platform,
+    process.arch,
+  ];
+  const unit = (part: string, jobs: Job[]): Unit => ({
+    key: key(...shared, inputs(course.folder, [part])),
+    jobs,
+  });
+  const exercises = course.exercises.map(({ name }) =>
+    unit(`exercises/${name}`, attempts(language, course, name)),
+  );
+  const run = language.lessons;
+  if (!run) return exercises;
+  const lessons = readdirSync(join(course.folder, "lessons"))
+    .filter((file) => file.endsWith(".md"))
+    .map((file) =>
+      unit(`lessons/${file}`, [
+        () => lesson(run, course, join(course.folder, "lessons", file)),
+      ]),
+    );
+  return [...exercises, ...lessons];
+}
+
+export type Verification = { checks: Check[]; unchanged: number };
+
+/** Shard `index` of `count` takes every count-th unit of the course, so shards that
+ * read different ledgers still cover every unit. */
+export type Shard = { index: number; count: number };
+
+type Options = { again: boolean; shard: Shard };
+
+/** Grades every exercise's starter, solution and mutants, and runs every lesson's code.
+ * A unit the ledger holds passed with the same inputs and is skipped unless `again`. */
+export async function verify(
+  folder: string,
+  ledger: Ledger,
+  { again, shard }: Options,
+): Promise<Verification> {
   const course = load(folder);
   const language = languageOf(course);
-  Object.assign(process.env, language.isolation);
-  await language.prepare(course);
-  const lessons = language.lessons;
-  const lessonFiles = readdirSync(join(course.folder, "lessons"))
-    .filter((file) => file.endsWith(".md"))
-    .map((file) => join(course.folder, "lessons", file));
-  const jobs: Job[] = [
-    ...course.exercises.flatMap((exercise) =>
-      attempts(language, course, exercise.name),
-    ),
-    ...(lessons
-      ? lessonFiles.map((file) => () => lesson(lessons, course, file))
-      : []),
-  ];
-  return pool(jobs, (job) => job());
+  const all = await units(course, language);
+  const left = again ? all : all.filter((unit) => !ledger.has(unit.key));
+  const mine = new Set(all.filter((_, at) => at % shard.count === shard.index));
+  const todo = left.filter((unit) => mine.has(unit));
+  if (todo.length > 0) {
+    Object.assign(process.env, language.isolation);
+    await language.prepare(course);
+  }
+  const work = todo.flatMap((unit) => unit.jobs.map((job) => ({ unit, job })));
+  const checks = await pool(work, ({ job }) => timed(job));
+  for (const unit of todo) {
+    const own = checks.filter((_, at) => work[at]!.unit === unit);
+    if (own.every((check) => check.good)) ledger.record(unit.key);
+  }
+  return { checks, unchanged: all.length - left.length };
+}
+
+/** How many exercises and lessons of the course lack a passing entry in the ledger. */
+export async function pending(folder: string, ledger: Ledger): Promise<number> {
+  const course = load(folder);
+  const all = await units(course, languageOf(course));
+  return all.filter((unit) => !ledger.has(unit.key)).length;
+}
+
+async function timed(job: Job): Promise<Check> {
+  const start = performance.now();
+  const check = await job();
+  return { ...check, seconds: (performance.now() - start) / 1000 };
 }
 
 function describe(check: Check): string {
   const mark = check.good ? "ok  " : "BAD ";
-  const head = `${mark} ${check.course}/${check.subject}`.padEnd(48);
+  const time = `${check.seconds.toFixed(1)}s`.padStart(6);
+  const head = `${check.course}/${check.subject}`.padEnd(44);
   const detail = check.good ? check.detail.split("\n")[0] : check.detail;
-  return `${head} ${check.label.padEnd(20)} ${detail}`;
+  return `${mark} ${time} ${head} ${check.label.padEnd(20)} ${detail}`;
 }
 
-if (import.meta.main) {
+function shardOf(text: string): Shard {
+  const [index, count] = text.split("/").map(Number);
+  if (
+    !Number.isInteger(index) ||
+    !Number.isInteger(count) ||
+    index! < 1 ||
+    index! > count!
+  ) {
+    throw new Error(`--shard takes I/N with 1 <= I <= N, not ${text}`);
+  }
+  return { index: index! - 1, count: count! };
+}
+
+async function main(args: string[]): Promise<number> {
+  const { values, positionals: folders } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      all: { type: "boolean", default: false },
+      pending: { type: "boolean", default: false },
+      ledger: { type: "string", default: join(dir("cache"), "verified") },
+      shard: { type: "string", default: "1/1" },
+    },
+  });
+  const ledger = new Ledger(resolve(values.ledger));
+  if (values.pending) {
+    for (const folder of folders) {
+      const count = await pending(folder, ledger);
+      if (count > 0) console.log(`${load(folder).slug} ${count}`);
+    }
+    return 0;
+  }
+  const options = { again: values.all, shard: shardOf(values.shard) };
   let bad = 0;
-  for (const folder of process.argv.slice(2)) {
-    for (const check of await verify(folder)) {
+  for (const folder of folders) {
+    const { checks, unchanged } = await verify(folder, ledger, options);
+    for (const check of checks) {
       if (!check.good) bad++;
       console.log(describe(check));
     }
+    if (unchanged > 0) {
+      console.log(
+        `${basename(resolve(folder))}: ${unchanged} exercises and lessons passed before with the same inputs`,
+      );
+    }
   }
   if (bad) console.log(`${bad} BAD`);
-  process.exit(bad ? 1 : 0);
+  return bad ? 1 : 0;
 }
+
+if (import.meta.main) process.exit(await main(process.argv.slice(2)));

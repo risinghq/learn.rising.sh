@@ -12,6 +12,8 @@ export type Printed = { outputs: string[]; failed: boolean; stderr: string };
 export type Language = {
   /** The suffix of `.meta/solution` and of each file in `.meta/mutants`. */
   extension: string;
+  /** The versions of the system programs a grade depends on beyond what mise.toml pins. */
+  tools: () => Promise<string>;
   /** Readies the toolchain once, before the verifier grades in parallel. */
   prepare: (course: Course) => Promise<void>;
   /** Returns what the exercise's setup printed. */
