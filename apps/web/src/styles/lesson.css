@@ -174,49 +174,6 @@
   }
 }
 
-/* Previous and next, at the foot of every reading page. */
-.pager {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 80px;
-}
-.pager-link {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  text-decoration: none;
-  transition:
-    border-color 200ms,
-    box-shadow 200ms,
-    transform 250ms var(--glide);
-}
-.pager-link:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-low);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pager-link:hover {
-    transform: translateY(-2px);
-  }
-}
-.pager-next {
-  grid-column: 2;
-  text-align: right;
-}
-.pager-label {
-  font-size: 14px;
-  color: var(--muted);
-}
-.pager-title {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--accent);
-}
-
 .missing {
   display: flex;
   flex-direction: column;
@@ -252,11 +209,5 @@
   }
   .task {
     font-size: 18px;
-  }
-  .pager {
-    grid-template-columns: 1fr;
-  }
-  .pager-next {
-    grid-column: 1;
   }
 }

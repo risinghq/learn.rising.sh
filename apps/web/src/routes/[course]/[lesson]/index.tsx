@@ -1,13 +1,9 @@
 import { For, Loading, Show, createMemo } from "solid-js";
 import type { RouteProps } from "@solidjs/router";
 import {
-  courseHref,
   exerciseHref,
   lesson,
-  lessonHref,
   lessonPage,
-  nextLesson,
-  previousLesson,
   type Lesson,
   type LessonRef,
   type TaskRef,
@@ -15,7 +11,7 @@ import {
 import { useCourse } from "../../../lib/course-context";
 import { CheckIcon } from "../../../components/Icons";
 import { Missing, MissingText } from "../../../components/Missing";
-import { GetRising, Pager, Ticks } from "../../../components/Parts";
+import { GetRising, Ticks } from "../../../components/Parts";
 import { Html } from "../../../components/Reading";
 import { Shell } from "../../../components/Shell";
 
@@ -46,11 +42,7 @@ function LessonText(props: { lesson: LessonRef }) {
 }
 
 function LessonView(props: { lesson: Lesson }) {
-  const course = useCourse();
-  const slug = () => course.outline.slug;
   const page = createMemo(() => lessonPage(props.lesson));
-  const previous = () => previousLesson(course.outline, props.lesson.id);
-  const next = () => nextLesson(course.outline, props.lesson.id);
   return (
     <article class="read">
       <h1>{props.lesson.title}</h1>
@@ -68,19 +60,6 @@ function LessonView(props: { lesson: Lesson }) {
       <Show when={page().tasks.length > 0}>
         <Practice lesson={props.lesson} tasks={page().tasks} />
       </Show>
-      <Pager
-        previous={
-          previous() && {
-            href: lessonHref(slug(), previous()!.id),
-            title: previous()!.title,
-          }
-        }
-        next={
-          next()
-            ? { href: lessonHref(slug(), next()!.id), title: next()!.title }
-            : { href: courseHref(slug()), title: course.outline.title }
-        }
-      />
     </article>
   );
 }

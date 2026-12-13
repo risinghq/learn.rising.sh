@@ -61,27 +61,15 @@ export function GetRising() {
   );
 }
 
-type PagerLink = { href: string; title: JSX.Element };
-
-export function Pager(props: { previous?: PagerLink; next?: PagerLink }) {
+export function Meter(props: { percent: number }) {
   return (
-    <nav class="pager">
-      <Show when={props.previous}>
-        {(link) => (
-          <a class="pager-link" rel="prev" href={link().href}>
-            <span class="pager-label">← Previous</span>
-            <span class="pager-title">{link().title}</span>
-          </a>
-        )}
-      </Show>
-      <Show when={props.next}>
-        {(link) => (
-          <a class="pager-link pager-next" rel="next" href={link().href}>
-            <span class="pager-label">Next →</span>
-            <span class="pager-title">{link().title}</span>
-          </a>
-        )}
-      </Show>
-    </nav>
+    <div class="meter" data-full={props.percent === 100 ? "" : undefined}>
+      <div class="meter-track">
+        <div class="meter-fill" style={{ "--pct": `${props.percent}%` }} />
+      </div>
+      <span>
+        <b>{props.percent}%</b> complete
+      </span>
+    </div>
   );
 }

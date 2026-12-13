@@ -8,7 +8,7 @@ import {
 } from "../../lib/course";
 import { useCourse } from "../../lib/course-context";
 import { finished, nextUnsolved, tally } from "../../lib/progress";
-import { GoButton, ThemeButton, Ticks } from "../../components/Parts";
+import { GoButton, Meter, ThemeButton, Ticks } from "../../components/Parts";
 import { Dot } from "../../components/Shell";
 
 export default function CourseHome() {
@@ -64,7 +64,6 @@ function Way() {
         const next = createMemo(() =>
           nextUnsolved(course.outline, progress().solved()),
         );
-        const pct = () => count().percent;
         return (
           <div class="way">
             <Switch fallback={start("Start with")}>
@@ -88,14 +87,7 @@ function Way() {
               </Match>
             </Switch>
             <Show when={count().total > 0}>
-              <div class="meter">
-                <div class="meter-track">
-                  <div class="meter-fill" style={{ "--pct": `${pct()}%` }} />
-                </div>
-                <span>
-                  <b>{pct()}%</b> complete
-                </span>
-              </div>
+              <Meter percent={count().percent} />
             </Show>
           </div>
         );

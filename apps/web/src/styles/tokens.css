@@ -332,6 +332,14 @@ a {
   border-radius: inherit;
   background: var(--pink);
 }
+.meter[data-full] .meter-fill {
+  background: linear-gradient(
+    90deg,
+    rgb(250 218 56),
+    rgb(51 255 119),
+    rgb(51 187 255)
+  );
+}
 @media (prefers-reduced-motion: no-preference) {
   .meter-fill {
     animation: meter-fill 800ms var(--glide) 150ms backwards;

@@ -5,11 +5,13 @@ import {
   exerciseHref,
   lessonHref,
   units,
+  upNext,
   type LessonRef,
 } from "../lib/course";
 import { useCourse } from "../lib/course-context";
-import { CheckIcon, HomeIcon, MenuIcon, UpIcon } from "./Icons";
-import { ThemeButton, Ticks } from "./Parts";
+import { tally } from "../lib/progress";
+import { ArrowIcon, CheckIcon, HomeIcon, MenuIcon, UpIcon } from "./Icons";
+import { Meter, ThemeButton, Ticks } from "./Parts";
 
 export type Here = {
   lesson: LessonRef;
@@ -82,9 +84,52 @@ export function Shell(props: { here?: Here; children: JSX.Element }) {
             onClick={() => setOpen(false)}
           />
         </Show>
-        <main class="card">{props.children}</main>
+        <div class="stage">
+          <main class="card">{props.children}</main>
+          <Show when={props.here}>{(here) => <NextUp here={here()} />}</Show>
+        </div>
       </div>
     </>
+  );
+}
+
+function NextUp(props: { here: Here }) {
+  const course = useCourse();
+  const slug = () => course.outline.slug;
+  const target = createMemo(() => {
+    const found = upNext(
+      course.outline,
+      props.here.lesson.id,
+      props.here.exercise,
+    );
+    if (!found)
+      return {
+        label: "Back to",
+        href: courseHref(slug()),
+        title: course.outline.title,
+      };
+    if ("task" in found)
+      return {
+        label: "Next up",
+        href: exerciseHref(slug(), props.here.lesson.id, found.task.name),
+        title: found.task.title,
+      };
+    return {
+      label: "Next up",
+      href: lessonHref(slug(), found.lesson.id),
+      title: found.lesson.title,
+    };
+  });
+  return (
+    <a class="next-up" rel="next" href={target().href}>
+      <span class="next-up-label">
+        {target().label}
+        <ArrowIcon />
+      </span>
+      <span class="next-up-title">
+        <Ticks text={target().title} />
+      </span>
+    </a>
   );
 }
 
@@ -115,6 +160,15 @@ function Sidebar(props: { here: Here }) {
               )}
             </For>
           </ul>
+          <Show when={course.progress}>
+            {(progress) => (
+              <div class="side-progress">
+                <Meter
+                  percent={tally(course.outline, progress().solved()).percent}
+                />
+              </div>
+            )}
+          </Show>
         </>
       )}
     </Show>
