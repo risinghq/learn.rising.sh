@@ -1,8 +1,7 @@
+import { ORIGIN } from "@learn/course/site";
 import { Fail } from "./fail";
 
-export const SITE = (
-  process.env.RISING_SITE || "https://learn.rising.sh"
-).replace(/\/$/, "");
+export const SITE = (process.env.RISING_SITE || ORIGIN).replace(/\/$/, "");
 
 const VERSION = "0.0.0";
 

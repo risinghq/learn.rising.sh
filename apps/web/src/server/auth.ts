@@ -1,8 +1,8 @@
 import { env } from "cloudflare:workers";
 import { betterAuth } from "better-auth";
+import { HOST, ORIGIN } from "@learn/course/site";
 import { plugins } from "./auth-schema";
 
-const HOST = "learn.rising.sh";
 const DAY = 60 * 60 * 24;
 
 // Secrets that cloudflare.config.ts leaves undeclared, so the Worker may lack them.
@@ -30,7 +30,7 @@ export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: {
     allowedHosts: [HOST, "localhost:*"],
-    fallback: `https://${HOST}`,
+    fallback: ORIGIN,
   },
   socialProviders: Object.fromEntries(
     providers.map((name) => [name, clients[name]]),

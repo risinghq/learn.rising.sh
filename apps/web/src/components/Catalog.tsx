@@ -1,11 +1,10 @@
+import { REPOSITORY } from "@learn/course/site";
 import { For, Show } from "solid-js";
 import type { Card } from "../lib/course";
 import { INSTALL_COMMAND } from "../lib/install";
 import { Command } from "./Copy";
 import { ArrowIcon } from "./Icons";
 import { GoButton, ThemeButton } from "./Parts";
-
-const REPOSITORY = "https://github.com/risinghq/learn.rising.sh";
 
 export function Catalog(props: { cards: Card[] }) {
   return (

@@ -207,9 +207,12 @@ Past a limit the answer is 429 with `Retry-After: 60`. A binding counts per
 Cloudflare location, so it is no exact quota.
 
 `apps/web/migrations/` holds the schema. `node scripts/auth-migration.ts` prints
-the next migration when the Better Auth config changes. Migrations only add:
-`mise run dev` applies them to the local database and `mise run deploy` to
-`learn` before the Worker deploys. Local secrets go in the ignored
+the next migration when the Better Auth config changes. `mise run dev` applies
+migrations to the local database and `mise run deploy` to `learn` before the
+Worker deploys, so the old Worker runs on the new schema for a moment. A
+migration therefore only adds, unless the old Worker's failing request is
+retried: 0003 drops a column that only result posts write, and the CLI posts an
+unsent solve again on its next sync. Local secrets go in the ignored
 `apps/web/.dev.vars` (`BETTER_AUTH_SECRET` and the `GITHUB_*` and `GOOGLE_*`
 client values); the deployed ones are Worker secrets.
 

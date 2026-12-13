@@ -1,22 +1,23 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { PACK_MANIFEST } from "@learn/course/layout";
 import type { Pack, PackExercise } from "@learn/course/types";
 import { Fail } from "./fail";
 
 export type Course = Pack & { folder: string };
 
 export function load(folder: string): Course {
-  const data = JSON.parse(
-    readFileSync(join(folder, "course.json"), "utf8"),
+  const pack = JSON.parse(
+    readFileSync(join(folder, PACK_MANIFEST), "utf8"),
   ) as Pack;
   return {
-    slug: data.slug,
-    revision: data.revision,
-    title: data.title,
-    language: data.language,
-    exercises: data.exercises,
-    requires: data.requires,
-    runtime: data.runtime,
+    slug: pack.slug,
+    revision: pack.revision,
+    title: pack.title,
+    language: pack.language,
+    exercises: pack.exercises,
+    requires: pack.requires,
+    runtime: pack.runtime,
     folder,
   };
 }

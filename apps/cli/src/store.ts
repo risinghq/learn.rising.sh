@@ -7,7 +7,7 @@ import {
   statSync,
 } from "node:fs";
 import { join } from "node:path";
-import { fileUrl, PACK_ARCHIVE } from "@learn/course/layout";
+import { fileUrl, PACK_ARCHIVE, PACK_MANIFEST } from "@learn/course/layout";
 import type { Card } from "@learn/course/types";
 import { load, type Course } from "./course";
 import { dir } from "./dirs";
@@ -27,36 +27,34 @@ function missing(slug: string): Fail {
   return new Fail(`${slug}: there is no course with that name.`);
 }
 
-export async function catalog(): Promise<Card[]> {
+export type Listing = Pick<Card, "slug" | "pack" | "title" | "exercises">;
+
+export async function catalog(): Promise<Listing[]> {
   const local = localCourses();
   if (local) {
     return readdirSync(local)
       .toSorted()
-      .filter((slug) => existsSync(join(local, slug, "course.json")))
-      .map((slug): Card => {
+      .filter((slug) => existsSync(join(local, slug, PACK_MANIFEST)))
+      .map((slug) => {
         const course = load(join(local, slug));
         return {
           slug,
           pack: course.revision,
-          content: "",
           title: course.title,
-          tagline: "",
-          first: null,
-          lessons: 0,
           exercises: course.exercises.length,
         };
       });
   }
   const response = await call("/api/v1/courses");
   if (!response.ok) throw refused(response.status);
-  return json<Card[]>(response);
+  return json<Listing[]>(response);
 }
 
 function newestHere(slug: string): string | undefined {
   const folder = revisions(slug);
   if (!existsSync(folder)) return undefined;
   const found = readdirSync(folder)
-    .filter((rev) => existsSync(join(folder, rev, "course.json")))
+    .filter((rev) => existsSync(join(folder, rev, PACK_MANIFEST)))
     .map((rev) => ({ rev, at: statSync(join(folder, rev)).mtimeMs }))
     .toSorted((a, b) => b.at - a.at);
   return found.length > 0 ? found[0]!.rev : undefined;
@@ -64,7 +62,7 @@ function newestHere(slug: string): string | undefined {
 
 /** Offline, the newest revision already downloaded. */
 export async function latest(slug: string): Promise<string> {
-  let cards: Card[];
+  let cards: Listing[];
   try {
     cards = await catalog();
   } catch (error) {
@@ -94,7 +92,7 @@ async function download(
   } catch (error) {
     // Another `rising` unpacked the same revision first; theirs is identical.
     rmSync(staging, { recursive: true, force: true });
-    if (!existsSync(join(into, "course.json"))) throw error;
+    if (!existsSync(join(into, PACK_MANIFEST))) throw error;
   }
 }
 
@@ -102,12 +100,12 @@ export async function open(slug: string, revision?: string): Promise<Course> {
   const local = localCourses();
   if (local) {
     const folder = join(local, slug);
-    if (!existsSync(join(folder, "course.json"))) throw missing(slug);
+    if (!existsSync(join(folder, PACK_MANIFEST))) throw missing(slug);
     return load(folder);
   }
   const rev = revision ?? (await latest(slug));
   const folder = join(revisions(slug), rev);
-  if (!existsSync(join(folder, "course.json")))
+  if (!existsSync(join(folder, PACK_MANIFEST)))
     await download(slug, rev, folder);
   return load(folder);
 }

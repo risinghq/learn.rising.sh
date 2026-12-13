@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { CLI_CLIENT_ID as CLIENT } from "@learn/course/layout";
+import { CLI_CLIENT_ID as CLIENT } from "@learn/course/site";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
 import { call, json, refused, SITE } from "./site";

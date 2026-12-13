@@ -6,8 +6,6 @@ export const PACK_ARCHIVE = "course.tar.gz";
 export const PACK_MANIFEST = "course.json";
 export const CONTENT = "content.json";
 
-export const CLI_CLIENT_ID = "rising-cli";
-
 const SERVED: [RegExp, string][] = [
   [/^(course|content)\.json$/, "application/json"],
   [/^course\.tar\.gz$/, "application/gzip"],

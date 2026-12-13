@@ -210,7 +210,7 @@ jobs:
       # install script and a binary must answer.
       - name: Smoke check
         run: |
-          host="$(sed -n 's/^const HOME_HOST = "\(.*\)";$/\1/p' apps/web/cloudflare.config.ts)"
+          host="$(bun --print '(await import("./packages/course/src/site.ts")).HOST')"
           bun packages/course/src/build.ts courses "$RUNNER_TEMP/site"
           want="$(jq -c 'map({slug, pack, content})' "$RUNNER_TEMP/site/courses/index.json")"
           live=""

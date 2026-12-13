@@ -17,8 +17,7 @@ function step(course: Syllabus, item: Source): Step {
   };
 }
 
-export function compile(folder: string, revision: string): Course {
-  const found = new Syllabus(folder);
+export function compile(found: Syllabus, revision: string): Course {
   const { manifest } = found;
   return {
     slug: found.slug,
@@ -41,8 +40,7 @@ export function compile(folder: string, revision: string): Course {
   };
 }
 
-export function compilePack(folder: string, revision: string): Pack {
-  const found = new Syllabus(folder);
+export function compilePack(found: Syllabus, revision: string): Pack {
   const { manifest } = found;
   return {
     slug: found.slug,
@@ -61,7 +59,7 @@ export function compilePack(folder: string, revision: string): Pack {
         })),
     ),
     requires: manifest.requires ?? {},
-    runtime: runtimeRevision(folder),
+    runtime: runtimeRevision(found.folder),
   };
 }
 
