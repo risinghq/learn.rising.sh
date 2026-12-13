@@ -20,13 +20,16 @@ CPU (`rising-linux-x64`, `rising-linux-arm64`, `rising-darwin-x64` or
 command installs and updates. It tells the learner when the folder is not on
 their `PATH`. The Linux binaries are static, so they run on any distribution.
 
-`rising` has no releases yet: every deploy of learn.rising.sh serves the current
-build of `rising` under `dl/`. `rising` carries no course library. Each Python
-course gets its own environment the first time an exercise is checked: `rising`
-builds it with [uv](https://docs.astral.sh/uv/) from the lock in the course's
-`runtime/` and prints a line while it does ([lessons.md](lessons.md#a-course)).
-Without uv, it prints the command that installs it. The Qiskit environment takes
-a few minutes to download; later checks reuse it.
+Every deploy of learn.rising.sh serves the current build of `rising` under
+`dl/`. To install a release instead, set its version:
+`curl -fsSL https://learn.rising.sh/install.sh | RISING_VERSION=0.0.1 sh`.
+`rising --version` prints the version. `rising` carries no course library. Each
+Python course gets its own environment the first time an exercise is checked:
+`rising` builds it with [uv](https://docs.astral.sh/uv/) from the lock in the
+course's `runtime/` and prints a line while it does
+([lessons.md](lessons.md#a-course)). Without uv, it prints the command that
+installs it. The Qiskit environment takes a few minutes to download; later
+checks reuse it.
 
 From a clone, `mise run build:cli` builds `rising` for this machine into
 `apps/cli/dist/rising`.

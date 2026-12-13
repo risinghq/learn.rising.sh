@@ -16,6 +16,7 @@ import {
 import { Fail } from "./fail";
 import { locate, openHere } from "./locate";
 import { sync } from "./progress";
+import { VERSION } from "./site";
 import { POLL_MS } from "./watch";
 
 const HELP = `rising: courses from ${HOST} on your machine.
@@ -30,7 +31,8 @@ const HELP = `rising: courses from ${HOST} on your machine.
   rising list [COURSE]                    list the courses, or one course's exercises
   rising update                           move this course to its latest revision
   rising run [--course C] ARGS            run the course's own program, such as its Python
-  rising login | logout | sync            keep your progress in your account`;
+  rising login | logout | sync            keep your progress in your account
+  rising --version                        print this build's version`;
 
 async function app(): Promise<number> {
   const crashed: Error[] = [];
@@ -113,6 +115,10 @@ async function dispatch(argv: string[]): Promise<number> {
     case "--help":
     case "-h":
       console.log(HELP);
+      return 0;
+    case "--version":
+    case "version":
+      console.log(`rising ${VERSION}`);
       return 0;
     default:
       throw new Fail(`Unknown command ${verb}. \`rising help\` lists them.`);
