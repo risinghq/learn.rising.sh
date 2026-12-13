@@ -7,4 +7,4 @@ paths = ['''^\.cache/''']
 
 [[allowlists]]
 description = "Local Worker secrets live in this gitignored file"
-paths = ['''^app/\.dev\.vars$''']
+paths = ['''^apps/web/\.dev\.vars$''']

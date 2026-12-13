@@ -1,12 +1,12 @@
 {
-  "$schema": "./app/node_modules/oxfmt/configuration_schema.json",
+  "$schema": "./apps/web/node_modules/oxfmt/configuration_schema.json",
   "printWidth": 80,
   "proseWrap": "always",
   "ignorePatterns": [
     ".cache/**",
     "**/.cloudflare/**",
-    "app/public/dl/**",
-    "app/file-routes.d.ts",
+    "apps/web/public/dl/**",
+    "apps/web/file-routes.d.ts",
     "**/bun.lock",
     "**/*.html",
     "**/*.css",

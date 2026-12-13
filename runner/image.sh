@@ -5,13 +5,13 @@
 #
 # COURSE is an unpacked course, as `rising` installs it. The image is named after the course's
 # environment, <slug>-<runtime hash>, so courses that share nothing share no image and a new lock
-# makes a new one. RISING names the `rising` binary to put in it, cli/dist/rising by default; it
+# makes a new one. RISING names the `rising` binary to put in it, apps/cli/dist/rising by default; it
 # must be a Linux x64 build.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 course=$1
-rising=${RISING:-$root/cli/dist/rising}
+rising=${RISING:-$root/apps/cli/dist/rising}
 
 slug=$(jq -r .slug "$course/course.json")
 runtime=$(jq -r .runtime "$course/course.json")

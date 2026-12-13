@@ -48,7 +48,7 @@ jobs:
           install_args: bun
       - run: bun install --frozen-lockfile
       - run: git --version
-      - run: bun cli/src/verify.ts courses/git
+      - run: bun apps/cli/src/verify.ts courses/git
 
   git-macos:
     name: Git course on macOS
@@ -69,7 +69,7 @@ jobs:
           install_args: bun
       - run: bun install --frozen-lockfile
       - run: bash --version && git --version
-      - run: bun cli/src/verify.ts courses/git
+      - run: bun apps/cli/src/verify.ts courses/git
 
   runner:
     name: Runner image
@@ -123,7 +123,7 @@ jobs:
       # install script and a binary must answer.
       - name: Smoke check
         run: |
-          host="$(sed -n 's/^const HOME_HOST = "\(.*\)";$/\1/p' app/cloudflare.config.ts)"
+          host="$(sed -n 's/^const HOME_HOST = "\(.*\)";$/\1/p' apps/web/cloudflare.config.ts)"
           bun packages/course/src/build.ts courses "$RUNNER_TEMP/site"
           want="$(jq -c 'map({slug, revision})' "$RUNNER_TEMP/site/courses/index.json")"
           live=""

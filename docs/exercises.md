@@ -89,13 +89,13 @@ def test_one_step():
 ## One result for every language
 
 `rising test` shows every grader's result in one shape
-([`graders`](../cli/src/graders.ts)): `passed`, `tests` (each with `name`,
+([`graders`](../apps/cli/src/graders.ts)): `passed`, `tests` (each with `name`,
 `passed` and `message`), the `stdout` the work printed and the `error` that
 stopped it.
 
 - The Python grader runs `python -m pytest <module>_test.py --junitxml=FILE` in
   the course's environment, with the learner's directory as the working
-  directory and on `PYTHONPATH`. [`junit`](../cli/src/junit.ts) reads the
+  directory and on `PYTHONPATH`. [`junit`](../apps/cli/src/junit.ts) reads the
   report. A run passes when pytest exits 0 and ran at least one test.
 - The shell grader runs `test.sh` and reads its TAP lines. Other lines become
   `stdout`, and the exit code gives `passed`.
@@ -112,11 +112,11 @@ learner's own machine; the remote runner adds the sandbox
 
 ```sh
 mise run test:courses
-bun cli/src/verify.ts courses/git
+bun apps/cli/src/verify.ts courses/git
 ```
 
-[`verify`](../cli/src/verify.ts) grades each exercise through the same graders
-`rising` uses, in parallel. It checks that:
+[`verify`](../apps/cli/src/verify.ts) grades each exercise through the same
+graders `rising` uses, in parallel. It checks that:
 
 1. The starter fails.
 2. The solution passes, with at least one test.
