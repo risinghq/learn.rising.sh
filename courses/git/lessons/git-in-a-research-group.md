@@ -40,7 +40,7 @@ git rev-list --objects --all \
 ```
 
 If the large file is already in the history, the history has to be rewritten.
-The large-data challenge does it with `git filter-branch`, which ships with git.
+The large-data exercise does it with `git filter-branch`, which ships with git.
 For a real repository use `git filter-repo`, which is faster and safer, and
 install it separately. After the rewrite, every collaborator has to clone again.
 

@@ -1,6 +1,7 @@
 # Hints
 
-1. `service.jobs(job_tags=tags)` already filters the jobs.
-2. Build each path with `Path(folder) / f'{job.job_id()}.json'`.
+1. `service.jobs` takes an argument that filters the jobs by tag.
+2. Name each file after the job's ID, with the `.json` extension, inside
+   `folder`.
 3. Use `RuntimeEncoder` to save, `RuntimeDecoder` to load, and add each ID to
    the list.

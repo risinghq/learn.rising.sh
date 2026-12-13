@@ -102,7 +102,7 @@ gitignore
 Then push a repository of your own to GitHub as private, and open a pull request
 from a branch.
 
-## Challenge
+## Going further
 
 ```exercise
 split-commits

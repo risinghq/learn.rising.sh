@@ -2,8 +2,9 @@
 
 - `git rebase -i main` opens the list of commits. Change `pick` to `squash` or
   `fixup`.
-- Another route: `git reset --soft main` and a single `git commit`. Work out why
-  it works: what does `--soft` move, and what does it leave alone?
+- Another route is the soft reset from the squash exercise, followed by a single
+  commit. Which commit should the branch move to, and what does `--soft` leave
+  alone?
 - Before you start, write down the hash of `rk4`. If something goes wrong,
   `git reset --hard THAT_HASH` takes you back to the start. The reflog keeps it
   too.

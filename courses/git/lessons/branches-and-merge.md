@@ -137,7 +137,7 @@ detached-head
 rebase-a-branch
 ```
 
-## Challenges
+## Going further
 
 ```exercise
 conflict

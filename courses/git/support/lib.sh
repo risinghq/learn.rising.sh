@@ -2,7 +2,7 @@
 # Source it; it defines functions and sets no options of its own.
 
 # Setup runs with fixed identity, fixed dates and no user config, so every
-# participant gets the same object hashes for the same challenge.
+# learner gets the same object hashes for the same exercise.
 isolate_git() {
 	export GIT_CONFIG_GLOBAL=/dev/null
 	export GIT_CONFIG_NOSYSTEM=1
@@ -11,7 +11,7 @@ isolate_git() {
 	export GIT_COMMITTER_NAME="Ada Lovelace"
 	export GIT_COMMITTER_EMAIL="ada@example.org"
 	export TZ=UTC
-	BOOTCAMP_CLOCK=1767225600 # 2026-01-01T00:00:00Z
+	COURSE_CLOCK=1767225600 # 2026-01-01T00:00:00Z
 }
 
 new_repo() {
@@ -20,9 +20,9 @@ new_repo() {
 
 # Each commit is one hour after the previous one.
 commit() {
-	BOOTCAMP_CLOCK=$((BOOTCAMP_CLOCK + 3600))
-	GIT_AUTHOR_DATE="@$BOOTCAMP_CLOCK +0000" \
-		GIT_COMMITTER_DATE="@$BOOTCAMP_CLOCK +0000" \
+	COURSE_CLOCK=$((COURSE_CLOCK + 3600))
+	GIT_AUTHOR_DATE="@$COURSE_CLOCK +0000" \
+		GIT_COMMITTER_DATE="@$COURSE_CLOCK +0000" \
 		git commit --quiet --no-gpg-sign "$@"
 }
 
@@ -36,23 +36,23 @@ python_cmd() {
 
 # test.sh reports in TAP through these. fail() counts problems so a test can
 # list every missing piece before it exits.
-BOOTCAMP_FAILURES=0
-BOOTCAMP_TESTS=0
+TAP_FAILURES=0
+TAP_TESTS=0
 
 pass() {
-	BOOTCAMP_TESTS=$((BOOTCAMP_TESTS + 1))
-	printf 'ok %d - %s\n' "$BOOTCAMP_TESTS" "$1"
+	TAP_TESTS=$((TAP_TESTS + 1))
+	printf 'ok %d - %s\n' "$TAP_TESTS" "$1"
 }
 
 fail() {
-	BOOTCAMP_TESTS=$((BOOTCAMP_TESTS + 1))
-	printf 'not ok %d - %s\n' "$BOOTCAMP_TESTS" "$1"
-	BOOTCAMP_FAILURES=$((BOOTCAMP_FAILURES + 1))
+	TAP_TESTS=$((TAP_TESTS + 1))
+	printf 'not ok %d - %s\n' "$TAP_TESTS" "$1"
+	TAP_FAILURES=$((TAP_FAILURES + 1))
 }
 
 verdict() {
-	printf '1..%d\n' "$BOOTCAMP_TESTS"
-	[ "$BOOTCAMP_FAILURES" -eq 0 ]
+	printf '1..%d\n' "$TAP_TESTS"
+	[ "$TAP_FAILURES" -eq 0 ]
 	exit
 }
 

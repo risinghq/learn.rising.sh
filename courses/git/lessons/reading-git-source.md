@@ -105,7 +105,7 @@ git grep -n 'reset --soft' t/t7102-reset.sh | head
 ```
 
 Each test creates a repository, runs commands and compares the result. It is the
-same shape as the challenges in this course.
+same shape as the exercises in this course.
 
 ## Build git
 
@@ -120,7 +120,7 @@ make -j"$(nproc)"
 Add an `fprintf(stderr, ...)` to a function, build and run. That shows you the
 path the code really takes.
 
-## Challenge
+## Going further
 
 ```exercise
 read-the-source

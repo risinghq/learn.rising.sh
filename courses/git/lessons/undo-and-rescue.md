@@ -140,7 +140,7 @@ revert
 restore-a-file
 ```
 
-## Challenges
+## Going further
 
 ```exercise
 reflog-rescue

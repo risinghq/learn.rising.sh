@@ -84,36 +84,22 @@ lessons = [
 ]
 
 [[units]]
-title = "Scale up"
-summary = "When a problem grows, it no longer fits in a script. We run programs with Serverless, shrink circuits with the addons and use IBM's Functions."
+title = "Finish the project"
+summary = "Deep circuits need help to fit a real processor. We shorten the spin chain with the addons, package it as a module and write a report anyone can reproduce."
 lessons = [
-  "serverless",
   "addons",
-  "functions",
-  "circuit-functions",
-  "application-functions",
-  "templates",
+  "project-report",
 ]
 
 [[units]]
 title = "Optional guides"
-summary = "Topics to look up when you need them: installing Qiskit, your IBM Cloud account, OpenQASM, the REST API, queues, costs and security. You do not need to read them in order."
+summary = "Topics to look up when you need them: what Qiskit is, installing it, OpenQASM, your IBM Cloud account, processors, queues and costs, and other providers. You do not need to read them in order."
 lessons = [
   "what-is-qiskit",
   "install",
-  "quantum-composer",
   "openqasm",
   "account",
-  "rest-api",
   "processors",
   "queues-costs",
   "providers",
-  "c-api",
-  "hpc",
-  "ai",
-  "migrations",
-  "organizations",
-  "access",
-  "security",
-  "community",
 ]

@@ -4,5 +4,5 @@
    loops.
 2. For sparse terms, give the positions as a list of indices and the total
    number of qubits.
-3. The form is `SparsePauliOp.from_sparse_list(terms, num_qubits=n)`, with
-   tuples `("ZZ", [___, ___], J)` and `("X", [___], h)` in `terms`.
+3. `SparsePauliOp.from_sparse_list` takes tuples of a Pauli label, the qubits it
+   acts on and its coefficient. A bond acts on two qubits, a field on one.

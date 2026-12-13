@@ -161,7 +161,7 @@ The $ZZ$ term aligns neighboring spins and the $X$ term makes them rotate. The
 question is how the magnetization evolves when you switch the field on
 suddenly.
 
-The first milestone is one time step for two spins. Exponentiating $H$ in one go
+Milestone 1 is one time step for two spins. Exponentiating $H$ in one go
 is exact. The Trotter step applies each term separately, with an `rzz` gate
 between neighbors and an `rx` on each qubit. These exercises write the
 Hamiltonian, build the step, and measure how far it is from the exact result.

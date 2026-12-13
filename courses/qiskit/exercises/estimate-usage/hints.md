@@ -1,7 +1,8 @@
 # Hints
 
-1. Use
-   `generate_preset_pass_manager(target=backend.target, optimization_level=0, scheduling_method='alap')`.
-2. Get the seconds with `estimate_duration(backend.target, unit='s')`.
-3. Add the duration of the reset and `backend.default_rep_delay` before
+1. Schedule the circuit first: a preset pass manager with the backend's target,
+   level 0 and `scheduling_method='alap'`.
+2. A scheduled circuit has a method that estimates its duration. Ask for the
+   result in seconds.
+3. Add the duration of the reset and the backend's repetition delay before
    multiplying.
