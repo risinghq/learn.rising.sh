@@ -4,36 +4,14 @@ import type { Result } from "../result";
 import { python } from "./python";
 import { shell } from "./shell";
 
-export type Verdict = { label: string; good: boolean; detail: string };
-
-/** Each block's output, up to the block that failed when `failed` is set. */
-export type Printed = { outputs: string[]; failed: boolean; stderr: string };
+export type Program = { command: string; env: Record<string, string> };
 
 export type Language = {
-  /** The suffix of `.meta/solution` and of each file in `.meta/mutants`. */
-  extension: string;
-  /** Readies the toolchain once, before the verifier grades in parallel. */
-  prepare: (course: Course) => Promise<void>;
   /** Returns what the exercise's setup printed. */
   create: (course: Course, name: string, target: string) => Promise<string>;
-  /** Puts a solution or a mutant from `.meta` into a pulled exercise. */
-  apply: (
-    course: Course,
-    name: string,
-    file: string,
-    target: string,
-  ) => Promise<void>;
   grade: (course: Course, name: string, target: string) => Promise<Result>;
-  /** Null when lessons hold no code the verifier runs. */
-  lessons: {
-    fence: string;
-    run: (course: Course, blocks: string[], cwd: string) => Promise<Printed>;
-  } | null;
-  /** The verifier grades with these variables set, so a verdict does not depend on how
-   * many exercises grade at once. A course adds its own in `[verify.environment]`. */
-  isolation: Record<string, string>;
   /** The program `rising run` starts; null when the course has none. */
-  interpreter: ((course: Course) => Promise<string>) | null;
+  program: ((course: Course) => Promise<Program>) | null;
 };
 
 const languages: Record<Name, Language> = { python, shell };

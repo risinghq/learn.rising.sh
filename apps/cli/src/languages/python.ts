@@ -1,28 +1,18 @@
-import {
-  copyFileSync,
-  cpSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-} from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, delimiter, join } from "node:path";
 import { exerciseDir, type Course } from "../course";
 import { Fail } from "../fail";
 import { report } from "./junit";
 import { environment, run } from "../run";
-import type { Language, Printed } from ".";
+import type { Language } from ".";
 import { interpreter } from "./uv";
 
 const TIMEOUT = 60_000;
-const LESSON_TIMEOUT = 600_000;
-const MARK = "\u001eend of block\u001e";
-
-const NOT_FOR_LEARNER = new Set([".meta", "__pycache__"]);
 
 function forLearner(path: string): boolean {
   const name = basename(path);
-  return !NOT_FOR_LEARNER.has(name) && !name.endsWith("_test.py");
+  return name !== "__pycache__" && !name.endsWith("_test.py");
 }
 
 function module(name: string): string {
@@ -33,41 +23,13 @@ function searchPath(course: Course, ...first: string[]): string {
   return [...first, join(course.folder, "support")].join(delimiter);
 }
 
-async function runBlocks(
-  course: Course,
-  blocks: string[],
-  cwd: string,
-): Promise<Printed> {
-  const program = blocks
-    .map((code) => `${code}\nprint(${JSON.stringify(MARK)}, flush=True)\n`)
-    .join("");
-  const done = await run(await interpreter(course), ["-c", program], {
-    cwd,
-    env: environment({ PYTHONPATH: searchPath(course) }),
-    timeout: LESSON_TIMEOUT,
-  });
-  return {
-    outputs: done.stdout.split(`${MARK}\n`),
-    failed: done.code !== 0,
-    stderr: done.stderr,
-  };
-}
-
 export const python: Language = {
-  extension: ".py",
-  async prepare(course) {
-    await interpreter(course);
-  },
   create(course, name, target) {
     cpSync(exerciseDir(course, name), target, {
       recursive: true,
       filter: forLearner,
     });
     return Promise.resolve("");
-  },
-  apply(_course, name, file, target) {
-    copyFileSync(file, join(target, `${module(name)}.py`));
-    return Promise.resolve();
   },
   async grade(course, name, target) {
     const folder = exerciseDir(course, name);
@@ -116,12 +78,10 @@ export const python: Language = {
       rmSync(scratch, { recursive: true, force: true });
     }
   },
-  lessons: { fence: "python", run: runBlocks },
-  isolation: {
-    OMP_NUM_THREADS: "1",
-    OPENBLAS_NUM_THREADS: "1",
-    MKL_NUM_THREADS: "1",
-    MPLBACKEND: "Agg",
+  async program(course) {
+    return {
+      command: await interpreter(course),
+      env: { PYTHONPATH: searchPath(course) },
+    };
   },
-  interpreter,
 };

@@ -45,19 +45,26 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
         with:
-          install_args: bun
+          install_args: bun zig
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/verified
           key: verified-${{ github.run_id }}
           restore-keys: verified-
       - run: bun install --frozen-lockfile
+      # The ledger keys hold the binary's hash, so every verify job grades with this build.
+      - run: mise run build:cli
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rising-linux
+          path: apps/cli/dist/rising
+          retention-days: 1
       # One shard per 30 pending exercises and lessons keeps each course job to a few minutes.
       - id: pick
         env:
           LEDGER: ${{ runner.temp }}/verified
         run: |
-          pending="$(bun apps/cli/src/verify.ts --pending --ledger "$LEDGER" courses/*/)"
+          pending="$(bun apps/verify/src/main.ts --pending --ledger "$LEDGER" courses/*/)"
           echo "list=$(jq -Rnc '[inputs | select(length > 0) | split(" ")[0]]' <<<"$pending")" | tee -a "$GITHUB_OUTPUT"
           echo "shards=$(jq -Rnc '[inputs | select(length > 0) | split(" ") | .[0] as $course
             | ((.[1] | tonumber) + 29) / 30 | floor | . as $count
@@ -96,12 +103,17 @@ jobs:
             'mise.toml', 'bun.lock') }}
           restore-keys: verify-${{ matrix.course }}-
       - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rising-linux
+          path: apps/cli/dist
+      - run: chmod +x apps/cli/dist/rising
       - env:
           COURSE: ${{ matrix.course }}
           SHARD: ${{ matrix.index }}/${{ matrix.count }}
           LEDGER: ${{ runner.temp }}/verified
         run:
-          bun apps/cli/src/verify.ts --ledger "$LEDGER" --shard "$SHARD"
+          bun apps/verify/src/main.ts --ledger "$LEDGER" --shard "$SHARD"
           "courses/$COURSE"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -152,8 +164,13 @@ jobs:
         with:
           install_args: bun
       - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rising-linux
+          path: apps/cli/dist
+      - run: chmod +x apps/cli/dist/rising
       - run: git --version
-      - run: bun apps/cli/src/verify.ts --all courses/git
+      - run: bun apps/verify/src/main.ts --all courses/git
 
   git-macos:
     name: Git course on macOS
@@ -173,10 +190,11 @@ jobs:
           echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
         with:
-          install_args: bun
+          install_args: bun zig
       - run: bun install --frozen-lockfile
+      - run: mise run build:cli
       - run: bash --version && git --version
-      - run: bun apps/cli/src/verify.ts --all courses/git
+      - run: bun apps/verify/src/main.ts --all courses/git
 
   # A course job is skipped when the ledger holds every unit, so a skip counts as a pass.
   deploy:

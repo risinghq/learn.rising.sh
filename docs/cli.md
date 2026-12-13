@@ -86,7 +86,8 @@ named by the course's `runtime` hash of its lock, so a new lock builds a new one
 and removes the old. It is built in a staging folder and renamed into place, so
 a half-built environment is never used.
 
-The exit code of `test` is 0 only when the exercise passed. `watch` repeats the
+The exit code of `test` is 0 only when the exercise passed. `test --json` prints
+the result as JSON instead, for the course authors' check. `watch` repeats the
 check after every save; it polls, so it also sees what a git command changes.
 `reset` creates the files again and discards the learner's work. `update` moves
 the workspace to the newest pack; until then, a new pack of the course changes
@@ -124,8 +125,8 @@ of the catalog.
 | cache  | `~/.cache/rising`       | `~/Library/Caches/rising`                     |
 | config | `~/.config/rising`      | `~/Library/Application Support/rising/config` |
 
-On Linux the `XDG_*_HOME` variables move them. Two more variables point `rising`
-elsewhere:
+A set `XDG_*_HOME` variable moves its folder on both systems. Two more variables
+point `rising` elsewhere:
 
 - `RISING_COURSES` names a folder of unpacked courses, such as the one
   `mise run build:installed` writes from a clone. `rising` reads courses from it
@@ -144,9 +145,9 @@ The source is plain TypeScript for Node, compiled by
 rejects what it cannot compile ahead of time. A `scriptc-allow` comment names
 the finding it accepts on that line. `mise run build:dl` cross-compiles the four
 binaries into `apps/web/public/dl/` with zig. scriptc has no Windows target.
-oxlint allows `await` in a loop under `apps/cli/src/`: each loop there waits on
-purpose, for the next device-flow poll, a changed file, or the answer that tells
-the progress push to stop.
+oxlint allows `await` in a loop under `apps/cli/src/` and `apps/verify/src/`:
+each loop there waits on purpose, for the next device-flow poll, a changed file,
+the answer that tells the progress push to stop, or the verifier's next job.
 
 To try a course you are writing, run `mise run build:installed`, set
 `RISING_COURSES` to the clone's `.cache/courses` and run `rising` there. Run the

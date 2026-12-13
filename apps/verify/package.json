@@ -1,0 +1,12 @@
+{
+  "name": "@learn/verify",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@learn/course": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}

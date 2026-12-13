@@ -15,6 +15,7 @@ import { languageOf } from "./languages";
 import { openHere, placeIn } from "./locate";
 import { nextUnsolved, solved } from "./progress";
 import { summary } from "./result";
+import { environment } from "./run";
 import { catalog, latest, localCourses, open } from "./store";
 import { POLL_MS, sleep, snapshot } from "./watch";
 import { around, save } from "./workspace";
@@ -42,9 +43,13 @@ export async function start(place: Place): Promise<void> {
   );
 }
 
-export async function check(place: Place): Promise<number> {
+export async function check(place: Place, json = false): Promise<number> {
   const { course } = place;
   const result = await grade(place);
+  if (json) {
+    console.log(JSON.stringify(result));
+    return result.passed ? 0 : 1;
+  }
   console.log(summary(result).join("\n"));
   if (!result.passed) return 1;
   if (nextUnsolved(course) !== undefined)
@@ -114,9 +119,13 @@ export async function run(
   args: string[],
 ): Promise<number> {
   const { course } = await openHere(slug, process.cwd());
-  const { interpreter } = languageOf(course);
-  if (!interpreter) throw new Fail(`${course.slug} has no program to run.`);
-  const done = spawnSync(await interpreter(course), args, { stdio: "inherit" });
+  const { program } = languageOf(course);
+  if (!program) throw new Fail(`${course.slug} has no program to run.`);
+  const { command, env } = await program(course);
+  const done = spawnSync(command, args, {
+    stdio: "inherit",
+    env: environment(env),
+  });
   return done.status ?? 1;
 }
 

@@ -73,7 +73,7 @@ export function listItems(text: string): string[] {
   return md
     .parse(text, {})
     .filter((token) => token.type === "list_item_open" && token.level === 1)
-    .flatMap((token) => (token.map ? [source.slice(...token.map)] : []))
+    .flatMap(({ map }) => (map ? [source.slice(map[0], map[1])] : []))
     .map(([first = "", ...rest]) =>
       [first.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, ""), ...dedent(rest)]
         .join("\n")
