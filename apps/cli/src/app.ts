@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { join, relative } from "node:path";
+import { relative } from "node:path";
 import type { Card } from "@learn/course/types";
 import {
   createMarkdown,
@@ -17,18 +17,13 @@ import {
 import { names, type Course } from "./course";
 import { create, grade, text as read, type Place } from "./exercise";
 import { Fail } from "./fail";
+import { openCourse, placeIn, type Opened } from "./locate";
 import { onNotice } from "./notice";
 import { nextUnsolved, solved } from "./progress";
 import { summary, type Result } from "./result";
-import { catalog, open } from "./store";
+import { catalog } from "./store";
 import { snapshot } from "./watch";
-import {
-  around,
-  exerciseAt,
-  placeFor,
-  save,
-  type Workspace,
-} from "./workspace";
+import { around, exerciseAt } from "./workspace";
 
 export type Host = {
   redraw: () => void;
@@ -36,8 +31,6 @@ export type Host = {
   /** An error that is not a Fail: the app stops and the caller rethrows it. */
   crash: (error: Error) => void;
 };
-
-type Opened = { course: Course; workspace: Workspace };
 
 function header(frame: Frame, y: number, left: string, right: string): void {
   text(frame, 1, y, left, frame.theme.heading);
@@ -81,8 +74,7 @@ export function learn(from: string, host: Host) {
   }
 
   function placeOf(name: string): Place {
-    const { course, workspace } = opened!;
-    return { course, name, target: join(workspace.root, name) };
+    return placeIn(opened!, name);
   }
 
   async function regrade(place: Place): Promise<void> {
@@ -96,11 +88,6 @@ export function learn(from: string, host: Host) {
 
   function begin(name: string): Promise<void> {
     return act(async () => {
-      const { course, workspace } = opened!;
-      if (workspace.revision !== course.revision) {
-        workspace.revision = course.revision;
-        save(workspace);
-      }
       const place = placeOf(name);
       if (!existsSync(place.target)) {
         busy = `Creating ${name}…`;
@@ -114,12 +101,11 @@ export function learn(from: string, host: Host) {
     });
   }
 
-  async function openCourse(slug: string, at?: string): Promise<void> {
+  async function showCourse(slug: string, at?: string): Promise<void> {
     busy = "Loading…";
     host.redraw();
-    const workspace = placeFor(slug, from);
-    const course = await open(slug, workspace.revision || undefined);
-    opened = { course, workspace };
+    opened = await openCourse(slug, from);
+    const { course } = opened;
     active = null;
     result = null;
     status = "";
@@ -142,7 +128,7 @@ export function learn(from: string, host: Host) {
     return act(async () => {
       const workspace = around(from);
       if (!workspace) return showCourses();
-      await openCourse(workspace.course, exerciseAt(workspace, from));
+      await showCourse(workspace.course, exerciseAt(workspace, from));
     });
   }
 
@@ -174,7 +160,7 @@ export function learn(from: string, host: Host) {
         autoFocus: true,
         typeahead: false,
         spaceSelects: false,
-        onValueChange: (slug) => void act(() => openCourse(slug)),
+        onValueChange: (slug) => void act(() => showCourse(slug)),
       },
       (root) =>
         Listbox.Content(root, { ...body, x: 1, columns: body.columns - 2 }),

@@ -37,7 +37,8 @@ The modules of `apps/cli/src/`:
 
 | Module      | Concern                                                                        |
 | ----------- | ------------------------------------------------------------------------------ |
-| `main`      | Argument parsing and one function per command. No logic of its own.            |
+| `main`      | Parses the arguments and calls one command. No logic of its own.               |
+| `locate`    | Which course and exercise a command means, from a folder or a name.            |
 | `store`     | The catalog and the course revisions on this machine; downloads a missing one. |
 | `course`    | Reads a revision's `course.json`, and which exercise a name refers to.         |
 | `workspace` | The folder of a learner's exercises and the revision it was made from.         |
@@ -51,7 +52,7 @@ The modules of `apps/cli/src/`:
 | `auth`      | The account token, from the device flow.                                       |
 | `site`      | Every call to learn.rising.sh.                                                 |
 | `dirs`      | Where the data, state, cache and config folders are on each system.            |
-| `commands`  | The verbs as they print to a terminal: start, check, reset, watch, list.       |
+| `commands`  | The verbs as they print to a terminal: start, check, list, next, update, run.  |
 | `app`       | The terminal app `rising` opens with no verb.                                  |
 | `notice`    | Side notes: on stderr for a command, on the status line in the app.            |
 | `fail`      | An error the learner can act on; `main` prints its message alone.              |
