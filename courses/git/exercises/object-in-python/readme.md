@@ -4,7 +4,7 @@ Finish `blob.py` so that it stores a file as a git object without calling git.
 The checker runs your script with a `PATH` that holds only Python.
 
 ```sh
-python blob.py data.csv
+python3 blob.py data.csv
 ```
 
 must print the same hash as `git hash-object data.csv` and leave the object in

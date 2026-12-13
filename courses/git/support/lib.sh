@@ -26,14 +26,6 @@ commit() {
 		git commit --quiet --no-gpg-sign "$@"
 }
 
-python_cmd() {
-	if command -v python3 >/dev/null 2>&1; then
-		echo python3
-	else
-		echo python
-	fi
-}
-
 # test.sh reports in TAP through these. fail() counts problems so a test can
 # list every missing piece before it exits.
 TAP_FAILURES=0

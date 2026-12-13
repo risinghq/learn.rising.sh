@@ -120,7 +120,7 @@ A test that used to pass now fails, and there are 40 commits in between.
 
 ```sh
 git bisect start BAD GOOD
-git bisect run python simulate.py
+git bisect run python3 simulate.py
 git bisect reset
 ```
 

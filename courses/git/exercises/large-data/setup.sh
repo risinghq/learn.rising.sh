@@ -9,12 +9,12 @@ git add analysis.py
 commit -m "Add the analysis"
 
 mkdir data
-"$(python_cmd)" -c '
+python3 -c '
 import random, sys
 random.seed(7)
 sys.stdout.buffer.write(random.randbytes(3 * 1024 * 1024))
 ' >data/raw.bin
-"$(python_cmd)" -c 'import sys; sys.stdout.buffer.write(b"\x7fELF" + bytes(200 * 1024))' >a.out
+python3 -c 'import sys; sys.stdout.buffer.write(b"\x7fELF" + bytes(200 * 1024))' >a.out
 git add data/raw.bin a.out
 commit -m "Add the detector data and the binary"
 

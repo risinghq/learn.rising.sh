@@ -1,8 +1,6 @@
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/../../support/lib.sh"
 
-python=$(python_cmd)
-
 if git bisect log >/dev/null 2>&1; then
 	fail "you are still in the middle of a bisect; finish with git bisect reset"
 fi
@@ -19,7 +17,7 @@ if [ -z "$commit" ]; then
 fi
 
 runs() {
-	git show "$1:simulate.py" | "$python" - >/dev/null
+	git show "$1:simulate.py" | python3 - >/dev/null
 }
 
 # Exactly one commit turns the test from passing to failing, so a failing

@@ -6,4 +6,4 @@ it worked. There are 40 commits and every one changes `simulate.py`.
 
 Find the first bad commit and write its hash in `answer.txt`.
 
-Run `python simulate.py` to see it fail.
+Run `python3 simulate.py` to see it fail.

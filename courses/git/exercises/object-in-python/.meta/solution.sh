@@ -1,7 +1,7 @@
 set -euo pipefail
 
 cat >blob.py <<'PY'
-"""Stores FILE as a git blob and prints its hash. Usage: python blob.py FILE"""
+"""Stores FILE as a git blob and prints its hash. Usage: python3 blob.py FILE"""
 
 import hashlib
 import sys
