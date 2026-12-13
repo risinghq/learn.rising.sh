@@ -269,10 +269,10 @@ has less freedom, but it is what you need. `improve` can move the qubits and
 
 </details>
 
-## Your project: transpile the chain
+## Your project: milestone 3
 
-This ends transpilation, and it is milestone three of your project. You already
-have the circuit of several Trotter steps of the spin chain. Transpile it for
+This ends transpilation, and it is milestone 3 of your project. You already have
+the circuit of several Trotter steps of the spin chain. Transpile it for
 `FakeFez`, compare the four optimization levels and measure how much depth each
 step adds. That depth will decide how many steps fit when you run on real
 hardware.

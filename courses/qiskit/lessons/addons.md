@@ -2,9 +2,8 @@
 
 Addons are Qiskit packages that solve one stage of the pattern: map the problem,
 optimize the circuit, learn and manage noise, or postprocess. They run on your
-computer or as steps of a Serverless program. Here you will generate a
-Hamiltonian with `qiskit-addon-utils` and shorten a Trotter circuit with
-`qiskit-addon-obp`.
+computer. Here you will generate a Hamiltonian with `qiskit-addon-utils` and
+shorten a Trotter circuit with `qiskit-addon-obp`.
 
 You need to remember `SparsePauliOp`, expectation values and transpilation by
 levels.
@@ -172,6 +171,21 @@ fits in a limit.
 backpropagate-observable
 operator-budget
 best-layers
+```
+
+## Your project: milestone 8
+
+Your spin chain is the circuit OBP was made for: a deep Trotter evolution and
+one observable, the magnetization. This milestone compares the exact evolution
+with the Trotter chain, absorbs its last layers into the magnetization up to a
+limit of terms and a maximum depth, and caps the observable with
+`OperatorBudget`. The practice recomputes what the earlier milestones did, so it
+does not depend on them.
+
+```exercise
+milestone8-start
+milestone8-absorb
+milestone8-savings
 ```
 
 ## To think about

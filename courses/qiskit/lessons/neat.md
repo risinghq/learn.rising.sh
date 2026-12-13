@@ -171,9 +171,9 @@ custom-noise-model
 suggest-techniques
 ```
 
-## Your project: milestone VI
+## Your project: milestone 6
 
-You close the noise unit with milestone six of your Ising project:
+You close the noise unit with milestone 6 of your Ising project:
 
 $$M_z = \tfrac{1}{N} \sum_i \langle Z_i \rangle$$
 
@@ -207,8 +207,8 @@ milestone6-zne
 
 - NEAT works with a Clifford version of your circuit. What could that
   approximation hide about the noise in your Ising chain?
-- In milestone six, how much of the remaining error do you attribute to noise
-  and how much to Trotter? How would you separate them with a measurement?
+- In milestone 6, how much of the remaining error do you attribute to noise and
+  how much to Trotter? How would you separate them with a measurement?
 
 ## Summary
 

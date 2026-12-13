@@ -162,7 +162,7 @@ more-shots
 ghz-correlations
 ```
 
-## Your project: milestone V
+## Your project: milestone 5
 
 This is your first run on a real processor, with a budget of at most one minute
 of QPU. The project measures the mean magnetization of the spin chain:

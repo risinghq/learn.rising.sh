@@ -182,9 +182,9 @@ noiseless-run
 noise-mitigation
 ```
 
-## Your project: milestone IV
+## Your project: milestone 4
 
-Milestone four answers the spin-chain question with simulators: how the
+Milestone 4 answers the spin-chain question with simulators: how the
 magnetization evolves after the field is switched on, comparing the exact curve
 with a noisy Aer simulation:
 
@@ -208,7 +208,7 @@ milestone4-validity
 
 - In your own words: why does IBM recommend simulating locally and running on
   hardware, if a noisy simulator already looks like the QPU?
-- In milestone IV you used a simple depolarizing noise. What do you think it is
+- In milestone 4 you used a simple depolarizing noise. What do you think it is
   missing compared with the fake backend of a real QPU, and how would you check?
 
 ## Summary

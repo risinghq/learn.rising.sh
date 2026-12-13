@@ -116,7 +116,8 @@ Qiskit has five state plots:
   white if it is positive and black if it is negative.
 - `plot_state_paulivec`: the expectation values of each Pauli string. Every
   density matrix is a sum of Paulis with those weights.
-- `plot_state_qsphere`: the q-sphere you already know from Composer.
+- `plot_state_qsphere`: the q-sphere, which places each basis state on a sphere
+  and shows its amplitude and phase.
 - `plot_bloch_multivector`: one Bloch sphere per qubit, which cannot show
   correlations.
 
