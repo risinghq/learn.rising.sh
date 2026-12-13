@@ -246,6 +246,11 @@ exercise checks that exercise. A change to `rising` or to a module `verify`
 loads checks everything. The course jobs also cache each course's built Python
 environment.
 
-The Git course also runs on the oldest Git it supports and on macOS with the
-system bash, with `--all`, whenever it has work left. A deploy waits for all of
-these and runs when none failed.
+A course's `[verify]` may name more places to check it
+([lessons.md](lessons.md#a-course)): `macos` among its `platforms`, and Linux
+container `images`. The plan gives each place the same shards whenever the
+course has work left on Linux. A macOS job grades with a `rising` the picker
+cross-builds and runs scripts with the system bash. An image job installs the
+programs the language and `[requires]` name with apt. Each place's ledger keys
+hold its own program versions, so it checks only what it has not passed. A
+deploy waits for all of these and runs when none failed.

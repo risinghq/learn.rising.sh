@@ -10,7 +10,7 @@ import { basename, join, resolve } from "node:path";
 import { install } from "@learn/course/build";
 import { fences } from "@learn/course/markdown";
 import { Syllabus, type Checking } from "@learn/course/syllabus";
-import { LANGUAGES, type Language } from "@learn/course/languages";
+import { LANGUAGES } from "@learn/course/languages";
 import type { Pack } from "@learn/course/types";
 import { authoringOf, MARK, type Authoring } from "./authoring";
 import { grader, inputs, key, Ledger } from "./ledger";
@@ -266,7 +266,7 @@ export type Verification = { checks: Check[]; unchanged: number };
  * read different ledgers still cover every unit. */
 export type Shard = { index: number; count: number };
 
-export type Pending = { slug: string; language: Language; count: number };
+export type Pending = { pack: Pack; checking: Checking; count: number };
 
 async function timed(job: Job): Promise<Check> {
   const start = performance.now();
@@ -320,7 +320,7 @@ export class Verifier {
     const bench = this.bench(folder);
     const all = await units(bench, this.binary);
     const count = all.filter((unit) => !this.ledger.has(unit.key)).length;
-    return { slug: bench.pack.slug, language: bench.pack.language, count };
+    return { pack: bench.pack, checking: bench.checking, count };
   }
 
   private bench(folder: string): Bench {
