@@ -67,7 +67,8 @@ jobs:
           echo "macos=$(jq 'any(.jobs[]; .binary == "macos")' <<<"$plan")" | tee -a "$GITHUB_OUTPUT"
       - if: steps.pick.outputs.macos == 'true'
         working-directory: apps/cli
-        run: SCRIPTC_TARGET=aarch64-macos bun run build -o dist/rising-macos/rising
+        run:
+          SCRIPTC_TARGET=aarch64-macos bun run build -o dist/rising-macos/rising
       - if: steps.pick.outputs.macos == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -138,7 +139,8 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: verified-${{ matrix.on }}-${{ matrix.course }}-${{ matrix.index }}
+          name:
+            verified-${{ matrix.on }}-${{ matrix.course }}-${{ matrix.index }}
           path: ${{ runner.temp }}/verified
           if-no-files-found: ignore
           retention-days: 1

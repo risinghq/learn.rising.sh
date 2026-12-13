@@ -40,7 +40,10 @@ function environments({ checking }: Pending): Environment[] {
     image,
     binary: "linux" as const,
   }));
-  return [...(checking.platforms ?? ["linux"]).map((p) => RUNNERS[p]), ...images];
+  return [
+    ...(checking.platforms ?? ["linux"]).map((p) => RUNNERS[p]),
+    ...images,
+  ];
 }
 
 /** The pending count is Linux's. Another environment runs whenever Linux has work and
