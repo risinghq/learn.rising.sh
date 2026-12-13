@@ -134,7 +134,7 @@ never installs it. `course.json` carries `runtime`, a hash of every file in
 
 ## The site
 
-`apps/web/cloudflare.config.ts` declares a Cloudflare Worker named `duo` and its
+`apps/web/cloudflare.config.ts` declares a Cloudflare Worker named `learn` and its
 R2 bucket of courses. The Worker renders the pages with Solid on the server
 (`@solidjs/vite-plugin`, hosted in workerd by `@cloudflare/vite-plugin`, in
 `vite` dev and in the build) and serves the course API.

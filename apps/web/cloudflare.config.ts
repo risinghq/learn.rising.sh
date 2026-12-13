@@ -3,7 +3,7 @@ import { bindings, defineConfig } from "cf/config";
 
 export default defineConfig({
   worker: {
-    name: "duo",
+    name: "learn",
     domains: [HOST],
     workersDev: false,
     compatibilityDate: "2026-10-01",
