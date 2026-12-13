@@ -1,6 +1,7 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, delimiter, join } from "node:path";
+import { LANGUAGES } from "@learn/course/languages";
 import { exerciseDir, type Course } from "../course";
 import { Fail } from "../fail";
 import { report } from "./junit";
@@ -9,14 +10,15 @@ import type { Language } from ".";
 import { interpreter } from "./uv";
 
 const TIMEOUT = 60_000;
+const { source, generated, grading } = LANGUAGES.python;
 
 function forLearner(path: string): boolean {
   const name = basename(path);
-  return name !== "__pycache__" && !name.endsWith("_test.py");
+  return !generated.includes(name) && !name.endsWith("_test.py");
 }
 
-function module(name: string): string {
-  return name.replaceAll("-", "_");
+function testFile(name: string): string {
+  return source(name).replace(/\.py$/, "_test.py");
 }
 
 function searchPath(course: Course, ...first: string[]): string {
@@ -39,7 +41,7 @@ export const python: Language = {
       const args = [
         "-m",
         "pytest",
-        join(folder, `${module(name)}_test.py`),
+        join(folder, testFile(name)),
         "-p",
         "no:cacheprovider",
         "-p",
@@ -50,9 +52,8 @@ export const python: Language = {
         `--junitxml=${xml}`,
       ];
       const env = environment({
+        ...grading,
         PYTHONPATH: searchPath(course, target),
-        PYTHONDONTWRITEBYTECODE: "1",
-        MPLBACKEND: "Agg",
       });
       const done = await run(await interpreter(course), args, {
         cwd: target,

@@ -10,7 +10,8 @@ import { basename, join, resolve } from "node:path";
 import { install } from "@learn/course/build";
 import { fences } from "@learn/course/markdown";
 import { Syllabus, type Checking } from "@learn/course/syllabus";
-import { TOOLCHAINS, type Pack } from "@learn/course/types";
+import { LANGUAGES } from "@learn/course/languages";
+import type { Pack } from "@learn/course/types";
 import { authoringOf, MARK, type Authoring } from "./authoring";
 import { grader, inputs, key, Ledger } from "./ledger";
 import {
@@ -123,7 +124,7 @@ function reproducible(
 }
 
 function attempts(bench: Bench, name: string): Job[] {
-  const { extension } = bench.authoring;
+  const { extension } = LANGUAGES[bench.pack.language];
   const meta = join(bench.folder, "exercises", name, ".meta");
   const mutantDir = join(meta, "mutants");
   const mutants = existsSync(mutantDir)
@@ -228,10 +229,8 @@ async function versions(programs: string[], env: Environment): Promise<string> {
 
 async function units(bench: Bench, binary: string): Promise<Unit[]> {
   const { folder, pack, authoring, checking } = bench;
-  const programs = [
-    ...TOOLCHAINS[pack.language].programs,
-    ...Object.keys(pack.requires),
-  ];
+  const { pinned, system } = LANGUAGES[pack.language];
+  const programs = [...pinned, ...system, ...Object.keys(pack.requires)];
   const shared = [
     grader(binary),
     await versions(programs, bench.rising.env(bench.scratch())),
@@ -326,9 +325,11 @@ export class Verifier {
     const pack = install(folder, this.store);
     const authoring = authoringOf(pack.language);
     const checking = new Syllabus(folder).manifest.verify ?? {};
+    const { grading, isolation } = LANGUAGES[pack.language];
     const base = {
       ...inherited(),
-      ...authoring.isolation,
+      ...grading,
+      ...isolation,
       ...checking.environment,
     };
     return {
