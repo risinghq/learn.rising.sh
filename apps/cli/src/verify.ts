@@ -124,7 +124,7 @@ function blocks(source: string): Block[] {
   }));
 }
 
-function lines(text: string): string {
+function withoutTrailingSpace(text: string): string {
   return text
     .trimEnd()
     .split("\n")
@@ -172,7 +172,7 @@ async function lesson(
       )
         return;
       const output = printed.outputs[at] ?? "";
-      if (lines(output) !== lines(after.code)) {
+      if (withoutTrailingSpace(output) !== withoutTrailingSpace(after.code)) {
         wrong.push(
           `line ${block.line} prints\n${output}but the lesson shows\n${after.code}`,
         );
