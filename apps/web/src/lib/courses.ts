@@ -1,5 +1,3 @@
-// The pages' course reads. On the server each is a call into src/server/courses.ts; in the
-// browser it becomes a fetch to the server function endpoint.
 import { query } from "@solidjs/router";
 import { cards, lessonOf, liveOutline } from "../server/courses";
 

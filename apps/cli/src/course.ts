@@ -1,11 +1,7 @@
-// A course as `rising` reads it: one revision's folder, unpacked from its archive, and the
-// course.json inside it.
-
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Course as Compiled } from "@learn/course/types";
 import { Fail } from "./fail";
-import { say } from "./messages";
 
 type Manifest = Pick<
   Compiled,
@@ -51,6 +47,6 @@ export function ref(course: Course, name: string): string {
 export function find(course: Course, name: string): string {
   if (course.exercises.some((exercise) => exercise.name === name)) return name;
   throw new Fail(
-    say("unknown", { ref: ref(course, name), course: course.slug }),
+    `There is no exercise ${ref(course, name)}. Run: rising list ${course.slug}`,
   );
 }

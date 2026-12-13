@@ -1,5 +1,3 @@
-// A file of one course revision: course.json, the archive `rising install` unpacks, or a figure
-// script. A revision never changes, so the response caches forever.
 import type { APIHandler } from "filesystem-routing/api";
 import { revisionFile } from "../../../../../../server/courses";
 

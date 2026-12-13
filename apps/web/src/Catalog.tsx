@@ -4,11 +4,9 @@ import { Command } from "./Copy";
 import { ArrowIcon } from "./Icons";
 import { INSTALL_COMMAND } from "./install";
 import { GoButton, ThemeButton } from "./Parts";
-import { catalog } from "./words";
 
 const REPOSITORY = "https://github.com/risinghq/learn.rising.sh";
 
-/** The public home page: one card per course, and beside them how to install rising. */
 export function Catalog(props: { cards: Card[] }) {
   const first = () => props.cards[0]?.slug ?? "qiskit";
   return (
@@ -18,36 +16,36 @@ export function Catalog(props: { cards: Card[] }) {
           rising
         </a>
         <span class="grow" />
-        <ThemeButton label={catalog.theme} />
+        <ThemeButton />
       </header>
       <div class="dash-grid">
         <section>
-          <h2 class="dash-title">{catalog.courses}</h2>
+          <h2 class="dash-title">Courses</h2>
           <ul class="course-grid">
             <For each={props.cards}>{(card) => <CourseCard card={card} />}</For>
           </ul>
         </section>
         <aside class="dash-side">
           <section class="how" id="install">
-            <h2 class="dash-title">{catalog.howTitle}</h2>
-            <p>{catalog.howLead}</p>
-            <p>{catalog.risingStep}</p>
-            <Command
-              lines={[INSTALL_COMMAND]}
-              copy={catalog.copy}
-              copied={catalog.copied}
-            />
+            <h2 class="dash-title">How to start</h2>
             <p>
-              {catalog.afterBefore} <code>rising list {first()}</code>{" "}
-              {catalog.afterAfter}
+              You read the lessons here. You do the exercises on your machine
+              with rising, our terminal tool.
+            </p>
+            <p>Install it with this command, which also updates it:</p>
+            <Command lines={[INSTALL_COMMAND]} />
+            <p>
+              Then list a course's exercises with{" "}
+              <code>rising list {first()}</code> and pull each one with rising
+              pull.
             </p>
           </section>
           <section>
-            <h2 class="dash-title">{catalog.linksTitle}</h2>
+            <h2 class="dash-title">Links</h2>
             <ul class="links">
               <li>
                 <a href={REPOSITORY}>
-                  {catalog.source}
+                  Source on GitHub
                   <ArrowIcon />
                 </a>
               </li>
@@ -57,6 +55,10 @@ export function Catalog(props: { cards: Card[] }) {
       </div>
     </div>
   );
+}
+
+function count(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
 }
 
 function CourseCard(props: { card: Card }) {
@@ -71,7 +73,7 @@ function CourseCard(props: { card: Card }) {
           {(first) => (
             <GoButton
               href={`/${props.card.slug}/${first().id}`}
-              label={catalog.start}
+              label="Start with"
             >
               {first().title}
             </GoButton>
@@ -79,8 +81,8 @@ function CourseCard(props: { card: Card }) {
         </Show>
       </div>
       <p class="course-card-foot">
-        {catalog.lessons(props.card.lessons)} ·{" "}
-        {catalog.exercises(props.card.exercises)}
+        {count(props.card.lessons, "lesson")} ·{" "}
+        {count(props.card.exercises, "exercise")}
       </p>
     </li>
   );

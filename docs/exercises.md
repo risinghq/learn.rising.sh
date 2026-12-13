@@ -95,7 +95,9 @@ stopped it.
 - The Python grader runs `python -m pytest <module>_test.py --junitxml=FILE` in
   the course's environment, with the learner's directory as the working
   directory and on `PYTHONPATH`. [`junit`](../apps/cli/src/junit.ts) reads the
-  report. A run passes when pytest exits 0 and ran at least one test.
+  report. It reads only pytest's own output, so it parses the attributes and the
+  few entities pytest escapes without an XML library. A run passes when pytest
+  exits 0 and ran at least one test.
 - The shell grader runs `test.sh` and reads its TAP lines. Other lines become
   `stdout`, and the exit code gives `passed`.
 

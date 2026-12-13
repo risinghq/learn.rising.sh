@@ -6,7 +6,6 @@ export const route = {
   preload: () => httpStatus(404),
 } satisfies RouteDefinition;
 
-/** An address that leads to no course. */
 export default function NotFound() {
   return (
     <main class="missing">

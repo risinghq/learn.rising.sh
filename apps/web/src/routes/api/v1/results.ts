@@ -1,6 +1,3 @@
-// A solve reported by `rising` after an exercise's check passed on the learner's machine. The
-// terminal signs it with the bearer token of the device flow. The check ran locally, so the
-// row's source is "local"; a runner-verified solve will write "runner".
 import type { APIHandler } from "filesystem-routing/api";
 import { sessionOf } from "../../../server/auth";
 import { hasExercise } from "../../../server/courses";

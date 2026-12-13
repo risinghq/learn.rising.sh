@@ -1,8 +1,3 @@
-// usage: bun apps/cli/src/verify.ts COURSE_FOLDER...
-//
-// Checks each course against the contract in docs/exercises.md and docs/lessons.md, through the
-// graders `rising` itself uses. Prints one line per check and exits 1 when any check is BAD.
-
 import {
   copyFileSync,
   existsSync,
@@ -192,10 +187,6 @@ function lines(text: string): string {
     .join("\n");
 }
 
-/**
- * A lesson's `python` blocks run in order as one program. A `text` block right after one holds
- * exactly what it prints. `python no-run` blocks are shown and never run.
- */
 async function lesson(course: Course, file: string): Promise<Check> {
   const check = {
     course: course.slug,

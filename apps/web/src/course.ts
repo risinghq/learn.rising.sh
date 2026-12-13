@@ -1,7 +1,3 @@
-// The facts the screens derive from a course, whose shapes @learn/course owns. Navigation reads
-// the `Outline`; only the lesson and exercise pages read a full `Lesson`. Everything here is
-// pure: no progress source, no DOM.
-
 import {
   exercise,
   lessonRef,
@@ -25,17 +21,29 @@ export type {
 } from "@learn/course";
 export { outline } from "@learn/course";
 
+export function courseHref(slug: string): string {
+  return `/${slug}/`;
+}
+
+export function lessonHref(slug: string, id: string): string {
+  return `/${slug}/${id}`;
+}
+
+export function exerciseHref(
+  slug: string,
+  lessonId: string,
+  name: string,
+): string {
+  return `/${slug}/${lessonId}/${name}`;
+}
+
 export function lesson(course: Outline, id: string): LessonRef | undefined {
   return course.lessons.find((item) => item.id === id);
 }
 
-/** A reading step as a section of the lesson page; `id` is its anchor. */
 export type Section = { id: string; title: string; html: string };
 
-/**
- * A lesson as one long page: the intro under its title, the reading sections, then the
- * exercises. The first step is the intro when it has the lesson's title or none.
- */
+/** The first step is the intro when it has the lesson's title or none. */
 export type LessonPage = {
   intro?: string;
   sections: Section[];
@@ -61,7 +69,6 @@ export function lessonPage(item: Lesson): LessonPage {
   };
 }
 
-/** A URL fragment for a section title, unique within the page. */
 function anchor(title: string, n: number, taken: Set<string>): string {
   const base =
     title
@@ -76,7 +83,6 @@ function anchor(title: string, n: number, taken: Set<string>): string {
   return id;
 }
 
-/** An exercise of the lesson with its step's title. */
 export function findExercise(
   item: Lesson,
   name: string,
@@ -89,55 +95,41 @@ export function findExercise(
   return undefined;
 }
 
-/**
- * A unit as the screens show it. "Unidad 1 · Tu primer circuito" splits into a label and a
- * name; a title without the separator is all name, and the screen numbers it.
- */
 export type UnitView = {
   n: number;
-  label?: string;
-  name: string;
+  title: string;
   summary: string;
-  lessons: { lesson: LessonRef; n: number }[];
+  lessons: LessonRef[];
 };
 
 export function units(course: Outline): UnitView[] {
-  return course.units.map((unit, i) => {
-    const cut = unit.title.indexOf(" · ");
-    return {
-      n: i + 1,
-      label: cut < 0 ? undefined : unit.title.slice(0, cut),
-      name: cut < 0 ? unit.title : unit.title.slice(cut + 3),
-      summary: unit.summary,
-      lessons: unit.lessons.flatMap((id) => {
-        const found = lesson(course, id);
-        return found ? [{ lesson: found, n: lessonNumber(course, id) }] : [];
-      }),
-    };
-  });
+  return course.units.map((unit, i) => ({
+    n: i + 1,
+    title: unit.title,
+    summary: unit.summary,
+    lessons: unit.lessons.flatMap((id) => lesson(course, id) ?? []),
+  }));
 }
 
-/** The lesson's 1-based position in the course, as in "Lesson 2". */
-export function lessonNumber(course: Outline, id: string): number {
-  return course.lessons.findIndex((item) => item.id === id) + 1;
+function position(course: Outline, id: string): number {
+  return course.lessons.findIndex((item) => item.id === id);
 }
 
 export function nextLesson(course: Outline, id: string): LessonRef | undefined {
-  return course.lessons[lessonNumber(course, id)];
+  return course.lessons[position(course, id) + 1];
 }
 
 export function previousLesson(
   course: Outline,
   id: string,
 ): LessonRef | undefined {
-  const n = lessonNumber(course, id);
-  return n > 1 ? course.lessons[n - 2] : undefined;
+  const i = position(course, id);
+  return i > 0 ? course.lessons[i - 1] : undefined;
 }
 
-/** A task with the lesson it belongs to. */
 export type Spot = { lesson: LessonRef; task: TaskRef };
 
-/** The first exercise not yet solved, or undefined when every exercise is solved. */
+/** Undefined when every exercise is solved. */
 export function nextUnsolved(
   course: Outline,
   solved: ReadonlySet<string>,
@@ -148,7 +140,6 @@ export function nextUnsolved(
   return undefined;
 }
 
-/** Where an exercise page's pager leads: the next exercise of the lesson, else the next lesson. */
 export function after(
   course: Outline,
   lessonId: string,
@@ -169,7 +160,6 @@ export function allExercises(course: Outline): string[] {
   return course.lessons.flatMap(names);
 }
 
-/** Solved and total exercises among `exercises`. */
 export function tally(
   exercises: string[],
   solved: ReadonlySet<string>,

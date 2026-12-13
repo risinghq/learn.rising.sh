@@ -1,9 +1,3 @@
-// Course content in the R2 bucket, laid out by packages/course/src/build.ts:
-//   courses/index.json                   the live card of every course
-//   courses/<slug>/<rev>/course.json     one revision of a course, never rewritten
-//   courses/<slug>/<rev>/course.tar.gz   the same revision for `rising install`
-//   courses/<slug>/<rev>/figures/<f>.js  its figure scripts
-// Only the index changes on publish, so everything under a revision is cached forever.
 import { env } from "cloudflare:workers";
 import {
   outline,
@@ -47,13 +41,12 @@ async function revision(
   return entry;
 }
 
-/** The live revision's outline, or undefined when no course has that slug. */
+/** Undefined when no course has that slug. */
 export async function liveOutline(slug: string): Promise<Outline | undefined> {
   const found = await card(slug);
   return found && (await revision(slug, found.revision))?.outline;
 }
 
-/** One lesson of a revision, or undefined when the revision has no such lesson. */
 export async function lessonOf(
   slug: string,
   rev: string,
@@ -63,7 +56,6 @@ export async function lessonOf(
   return entry?.course.lessons.find((item) => item.id === id);
 }
 
-/** Whether a revision has an exercise of that name, the folder name `rising` reports. */
 export async function hasExercise(
   slug: string,
   rev: string,
@@ -79,7 +71,6 @@ export async function hasExercise(
   );
 }
 
-/** A file of a revision as a response that caches forever, or 404. */
 export async function revisionFile(
   slug: string,
   rev: string,

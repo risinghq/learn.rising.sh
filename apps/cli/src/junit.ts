@@ -1,6 +1,3 @@
-// Reads the JUnit XML that pytest writes with --junitxml. Only pytest's own output is read, so
-// attributes and the few entities it escapes are parsed directly, without an XML library.
-
 import type { Test } from "./graders";
 
 const TESTCASE = /<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g;
@@ -38,12 +35,11 @@ function title(name: string): string {
   return name.replace(/^test_/, "").replaceAll("_", " ");
 }
 
-/** The assertion's own sentence: the first line of the message, without its exception name. */
 function sentence(message: string): string {
   return message.split("\n", 1)[0]!.replace(/^AssertionError: /, "");
 }
 
-/** The lines pytest marks with "E", which hold the exception a module raised on import. */
+/** pytest reports an import error as a testcase with no classname, the exception on its "E" lines. */
 function raised(body: string): string {
   return unescape(body)
     .split("\n")

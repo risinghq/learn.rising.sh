@@ -1,8 +1,3 @@
-// Course revisions on this machine. A revision never changes once published, so a downloaded one
-// is kept as it is and read offline. RISING_COURSES names a folder of unpacked courses, as
-// `bun packages/course/src/build.ts --installed` writes them; `rising` reads it and never
-// downloads into it.
-
 import {
   existsSync,
   mkdirSync,
@@ -17,7 +12,6 @@ import type { Card } from "@learn/course/types";
 import { load, type Course } from "./course";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
-import { say } from "./messages";
 import { call, json, refused } from "./site";
 import { unpack } from "./tar";
 
@@ -30,7 +24,7 @@ function revisions(slug: string): string {
 }
 
 function missing(slug: string): Fail {
-  return new Fail(say("no_course", { slug }));
+  return new Fail(`${slug}: there is no course with that name.`);
 }
 
 export async function catalog(): Promise<Card[]> {
@@ -57,7 +51,6 @@ export async function catalog(): Promise<Card[]> {
   return json<Card[]>(response);
 }
 
-/** The newest revision downloaded, for a learner who is offline. */
 function newestHere(slug: string): string | undefined {
   const folder = revisions(slug);
   if (!existsSync(folder)) return undefined;
@@ -68,7 +61,7 @@ function newestHere(slug: string): string | undefined {
   return found.length > 0 ? found[0]!.rev : undefined;
 }
 
-/** The revision the site serves now, or the newest one here when the site cannot be reached. */
+/** Offline, the newest revision already downloaded. */
 export async function latest(slug: string): Promise<string> {
   let cards: Card[];
   try {
@@ -107,7 +100,6 @@ async function download(
   }
 }
 
-/** Course `slug` at `revision`, or at its latest revision, downloaded first when needed. */
 export async function open(slug: string, revision?: string): Promise<Course> {
   const local = localCourses();
   if (local) {

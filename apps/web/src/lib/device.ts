@@ -1,6 +1,3 @@
-// What the device page needs from the server: who is signed in, and the state of the code the
-// terminal showed. Reading a code while signed in claims it for this account (RFC 8628), so only
-// this account can approve it afterwards.
 import { query } from "@solidjs/router";
 import { getRequestEvent } from "@solidjs/web";
 import { APIError } from "better-auth/api";
@@ -17,6 +14,7 @@ export function cleanCode(value: string): string {
   return value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
+/** Reading a code while signed in claims it for this account, which alone may approve it then. */
 export const getDevice = query(async (code: string): Promise<DeviceState> => {
   "use server";
   const headers = getRequestEvent()?.request.headers ?? new Headers();

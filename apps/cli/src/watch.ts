@@ -1,6 +1,3 @@
-// Noticing that an exercise's directory changed. It polls, since file events miss what a git
-// command does inside .git on some systems.
-
 import { lstatSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -25,7 +22,6 @@ function walk(at: string, lines: string[]): void {
   }
 }
 
-/** One line per file under `folder`: its path, modification time and size. */
 export function snapshot(folder: string): string {
   const lines: string[] = [];
   walk(folder, lines);
