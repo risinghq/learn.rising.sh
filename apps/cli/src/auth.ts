@@ -1,6 +1,3 @@
-// The learner's account token, from the OAuth device flow (RFC 8628) that the site's Better Auth
-// device plugin serves. The token stays in the config folder, readable by the learner alone.
-
 import {
   chmodSync,
   existsSync,

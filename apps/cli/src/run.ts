@@ -1,10 +1,7 @@
-// Running another program without blocking: the app keeps drawing while a grader or uv works.
-// Output is captured, never inherited, so nothing writes over the app's screen.
-
 import { spawn } from "node:child_process";
 
 export type Ran = {
-  /** The exit code; null when the program did not start or was killed. */
+  /** Null when the program did not start or was killed. */
   code: number | null;
   stdout: string;
   stderr: string;
@@ -16,7 +13,7 @@ export type Ran = {
 export type RunOptions = {
   cwd?: string;
   env?: Record<string, string>;
-  /** Kill the program after this many milliseconds. */
+  /** Milliseconds. */
   timeout?: number;
 };
 

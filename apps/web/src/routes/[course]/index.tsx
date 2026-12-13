@@ -15,7 +15,6 @@ import { useCourse } from "../../course-context";
 import { GoButton, ThemeButton, Ticks } from "../../Parts";
 import { Dot } from "../../Shell";
 
-/** The course's front page: what it teaches, the way in, and one card per unit. */
 export default function CourseHome() {
   const course = useCourse();
   const empty = () => course.outline.lessons.length === 0;
@@ -52,7 +51,6 @@ export default function CourseHome() {
   );
 }
 
-/** The one way in: start, continue at the next unsolved exercise, or read again when all is solved. */
 function Way() {
   const course = useCourse();
   const first = () => course.outline.lessons[0]!;

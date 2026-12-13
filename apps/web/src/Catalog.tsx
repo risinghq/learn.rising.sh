@@ -7,7 +7,6 @@ import { GoButton, ThemeButton } from "./Parts";
 
 const REPOSITORY = "https://github.com/risinghq/learn.rising.sh";
 
-/** The public home page: one card per course, and beside them how to install rising. */
 export function Catalog(props: { cards: Card[] }) {
   const first = () => props.cards[0]?.slug ?? "qiskit";
   return (

@@ -1,7 +1,3 @@
-// A course's Python environment: the uv project in its `runtime/` folder, synced from the lock.
-// One environment per lock, named by the course's `runtime` hash, built in a staging folder and
-// renamed into place, so a half-built one is never used.
-
 import {
   existsSync,
   mkdirSync,
@@ -60,7 +56,6 @@ async function build(course: Course, target: string): Promise<void> {
   }
 }
 
-/** Remove the course's other environments: a new lock leaves the old one unused. */
 function prune(slug: string, keep: string): void {
   const root = join(dir("cache"), "runtimes");
   for (const name of readdirSync(root)) {
@@ -70,7 +65,6 @@ function prune(slug: string, keep: string): void {
   }
 }
 
-/** The Python of course's environment, built first when it is not there yet. */
 export async function python(course: Course): Promise<string> {
   if (!course.runtime) throw new Fail(`${course.slug} does not use Python.`);
   const name = `${course.slug}-${course.runtime}`;

@@ -1,9 +1,3 @@
-// Lesson Markdown to HTML. `$` math becomes MathML, so a page needs nothing from the network.
-//
-// A `figure` block becomes an empty element `figure-<name>` marked `data-figure`; the page loads
-// `figures/<name>.js`, which draws into it. An `exercise` block renders nothing: the syllabus turns
-// it into a step.
-
 import { tex } from "@mdit/plugin-tex";
 import markdownIt, { type MarkdownIt } from "markdown-it";
 import temml from "temml";
@@ -44,7 +38,7 @@ export function render(text: string): string {
   return md.render(text);
 }
 
-/** The line where each `##` heading starts, counted from 0. */
+/** Counted from 0. */
 export function h2Lines(text: string): number[] {
   return md
     .parse(text, {})

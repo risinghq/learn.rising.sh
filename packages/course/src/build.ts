@@ -1,21 +1,3 @@
-// Compile every course into the layout of the course bucket, or as `rising` installs it.
-//
-//   bun packages/course/src/build.ts COURSES_DIR OUT_DIR
-//   bun packages/course/src/build.ts --installed COURSES_DIR OUT_DIR
-//
-// The bucket layout is one immutable folder per revision and one mutable index:
-//
-//   courses/<slug>/<revision>/course.json     what the pages read
-//   courses/<slug>/<revision>/course.tar.gz   what `rising` installs
-//   courses/<slug>/<revision>/figures/*.js    the lessons' figure scripts
-//   courses/index.json                        one card per course, naming its live revision
-//
-// A revision hashes everything its archive carries, so a published folder never changes and an
-// unchanged course publishes nothing. The publisher writes the index last.
-//
-// With --installed, OUT/<slug>/ holds each course unpacked, as `rising` installs it from the
-// archive. RISING_COURSES points at that folder to read and pull the working tree's courses.
-
 import {
   chmodSync,
   existsSync,
@@ -50,12 +32,7 @@ function courseJson(course: Course): File {
   };
 }
 
-/**
- * A course compiled at its revision, and the files its archive carries, course.json included.
- *
- * The revision hashes course.json too, compiled without its own revision, so a change to the
- * compiler gives every course a new revision and the publisher uploads it again.
- */
+/** The revision also hashes the compiled course.json, so a compiler change republishes. */
 export function learner(folder: string): Built {
   const files = members(folder);
   const draft = compile(folder, "");
@@ -66,15 +43,12 @@ export function learner(folder: string): Built {
   return { course, files: [...files, courseJson(course)] };
 }
 
-/** One object of the bucket: its key and body. */
 export type BucketObject = { key: string; body: Uint8Array };
 
-/** One revision of a course as bucket objects, which never change once published. */
 export type Revision = { card: Card; objects: BucketObject[] };
 
 export const INDEX_KEY = "courses/index.json";
 
-/** Every course in COURSES_DIR at its current revision. */
 export function revisions(courses: string): Revision[] {
   return folders(courses).map((folder) => {
     const { course, files } = learner(folder);
@@ -92,7 +66,6 @@ export function revisions(courses: string): Revision[] {
   });
 }
 
-/** The index object that makes these revisions live. */
 export function index(live: Revision[]): BucketObject {
   const cards = live.map((item) => item.card);
   return {

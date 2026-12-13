@@ -1,5 +1,3 @@
-// A learner's solved exercises, in the `progress` table of migrations/0002_progress.sql. A row is
-// written once, on the first solve; a later solve of the same exercise keeps the first row.
 import { env } from "cloudflare:workers";
 
 export type Solve = {

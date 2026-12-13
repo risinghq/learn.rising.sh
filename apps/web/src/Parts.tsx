@@ -5,7 +5,7 @@ import { ArrowIcon, SunIcon } from "./Icons";
 import { INSTALL_URL } from "./install";
 import { toggleTheme } from "./theme";
 
-/** A title as the course writes it: text between backticks is code. */
+/** Text between backticks is code. */
 export function Ticks(props: { text: string }) {
   return (
     <For
@@ -32,7 +32,6 @@ export function ThemeButton() {
   );
 }
 
-/** The screen's one way forward: a small verb over the place it leads, and an arrow. */
 export function GoButton(props: {
   href: string;
   label: string;

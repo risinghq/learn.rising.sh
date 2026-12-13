@@ -1,6 +1,3 @@
-// A course folder read as units, lessons, steps and exercises, before any rendering. The folder
-// layout and the rules `check` enforces are in docs/lessons.md.
-
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "smol-toml";
@@ -28,7 +25,6 @@ export type Step =
   | { title: string; text: string }
   | { title: string; exercise: string };
 
-/** Lines without the empty one a final newline leaves. */
 export function lines(text: string): string[] {
   const found = text.split("\n");
   if (found.at(-1) === "") found.pop();
@@ -39,7 +35,7 @@ function heading(line: string): string {
   return line.replace(/^[#\s]+/, "").trim();
 }
 
-/** A lesson cut at its `##` headings. A section that holds only `exercise` blocks is dropped. */
+/** A section that holds only `exercise` blocks is dropped. */
 export function sections(text: string): { title: string; body: string }[] {
   const all = lines(text);
   const starts = h2Lines(text);
@@ -56,7 +52,6 @@ export function sections(text: string): { title: string; body: string }[] {
   return found;
 }
 
-/** The exercise names in a lesson's `exercise` blocks, in order. */
 export function namedIn(text: string): string[] {
   return [...text.matchAll(EXERCISE_BLOCK)].flatMap((match) =>
     match[1]!.split(/\s+/).filter(Boolean),
@@ -151,7 +146,6 @@ export class Syllabus {
 
 type Names = { where: string; names: string[] };
 
-/** One line for each name declared twice, declared but absent, or present but undeclared. */
 function mismatch(kind: string, declared: Names, present: Names): string[] {
   const onDisk = new Set(present.names);
   const listed = new Set(declared.names);

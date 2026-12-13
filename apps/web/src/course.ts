@@ -1,7 +1,3 @@
-// The facts the screens derive from a course, whose shapes @learn/course owns. Navigation reads
-// the `Outline`; only the lesson and exercise pages read a full `Lesson`. Everything here is
-// pure: no progress source, no DOM.
-
 import {
   exercise,
   lessonRef,
@@ -45,13 +41,9 @@ export function lesson(course: Outline, id: string): LessonRef | undefined {
   return course.lessons.find((item) => item.id === id);
 }
 
-/** A reading step as a section of the lesson page; `id` is its anchor. */
 export type Section = { id: string; title: string; html: string };
 
-/**
- * A lesson as one long page: the intro under its title, the reading sections, then the
- * exercises. The first step is the intro when it has the lesson's title or none.
- */
+/** The first step is the intro when it has the lesson's title or none. */
 export type LessonPage = {
   intro?: string;
   sections: Section[];
@@ -77,7 +69,6 @@ export function lessonPage(item: Lesson): LessonPage {
   };
 }
 
-/** A URL fragment for a section title, unique within the page. */
 function anchor(title: string, n: number, taken: Set<string>): string {
   const base =
     title
@@ -92,7 +83,6 @@ function anchor(title: string, n: number, taken: Set<string>): string {
   return id;
 }
 
-/** An exercise of the lesson with its step's title. */
 export function findExercise(
   item: Lesson,
   name: string,
@@ -137,10 +127,9 @@ export function previousLesson(
   return i > 0 ? course.lessons[i - 1] : undefined;
 }
 
-/** A task with the lesson it belongs to. */
 export type Spot = { lesson: LessonRef; task: TaskRef };
 
-/** The first exercise not yet solved, or undefined when every exercise is solved. */
+/** Undefined when every exercise is solved. */
 export function nextUnsolved(
   course: Outline,
   solved: ReadonlySet<string>,
@@ -151,7 +140,6 @@ export function nextUnsolved(
   return undefined;
 }
 
-/** Where an exercise page's pager leads: the next exercise of the lesson, else the next lesson. */
 export function after(
   course: Outline,
   lessonId: string,
@@ -172,7 +160,6 @@ export function allExercises(course: Outline): string[] {
   return course.lessons.flatMap(names);
 }
 
-/** Solved and total exercises among `exercises`. */
 export function tally(
   exercises: string[],
   solved: ReadonlySet<string>,

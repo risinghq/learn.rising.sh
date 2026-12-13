@@ -1,5 +1,3 @@
-// Accounts: Better Auth on the D1 database, served at /api/auth/* by src/middleware.ts. The site
-// signs in with a cookie and the terminal with a bearer token from the device flow.
 import { env } from "cloudflare:workers";
 import { betterAuth } from "better-auth";
 import { plugins } from "./auth-schema";
@@ -23,8 +21,6 @@ const clients = {
 
 export type Provider = keyof typeof clients;
 
-/** The sign-in providers whose OAuth client is configured; a Worker without a provider's
- * secrets offers the others. */
 export const providers = (Object.keys(clients) as Provider[]).filter(
   (name) => clients[name].clientId && clients[name].clientSecret,
 );
@@ -53,7 +49,7 @@ export type Session = NonNullable<
   Awaited<ReturnType<typeof auth.api.getSession>>
 >;
 
-/** The signed-in learner of a request, by cookie or bearer token, or null. */
+/** By cookie or bearer token. Null when nobody is signed in. */
 export function sessionOf(headers: Headers): Promise<Session | null> {
   return auth.api.getSession({ headers });
 }

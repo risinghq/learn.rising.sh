@@ -1,11 +1,3 @@
-// Which exercises the learner solved. The local file is the record: it works offline and without
-// an account. When the learner is signed in, each solve also goes to the account, and `rising
-// sync` sends what could not go and brings back what was solved elsewhere.
-//
-// An entry is "local" until the site answers. A 2xx makes it "synced", a 4xx other than 401 and
-// 429 makes it "rejected" (the site does not know that revision or exercise), and a network
-// error, 429 or 5xx leaves it local for the next sync.
-
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { forget, token } from "./auth";
@@ -15,7 +7,12 @@ import { Fail } from "./fail";
 import { notice } from "./notice";
 import { call, json } from "./site";
 
-type Entry = { exercise: string; revision: string; at: string; state: string };
+type Entry = {
+  exercise: string;
+  revision: string;
+  at: string;
+  state: "local" | "synced" | "rejected";
+};
 
 function file(slug: string): string {
   return join(dir("state"), "progress", `${slug}.json`);
@@ -45,7 +42,7 @@ export function nextUnsolved(course: Course): string | undefined {
   return names(course).find((name) => !done.has(name));
 }
 
-/** Post the local entries; returns false when the token no longer works. */
+/** Returns false when the site refused the token. */
 async function push(slug: string, bearer: string): Promise<boolean> {
   const entries = read(slug);
   let alive = true;
@@ -80,7 +77,7 @@ function ended(): void {
   );
 }
 
-/** Record a solve here, then in the account when the learner is signed in. */
+/** The solve also goes to the account when the learner is signed in. */
 export async function record(course: Course, name: string): Promise<void> {
   const entries = read(course.slug);
   if (entries.some((entry) => entry.exercise === name)) return;
@@ -98,7 +95,6 @@ export async function record(course: Course, name: string): Promise<void> {
 
 type Solve = { exercise: string; revision: string; solvedAt: string };
 
-/** Send the local solves and take the account's; prints how many the account holds. */
 export async function sync(course: Course): Promise<void> {
   const bearer = token();
   if (bearer === undefined)

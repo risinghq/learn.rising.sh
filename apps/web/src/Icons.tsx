@@ -1,5 +1,3 @@
-// The line icons the screens share. Each one draws in `currentColor`, so its parent colours it.
-
 const stroke = {
   fill: "none",
   stroke: "currentColor",

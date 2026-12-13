@@ -1,10 +1,3 @@
-// Where `rising` keeps its files on each OS.
-//
-//   data    downloaded course revisions
-//   state   local progress
-//   cache   course environments, rebuilt at will
-//   config  the account token
-
 import { homedir } from "node:os";
 import { join } from "node:path";
 

@@ -45,7 +45,6 @@ function LessonText(props: { lesson: LessonRef }) {
   );
 }
 
-/** One lesson as a long page: intro, sections, its exercises, and the way on. */
 function LessonView(props: { lesson: Lesson }) {
   const course = useCourse();
   const slug = () => course.outline.slug;

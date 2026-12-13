@@ -1,9 +1,3 @@
-// A workspace is the folder that holds a learner's exercises of one course, one directory each,
-// named after its exercise. Its `.rising.json` names the course and the revision the exercises
-// were made from, so `rising test` grades them against the same checks offline. The marker sits
-// above the exercises, never inside one: a git exercise is a repository whose status it would
-// change.
-
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
 
@@ -21,7 +15,6 @@ function read(root: string): Workspace | undefined {
   return { root, course: data.course, revision: data.revision };
 }
 
-/** The workspace around `from`: the nearest folder, from it up, that holds a marker. */
 export function around(from: string): Workspace | undefined {
   let place = from;
   for (;;) {
@@ -33,7 +26,6 @@ export function around(from: string): Workspace | undefined {
   }
 }
 
-/** The exercise directory name `from` is in, below the workspace root. */
 export function exerciseAt(
   workspace: Workspace,
   from: string,
@@ -45,8 +37,8 @@ export function exerciseAt(
 }
 
 /**
- * Where course `slug`'s workspace is, seen from `from`: the one around it, a sibling of another
- * course's workspace, or `./<slug>`. Its revision is undefined until the marker is written.
+ * The workspace around `from`, a sibling of another course's workspace, or `./<slug>`. Its
+ * revision is empty until the marker is written.
  */
 export function placeFor(slug: string, from: string): Workspace {
   const near = around(from);

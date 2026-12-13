@@ -75,13 +75,16 @@ what it returns, and the app draws it.
 
 An exercise is a folder of files the learner owns. `pull` and `next` create it
 in the current folder, which becomes the course's workspace: its `.rising.json`
-names the course and the revision the exercises came from. `test` checks the
-exercise of the folder it runs in against that revision, so it works offline,
-and prints each test. A Python exercise runs the exercise's pytest suite in the
-course's environment, with a time limit; the suite comes inside the course's
-archive, so each revision grades with the tests it was verified with. The
-environment is named by the course's `runtime` hash of its lock, so a new lock
-builds a new one.
+names the course and the revision the exercises came from. The marker sits above
+the exercise folders, never inside one, because a Git exercise is a repository
+whose status the marker would change. `test` checks the exercise of the folder
+it runs in against that revision, so it works offline, and prints each test. A
+Python exercise runs the exercise's pytest suite in the course's environment,
+with a time limit; the suite comes inside the course's archive, so each revision
+grades with the tests it was verified with. The environment is named by the
+course's `runtime` hash of its lock, so a new lock builds a new one and removes
+the old. It is built in a staging folder and renamed into place, so a half-built
+environment is never used.
 
 `test --json` prints one JSON object instead, which a runner reads: `course`,
 `revision` and `exercise`, then the result
@@ -100,6 +103,13 @@ the learner confirms on the site. Signed in, each solve also goes to the
 account, where the site shows it. A solve that could not go stays local, and
 `rising sync` sends it and brings back what was solved on another machine.
 `rising logout` deletes the token.
+
+The local file is the record, so progress works offline and without an account.
+Each entry is `local` until the site answers. A 2xx makes it `synced`. A 4xx
+other than 401 and 429 makes it `rejected`, because the site does not know that
+revision or exercise. A network error, a 429 or a 5xx leaves it `local` for the
+next sync. A 401 means the session ended: `rising` deletes the token and tells
+the learner to sign in again.
 
 ## Courses
 

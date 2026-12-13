@@ -1,8 +1,3 @@
-// Course revisions on this machine. A revision never changes once published, so a downloaded one
-// is kept as it is and read offline. RISING_COURSES names a folder of unpacked courses, as
-// `bun packages/course/src/build.ts --installed` writes them; `rising` reads it and never
-// downloads into it.
-
 import {
   existsSync,
   mkdirSync,
@@ -56,7 +51,6 @@ export async function catalog(): Promise<Card[]> {
   return json<Card[]>(response);
 }
 
-/** The newest revision downloaded, for a learner who is offline. */
 function newestHere(slug: string): string | undefined {
   const folder = revisions(slug);
   if (!existsSync(folder)) return undefined;
@@ -67,7 +61,7 @@ function newestHere(slug: string): string | undefined {
   return found.length > 0 ? found[0]!.rev : undefined;
 }
 
-/** The revision the site serves now, or the newest one here when the site cannot be reached. */
+/** Offline, the newest revision already downloaded. */
 export async function latest(slug: string): Promise<string> {
   let cards: Card[];
   try {
@@ -106,7 +100,6 @@ async function download(
   }
 }
 
-/** Course `slug` at `revision`, or at its latest revision, downloaded first when needed. */
 export async function open(slug: string, revision?: string): Promise<Course> {
   const local = localCourses();
   if (local) {

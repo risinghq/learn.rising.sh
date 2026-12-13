@@ -1,6 +1,3 @@
-// Unpack the plain ustar archive that packages/course/src/bundle.ts writes: regular files only,
-// each a 512-byte header and its data padded to 512 bytes.
-
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -16,7 +13,7 @@ function octal(block: Uint8Array, at: number, length: number): number {
   return parseInt(field(block, at, length).trim() || "0", 8);
 }
 
-/** Write every file in `tar` under `into`, keeping the executable bit. */
+/** Reads only the ustar that packages/course/src/bundle.ts writes: regular files, no links. */
 export function unpack(tar: Uint8Array, into: string): void {
   let at = 0;
   while (at + 512 <= tar.length && tar[at] !== 0) {

@@ -67,10 +67,6 @@ function ExerciseText(props: { lesson: LessonRef; task: TaskRef }) {
   );
 }
 
-/**
- * One exercise: its task, the commands that fetch and check it on the learner's machine, and
- * whether the learner's account holds a solve of it.
- */
 function ExerciseView(props: {
   lesson: LessonRef;
   task: TaskRef;
@@ -109,7 +105,6 @@ function ExerciseView(props: {
   );
 }
 
-/** How often a waiting exercise page asks the account for a solve made in the terminal. */
 const POLL_MS = 10_000;
 
 function Status(props: { exercise: Exercise; progress: Progress }) {
@@ -150,7 +145,6 @@ function Status(props: { exercise: Exercise; progress: Progress }) {
   );
 }
 
-/** The exercise's hints, revealed one at a time. */
 function Hints(props: { exercise: Exercise }) {
   // Keyed by exercise name so moving to another exercise starts with its hints hidden.
   const [shown, setShown] = createSignal({ name: "", n: 0 });
@@ -186,7 +180,6 @@ function Hints(props: { exercise: Exercise }) {
   );
 }
 
-/** Back to the lesson, and on to the next exercise, the next lesson, or the course. */
 function ExercisePager(props: { lesson: LessonRef; name: string }) {
   const course = useCourse();
   const slug = () => course.outline.slug;

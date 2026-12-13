@@ -1,4 +1,3 @@
-// The signed-in learner's solved exercises in one course: GET /api/v1/progress?course=<slug>.
 import type { APIHandler } from "filesystem-routing/api";
 import { sessionOf } from "../../../server/auth";
 import { solvedIn } from "../../../server/progress";

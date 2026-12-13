@@ -11,17 +11,11 @@ import { useCourse } from "./course-context";
 import { CheckIcon, HomeIcon, MenuIcon, UpIcon } from "./Icons";
 import { ThemeButton, Ticks } from "./Parts";
 
-/** Where the learner is inside the course, so the sidebar can mark it. */
 export type Here = {
   lesson: LessonRef;
   exercise?: string;
 };
 
-/**
- * The frame of the lesson, exercise and missing pages: a bar of icons, the sidebar with the
- * current unit's lessons, and the reading card. Below 900px the sidebar is a drawer over the
- * card; following one of its links, tapping the scrim or pressing Escape closes it.
- */
 export function Shell(props: { here?: Here; children: JSX.Element }) {
   const course = useCourse();
   const [open, setOpen] = createSignal(false);
@@ -137,7 +131,6 @@ export function Dot(props: { done: boolean }) {
   );
 }
 
-/** A lesson in the sidebar; the current one opens to its exercises. */
 function LessonNode(props: { lesson: LessonRef; here?: Here }) {
   const course = useCourse();
   const slug = () => course.outline.slug;

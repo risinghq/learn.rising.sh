@@ -2,7 +2,6 @@ import { courseHref } from "./course";
 import { useCourse } from "./course-context";
 import { Shell } from "./Shell";
 
-/** An address inside the course that leads to no lesson or exercise. */
 export function Missing() {
   return (
     <Shell>
@@ -11,7 +10,6 @@ export function Missing() {
   );
 }
 
-/** The missing page's card, for a page whose frame is already drawn. */
 export function MissingText() {
   const course = useCourse();
   return (

@@ -3,11 +3,6 @@ import { render } from "@solidjs/web";
 import { CopyButton } from "./Copy";
 import { useCourse } from "./course-context";
 
-/**
- * Course HTML compiled from Markdown. After it mounts, each code block becomes a `.code` box
- * with a copy button and each `[data-figure]` placeholder loads its figure script, which draws
- * into it.
- */
 export function Html(props: { html: string; class?: string }) {
   const course = useCourse();
   const [el, setEl] = createSignal<HTMLElement>();

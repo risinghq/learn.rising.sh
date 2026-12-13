@@ -15,7 +15,6 @@ export function print(place: Place, file: "readme.md" | "hints.md"): void {
   console.log(text(place, file));
 }
 
-/** Create the exercise unless it exists, and print its task. */
 export async function start(place: Place): Promise<void> {
   const created = !existsSync(place.target);
   if (created) printed(await create(place));
@@ -31,7 +30,6 @@ export async function start(place: Place): Promise<void> {
   );
 }
 
-/** Grade the work and print the result. Returns the exit code. */
 export async function check(place: Place): Promise<number> {
   const { course } = place;
   const result = await grade(place);
@@ -44,10 +42,7 @@ export async function check(place: Place): Promise<number> {
 
 type Graded = Result & { course: string; revision: string; exercise: string };
 
-/**
- * Grade the work and print one JSON object, the record docs/cli.md defines: what a runner reads.
- * A failure to grade, such as a missing file, is a result with its error, not a message.
- */
+/** A failure to grade is a record with its error, since a runner reads only the record. */
 export async function checkJson(place: Place): Promise<number> {
   const { course, name } = place;
   let result: Result;
@@ -82,7 +77,6 @@ export async function reset(place: Place): Promise<void> {
     );
 }
 
-/** Check again each time the exercise's directory changes, until it passes. */
 export async function watch(place: Place): Promise<number> {
   for (;;) {
     if ((await check(place)) === 0) return 0;
@@ -95,7 +89,6 @@ export async function watch(place: Place): Promise<number> {
   }
 }
 
-/** Every exercise by unit, a check mark on the solved ones. */
 export function listing(course: Course): void {
   const done = solved(course);
   const width = Math.max(...course.exercises.map((e) => e.name.length));

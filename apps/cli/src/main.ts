@@ -45,10 +45,7 @@ const OUTSIDE =
   "You are not inside an exercise. Go into its directory or name it.";
 const PICK = "Name a course. `rising list` shows them.";
 
-/**
- * Course `slug` at the revision of its workspace. With `mark`, for a verb that creates an
- * exercise, a new workspace gets its marker.
- */
+/** With `mark`, a new workspace gets its marker. */
 async function inWorkspace(
   slug: string,
   mark = false,
@@ -62,7 +59,6 @@ async function inWorkspace(
   return { course, workspace };
 }
 
-/** The exercise `wanted` ("git/three-places") names, or the one the current directory is in. */
 async function locate(
   wanted: string | undefined,
   mark = false,
@@ -86,7 +82,6 @@ async function locate(
   return { course, name, target: join(workspace.root, name) };
 }
 
-/** The course named, else the one of the workspace around the current directory. */
 function courseSlug(named: string | undefined): string {
   if (named !== undefined) return named;
   const workspace = around(process.cwd());
@@ -113,7 +108,6 @@ async function next(named: string | undefined): Promise<void> {
   else await start({ course, name, target: join(workspace.root, name) });
 }
 
-/** Move the workspace around the current directory to its course's latest revision. */
 async function update(): Promise<void> {
   if (localCourses())
     throw new Fail(
@@ -127,7 +121,6 @@ async function update(): Promise<void> {
   console.log(`${course.title} is at its latest revision.`);
 }
 
-/** `rising python [--course C] ARGS`: the course's Python, with its packages. */
 async function runPython(args: string[]): Promise<number> {
   let named: string | undefined;
   if (args[0] === "--course") {
@@ -139,7 +132,6 @@ async function runPython(args: string[]): Promise<number> {
   return done.status ?? 1;
 }
 
-/** The app, until the learner quits it. */
 async function app(): Promise<number> {
   const crashed: Error[] = [];
   const handles = { redraw: () => {}, stop: () => {} };

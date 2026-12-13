@@ -3,7 +3,6 @@ import { CheckIcon, CopyIcon } from "./Icons";
 
 const SHOWN_MS = 1500;
 
-/** An icon button that copies `text` and shows a check for a moment; `data-copied` marks it. */
 export function CopyButton(props: { text: () => string }) {
   const [done, setDone] = createSignal(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -31,7 +30,6 @@ export function CopyButton(props: { text: () => string }) {
   );
 }
 
-/** Shell commands the learner runs, one per line, with one copy button for all of them. */
 export function Command(props: { lines: string[] }) {
   return (
     <div class="cmd">

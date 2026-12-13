@@ -1,6 +1,3 @@
-// Working on one exercise: creating its directory, reading its task, grading the work. Nothing
-// here prints; the commands and the app show the results.
-
 import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { exerciseDir, ref, type Course } from "./course";
@@ -9,10 +6,9 @@ import { graderFor, type Result } from "./graders";
 import { record } from "./progress";
 import { warnRequires } from "./tools";
 
-/** Where an exercise's directory is, in its workspace. */
 export type Place = { course: Course; name: string; target: string };
 
-/** Create the exercise's directory; returns what its setup printed. */
+/** Returns what the exercise's setup printed. */
 export async function create(place: Place): Promise<string> {
   const { course, name, target } = place;
   if (existsSync(target)) {
@@ -24,7 +20,6 @@ export async function create(place: Place): Promise<string> {
   return graderFor(course).create(course, name, target);
 }
 
-/** Delete the learner's work and create the exercise again. */
 export function recreate(place: Place): Promise<string> {
   rmSync(place.target, { recursive: true, force: true });
   return create(place);
@@ -37,7 +32,7 @@ export function text(place: Place, file: "readme.md" | "hints.md"): string {
   );
 }
 
-/** Grade the work; on a pass, record it. */
+/** A pass is also recorded as solved. */
 export async function grade(place: Place): Promise<Result> {
   const { course, name, target } = place;
   if (!existsSync(target) || !statSync(target).isDirectory()) {

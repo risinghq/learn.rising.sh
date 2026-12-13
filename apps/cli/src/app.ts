@@ -1,8 +1,3 @@
-// `rising` with no verb, in a terminal: the courses, then one course's exercises beside the
-// highlighted one's task. Enter on an exercise creates it and grades it, and the app grades it
-// again each time its directory changes, so the learner works in another terminal and reads the
-// result here. The verbs stay for scripts; both sit on the same core in exercise.ts.
-
 import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Card } from "@learn/course/types";
@@ -35,7 +30,6 @@ import {
   type Workspace,
 } from "./workspace";
 
-/** What the app needs from the terminal it runs in. */
 export type Host = {
   redraw: () => void;
   stop: () => void;
@@ -65,8 +59,7 @@ export function learn(from: string, host: Host) {
   let result: Result | null = null;
   let busy = "";
   let status = "";
-  // The active directory as the last grade left it.
-  let seen = "";
+  let seenAfterGrade = "";
   let markdown: ReturnType<typeof createMarkdown> | null = null;
 
   onNotice((line) => {
@@ -74,7 +67,7 @@ export function learn(from: string, host: Host) {
     host.redraw();
   });
 
-  /** Runs an action; a Fail goes to the status line. */
+  /** A Fail goes to the status line. */
   async function act(action: () => Promise<void>): Promise<void> {
     try {
       await action();
@@ -97,7 +90,7 @@ export function learn(from: string, host: Host) {
     host.redraw();
     const graded = await grade(place);
     // Taken after the grade, so what the grade itself writes does not count as a change.
-    seen = snapshot(place.target);
+    seenAfterGrade = snapshot(place.target);
     if (active === place) result = graded;
   }
 
@@ -145,7 +138,6 @@ export function learn(from: string, host: Host) {
     cards = await catalog();
   }
 
-  /** Opens the course of the workspace `from` is in, else the catalog. */
   function start(): Promise<void> {
     return act(async () => {
       const workspace = around(from);
@@ -154,14 +146,12 @@ export function learn(from: string, host: Host) {
     });
   }
 
-  /** Grades the active exercise again when its directory changed since the last grade. */
   async function tick(): Promise<void> {
-    if (!active || busy || snapshot(active.target) === seen) return;
+    if (!active || busy || snapshot(active.target) === seenAfterGrade) return;
     const place = active;
     await act(() => regrade(place));
   }
 
-  /** The work under way or the last message, else the keys this screen takes. */
   function footer(frame: Frame, y: number, help: string): void {
     const line = busy || status;
     const style = busy ? frame.theme.info : frame.theme.warning;
@@ -192,7 +182,6 @@ export function learn(from: string, host: Host) {
     footer(frame, bottom.y, "enter opens · q quits");
   }
 
-  /** The highlighted exercise: its unit, its task or hints, and the result once it is active. */
   function taskLines(frame: Frame, course: Course, columns: number): Line[] {
     markdown ??= createMarkdown(frame.styles, frame.theme);
     const plain = (

@@ -1,6 +1,3 @@
-// A course as `rising` reads it: one revision's folder, unpacked from its archive, and the
-// course.json inside it.
-
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Course as Compiled } from "@learn/course/types";

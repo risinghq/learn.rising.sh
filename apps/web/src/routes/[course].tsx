@@ -48,8 +48,8 @@ export default function CourseLayout(
 }
 
 /**
- * The signed-in learner's progress, or undefined when nobody is signed in. A solve arrives
- * from the terminal, so the page asks again whenever the learner comes back to the tab.
+ * Undefined when nobody is signed in. A solve arrives from the terminal, so the page asks
+ * again whenever the learner comes back to the tab.
  */
 function accountProgress(
   slug: Accessor<string>,

@@ -1,6 +1,3 @@
-// A figure script of the course's live revision. Lesson HTML names figures without a revision,
-// so this answers from the live one and caches briefly; the revision paths under /api/v1 cache
-// forever.
 import type { APIHandler } from "filesystem-routing/api";
 import { card, revisionFile } from "../../../server/courses";
 
@@ -15,6 +12,7 @@ export const GET: APIHandler = async (event) => {
     `figures/${file}`,
     "text/javascript; charset=utf-8",
   );
+  // Lesson HTML names figures without a revision, so the live one may change under this path.
   response.headers.set("cache-control", "public, max-age=300");
   return response;
 };

@@ -1,6 +1,3 @@
-// One grader per course language. Every grader gives the same Result; docs/exercises.md defines
-// the exercise folder each one reads.
-
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, join } from "node:path";
@@ -22,7 +19,7 @@ export type Result = {
 };
 
 export type Grader = {
-  /** Creates the learner's directory; returns what its setup printed. */
+  /** Returns what the exercise's setup printed. */
   create: (course: Course, name: string, target: string) => Promise<string>;
   grade: (course: Course, name: string, target: string) => Promise<Result>;
 };
@@ -157,7 +154,6 @@ export function graderFor(course: Course): Grader {
   return graders[course.language];
 }
 
-/** What the work printed, then each test and its message, then the verdict, one line each. */
 export function summary(result: Result): string[] {
   const lines: string[] = [];
   const printed = result.stdout.replace(/\n+$/, "");

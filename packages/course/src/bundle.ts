@@ -1,6 +1,3 @@
-// The files a learner gets from a course, their revision, and the archive that carries them. The
-// same files give the same bytes, so an unchanged course keeps its revision and its cache entries.
-
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -38,7 +35,7 @@ export function members(folder: string): File[] {
   );
 }
 
-/** A hash over the course's locked runtime project, or null for a course without one. */
+/** Null for a course without a runtime project. */
 export function environment(folder: string): string | null {
   const runtime = join(folder, "runtime");
   if (!existsSync(join(runtime, "uv.lock"))) return null;
@@ -50,7 +47,6 @@ export function environment(folder: string): string | null {
   );
 }
 
-/** The first 12 hex digits of a hash over every file's path and bytes. */
 export function revision(files: File[]): string {
   const hash = createHash("sha256");
   for (const file of files) {
@@ -118,7 +114,7 @@ function header(file: File): Uint8Array {
   return block;
 }
 
-/** A gzipped ustar archive of the files, in their order. */
+/** The same files give the same bytes, so an unchanged course keeps its cache entries. */
 export function archive(files: File[]): Uint8Array {
   const parts: Uint8Array[] = [];
   for (const file of files) {
