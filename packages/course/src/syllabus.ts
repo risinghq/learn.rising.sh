@@ -18,8 +18,37 @@ export type Manifest = {
   tagline?: string;
   summary?: string;
   requires?: Record<string, string>;
+  verify?: Checking;
   units: ManifestUnit[];
 };
+
+/** How the verifier stands in for a learner's machine. */
+export type Checking = {
+  /** Set while grading, in place of the learner's own configuration. */
+  environment?: Record<string, string>;
+  /** A command run in a fresh exercise, whose output two setups must agree on. */
+  fingerprint?: string[];
+};
+
+const strings = (value: unknown): boolean =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
+function checkingFaults(value: unknown): string[] {
+  if (value === undefined) return [];
+  const { environment, fingerprint } = value as Checking;
+  const faults: string[] = [];
+  if (
+    environment !== undefined &&
+    !strings(Object.values(environment as object))
+  )
+    faults.push("[verify.environment] in course.toml holds only strings");
+  if (
+    fingerprint !== undefined &&
+    !(strings(fingerprint) && fingerprint.length)
+  )
+    faults.push("verify.fingerprint in course.toml is a list of strings");
+  return faults;
+}
 
 export type Step =
   | { title: string; text: string }
@@ -120,6 +149,7 @@ export class Syllabus {
       if (typeof title !== "string" || !Array.isArray(lessons))
         faults.push(`unit ${at + 1} in course.toml needs a title and lessons`);
     });
+    faults.push(...checkingFaults(data.verify));
     if (faults.length > 0) this.fail(faults);
     return data as Manifest;
   }

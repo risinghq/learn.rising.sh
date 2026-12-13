@@ -1,6 +1,25 @@
-export const LANGUAGES = ["python", "shell"] as const;
+type Toolchain = {
+  /** Folders a run writes inside a course, which no course input may use as a name. */
+  generated: string[];
+  /** System programs a grade runs that mise.toml does not pin. */
+  programs: string[];
+};
 
-export type Language = (typeof LANGUAGES)[number];
+export const TOOLCHAINS = {
+  python: {
+    generated: ["__pycache__", ".pytest_cache", ".venv"],
+    programs: [],
+  },
+  shell: { generated: [], programs: ["bash"] },
+} satisfies Record<string, Toolchain>;
+
+export type Language = keyof typeof TOOLCHAINS;
+
+export const LANGUAGES = Object.keys(TOOLCHAINS) as Language[];
+
+export const GENERATED: string[] = Object.values(TOOLCHAINS).flatMap(
+  (toolchain) => toolchain.generated,
+);
 
 export type Exercise = {
   name: string;

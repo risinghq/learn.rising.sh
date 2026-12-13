@@ -9,10 +9,13 @@ import { availableParallelism, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { compile } from "@learn/course/compile";
+import { Syllabus, type Checking } from "@learn/course/syllabus";
+import { TOOLCHAINS } from "@learn/course/types";
 import { exerciseDir, type Course } from "./course";
 import { dir } from "./dirs";
 import { languageOf, type Language, type Verdict } from "./languages";
 import type { Result } from "./result";
+import { run } from "./run";
 import { grader, inputs, key, Ledger } from "./verified";
 
 type Outcome = Verdict & { course: string; subject: string };
@@ -23,6 +26,10 @@ const JOBS = availableParallelism();
 
 function load(folder: string): Course {
   return { ...compile(folder, "source"), folder: resolve(folder) };
+}
+
+function checkingOf(folder: string): Checking {
+  return new Syllabus(folder).manifest.verify ?? {};
 }
 
 async function pool<T, R>(
@@ -69,7 +76,38 @@ async function attempt(
   }
 }
 
-function attempts(language: Language, course: Course, name: string): Job[] {
+/** Two setups of an exercise agree on the fingerprint, so its tests may name what setup
+ * made, such as a commit by its hash. */
+async function reproducible(
+  language: Language,
+  course: Course,
+  name: string,
+  [program, ...args]: string[],
+): Promise<Verdict> {
+  const scratch = mkdtempSync(join(tmpdir(), "rising-verify-"));
+  const label = "reproducible";
+  try {
+    const prints: string[] = [];
+    for (const copy of ["a", "b"]) {
+      const target = join(scratch, copy, name);
+      await language.create(course, name, target);
+      const done = await run(program!, args, { cwd: target });
+      prints.push(`${done.code} ${done.stdout.trim()}`);
+    }
+    return { label, good: prints[0] === prints[1], detail: prints.join("\n") };
+  } catch (error) {
+    return { label, good: false, detail: (error as Error).message };
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+function attempts(
+  language: Language,
+  course: Course,
+  name: string,
+  fingerprint: string[] | undefined,
+): Job[] {
   const meta = join(exerciseDir(course, name), ".meta");
   const mutantDir = join(meta, "mutants");
   const mutants = existsSync(mutantDir)
@@ -99,8 +137,9 @@ function attempts(language: Language, course: Course, name: string): Job[] {
           false,
         ),
     ),
-    ...language.checks.map((check) => () => check(course, name)),
   ];
+  if (fingerprint)
+    verdicts.push(() => reproducible(language, course, name, fingerprint));
   if (mutants.length === 0) {
     verdicts.push(async () => ({
       label: "mutants",
@@ -198,10 +237,27 @@ async function lesson(
 /** An exercise or a lesson: its checks and the key of everything they read. */
 type Unit = { key: string; jobs: Job[] };
 
-async function units(course: Course, language: Language): Promise<Unit[]> {
+/** The first line `--version` prints for each program. */
+async function versions(programs: string[]): Promise<string> {
+  const done = await Promise.all(
+    programs.map((program) => run(program, ["--version"])),
+  );
+  return done.map(({ stdout }) => stdout.split("\n")[0]).join("\n");
+}
+
+async function units(
+  course: Course,
+  language: Language,
+  checking: Checking,
+): Promise<Unit[]> {
+  const programs = [
+    ...TOOLCHAINS[course.language].programs,
+    ...Object.keys(course.requires),
+  ];
   const shared = [
     grader(),
-    await language.tools(),
+    await versions(programs),
+    JSON.stringify(checking),
     inputs(course.folder, ["runtime", "support"]),
     course.slug,
     course.language,
@@ -213,15 +269,18 @@ async function units(course: Course, language: Language): Promise<Unit[]> {
     jobs,
   });
   const exercises = course.exercises.map(({ name }) =>
-    unit(`exercises/${name}`, attempts(language, course, name)),
+    unit(
+      `exercises/${name}`,
+      attempts(language, course, name, checking.fingerprint),
+    ),
   );
-  const run = language.lessons;
-  if (!run) return exercises;
+  const runLesson = language.lessons;
+  if (!runLesson) return exercises;
   const lessons = readdirSync(join(course.folder, "lessons"))
     .filter((file) => file.endsWith(".md"))
     .map((file) =>
       unit(`lessons/${file}`, [
-        () => lesson(run, course, join(course.folder, "lessons", file)),
+        () => lesson(runLesson, course, join(course.folder, "lessons", file)),
       ]),
     );
   return [...exercises, ...lessons];
@@ -244,12 +303,13 @@ export async function verify(
 ): Promise<Verification> {
   const course = load(folder);
   const language = languageOf(course);
-  const all = await units(course, language);
+  const checking = checkingOf(folder);
+  const all = await units(course, language, checking);
   const left = again ? all : all.filter((unit) => !ledger.has(unit.key));
   const mine = new Set(all.filter((_, at) => at % shard.count === shard.index));
   const todo = left.filter((unit) => mine.has(unit));
   if (todo.length > 0) {
-    Object.assign(process.env, language.isolation);
+    Object.assign(process.env, language.isolation, checking.environment);
     await language.prepare(course);
   }
   const work = todo.flatMap((unit) => unit.jobs.map((job) => ({ unit, job })));
@@ -264,7 +324,7 @@ export async function verify(
 /** How many exercises and lessons of the course lack a passing entry in the ledger. */
 export async function pending(folder: string, ledger: Ledger): Promise<number> {
   const course = load(folder);
-  const all = await units(course, languageOf(course));
+  const all = await units(course, languageOf(course), checkingOf(folder));
   return all.filter((unit) => !ledger.has(unit.key)).length;
 }
 

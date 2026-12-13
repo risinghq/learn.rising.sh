@@ -7,6 +7,19 @@ summary = "A hands-on Git course for researchers. We'll learn the commands we us
 [requires]
 git = "2.39"
 
+# A learner's git has an identity and may hold any other setting, so the verifier
+# grades with an identity and no configuration.
+[verify]
+fingerprint = ["git", "rev-parse", "HEAD"]
+
+[verify.environment]
+GIT_CONFIG_GLOBAL = "/dev/null"
+GIT_CONFIG_NOSYSTEM = "1"
+GIT_AUTHOR_NAME = "Tester"
+GIT_AUTHOR_EMAIL = "tester@example.org"
+GIT_COMMITTER_NAME = "Tester"
+GIT_COMMITTER_EMAIL = "tester@example.org"
+
 [[units]]
 title = "Everyday git"
 summary = "We start with the loop you'll repeat every day: stage, commit, read the log. Along the way we'll write good commit messages and keep junk out of the repository."

@@ -60,7 +60,6 @@ async function runBlocks(
 
 export const python: Language = {
   extension: ".py",
-  tools: () => Promise.resolve(""),
   async prepare(course) {
     await interpreter(course);
   },
@@ -123,7 +122,6 @@ export const python: Language = {
     }
   },
   lessons: { fence: "python", run: runBlocks },
-  checks: [],
   isolation: {
     OMP_NUM_THREADS: "1",
     OPENBLAS_NUM_THREADS: "1",

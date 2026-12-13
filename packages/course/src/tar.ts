@@ -1,5 +1,6 @@
-// A course archive is a gzipped ustar of regular files only: no links, owners or times.
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+// A course archive is a gzipped ustar of regular files only: no links, owners, times or
+// executable bits. The CLI starts every script through its interpreter.
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 
@@ -7,10 +8,7 @@ export type File = { path: string; body: Uint8Array };
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-
-export function mode(path: string): number {
-  return path.endsWith(".sh") ? 0o755 : 0o644;
-}
+const MODE = 0o644;
 
 function write(block: Uint8Array, at: number, length: number, text: string) {
   const bytes = encoder.encode(text);
@@ -54,7 +52,7 @@ function header(file: File): Uint8Array {
   const block = new Uint8Array(512);
   const [prefix, name] = split(file.path);
   write(block, 0, 100, name);
-  write(block, 100, 8, toOctal(mode(file.path), 8));
+  write(block, 100, 8, toOctal(MODE, 8));
   write(block, 108, 8, toOctal(0, 8));
   write(block, 116, 8, toOctal(0, 8));
   write(block, 124, 12, toOctal(file.body.length, 12));
@@ -83,9 +81,7 @@ export function pack(files: File[]): Uint8Array {
   return gzipSync(Buffer.concat(parts), { level: 9 });
 }
 
-export function* entries(
-  archive: Uint8Array,
-): Generator<File & { mode: number }> {
+export function* entries(archive: Uint8Array): Generator<File> {
   const tar = gunzipSync(archive);
   let at = 0;
   while (at + 512 <= tar.length && tar[at] !== 0) {
@@ -98,7 +94,7 @@ export function* entries(
     at += 512 + Math.ceil(size / 512) * 512;
     if (type !== "0" && type !== "") continue;
     const path = prefix ? `${prefix}/${name}` : name;
-    yield { path, body, mode: fromOctal(block, 100, 8) };
+    yield { path, body };
   }
 }
 
@@ -110,6 +106,5 @@ export function unpack(archive: Uint8Array, into: string): void {
     const path = join(into, file.path);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, file.body);
-    if (file.mode & 0o111) chmodSync(path, 0o755);
   }
 }

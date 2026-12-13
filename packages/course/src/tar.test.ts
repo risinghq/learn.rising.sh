@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pack, unpack } from "./tar";
@@ -19,8 +19,6 @@ test("unpack gives back the files pack was given", () => {
   for (const file of files) {
     expect(readFileSync(join(into, file.path))).toEqual(Buffer.from(file.body));
   }
-  expect(statSync(join(into, "exercises/a/setup.sh")).mode & 0o111).not.toBe(0);
-  expect(statSync(join(into, "course.toml")).mode & 0o111).toBe(0);
 });
 
 test("pack gives the same bytes for the same files", () => {

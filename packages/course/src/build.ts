@@ -1,5 +1,4 @@
 import {
-  chmodSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -8,7 +7,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { members, revision } from "./bundle";
-import { mode, pack, type File } from "./tar";
+import { pack, type File } from "./tar";
 import { card, compile } from "./compile";
 import type { Card, Course } from "./types";
 
@@ -85,11 +84,8 @@ export function installed(courses: string, out: string) {
   for (const folder of folders(courses)) {
     const { course, files } = learner(folder);
     rmSync(join(out, course.slug), { recursive: true, force: true });
-    for (const file of files) {
-      const path = join(out, course.slug, file.path);
-      write(path, file.body);
-      chmodSync(path, mode(file.path));
-    }
+    for (const file of files)
+      write(join(out, course.slug, file.path), file.body);
   }
 }
 

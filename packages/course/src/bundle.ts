@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { File } from "./tar";
+import { GENERATED } from "./types";
 
 const PARTS = [
   "course.toml",
@@ -12,7 +13,7 @@ const PARTS = [
   "figures",
 ];
 
-const SKIP = new Set([".meta", "__pycache__", ".venv"]);
+const SKIP = new Set([".meta", ...GENERATED]);
 
 export function members(folder: string, parts = PARTS, skip = SKIP): File[] {
   const found: File[] = [];
