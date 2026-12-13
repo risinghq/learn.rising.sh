@@ -2,7 +2,7 @@ import { Meta, Title } from "@solidjs/meta";
 import type { RouteDefinition, RouteProps } from "@solidjs/router";
 import { Show, createMemo, type ParentProps } from "solid-js";
 import { httpStatus } from "@solidjs/web";
-import { CourseContext } from "../course-context";
+import { CourseContext } from "../lib/course-context";
 import { getLesson, getOutline } from "../lib/courses";
 import { accountProgress } from "../lib/progress";
 import NotFound from "./[...404]";

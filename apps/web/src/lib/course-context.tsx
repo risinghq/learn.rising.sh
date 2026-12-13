@@ -1,6 +1,6 @@
 import { createContext, useContext } from "solid-js";
 import type { Lesson, Outline } from "./course";
-import type { Progress } from "./lib/progress";
+import type { Progress } from "./progress";
 
 /** A lesson's text loads on demand, so a page carries one lesson. */
 export type CourseView = {

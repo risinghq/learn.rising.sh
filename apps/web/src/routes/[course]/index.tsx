@@ -5,11 +5,11 @@ import {
   units,
   type LessonRef,
   type UnitView,
-} from "../../course";
-import { useCourse } from "../../course-context";
+} from "../../lib/course";
+import { useCourse } from "../../lib/course-context";
 import { finished, nextUnsolved, tally } from "../../lib/progress";
-import { GoButton, ThemeButton, Ticks } from "../../Parts";
-import { Dot } from "../../Shell";
+import { GoButton, ThemeButton, Ticks } from "../../components/Parts";
+import { Dot } from "../../components/Shell";
 
 export default function CourseHome() {
   const course = useCourse();

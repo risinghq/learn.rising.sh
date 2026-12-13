@@ -1,7 +1,7 @@
 import { createEffect, createSignal, getOwner, runWithOwner } from "solid-js";
 import { render } from "@solidjs/web";
+import { useCourse } from "../lib/course-context";
 import { CopyButton } from "./Copy";
-import { useCourse } from "./course-context";
 
 export function Html(props: { html: string; class?: string }) {
   const course = useCourse();

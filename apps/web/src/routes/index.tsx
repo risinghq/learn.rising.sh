@@ -1,7 +1,7 @@
 import { Meta, Title } from "@solidjs/meta";
 import type { RouteDefinition } from "@solidjs/router";
 import { createMemo } from "solid-js";
-import { Catalog } from "../Catalog";
+import { Catalog } from "../components/Catalog";
 import { getCards } from "../lib/courses";
 
 const DESCRIPTION =

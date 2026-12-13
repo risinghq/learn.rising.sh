@@ -1,7 +1,7 @@
 import { query, revalidate } from "@solidjs/router";
 import { getRequestEvent } from "@solidjs/web";
 import { createMemo, onSettled, type Accessor } from "solid-js";
-import type { LessonRef, Outline, TaskRef } from "../course";
+import type { LessonRef, Outline, TaskRef } from "./course";
 import { sessionOf } from "../server/auth";
 import { solvedIn } from "../server/progress";
 

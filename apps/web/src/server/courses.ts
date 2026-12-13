@@ -5,7 +5,7 @@ import {
   type Course,
   type Lesson,
   type Outline,
-} from "../course";
+} from "../lib/course";
 
 const INDEX = "courses/index.json";
 
