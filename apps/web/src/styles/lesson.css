@@ -1,20 +1,20 @@
 /* Inside the reading card: the lesson page, the exercise page and the missing page. */
 
 .read h1 {
-  margin: 0 0 32px;
+  margin: 0 0 40px;
   font-size: 40px;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 600;
   text-wrap: balance;
 }
 .read h2 {
-  margin: 64px 0 20px;
+  margin: 64px 0 24px;
   font-size: 28px;
-  line-height: 1.25;
-  font-weight: 550;
-  color: var(--accent);
-  scroll-margin-top: 24px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--heading);
+  scroll-margin-top: 64px;
 }
 .read code {
   font: 0.9em var(--mono);
@@ -51,7 +51,7 @@
 }
 .ex-name {
   font-size: 17px;
-  font-weight: 550;
+  font-weight: 500;
 }
 .ex-solved {
   display: inline-flex;
@@ -87,7 +87,7 @@
 }
 .status-title {
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .status-sub {
   font-size: 14px;

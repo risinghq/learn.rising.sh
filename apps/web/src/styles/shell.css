@@ -45,7 +45,7 @@
 }
 .side-unit-name {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 .side-unit:hover .side-unit-name {
@@ -65,9 +65,9 @@
   margin: 0 16px 16px;
 }
 .read {
-  max-width: 750px;
+  max-width: 846px;
   margin: 0 auto;
-  padding: 80px 48px 96px;
+  padding: 72px 48px 96px;
 }
 
 /* Below 900px the sidebar slides in over the card from the left, under the bar, and a scrim
@@ -221,7 +221,7 @@ a.tree-node:hover::before {
 .tree-node[aria-current],
 .tree-node[data-current] {
   color: var(--f-ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 .tree-node[aria-current] .tree-dot::after {
   border: 0;
