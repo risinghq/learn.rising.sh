@@ -64,13 +64,19 @@ The modules of `apps/cli/src/`:
 A language module owns everything `rising` knows about that language: readying
 its toolchain, creating an exercise, putting a solution or mutant in place,
 grading with the language's standard test framework, running a lesson's code,
-any check of its own, the environment variables that make the verifier's verdict
-repeatable, and the program `rising run` starts.
-[`languages`](../apps/cli/src/languages/index.ts) states that contract, and
-`exercise`, `verify` and `main` call only it. The compiler rejects a course
-whose `language` has no module. A new language, such as Julia or a web app, is
-one new module there and, when it needs one, a runtime keyed by a file in the
-course's `runtime/`. Nothing else in `rising` or the site changes.
+the environment variables that make the verifier's verdict repeatable, and the
+program `rising run` starts. The facts the compiler needs too live in
+`TOOLCHAINS` in [`types`](../packages/course/src/types.ts): the folders a run
+writes, which the archive and the ledger skip, and the system programs a grade
+runs that `mise.toml` does not pin. A rule that belongs to one course, such as
+Git's identity, lives in that course's `[verify]`
+([lessons.md](lessons.md#a-course)), not in its language module. Course archives
+hold no executable bits: `rising` starts every script through its interpreter.
+[`languages`](../apps/cli/src/languages/index.ts) states the language module's
+contract, and `exercise`, `verify` and `main` call only it. The compiler rejects
+a course whose `language` has no module. A new language, such as Julia or a web
+app, is one new module there and, when it needs one, a runtime keyed by a file
+in the course's `runtime/`. Nothing else in `rising` or the site changes.
 
 Each part has its own document:
 

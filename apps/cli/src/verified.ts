@@ -2,14 +2,15 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { members, revision } from "@learn/course/bundle";
+import { GENERATED } from "@learn/course/types";
 
-const GENERATED = new Set(["__pycache__", ".venv", ".pytest_cache"]);
+const SKIP = new Set(GENERATED);
 const REPO = resolve(import.meta.dir, "../../..");
 const TOOLS = ["mise.toml", "bun.lock"];
 
 /** The revision of every file under `parts` of `folder`, `.meta` included. */
 export function inputs(folder: string, parts: string[]): string {
-  return revision(members(folder, parts, GENERATED));
+  return revision(members(folder, parts, SKIP));
 }
 
 /** The revision of the source modules this process has loaded and of the

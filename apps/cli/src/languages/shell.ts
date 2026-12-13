@@ -1,12 +1,11 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { exerciseDir, type Course } from "../course";
 import { Fail } from "../fail";
 import type { Test } from "../result";
 import { run } from "../run";
 import { needBash } from "../tools";
-import type { Language, Verdict } from ".";
+import type { Language } from ".";
 
 const TAP_TEST = /^(not )?ok\b(?: \d+)?(?: - )?(.*)$/;
 const TAP_PLAN = /^1\.\.\d+$/;
@@ -38,38 +37,8 @@ async function create(
   return done.stdout;
 }
 
-/** Two setups of a repository give the same commit, so checks may name commits by hash. */
-async function sameCommit(course: Course, name: string): Promise<Verdict> {
-  const scratch = mkdtempSync(join(tmpdir(), "rising-verify-"));
-  const label = "same commit";
-  try {
-    const heads: string[] = [];
-    for (const copy of ["a", "b"]) {
-      const target = join(scratch, copy, name);
-      await create(course, name, target);
-      if (!existsSync(join(target, ".git")))
-        return { label, good: true, detail: "no repository" };
-      const done = await run("git", ["-C", target, "rev-parse", "HEAD"]);
-      heads.push(done.stdout.trim());
-    }
-    return { label, good: heads[0] === heads[1], detail: heads.join(" ") };
-  } catch (error) {
-    return { label, good: false, detail: (error as Error).message };
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
-}
-
-async function tools(): Promise<string> {
-  const versions = await Promise.all(
-    ["bash", "git"].map((program) => run(program, ["--version"])),
-  );
-  return versions.map((done) => done.stdout.split("\n")[0]).join("\n");
-}
-
 export const shell: Language = {
   extension: ".sh",
-  tools,
   prepare() {
     needBash();
     return Promise.resolve();
@@ -93,14 +62,6 @@ export const shell: Language = {
     return { passed: done.code === 0, tests, stdout, error: done.error };
   },
   lessons: null,
-  checks: [sameCommit],
-  isolation: {
-    GIT_CONFIG_GLOBAL: "/dev/null",
-    GIT_CONFIG_NOSYSTEM: "1",
-    GIT_AUTHOR_NAME: "Tester",
-    GIT_AUTHOR_EMAIL: "tester@example.org",
-    GIT_COMMITTER_NAME: "Tester",
-    GIT_COMMITTER_EMAIL: "tester@example.org",
-  },
+  isolation: {},
   interpreter: null,
 };

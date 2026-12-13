@@ -129,8 +129,8 @@ language modules `rising` uses, in parallel. It checks that:
 1. The starter fails.
 2. The solution passes, with at least one test.
 3. Every mutant fails.
-4. Every check the language adds passes. The shell module checks that setup
-   gives the same commit twice.
+4. Setup is reproducible, for a course whose `[verify]` names a `fingerprint`
+   ([lessons.md](lessons.md#a-course)).
 5. Every lesson's code prints what its `text` blocks show, for a language that
    runs lesson code ([lessons.md](lessons.md#write-a-lesson)).
 
@@ -141,10 +141,13 @@ A ledger in `~/.cache/rising/verified` (`~/Library/Caches/rising/verified` on
 macOS) holds one empty file per exercise or lesson that passed. Its name hashes
 everything the result depends on: the unit's own files, the course's `runtime`
 and `support` folders, the source modules `verify` loads, `mise.toml` and
-`bun.lock`, the system programs the language reports (bash and git for the shell
-module), and the platform. `verify` skips a unit whose hash is in the ledger and
-records a unit when all its checks pass, so a second run checks only what
-changed.
+`bun.lock`, the course's `[verify]` rules, the versions of the system programs
+the grade runs, and the platform. Those programs are the ones `mise.toml` does
+not pin: the language's own, listed in `TOOLCHAINS` in
+[`types`](../packages/course/src/types.ts) (bash for shell), and each one the
+course's `[requires]` names (git for the Git course). `verify` skips a unit
+whose hash is in the ledger and records a unit when all its checks pass, so a
+second run checks only what changed.
 
 | Flag           | Effect                                                                      |
 | -------------- | --------------------------------------------------------------------------- |

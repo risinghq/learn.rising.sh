@@ -48,6 +48,14 @@ program the exercises run and the oldest `x.y` version they work with, such as
 `git = "2.39"`; `rising` warns when one is missing or older, and reads the
 version from `<tool> --version`.
 
+`[verify]` holds the rules the course authors' check
+([exercises.md](exercises.md#check-the-exercises)) needs for this course alone.
+`[verify.environment]` sets variables for every grade, such as the Git course's
+identity and empty configuration. `fingerprint` is a command run in a freshly
+created exercise: the check creates the exercise twice and fails when the two
+outputs differ. The Git course uses `["git", "rev-parse", "HEAD"]`, so setup
+must give the same commit each time.
+
 A Python course holds `runtime/`, a uv project with `package = false`. Its
 `pyproject.toml` names the Python version and the packages the exercises and
 lessons import, pytest included, and its `uv.lock` pins every version. The first
