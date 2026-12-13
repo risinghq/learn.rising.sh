@@ -12,7 +12,6 @@ import {
 import { join } from "node:path";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
-import { say } from "./messages";
 import { call, json, refused, SITE } from "./site";
 
 const CLIENT = "rising-cli";
@@ -62,7 +61,7 @@ export async function login(): Promise<void> {
   const code = json<Code>(started);
   const page = code.verification_uri_complete;
   const url = page.startsWith("/") ? `${SITE}${page}` : page;
-  console.log(say("login_open", { url, code: code.user_code }));
+  console.log(`Open ${url}\nand confirm the code ${code.user_code}.`);
   let wait = code.interval;
   const deadline = Date.now() + code.expires_in * 1000;
   while (Date.now() < deadline) {
@@ -78,13 +77,13 @@ export async function login(): Promise<void> {
     const answer = json<Answer>(polled);
     if (answer.access_token) {
       keep(answer.access_token);
-      console.log(say("login_done"));
+      console.log("Signed in. Your solved exercises go to your account.");
       return;
     }
     if (answer.error === "slow_down") wait += 5;
     else if (answer.error === "access_denied")
-      throw new Fail(say("login_denied"));
+      throw new Fail("Sign-in was refused.");
     else if (answer.error !== "authorization_pending") break;
   }
-  throw new Fail(say("login_expired"));
+  throw new Fail("The code expired. Run `rising login` again.");
 }

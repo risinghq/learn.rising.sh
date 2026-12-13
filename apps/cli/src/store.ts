@@ -17,7 +17,6 @@ import type { Card } from "@learn/course/types";
 import { load, type Course } from "./course";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
-import { say } from "./messages";
 import { call, json, refused } from "./site";
 import { unpack } from "./tar";
 
@@ -30,7 +29,7 @@ function revisions(slug: string): string {
 }
 
 function missing(slug: string): Fail {
-  return new Fail(say("no_course", { slug }));
+  return new Fail(`${slug}: there is no course with that name.`);
 }
 
 export async function catalog(): Promise<Card[]> {

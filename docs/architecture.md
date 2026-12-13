@@ -54,7 +54,11 @@ The modules of `apps/cli/src/`:
 | `auth`      | The account token, from the device flow.                                       |
 | `site`      | Every call to learn.rising.sh.                                                 |
 | `dirs`      | Where the data, state, cache and config folders are on each system.            |
-| `messages`  | What the commands print.                                                       |
+| `commands`  | The verbs as they print to a terminal: start, check, reset, watch, list.       |
+| `app`       | The terminal app `rising` opens with no verb.                                  |
+| `notice`    | Side notes: on stderr for a command, on the status line in the app.            |
+| `fail`      | An error the learner can act on; `main` prints its message alone.              |
+| `run`       | Runs another program without blocking, its output captured.                    |
 
 A new language, such as Julia or a web app, adds a grader to `graders` that runs
 the language's standard test framework and, when it needs one, a runtime keyed

@@ -8,7 +8,6 @@ import type { Language } from "@learn/course/types";
 import { exerciseDir, type Course } from "./course";
 import { Fail } from "./fail";
 import { report } from "./junit";
-import { say } from "./messages";
 import { run } from "./run";
 import { python } from "./runtime";
 import { needBash } from "./tools";
@@ -86,13 +85,13 @@ const pythonGrader: Grader = {
         env,
         timeout: TIMEOUT,
       });
-      if (done.timedOut) throw new Fail(say("grader_slow"));
+      if (done.timedOut) throw new Fail("The checker did not finish in time.");
       let xmlText: string;
       try {
         xmlText = readFileSync(xml, "utf8");
       } catch {
         const why = (done.error ?? done.stderr).trim();
-        throw new Fail(say("grader_failed", { why }));
+        throw new Fail(`The checker failed:\n${why}`);
       }
       const { tests, error } = report(xmlText);
       return {
@@ -131,7 +130,7 @@ const shellGrader: Grader = {
     ]);
     if (done.code !== 0) {
       const why = (done.error ?? done.stderr).trim();
-      throw new Fail(`${say("failed", { name })}\n${why}`);
+      throw new Fail(`Could not create ${name}.\n${why}`);
     }
     return done.stdout;
   },
@@ -168,6 +167,6 @@ export function summary(result: Result): string[] {
     if (!test.passed && test.message) lines.push(`    ${test.message}`);
   }
   if (result.error) lines.push(`✗ ${result.error}`);
-  lines.push(say(result.passed ? "passed" : "failing"));
+  lines.push(result.passed ? "Solved." : "Not solved yet.");
   return lines;
 }

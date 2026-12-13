@@ -23,7 +23,6 @@ import { names, type Course } from "./course";
 import { create, grade, text as read, type Place } from "./exercise";
 import { Fail } from "./fail";
 import { summary, type Result } from "./graders";
-import { say } from "./messages";
 import { onNotice } from "./notice";
 import { nextUnsolved, solved } from "./progress";
 import { catalog, open } from "./store";
@@ -94,7 +93,7 @@ export function learn(from: string, host: Host) {
   }
 
   async function regrade(place: Place): Promise<void> {
-    busy = say("app_checking");
+    busy = "Checking…";
     host.redraw();
     const graded = await grade(place);
     // Taken after the grade, so what the grade itself writes does not count as a change.
@@ -111,7 +110,7 @@ export function learn(from: string, host: Host) {
       }
       const place = placeOf(name);
       if (!existsSync(place.target)) {
-        busy = say("app_creating", { name });
+        busy = `Creating ${name}…`;
         host.redraw();
         await create(place);
       }
@@ -123,7 +122,7 @@ export function learn(from: string, host: Host) {
   }
 
   async function openCourse(slug: string, at?: string): Promise<void> {
-    busy = say("app_loading");
+    busy = "Loading…";
     host.redraw();
     const workspace = placeFor(slug, from);
     const course = await open(slug, workspace.revision || undefined);
@@ -141,7 +140,7 @@ export function learn(from: string, host: Host) {
     opened = null;
     active = null;
     if (cards) return;
-    busy = say("app_loading");
+    busy = "Loading…";
     host.redraw();
     cards = await catalog();
   }
@@ -171,7 +170,7 @@ export function learn(from: string, host: Host) {
 
   function coursesView(frame: Frame): void {
     const [top, body, bottom] = split(frame.rect, "rows", [1, -1, 1]);
-    header(frame, top.y, say("app_courses"), "learn.rising.sh");
+    header(frame, top.y, "Courses", "learn.rising.sh");
     const items = (cards ?? []).map((card) => ({
       value: card.slug,
       label: `${card.title}  ·  ${card.exercises}`,
@@ -180,7 +179,7 @@ export function learn(from: string, host: Host) {
       frame,
       {
         id: "courses",
-        label: say("app_courses"),
+        label: "Courses",
         items,
         autoFocus: true,
         typeahead: false,
@@ -190,7 +189,7 @@ export function learn(from: string, host: Host) {
       (root) =>
         Listbox.Content(root, { ...body, x: 1, columns: body.columns - 2 }),
     );
-    footer(frame, bottom.y, say("app_courses_keys"));
+    footer(frame, bottom.y, "enter opens · q quits");
   }
 
   /** The highlighted exercise: its unit, its task or hints, and the result once it is active. */
@@ -209,7 +208,8 @@ export function learn(from: string, host: Host) {
     );
     if (active?.name !== exercise.name) return lines;
     const where = relative(from, place.target) || ".";
-    lines.push([], plain(say("app_work", { where }), frame.theme.info), []);
+    const work = `Work in ${where}. Each change is checked again.`;
+    lines.push([], plain(work, frame.theme.info), []);
     for (const line of result ? summary(result) : []) {
       const mark: StyleInput = line.startsWith("✓")
         ? frame.theme.success
@@ -224,10 +224,7 @@ export function learn(from: string, host: Host) {
   function courseView(frame: Frame, { course }: Opened): void {
     const [top, body, bottom] = split(frame.rect, "rows", [1, -1, 1]);
     const done = solved(course);
-    const count = say("count", {
-      done: done.size,
-      total: names(course).length,
-    });
+    const count = `${done.size} of ${names(course).length} solved.`;
     header(frame, top.y, course.title, count);
     const width = Math.min(40, Math.floor(body.columns / 3));
     const [left, right] = split(body, "columns", [width, -1], 2);
@@ -272,7 +269,11 @@ export function learn(from: string, host: Host) {
           drawLines(frame, viewport.rect, lines, viewport.api.offset()),
         ),
     );
-    footer(frame, bottom.y, say("app_course_keys"));
+    footer(
+      frame,
+      bottom.y,
+      "enter starts · h hints · tab moves · esc courses · q quits",
+    );
   }
 
   function view(frame: Frame): void {

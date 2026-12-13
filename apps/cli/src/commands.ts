@@ -1,13 +1,9 @@
-// What the verbs print for one exercise or course. The app shows the same core results on its
-// own screen.
-
 import { existsSync } from "node:fs";
 import { relative, sep } from "node:path";
 import { names, type Course } from "./course";
 import { create, grade, recreate, text, type Place } from "./exercise";
 import { Fail } from "./fail";
 import { summary, type Result } from "./graders";
-import { say } from "./messages";
 import { nextUnsolved, solved } from "./progress";
 import { POLL_MS, sleep, snapshot } from "./watch";
 
@@ -25,8 +21,14 @@ export async function start(place: Place): Promise<void> {
   if (created) printed(await create(place));
   print(place, "readme.md");
   const where = relative(process.cwd(), place.target) || ".";
-  console.log(say(created ? "ready" : "started", { name: place.name, where }));
-  console.log(say("after"));
+  console.log(
+    created
+      ? `Ready. Go into ${place.name} and work there:\n  cd ${where}`
+      : `You already started ${place.name}. Go in and continue:\n  cd ${where}`,
+  );
+  console.log(
+    "Read the task again with `rising show` and check your work with `rising test`.",
+  );
 }
 
 /** Grade the work and print the result. Returns the exit code. */
@@ -35,7 +37,8 @@ export async function check(place: Place): Promise<number> {
   const result = await grade(place);
   console.log(summary(result).join("\n"));
   if (!result.passed) return 1;
-  if (nextUnsolved(course) !== undefined) console.log(say("next"));
+  if (nextUnsolved(course) !== undefined)
+    console.log("Run `rising next` for the next one.");
   return 0;
 }
 
@@ -72,15 +75,20 @@ export async function reset(place: Place): Promise<void> {
   const cwd = process.cwd();
   const inside = cwd === target || cwd.startsWith(target + sep);
   printed(await recreate(place));
-  console.log(say("again", { name, target }));
-  if (inside) console.log(say("moved", { target }));
+  console.log(`${name} created again in ${target}`);
+  if (inside)
+    console.log(
+      `Your shell is still in the deleted directory. Go in again:\n  cd ${target}`,
+    );
 }
 
 /** Check again each time the exercise's directory changes, until it passes. */
 export async function watch(place: Place): Promise<number> {
   for (;;) {
     if ((await check(place)) === 0) return 0;
-    console.log(say("watching", { name: place.name }));
+    console.log(
+      `Watching ${place.name}. Save a file or run a command to check again. Ctrl+C stops.`,
+    );
     // Taken after the check, so what the check itself writes does not count.
     const before = snapshot(place.target);
     while (snapshot(place.target) === before) await sleep(POLL_MS);
@@ -101,9 +109,5 @@ export function listing(course: Course): void {
     const mark = done.has(exercise.name) ? "✓" : " ";
     console.log(`  ${mark} ${exercise.name.padEnd(width)} ${exercise.title}`);
   }
-  const count = say("count", {
-    done: done.size,
-    total: names(course).length,
-  });
-  console.log(`\n${count}`);
+  console.log(`\n${done.size} of ${names(course).length} solved.`);
 }

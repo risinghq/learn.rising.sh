@@ -3,7 +3,6 @@
 import { spawnSync } from "node:child_process";
 import type { Course } from "./course";
 import { Fail } from "./fail";
-import { say } from "./messages";
 import { notice } from "./notice";
 
 /** The `x.y` that `<tool> --version` prints, or undefined when the tool is not installed. */
@@ -24,13 +23,18 @@ function older(have: string, need: string): boolean {
 export function warnRequires(course: Course): void {
   for (const [tool, need] of Object.entries(course.requires)) {
     const have = version(tool);
-    if (have === undefined) notice(say("no_tool", { tool, need }));
-    else if (older(have, need)) notice(say("old_tool", { tool, have, need }));
+    if (have === undefined)
+      notice(
+        `${tool} is not installed. The course needs ${tool} ${need} or later.`,
+      );
+    else if (older(have, need))
+      notice(`Your ${tool} is ${have}. The course needs ${need} or later.`);
   }
 }
 
 export function needBash(): void {
-  if (version("bash") === undefined) throw new Fail(say("no_bash"));
+  if (version("bash") === undefined)
+    throw new Fail("bash is required. On Windows, use WSL.");
 }
 
 export function onPath(tool: string): boolean {

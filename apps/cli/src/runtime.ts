@@ -14,7 +14,6 @@ import { join } from "node:path";
 import type { Course } from "./course";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
-import { say } from "./messages";
 import { notice } from "./notice";
 import { run } from "./run";
 import { onPath } from "./tools";
@@ -26,8 +25,14 @@ function interpreter(env: string): string {
 }
 
 async function build(course: Course, target: string): Promise<void> {
-  if (!onPath("uv")) throw new Fail(say("no_uv"));
-  notice(say("preparing", { course: course.title }));
+  if (!onPath("uv")) {
+    throw new Fail(
+      "This course runs Python through uv, which is not installed. Install it, then try again:\n  curl -LsSf https://astral.sh/uv/install.sh | sh",
+    );
+  }
+  notice(
+    `Preparing the Python environment for ${course.title}. The first time takes a few minutes.`,
+  );
   const staging = `${target}.${process.pid}`;
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
@@ -44,7 +49,9 @@ async function build(course: Course, target: string): Promise<void> {
     );
     if (done.code !== 0) {
       const why = (done.error ?? done.stderr).trim();
-      throw new Fail(`${say("env_failed")}\n${why}`);
+      throw new Fail(
+        `Could not prepare the course's Python environment.\n${why}`,
+      );
     }
     writeFileSync(join(staging, ".ready"), "");
     renameSync(staging, target);
@@ -65,7 +72,7 @@ function prune(slug: string, keep: string): void {
 
 /** The Python of course's environment, built first when it is not there yet. */
 export async function python(course: Course): Promise<string> {
-  if (!course.runtime) throw new Fail(say("no_python", { slug: course.slug }));
+  if (!course.runtime) throw new Fail(`${course.slug} does not use Python.`);
   const name = `${course.slug}-${course.runtime}`;
   const target = join(dir("cache"), "runtimes", name);
   if (!existsSync(join(target, ".ready"))) {

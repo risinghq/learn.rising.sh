@@ -6,7 +6,6 @@ import { join } from "node:path";
 import { exerciseDir, ref, type Course } from "./course";
 import { Fail } from "./fail";
 import { graderFor, type Result } from "./graders";
-import { say } from "./messages";
 import { record } from "./progress";
 import { warnRequires } from "./tools";
 
@@ -17,7 +16,9 @@ export type Place = { course: Course; name: string; target: string };
 export async function create(place: Place): Promise<string> {
   const { course, name, target } = place;
   if (existsSync(target)) {
-    throw new Fail(say("exists", { target, ref: ref(course, name) }));
+    throw new Fail(
+      `${target} already exists. Run \`rising reset ${ref(course, name)}\` to start over.`,
+    );
   }
   warnRequires(course);
   return graderFor(course).create(course, name, target);
@@ -40,7 +41,9 @@ export function text(place: Place, file: "readme.md" | "hints.md"): string {
 export async function grade(place: Place): Promise<Result> {
   const { course, name, target } = place;
   if (!existsSync(target) || !statSync(target).isDirectory()) {
-    throw new Fail(say("missing", { target, ref: ref(course, name) }));
+    throw new Fail(
+      `${target} does not exist. First run: rising pull ${ref(course, name)}`,
+    );
   }
   warnRequires(course);
   const result = await graderFor(course).grade(course, name, target);
