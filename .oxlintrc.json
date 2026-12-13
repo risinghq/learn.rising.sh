@@ -1,5 +1,5 @@
 {
-  "$schema": "./app/node_modules/oxlint/configuration_schema.json",
+  "$schema": "./apps/web/node_modules/oxlint/configuration_schema.json",
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -13,11 +13,11 @@
     ".cache/**",
     "**/node_modules/**",
     "**/dist/**",
-    "app/public/dl/**"
+    "apps/web/public/dl/**"
   ],
   "overrides": [
     {
-      "files": ["cli/src/**"],
+      "files": ["apps/cli/src/**"],
       "rules": {
         "no-await-in-loop": "off"
       }

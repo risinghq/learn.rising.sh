@@ -1,9 +1,8 @@
 .cache/
-app/public/dl/
-cli/dist/
+apps/web/public/dl/
+apps/cli/dist/
 shots/
 __pycache__/
-.mypy_cache/
 .venv/
 node_modules/
 .cloudflare/

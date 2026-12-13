@@ -48,9 +48,9 @@ A Python course holds `runtime/`, a uv project with `package = false`. Its
 `pyproject.toml` names the Python version and the packages the exercises and
 lessons import, pytest included, and its `uv.lock` pins every version. The first
 `rising test` builds the course's own environment from that lock with uv in the
-user's cache, and grades there ([`runtime`](../cli/src/runtime.ts)). A changed
-lock builds a new environment, so a course moves to new packages without a
-release of `rising`. `rising python` runs that environment's interpreter.
+user's cache, and grades there ([`runtime`](../apps/cli/src/runtime.ts)). A
+changed lock builds a new environment, so a course moves to new packages without
+a release of `rising`. `rising python` runs that environment's interpreter.
 
 Each course locks on its own, so two courses may pin versions that conflict. The
 files are the language's own: a Julia course would hold `Project.toml` and
@@ -89,7 +89,7 @@ needs. Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 1. Create `courses/<slug>/` with `course.toml` and `lessons/`.
 2. Add `runtime/` for a Python course, then the exercises, each with its tests
    and `.meta/` solution.
-3. Run `bun cli/src/verify.ts courses/<slug>`.
+3. Run `bun apps/cli/src/verify.ts courses/<slug>`.
 
 The site, `rising` and `mise run test:courses` pick the course up from the
 folder.

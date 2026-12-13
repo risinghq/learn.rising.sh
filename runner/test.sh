@@ -7,7 +7,7 @@ set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 slug=${1:-computational-physics}
-rising=${RISING:-$root/cli/dist/rising}
+rising=${RISING:-$root/apps/cli/dist/rising}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 

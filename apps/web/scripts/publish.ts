@@ -20,7 +20,7 @@ import {
 import config from "../cloudflare.config";
 
 const APP = fileURLToPath(new URL("..", import.meta.url));
-const COURSES = fileURLToPath(new URL("../../courses", import.meta.url));
+const COURSES = fileURLToPath(new URL("../../../courses", import.meta.url));
 const BUCKET: string = bucketName(config.worker.env.COURSES.name);
 
 function bucketName(name: string | undefined): string {

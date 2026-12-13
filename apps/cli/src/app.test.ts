@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createTestApp } from "tui";
 import { learn } from "./app";
 
-const root = join(import.meta.dir, "..", "..");
+const root = join(import.meta.dir, "..", "..", "..");
 let work = "";
 
 beforeAll(() => {

@@ -14,7 +14,7 @@ zig = "0.17.1"
 # uv takes the Python on PATH, which mise puts first, and never one it manages.
 UV_PYTHON_PREFERENCE = "only-system"
 UV_LOCKED = "1"
-_.path = ["app/node_modules/.bin"]
+_.path = ["apps/web/node_modules/.bin"]
 
 [tasks.install]
 description = "Install the course environments and the JavaScript dependencies from the lockfiles"
@@ -42,8 +42,8 @@ run = "gitleaks dir . --no-banner --redact"
 [tasks."lint:sh"]
 description = "Check the install script and the shell scripts of the courses with shellcheck and shfmt"
 run = [
-  "shellcheck app/public/install.sh courses/*/support/*.sh courses/*/exercises/*/*.sh courses/*/exercises/*/.meta/*.sh runner/grade runner/*.sh",
-  "shfmt --diff app/public/install.sh courses runner",
+  "shellcheck apps/web/public/install.sh courses/*/support/*.sh courses/*/exercises/*/*.sh courses/*/exercises/*/.meta/*.sh runner/grade runner/*.sh",
+  "shfmt --diff apps/web/public/install.sh courses runner",
 ]
 
 [tasks.lint]
@@ -61,9 +61,9 @@ run = [
 
 [tasks."typecheck:ts"]
 description = "Check the TypeScript of the app, its build scripts, the Worker config, the course compiler and the CLI with tsc"
-# cf workers types writes the ignored app/.cloudflare/types that declare
+# cf workers types writes the ignored apps/web/.cloudflare/types that declare
 # cloudflare:workers and the Worker's bindings.
-run = ["cd app && cf workers types", "tsc -p app", "tsc -p packages/course", "tsc -p cli"]
+run = ["cd apps/web && cf workers types", "tsc -p apps/web", "tsc -p packages/course", "tsc -p apps/cli"]
 
 [tasks.typecheck]
 description = "Run every type check"
@@ -72,12 +72,12 @@ depends = ["typecheck:*"]
 [tasks."test:ts"]
 description = "Compile every course with packages/course and check its lessons, units, figures and archive, and drive the CLI's app on the built courses, with bun test"
 wait_for = ["lint", "typecheck"]
-run = ["bun test packages", "cd cli && bun test --timeout 60000"]
+run = ["bun test packages", "cd apps/cli && bun test --timeout 60000"]
 
 [tasks."test:courses"]
 description = "Grade every exercise's starter, solution and mutants through the graders of `rising`, and run every lesson's Python against the output it shows"
 wait_for = ["test:ts"]
-run = "bun cli/src/verify.ts courses/*/"
+run = "bun apps/cli/src/verify.ts courses/*/"
 
 [tasks."test:runner"]
 description = "Build the computational-physics runner image with docker and grade every exercise's starter and solution through it, offline"
@@ -89,8 +89,8 @@ description = "Run every test that needs no service, network or secret"
 depends = ["test:ts", "test:courses"]
 
 [tasks."build:cli"]
-description = "Build the `rising` binary for this machine into cli/dist/rising; SCRIPTC_TARGET picks another target, such as aarch64-macos"
-dir = "cli"
+description = "Build the `rising` binary for this machine into apps/cli/dist/rising; SCRIPTC_TARGET picks another target, such as aarch64-macos"
+dir = "apps/cli"
 # On Linux the binary links musl statically, so it runs on any distribution and needs no clang.
 run = '''
 [ "$(uname -s)" = Linux ] && export SCRIPTC_TARGET=${SCRIPTC_TARGET:-$(uname -m)-linux-musl}
@@ -102,29 +102,29 @@ description = "Write every course of the working tree into .cache/courses as `ri
 run = "bun packages/course/src/build.ts --installed courses .cache/courses"
 
 [tasks."build:dl"]
-description = "Build a `rising` binary per system into app/public/dl, the files public/install.sh downloads"
-dir = "cli"
+description = "Build a `rising` binary per system into apps/web/public/dl, the files public/install.sh downloads"
+dir = "apps/cli"
 run = '''
-rm -rf ../app/public/dl
+rm -rf ../web/public/dl
 for pair in x86_64-linux-musl:linux-x64 aarch64-linux-musl:linux-arm64 x86_64-macos:darwin-x64 aarch64-macos:darwin-arm64; do
-  SCRIPTC_TARGET=${pair%%:*} bun run build -o "../app/public/dl/rising-${pair#*:}" || exit 1
+  SCRIPTC_TARGET=${pair%%:*} bun run build -o "../web/public/dl/rising-${pair#*:}" || exit 1
 done
 '''
 
 [tasks.dev]
 description = "Run the site on vite with the working tree's courses in its local bucket"
-dir = "app"
+dir = "apps/web"
 run = ["bun scripts/publish.ts --local", "cf d1 migrations apply d9b9ff5b-f28e-4312-9062-fc236aca4ea3 --local", "vite"]
 
 [tasks.publish]
 description = "Upload the course revisions the live bucket lacks, then the index that makes them live; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
-dir = "app"
+dir = "apps/web"
 run = "bun scripts/publish.ts"
 
 [tasks.deploy]
 description = "Publish the courses, apply the database migrations, then build and deploy the site Worker with cf; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
 depends = ["build:dl"]
-dir = "app"
+dir = "apps/web"
 # Migrations only add, so the Worker still running during the deploy keeps working on the new
 # schema.
 run = [

@@ -12,28 +12,28 @@ code yet.
 | ------------------ | ------------------------------------------------------------------------------------- |
 | `courses/`         | One folder per course: lessons, figures, exercises with their tests and solutions.    |
 | `packages/course/` | The course compiler: a course folder to `course.json`, its revision and its archive.  |
-| `cli/`             | The `rising` command, in TypeScript, compiled to one native binary per system.        |
-| `app/`             | The Solid app: the site Worker, the install script and the publish script.            |
+| `apps/cli/`        | The `rising` command, in TypeScript, compiled to one native binary per system.        |
+| `apps/web/`        | The Solid app: the site Worker, the install script and the publish script.            |
 | `runner/`          | The grading image of a course runtime, for checks that run off the learner's machine. |
 
 ## Layers
 
 The compiler owns the facts; the app owns every screen and word.
 
-| Layer              | Concern                                                                                                                                                                                                                                                                |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/course/` | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns; `bundle` hashes the learner's files and packs the archive. No markup of the reader. |
-| `app/src/`         | The Solid app: screens, styles and `words.ts`, every word it shows.                                                                                                                                                                                                    |
-| `app/src/routes/`  | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                        |
-| `app/src/server/`  | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                          |
-| `cli/src/`         | The `rising` command. It reads `course.json` through the types of `packages/course`.                                                                                                                                                                                   |
+| Layer                  | Concern                                                                                                                                                                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/course/`     | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns; `bundle` hashes the learner's files and packs the archive. No markup of the reader. |
+| `apps/web/src/`        | The Solid app: screens, styles and `words.ts`, every word it shows.                                                                                                                                                                                                    |
+| `apps/web/src/routes/` | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                        |
+| `apps/web/src/server/` | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                          |
+| `apps/cli/src/`        | The `rising` command. It reads `course.json` through the types of `packages/course`.                                                                                                                                                                                   |
 
 The screens get a course outline (`Outline`: units, lessons and exercise names,
 no text) and a function that loads one lesson, through `reader.tsx`. The site
 loads each lesson through a server function, so a page carries the outline and
 one lesson whatever the course's length.
 
-The modules of `cli/src/`:
+The modules of `apps/cli/src/`:
 
 | Module      | Concern                                                                        |
 | ----------- | ------------------------------------------------------------------------------ |
@@ -66,7 +66,7 @@ Each part has its own document:
 | --------------------------------- | ---------------------------- |
 | `courses/`                        | [lessons.md](lessons.md)     |
 | `courses/*/exercises/`, `graders` | [exercises.md](exercises.md) |
-| `cli/`                            | [cli.md](cli.md)             |
+| `apps/cli/`                       | [cli.md](cli.md)             |
 
 ## What runs where
 
@@ -85,11 +85,11 @@ Each part has its own document:
 `rising` is TypeScript compiled ahead of time by scriptc (`tui build --strict`)
 into one native binary of about 3 MB, with no runtime to install.
 `mise run build:dl` cross-compiles it with zig for Linux (static, musl) and
-macOS, on x64 and arm64, into `app/public/dl/`. The site serves them under
-`learn.rising.sh/dl/`, and [`install.sh`](../app/public/install.sh) downloads
-the one for the learner's system ([cli.md](cli.md#install)). scriptc has no
-Windows target, so Windows learners use WSL, which the shell exercises need
-anyway.
+macOS, on x64 and arm64, into `apps/web/public/dl/`. The site serves them under
+`learn.rising.sh/dl/`, and [`install.sh`](../apps/web/public/install.sh)
+downloads the one for the learner's system ([cli.md](cli.md#install)). scriptc
+has no Windows target, so Windows learners use WSL, which the shell exercises
+need anyway.
 
 The binary holds no course, so a course changes without a new build of `rising`.
 Nothing is released before the architecture settles: every deploy replaces the
@@ -104,14 +104,14 @@ tests included, and `course.json`; no `.meta/` folder, so no solution.
 
 `rising` depends on no course library. It installs the packages a course's
 `runtime/` lock pins, pytest included, into that course's environment
-([`runtime`](../cli/src/runtime.ts)), so a course that does not use Qiskit never
-installs it. `course.json` carries `runtime`, a hash of the lock that names the
-learner's environment.
+([`runtime`](../apps/cli/src/runtime.ts)), so a course that does not use Qiskit
+never installs it. `course.json` carries `runtime`, a hash of the lock that
+names the learner's environment.
 
 ## The site
 
-`app/cloudflare.config.ts` declares a Cloudflare Worker named `duo` and its R2
-bucket of courses. The Worker renders the pages with Solid on the server
+`apps/web/cloudflare.config.ts` declares a Cloudflare Worker named `duo` and its
+R2 bucket of courses. The Worker renders the pages with Solid on the server
 (`@solidjs/vite-plugin`, hosted in workerd by `@cloudflare/vite-plugin`, in
 `vite` dev and in the build) and serves the course API.
 
@@ -144,7 +144,8 @@ The course API answers from the bucket:
 The Worker signs people in with [Better Auth](https://better-auth.com) over the
 D1 database `learn`, with GitHub or Google. A provider whose client secrets the
 Worker lacks is left out, and `/device` offers only the others. Better Auth
-answers every path under `/api/auth/` ([`auth`](../app/src/server/auth.ts)).
+answers every path under `/api/auth/`
+([`auth`](../apps/web/src/server/auth.ts)).
 
 The terminal signs in with the OAuth device flow. It asks
 `/api/auth/device/code` for a code as the client `rising-cli`, the learner
@@ -164,24 +165,24 @@ the row's source is `local`; the runner will write `runner`.
 
 The course pages show the same progress to a signed-in browser. Signing in on
 `/device` leaves a session cookie, and `getSolved`
-([`progress`](../app/src/lib/progress.ts)) reads the course's solves from it.
-The solve comes from the terminal, so a page asks again when its tab becomes
+([`progress`](../apps/web/src/lib/progress.ts)) reads the course's solves from
+it. The solve comes from the terminal, so a page asks again when its tab becomes
 visible, and an exercise page still waiting asks every 10 seconds while it is
 visible. A signed-out page shows no status.
 
 Two Workers rate-limit bindings stop floods
-([`limits`](../app/src/server/limits.ts)). Sign-in POSTs under `/api/auth/` are
-counted per client IP, 60 a minute, except the device token poll, which Better
-Auth paces per code. Result posts are counted per learner, 60 a minute. Past a
-limit the answer is 429 with `Retry-After: 60`. A binding counts per Cloudflare
-location, so it is no exact quota.
+([`limits`](../apps/web/src/server/limits.ts)). Sign-in POSTs under `/api/auth/`
+are counted per client IP, 60 a minute, except the device token poll, which
+Better Auth paces per code. Result posts are counted per learner, 60 a minute.
+Past a limit the answer is 429 with `Retry-After: 60`. A binding counts per
+Cloudflare location, so it is no exact quota.
 
-`app/migrations/` holds the schema. `node scripts/auth-migration.ts` prints the
-next migration when the Better Auth config changes. Migrations only add:
+`apps/web/migrations/` holds the schema. `node scripts/auth-migration.ts` prints
+the next migration when the Better Auth config changes. Migrations only add:
 `mise run dev` applies them to the local database and `mise run deploy` to
 `learn` before the Worker deploys. Local secrets go in the ignored
-`app/.dev.vars` (`BETTER_AUTH_SECRET` and the `GITHUB_*` and `GOOGLE_*` client
-values); the deployed ones are Worker secrets.
+`apps/web/.dev.vars` (`BETTER_AUTH_SECRET` and the `GITHUB_*` and `GOOGLE_*`
+client values); the deployed ones are Worker secrets.
 
 `mise run deploy` publishes the courses, then deploys the Worker. After a deploy
 on master, CI checks that `/api/v1/courses` lists the commit's revisions and
@@ -199,7 +200,7 @@ The runner grades an exercise off the learner's machine with the same
 the course's `runtime/` folder:
 
 - [`python.Dockerfile`](../runner/python.Dockerfile) builds the environment as
-  [`runtime`](../cli/src/runtime.ts) does, from the uv lock, into the cache
+  [`runtime`](../apps/cli/src/runtime.ts) does, from the uv lock, into the cache
   folder where `rising` looks for it, and drops uv. A Julia or Node runtime adds
   its own Dockerfile of the same shape.
 - The image holds no course, so it changes only when the lock does. A course
@@ -217,7 +218,7 @@ sees another's files.
 
 `mise run check` runs lint, types and tests. `test:ts` compiles every course and
 checks its lessons, figures and archive. `test:courses` runs
-[`verify`](../cli/src/verify.ts) on every course: it grades each exercise's
+[`verify`](../apps/cli/src/verify.ts) on every course: it grades each exercise's
 starter, solution and mutants through the graders of `rising`, and runs each
 lesson's Python against the output it shows
 ([exercises.md](exercises.md#check-the-exercises)). CI also verifies the Git

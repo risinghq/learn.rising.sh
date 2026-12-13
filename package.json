@@ -2,8 +2,7 @@
   "name": "learn",
   "private": true,
   "workspaces": [
-    "app",
-    "cli",
+    "apps/*",
     "packages/*"
   ],
   "trustedDependencies": [

@@ -52,7 +52,7 @@ mise run check
 file. When one task fails, the others still run to the end. `mise run fix`
 applies the safe fixes and the format.
 
-`mise run build:cli` builds `rising` for this machine into `cli/dist/`.
+`mise run build:cli` builds `rising` for this machine into `apps/cli/dist/`.
 `mise run dev` runs the site with the working tree's courses. `mise run deploy`
 publishes the courses and deploys the site.
 

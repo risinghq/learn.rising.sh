@@ -2,8 +2,8 @@
 
 `rising` runs the exercises on the learner's machine. It creates each exercise
 as files the learner edits in their own editor, and checks them. The lessons are
-read on the site. It is the TypeScript program in [`cli/`](../cli), compiled to
-a native binary.
+read on the site. It is the TypeScript program in [`apps/cli/`](../apps/cli),
+compiled to a native binary.
 
 ## Install
 
@@ -13,8 +13,8 @@ On Linux or macOS (on Windows, inside WSL):
 curl -fsSL https://learn.rising.sh/install.sh | sh
 ```
 
-[`install.sh`](../app/public/install.sh) picks the binary for the OS and CPU
-(`rising-linux-x64`, `rising-linux-arm64`, `rising-darwin-x64` or
+[`install.sh`](../apps/web/public/install.sh) picks the binary for the OS and
+CPU (`rising-linux-x64`, `rising-linux-arm64`, `rising-darwin-x64` or
 `rising-darwin-arm64` under `dl/`) and puts it in `~/.local/bin`, or in
 `$RISING_BIN` when set. It replaces the old binary in one rename, so the same
 command installs and updates. It tells the learner when the folder is not on
@@ -29,7 +29,7 @@ Without uv, it prints the command that installs it. The Qiskit environment takes
 a few minutes to download; later checks reuse it.
 
 From a clone, `mise run build:cli` builds `rising` for this machine into
-`cli/dist/rising`.
+`apps/cli/dist/rising`.
 
 ## The app
 
@@ -136,10 +136,10 @@ The source is plain TypeScript for Node, compiled by
 [scriptc](https://github.com/vercel-labs/tui) (`tui build --strict`), which
 rejects what it cannot compile ahead of time. A `scriptc-allow` comment names
 the finding it accepts on that line. `mise run build:dl` cross-compiles the four
-binaries into `app/public/dl/` with zig. scriptc has no Windows target. oxlint
-allows `await` in a loop under `cli/src/`: each loop there waits on purpose, for
-the next device-flow poll, a changed file, or the answer that tells the progress
-push to stop.
+binaries into `apps/web/public/dl/` with zig. scriptc has no Windows target.
+oxlint allows `await` in a loop under `apps/cli/src/`: each loop there waits on
+purpose, for the next device-flow poll, a changed file, or the answer that tells
+the progress push to stop.
 
 To try a course you are writing, run `mise run build:installed`, set
 `RISING_COURSES` to the clone's `.cache/courses` and run `rising` there. Run the
