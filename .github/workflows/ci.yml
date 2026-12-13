@@ -36,10 +36,10 @@ jobs:
     runs-on: ubuntu-latest
     container: debian:bookworm
     steps:
-      - name: Install git
+      - name: Install git and Python
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip
+          apt-get install -y --no-install-recommends git python3 ca-certificates curl unzip
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
