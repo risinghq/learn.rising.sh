@@ -61,7 +61,9 @@ function tally(result: Result): string {
   const passed = result.tests.filter((test) => test.passed).length;
   const failures = result.tests
     .filter((test) => !test.passed)
-    .map((test) => `\n    ${[test.name, test.message].filter(Boolean).join(": ")}`);
+    .map(
+      (test) => `\n    ${[test.name, test.message].filter(Boolean).join(": ")}`,
+    );
   return `${passed}/${result.tests.length} passed${result.error ? `, ${result.error}` : ""}${failures.join("")}`;
 }
 
