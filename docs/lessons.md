@@ -64,7 +64,8 @@ to `runtime/pyproject.toml`, run `uv lock --project courses/<slug>/runtime`.
 
 A course is published as one archive of `course.toml`, `runtime/`, `support/`,
 `exercises/`, `lessons/` and `figures/`, without any `.meta/` folder
-([`bundle`](../packages/course/src/bundle.ts), [cli.md](cli.md#courses)).
+([`bundle`](../packages/course/src/bundle.ts),
+[`tar`](../packages/course/src/tar.ts), [cli.md](cli.md#courses)).
 
 ## Write a lesson
 

@@ -7,7 +7,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { archive, members, mode, revision, type File } from "./bundle";
+import { members, revision } from "./bundle";
+import { mode, pack, type File } from "./tar";
 import { card, compile } from "./compile";
 import type { Card, Course } from "./types";
 
@@ -54,7 +55,7 @@ export function revisions(courses: string): Revision[] {
     const { course, files } = learner(folder);
     const dir = `courses/${course.slug}/${course.revision}`;
     const objects = [
-      { key: `${dir}/course.tar.gz`, body: archive(files) },
+      { key: `${dir}/course.tar.gz`, body: pack(files) },
       ...files
         .filter(
           (file) =>
