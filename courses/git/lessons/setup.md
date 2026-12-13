@@ -1,6 +1,6 @@
 # Setup
 
-Do this before the first session. It takes about 20 minutes.
+Set up your machine once before the first exercise. It takes about 20 minutes.
 
 ## Install git and Python
 
