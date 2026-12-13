@@ -222,10 +222,10 @@ jobs:
         run: |
           host="$(sed -n 's/^const HOME_HOST = "\(.*\)";$/\1/p' apps/web/cloudflare.config.ts)"
           bun packages/course/src/build.ts courses "$RUNNER_TEMP/site"
-          want="$(jq -c 'map({slug, revision})' "$RUNNER_TEMP/site/courses/index.json")"
+          want="$(jq -c 'map({slug, pack, content})' "$RUNNER_TEMP/site/courses/index.json")"
           live=""
           for _ in 1 2 3 4 5 6; do
-            got="$(curl -fsSL "https://$host/api/v1/courses" | jq -c 'map({slug, revision})')" || got=""
+            got="$(curl -fsSL "https://$host/api/v1/courses" | jq -c 'map({slug, pack, content})')" || got=""
             if [ "$got" = "$want" ]; then
               live=1
               break
@@ -237,8 +237,9 @@ jobs:
             exit 1
           fi
           slug="$(jq -r '.[0].slug' <<<"$want")"
-          revision="$(jq -r '.[0].revision' <<<"$want")"
-          for path in / "/$slug/" "/api/v1/courses/$slug/$revision/course.tar.gz" /install.sh /dl/rising-linux-x64; do
+          pack="$(jq -r '.[0].pack' <<<"$want")"
+          content="$(jq -r '.[0].content' <<<"$want")"
+          for path in / "/$slug/" "/api/v1/courses/$slug/$pack/course.tar.gz" "/api/v1/courses/$slug/$content/content.json" /install.sh /dl/rising-linux-x64; do
             curl -fsS -o /dev/null "https://$host$path" || { echo "::error::https://$host$path failed"; exit 1; }
             echo "https://$host$path answers"
           done

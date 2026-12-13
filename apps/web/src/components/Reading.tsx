@@ -9,8 +9,9 @@ export function Html(props: { html: string; class?: string }) {
   // An effect's apply phase has no owner; the copy buttons' roots belong to this component.
   const owner = getOwner();
   createEffect(
-    () => [el(), props.html, course.outline.slug] as const,
-    ([node, , slug]) => {
+    () =>
+      [el(), props.html, course.outline.slug, course.outline.revision] as const,
+    ([node, , slug, revision]) => {
       if (!node) return;
       const disposers = [...node.querySelectorAll("pre")].map((pre) =>
         runWithOwner(owner, () => enhance(pre)),
@@ -18,7 +19,7 @@ export function Html(props: { html: string; class?: string }) {
       for (const figure of node.querySelectorAll<HTMLElement>(
         "[data-figure]",
       )) {
-        void drawFigure(slug, figure);
+        void drawFigure(slug, revision, figure);
       }
       return () => disposers.forEach((dispose) => dispose());
     },
@@ -28,8 +29,12 @@ export function Html(props: { html: string; class?: string }) {
   );
 }
 
-async function drawFigure(course: string, root: HTMLElement): Promise<void> {
-  const url = `/${course}/figures/${root.dataset.figure}.js`;
+async function drawFigure(
+  course: string,
+  revision: string,
+  root: HTMLElement,
+): Promise<void> {
+  const url = `/api/v1/courses/${course}/${revision}/figures/${root.dataset.figure}.js`;
   const figure = (await import(/* @vite-ignore */ url)) as {
     default: (root: HTMLElement) => void;
   };

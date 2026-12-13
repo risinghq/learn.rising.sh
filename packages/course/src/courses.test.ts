@@ -1,8 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { learner } from "./build";
-import { members } from "./bundle";
+import { exercisePack, siteContent } from "./build";
 import { entries, pack } from "./tar";
 
 const COURSES = join(import.meta.dir, "../../../courses");
@@ -13,16 +12,20 @@ const folders = readdirSync(COURSES)
 for (const name of folders) {
   const folder = join(COURSES, name);
   describe(name, () => {
-    test("the archive carries the course files but not .meta", () => {
-      const files = members(folder);
+    test("the pack carries exercises and their code, not pages or .meta", () => {
+      const { files } = exercisePack(folder);
       const inside = [...entries(pack(files))].map((file) => file.path);
       expect(inside).toEqual(files.map((file) => file.path));
-      expect(inside).toContain("course.toml");
-      expect(inside.filter((path) => path.includes(".meta/"))).toEqual([]);
+      expect(inside).toContain("course.json");
+      expect(
+        inside.filter((path) =>
+          /(^|\/)\.meta\/|^lessons\/|^figures\/|^course\.toml$/.test(path),
+        ),
+      ).toEqual([]);
     });
 
     if (!existsSync(join(folder, "lessons"))) return;
-    const { course } = learner(folder);
+    const { course } = siteContent(folder);
 
     test("every lesson has steps with content", () => {
       for (const lesson of course.lessons) {
