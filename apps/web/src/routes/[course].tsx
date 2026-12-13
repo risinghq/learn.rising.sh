@@ -1,16 +1,10 @@
 import { Meta, Title } from "@solidjs/meta";
 import type { RouteDefinition, RouteProps } from "@solidjs/router";
-import {
-  Show,
-  createMemo,
-  onSettled,
-  type Accessor,
-  type ParentProps,
-} from "solid-js";
+import { Show, createMemo, type ParentProps } from "solid-js";
 import { httpStatus } from "@solidjs/web";
-import { CourseContext, type Progress } from "../course-context";
+import { CourseContext } from "../course-context";
 import { getLesson, getOutline } from "../lib/courses";
-import { getSolved, refreshSolved } from "../lib/progress";
+import { accountProgress } from "../lib/progress";
 import NotFound from "./[...404]";
 
 export const route = {
@@ -45,27 +39,6 @@ export default function CourseLayout(
       )}
     </Show>
   );
-}
-
-/**
- * Undefined when nobody is signed in. A solve arrives from the terminal, so the page asks
- * again whenever the learner comes back to the tab.
- */
-function accountProgress(
-  slug: Accessor<string>,
-): Accessor<Progress | undefined> {
-  const names = createMemo(() => getSolved(slug()));
-  const solved = createMemo<ReadonlySet<string>>(() => new Set(names() ?? []));
-  const refresh = () => refreshSolved(slug());
-  const progress: Progress = { solved, refresh };
-  const onVisible = () => {
-    if (document.visibilityState === "visible") refresh();
-  };
-  onSettled(() => {
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  });
-  return () => (names() ? progress : undefined);
 }
 
 function Gone() {

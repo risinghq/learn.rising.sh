@@ -20,7 +20,8 @@ import {
   type LessonRef,
   type TaskRef,
 } from "../../../course";
-import { useCourse, type Progress } from "../../../course-context";
+import { useCourse } from "../../../course-context";
+import type { Progress } from "../../../lib/progress";
 import { Command } from "../../../Copy";
 import { CheckIcon } from "../../../Icons";
 import { Missing, MissingText } from "../../../Missing";

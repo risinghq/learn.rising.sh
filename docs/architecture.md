@@ -173,9 +173,10 @@ that revision holds that exercise. The check ran on the learner's machine, so
 the server trusts the learner's report.
 
 The course pages show the same progress to a signed-in browser. Signing in on
-`/device` leaves a session cookie, and `getSolved`
-([`progress`](../apps/web/src/lib/progress.ts)) reads the course's solves from
-it. The solve comes from the terminal, so a page asks again when its tab becomes
+`/device` leaves a session cookie, and
+[`progress`](../apps/web/src/lib/progress.ts) reads the course's solves from it.
+The same module derives what the pages show from them: the next exercise, the
+finished lessons and the count. The solve comes from the terminal, so a page asks again when its tab becomes
 visible, and an exercise page still waiting asks every 10 seconds while it is
 visible. A signed-out page shows no status.
 

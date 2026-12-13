@@ -127,19 +127,6 @@ export function previousLesson(
   return i > 0 ? course.lessons[i - 1] : undefined;
 }
 
-export type Spot = { lesson: LessonRef; task: TaskRef };
-
-/** Undefined when every exercise is solved. */
-export function nextUnsolved(
-  course: Outline,
-  solved: ReadonlySet<string>,
-): Spot | undefined {
-  for (const item of course.lessons)
-    for (const task of item.tasks)
-      if (!solved.has(task.name)) return { lesson: item, task };
-  return undefined;
-}
-
 export function after(
   course: Outline,
   lessonId: string,
@@ -150,26 +137,4 @@ export function after(
   if (task) return { task };
   const lessonAfter = nextLesson(course, lessonId);
   return lessonAfter ? { lesson: lessonAfter } : undefined;
-}
-
-export function names(item: LessonRef): string[] {
-  return item.tasks.map((task) => task.name);
-}
-
-export function allExercises(course: Outline): string[] {
-  return course.lessons.flatMap(names);
-}
-
-export function tally(
-  exercises: string[],
-  solved: ReadonlySet<string>,
-): { done: number; total: number } {
-  return {
-    done: exercises.filter((name) => solved.has(name)).length,
-    total: exercises.length,
-  };
-}
-
-export function percent(done: number, total: number): number {
-  return total === 0 ? 0 : Math.round((done / total) * 100);
 }

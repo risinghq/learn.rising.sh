@@ -1,10 +1,6 @@
-import { createContext, useContext, type Accessor } from "solid-js";
+import { createContext, useContext } from "solid-js";
 import type { Lesson, Outline } from "./course";
-
-export type Progress = {
-  solved: Accessor<ReadonlySet<string>>;
-  refresh: () => void;
-};
+import type { Progress } from "./lib/progress";
 
 /** A lesson's text loads on demand, so a page carries one lesson. */
 export type CourseView = {
