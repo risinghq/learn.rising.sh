@@ -129,5 +129,5 @@ run = [
 ]
 
 [tasks.check]
-description = "Run lint, typecheck and test, and finish every task even when one fails. Writes nothing tracked."
-run = "mise run --continue-on-error lint ::: typecheck ::: test"
+description = "Run lint, typecheck, test and the strict CLI build, and finish every task even when one fails. Writes nothing tracked."
+run = "mise run --continue-on-error lint ::: typecheck ::: test ::: build:cli"

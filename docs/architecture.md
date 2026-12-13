@@ -203,24 +203,27 @@ that the pages, an archive, the install script and a binary answer.
 
 ## Checks
 
-`mise run check` runs lint, types and tests. `test:ts` compiles every course and
-checks its lessons, figures and archive. `test:courses` runs
-[`verify`](../apps/cli/src/verify.ts) on every course: it grades each exercise's
-starter, solution and mutants through the language modules of `rising`, and runs
-each lesson's code against the output it shows
+`mise run check` runs lint, types, tests and `build:cli`. The build runs the
+compiler in strict mode, which fails on a function it can only compile untyped,
+so a pull request cannot merge a CLI that the deploy cannot build. `test:ts`
+compiles every course and checks its lessons, figures and archive.
+`test:courses` runs [`verify`](../apps/cli/src/verify.ts) on every course: it
+grades each exercise's starter, solution and mutants through the language
+modules of `rising`, and runs each lesson's code against the output it shows
 ([exercises.md](exercises.md#check-the-exercises)).
 
-CI runs lint, types and `test:ts` in one job, and `verify` in course jobs. The
-verify ledger ([exercises.md](exercises.md#check-the-exercises)) lives in the
-Actions cache. The picker job restores the newest ledger and runs
-`verify --pending` to count each course's unverified exercises and lessons. It
-starts one `--shard` job per 30 of them, so a course with many changes is
-checked across runners in a few minutes. Each course job restores the same
-ledger, checks only its shard's unverified units, and uploads its entries. A
-record job merges them and saves the next ledger, even when a course failed, so
-the passed units are kept. A change to one exercise checks that exercise. A
-change to a module `verify` loads checks everything. The course jobs also cache
-each course's built Python environment.
+CI runs lint, types, `test:ts` and `build:cli` in one job, and `verify` in
+course jobs. The verify ledger
+([exercises.md](exercises.md#check-the-exercises)) lives in the Actions cache.
+The picker job restores the newest ledger and runs `verify --pending` to count
+each course's unverified exercises and lessons. It starts one `--shard` job per
+30 of them, so a course with many changes is checked across runners in a few
+minutes. Each course job restores the same ledger, checks only its shard's
+unverified units, and uploads its entries. A record job merges them and saves
+the next ledger, even when a course failed, so the passed units are kept. A
+change to one exercise checks that exercise. A change to a module `verify` loads
+checks everything. The course jobs also cache each course's built Python
+environment.
 
 The Git course also runs on the oldest Git it supports and on macOS with the
 system bash, with `--all`, whenever it has work left. A deploy waits for all of
