@@ -35,6 +35,10 @@ def test_circular_orbit_returns_to_the_start_after_a_period():
 
 def test_energy_holds_at_closest_approach():
     got = orbit(*ELLIPSE, 0.02, 167)
+    assert math.hypot(got[0], got[1]) == approx(0.8333, abs=1e-3), (
+        f"After half an orbit the planet should be 0.8333 from the sun. With x = 1.25, "
+        f"y = 0.0, vx = 0.0, vy = 0.8, dt = 0.02 and steps = 167, orbit returns {got!r}."
+    )
     assert energy(got) == approx(energy(ELLIPSE), abs=1.5e-4), (
         f"With x = 1.25, y = 0.0, vx = 0.0, vy = 0.8, dt = 0.02 and steps = 167, "
         f"orbit returns {got!r}."
