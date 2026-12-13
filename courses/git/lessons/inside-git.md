@@ -133,7 +133,7 @@ reaches the commits you make there.
 2. `git commit-tree TREE -p PARENT` creates the commit object.
 3. `git update-ref refs/heads/main COMMIT` moves the branch.
 
-The commit-by-hand challenge asks you to make a commit this way, without
+The commit-by-hand exercise asks you to make a commit this way, without
 `git add` or `git commit`.
 
 ## Read the code
@@ -215,7 +215,7 @@ snapshots-and-renames
 branch-by-hand
 ```
 
-## Challenges
+## Going further
 
 ```exercise
 commit-by-hand

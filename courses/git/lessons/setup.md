@@ -7,8 +7,8 @@ Do this before the first session. It takes about 20 minutes.
 - Linux: `sudo apt install git python3`, or your distribution's package manager.
 - macOS: `xcode-select --install` brings git. Get Python from Homebrew or
   python.org.
-- Windows: use WSL with Ubuntu. The challenges are bash scripts, and the checker
-  for the object-in-python challenge needs symbolic links, which Git Bash does
+- Windows: use WSL with Ubuntu. The exercises are bash scripts, and the checker
+  for the object-in-python exercise needs symbolic links, which Git Bash does
   not create correctly.
 
 Check the versions. The course uses git 2.53 and needs 2.39 or later. Older git
@@ -67,9 +67,9 @@ cat ~/.ssh/id_ed25519.pub
 Paste the public key into GitHub under Settings, SSH and GPG keys. Test it with
 `ssh -T git@github.com`.
 
-## Install the challenge command
+## Install rising
 
-`rising` creates each challenge in a new directory and checks your solution.
+`rising` creates each exercise in its own folder and checks your solution.
 Install it on Linux or macOS (on Windows, inside WSL). Run the same command
 again to update it:
 
@@ -78,8 +78,8 @@ curl -fsSL https://learn.rising.sh/install.sh | sh
 rising list git
 ```
 
-Keep the challenges in a directory of your own, for example
-`mkdir ~/challenges && cd ~/challenges`.
+Run `rising` from the folder where you keep your work, for example your home. It
+creates the course's exercises in a `git` folder there.
 
 ## Clone the git source
 

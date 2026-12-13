@@ -6,7 +6,7 @@ cd "$1"
 
 # An annotated tag carries a date, so it gets the clock of its commit.
 release() {
-	GIT_COMMITTER_DATE="@$BOOTCAMP_CLOCK +0000" \
+	GIT_COMMITTER_DATE="@$COURSE_CLOCK +0000" \
 		git tag --no-sign -a "$1" -m "Release $1"
 }
 
