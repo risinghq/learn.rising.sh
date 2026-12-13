@@ -121,7 +121,7 @@ export function learn(from: string, host: Host) {
         typeahead: false,
         spaceSelects: false,
         highlighted,
-        onHighlight: session.highlight,
+        onHighlight: (name) => session.highlight(name),
         onValueChange: (name) => void session.begin(name),
       },
       (root) =>
