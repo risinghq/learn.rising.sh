@@ -69,6 +69,92 @@
   top: 12px;
   right: 12px;
 }
+/* A reveal. Closed, its summary is a button; open, the summary titles the answer panel and
+   still closes it. */
+.prose details {
+  margin: 32px 0 40px;
+}
+.prose summary {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0 24px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--card);
+  font: 600 14px/42px var(--sans);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.prose summary::-webkit-details-marker {
+  display: none;
+}
+.prose summary::before {
+  content: "Reveal ";
+}
+.prose summary:hover {
+  background: var(--accent);
+}
+.prose details[open] {
+  margin-inline: -32px;
+  padding: 24px 32px 28px 29px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px 6px 6px 3px;
+  background: var(--code-tint);
+}
+.prose details[open] summary {
+  margin: 0 0 12px;
+  padding: 0;
+  background: none;
+  color: var(--heading);
+  line-height: 1.5;
+}
+.prose details[open] summary::before {
+  content: none;
+}
+.prose details > :last-child {
+  margin-bottom: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prose summary {
+    transition: background-color 200ms var(--ease);
+  }
+  .prose details[open] > :not(summary) {
+    animation: rise-in 300ms var(--ease);
+  }
+}
+
+/* An ordered list right before a reveal is a guess: each option is a numbered pill. */
+.prose ol:has(+ details) {
+  padding: 0;
+  list-style: none;
+  counter-reset: option;
+}
+.prose ol:has(+ details) > li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 20px 10px 10px;
+  border-radius: 20px;
+  background: var(--raise);
+  counter-increment: option;
+}
+.prose ol:has(+ details) > li::before {
+  content: counter(option);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--heading);
+  font: 600 14px/1 var(--sans);
+}
+
 .prose math {
   font-size: 1.08em;
 }
@@ -169,12 +255,25 @@
     font-size: 17px;
     line-height: 1.55;
   }
+  /* A narrow block scrolls most lines under a corner button, so the button gets its own strip. */
   .prose .code {
     margin-inline: -20px;
+    padding-top: 32px;
     border-radius: 0;
   }
   .prose .code pre {
-    padding: 20px 52px 20px 20px;
+    padding: 4px 20px 20px;
     font-size: 13px;
+  }
+  .prose .code .copy {
+    top: 4px;
+    right: 8px;
+    border: 0;
+    background: transparent;
+  }
+  .prose details[open] {
+    margin-inline: -20px;
+    padding: 20px 20px 20px 17px;
+    border-radius: 0;
   }
 }
