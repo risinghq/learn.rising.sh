@@ -4,6 +4,11 @@
   "workspaces": {
     "": {
       "name": "learn",
+      "devDependencies": {
+        "oxfmt": "0.81.0",
+        "oxlint": "1.96.0",
+        "typescript": "7.0.2",
+      },
     },
     "apps/cli": {
       "name": "@learn/cli",
@@ -19,7 +24,6 @@
         "@scriptc/runtime-linux-x64-musl": "0.5.2",
         "@types/bun": "1.4.5",
         "@types/node": "26.6.11",
-        "typescript": "7.0.2",
       },
     },
     "apps/verify": {
@@ -29,7 +33,6 @@
       },
       "devDependencies": {
         "@types/bun": "1.4.5",
-        "typescript": "7.0.2",
       },
     },
     "apps/web": {
@@ -48,9 +51,6 @@
         "@types/node": "26.6.11",
         "cf": "1.1.0",
         "filesystem-routing": "0.5.0",
-        "oxfmt": "0.81.0",
-        "oxlint": "1.96.0",
-        "typescript": "7.0.2",
         "vite": "^8.4.1",
       },
     },
@@ -64,7 +64,6 @@
       },
       "devDependencies": {
         "@types/bun": "1.4.5",
-        "typescript": "7.0.2",
       },
     },
   },

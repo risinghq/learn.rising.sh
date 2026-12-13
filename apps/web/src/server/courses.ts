@@ -19,7 +19,7 @@ export async function cards(): Promise<Card[]> {
   return object ? object.json<Card[]>() : [];
 }
 
-export async function card(slug: string): Promise<Card | undefined> {
+async function card(slug: string): Promise<Card | undefined> {
   return (await cards()).find((item) => item.slug === slug);
 }
 

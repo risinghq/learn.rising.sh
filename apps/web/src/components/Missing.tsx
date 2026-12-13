@@ -1,3 +1,4 @@
+import { httpStatus } from "@solidjs/web";
 import { courseHref } from "../lib/course";
 import { useCourse } from "../lib/course-context";
 import { Shell } from "./Shell";
@@ -11,6 +12,7 @@ export function Missing() {
 }
 
 export function MissingText() {
+  httpStatus(404);
   const course = useCourse();
   return (
     <article class="read">

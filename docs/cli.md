@@ -142,12 +142,14 @@ layout in [exercises.md](exercises.md#an-exercise-on-disk).
 
 The source is plain TypeScript for Node, compiled by
 [scriptc](https://github.com/vercel-labs/tui) (`tui build --strict`), which
-rejects what it cannot compile ahead of time. A `scriptc-allow` comment names
-the finding it accepts on that line. `mise run build:dl` cross-compiles the four
-binaries into `apps/web/public/dl/` with zig. scriptc has no Windows target.
-oxlint allows `await` in a loop under `apps/cli/src/` and `apps/verify/src/`:
-each loop there waits on purpose, for the next device-flow poll, a changed file,
-the answer that tells the progress push to stop, or the verifier's next job.
+rejects what it cannot compile ahead of time. The build warns once, SC6107, for
+`call` in `site.ts`: scriptc types fetch's `Response` only at runtime, and
+scriptc 0.5.2 ignores a `scriptc-allow` comment there. `mise run build:dl`
+cross-compiles the four binaries into `apps/web/public/dl/` with zig. scriptc
+has no Windows target. oxlint allows `await` in a loop under `apps/cli/src/` and
+`apps/verify/src/`: each loop there waits on purpose, for the next device-flow
+poll, a changed file, the answer that tells the progress push to stop, or the
+verifier's next job.
 
 To try a course you are writing, run `mise run build:installed`, set
 `RISING_COURSES` to the clone's `.cache/courses` and run `rising` there. Run the

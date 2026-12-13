@@ -4,7 +4,7 @@ export const SITE = (
   process.env.RISING_SITE || "https://learn.rising.sh"
 ).replace(/\/$/, "");
 
-export const VERSION = "0.0.0";
+const VERSION = "0.0.0";
 
 /** Cloudflare answers 403 to a client without its own user agent. */
 const AGENT = `rising/${VERSION}`;
@@ -16,11 +16,9 @@ export type Reply = { status: number; ok: boolean; body: Uint8Array };
 /**
  * Returns every status. A network failure is a Fail.
  *
- * scriptc types fetch's Response only at runtime, so callers get a Reply instead. scriptc reads
- * `scriptc-allow` only on the function's own line, which the formatter would break.
+ * scriptc types fetch's Response only at runtime, so callers get a Reply instead.
  */
-// oxfmt-ignore
-export async function call(path: string, how: Call = {}): Promise<Reply> { // scriptc-allow SC6107
+export async function call(path: string, how: Call = {}): Promise<Reply> {
   const headers: Record<string, string> = { "user-agent": AGENT };
   if (how.body !== undefined) headers["content-type"] = "application/json";
   if (how.token !== undefined) headers["authorization"] = `Bearer ${how.token}`;

@@ -5,6 +5,11 @@
     "apps/*",
     "packages/*"
   ],
+  "devDependencies": {
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2"
+  },
   "trustedDependencies": [
     "scriptc"
   ]
