@@ -3,7 +3,8 @@ import { Fail } from "./fail";
 
 export const SITE = (process.env.RISING_SITE || ORIGIN).replace(/\/$/, "");
 
-const VERSION = "0.0.0";
+/** A `v` tag of this version publishes the release; CI refuses a tag that differs. */
+export const VERSION = "0.0.1";
 
 /** Cloudflare answers 403 to a client without its own user agent. */
 const AGENT = `rising/${VERSION}`;

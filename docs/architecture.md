@@ -113,9 +113,14 @@ has no Windows target, so Windows learners use WSL, which the shell exercises
 need anyway.
 
 The binary holds no course, so a course changes without a new build of `rising`.
-Nothing is released before the architecture settles: every deploy replaces the
-binaries, and the install command fetches the current bytes. The first release,
-0.0.1, ends this.
+Every deploy replaces the binaries under `dl/`, and the install command fetches
+those current bytes, so a learner stays on the build that reads the packs the
+site serves. A release pins a build: pushing the tag `vX.Y.Z` on master runs the
+`release` job, which refuses a tag that differs from `VERSION` in
+[`apps/cli/src/site.ts`](../apps/cli/src/site.ts), builds the same four binaries
+and publishes them with their `SHA256SUMS` as a GitHub release. `RISING_VERSION`
+makes `install.sh` fetch one. A build between releases reports the last
+release's version.
 
 The first command that names a course reads the catalog at `/api/v1/courses` and
 downloads the course's live exercise pack into the user's data folder. A
