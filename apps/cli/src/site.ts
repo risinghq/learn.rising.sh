@@ -16,9 +16,11 @@ export type Reply = { status: number; ok: boolean; body: Uint8Array };
 /**
  * Returns every status. A network failure is a Fail.
  *
- * scriptc types fetch's Response only at runtime, so callers get a Reply instead.
+ * scriptc types fetch's Response only at runtime, so callers get a Reply instead. scriptc reads
+ * `scriptc-allow` only on the function's own line, which the formatter would break.
  */
-export async function call(path: string, how: Call = {}): Promise<Reply> {
+// oxfmt-ignore
+export async function call(path: string, how: Call = {}): Promise<Reply> { // scriptc-allow SC6107
   const headers: Record<string, string> = { "user-agent": AGENT };
   if (how.body !== undefined) headers["content-type"] = "application/json";
   if (how.token !== undefined) headers["authorization"] = `Bearer ${how.token}`;
