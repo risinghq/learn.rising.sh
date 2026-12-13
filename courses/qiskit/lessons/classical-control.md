@@ -240,12 +240,6 @@ $4a + 3 \cdot 8 = 60$, so $a = 9$.
 
 </details>
 
-## Your turn
-
-Three exercises: predict what comes out when you correct the coin with
-`if_test`, change the condition so the final result is always 1, and write the
-function that repeats the experiment with `while_loop` until it measures 1.
-
 ```exercise
 coin-fix
 always-one

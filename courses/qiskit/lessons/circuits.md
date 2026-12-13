@@ -260,12 +260,6 @@ ParameterView([ParameterVectorElement(x[0]), ParameterVectorElement(x[1])])
 ParameterView([ParameterVectorElement(hi[0]), ParameterVectorElement(hi[1])])
 ```
 
-## Your turn
-
-Three exercises: predict the depth of a circuit by reading its instruction list,
-prepare a 6-qubit GHZ in fewer layers, and derive 21 circuits from a single one
-with a parameter.
-
 ```exercise
 depth-bet
 shallower-ghz

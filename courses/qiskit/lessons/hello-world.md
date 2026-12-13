@@ -149,36 +149,10 @@ $\langle Z_0 Z_1 \rangle$. The guide runs it with
 `dynamical_decoupling.enable = True` and `sequence_type = "XY4"`, which protects
 the qubits while they wait.
 
-## Your turn
-
-Three exercises on this first program: reproduce the Bell state with its six
-observables, raise the shots until the standard error of $\langle ZZ \rangle$
-drops below $0.004$, and measure the correlations of a GHZ state from two to
-five qubits.
-
 ```exercise
 bell-six-observables
 more-shots
 ghz-correlations
-```
-
-## Your project: milestone 5
-
-This is your first run on a real processor, with a budget of at most one minute
-of QPU. The project measures the mean magnetization of the spin chain:
-
-$$M(t) = \frac{1}{N} \sum_i \langle Z_i \rangle$$
-
-Before you send anything, you estimate the QPU time it will cost: each shot
-lasts the circuit plus the wait between repetitions. The practice runs on a fake
-processor, and a clearly marked switch lets you send the same job to real
-hardware only if the estimate fits the budget. These exercises write the ideal
-reference, the usage estimate and the run with `Estimator`:
-
-```exercise
-milestone5-reference
-milestone5-usage
-milestone5-estimator
 ```
 
 ## To think about

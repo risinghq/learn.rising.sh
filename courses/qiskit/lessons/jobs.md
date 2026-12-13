@@ -129,11 +129,6 @@ print(type(loaded).__name__, loaded[0].data.meas.get_counts())
 PrimitiveResult {'00': 515, '11': 509}
 ```
 
-## Your turn
-
-Three exercises. Serialize a result and read it back. Add a tag while keeping
-the earlier ones. Save to disk all the jobs that match some tags.
-
 ```exercise
 save-and-load
 add-tag

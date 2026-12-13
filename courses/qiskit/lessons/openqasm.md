@@ -262,13 +262,6 @@ other tools, but not everything round-trips the same.
 
 </details>
 
-## Your turn
-
-Three exercises on importing, exporting and saving. The first imports an
-OpenQASM 2 program and bets how many instructions come out. The second rereads a
-program that uses `rxx` with the legacy instructions. The third saves and loads
-a circuit with QPY, without touching the disk.
-
 ```exercise
 qasm-instruction-count
 legacy-qasm
@@ -279,8 +272,9 @@ qpy-round-trip
 
 - When would you choose OpenQASM and when QPY to save a circuit? Answer
   according to who will read it.
-- You want to save the Trotter circuit of your project to use it in milestone V.
-  Which format would you use, and what could go wrong if you choose the other?
+- You want to save the Trotter circuit of your project to run it later on real
+  hardware. Which format would you use, and what could go wrong if you choose
+  the other?
 
 ## Summary
 

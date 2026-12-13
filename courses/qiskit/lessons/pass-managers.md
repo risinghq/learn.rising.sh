@@ -201,13 +201,6 @@ the end.
 
 </details>
 
-## Your turn
-
-Three exercises. Build the pass manager that translates to the gates of a
-trapped-ion computer. Replace the cancellation pass in the `pre_layout` stage of
-a preset one. Build the dynamical decoupling pass manager over a circuit that is
-already scheduled.
-
 ```exercise
 translate-ions
 cancel-pairs

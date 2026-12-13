@@ -73,8 +73,9 @@ A lesson is one Markdown file, `lessons/<slug>.md`. The slug is its URL, so it
 carries no number. It opens with a title and says what the learner needs.
 Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 
-- A figure is a `figure` block that holds a name. `figures/<name>.js` draws into
-  the element `figure-<name>`. Use one only where moving something teaches.
+- A figure is a `figure` block that holds a name. `figures/<name>.js` is an ES
+  module whose default export takes the figure's element and draws into it. Use
+  one only where moving something teaches.
 - The reader cuts a lesson at its `##` headings. Each section is one step, a
   short page to read. Keep a section to one idea. The lesson's exercises follow
   as one step each, so the learner reads a little, then does a task.

@@ -1,47 +1,64 @@
-# Your project: the final report
+# Project: the final report
 
-You close the spin chain project in two milestones. First you package the
-experiment as a module that runs on the client-side primitives. Then you use
-that module to write a report anyone can reproduce.
+This lesson closes the spin chain project. You shorten the chain with observable
+backpropagation, move the experiment to the client-side primitives and write a
+report anyone can reproduce.
 
-You need the executor lesson and the earlier milestones. Each practice
-recomputes what it needs, so a milestone you skipped does not block you.
+You need the addons lesson, the executor lesson and the earlier projects.
 
-## Milestone 9: a reusable module
+## A shorter chain
 
-Milestone 9 moves the spin chain to the client-side primitives: `Estimator` for
-the magnetization and `Sampler` for the counts, imported from
-`qiskit_ibm_runtime.executor_estimator` and
-`qiskit_ibm_runtime.executor_sampler`. You package the experiment as an
-importable `ising.py` module, so the report can reuse it.
-
-These exercises write the ideal reference curve, measure with the client-side
-`Estimator` on `FakeManilaV2`, and compute the magnetization from the `Sampler`
-counts.
-
-```exercise
-milestone9-reference
-milestone9-estimator
-milestone9-counts
-```
-
-## Milestone 10: the report
-
-A reproducible result states its parameters, its numbers, the software that
-produced them and what to cite. The quantity is the average magnetization:
+Your chain is the circuit OBP was made for: a deep Trotter evolution and one
+observable, the magnetization
 
 $$M(t) = \frac{1}{N}\sum_i \langle Z_i \rangle$$
 
-You recompute the exact curve, the Trotter steps and the simulation with the
-noise of a fake backend. You choose how many steps to use, balancing the error
-against the depth of the transpiled circuit. Then you write the report:
-parameters, a results table, software versions and the citation of Qiskit and of
-the QPU. With the same seeds, anyone gets the same numbers.
+Each absorbed layer leaves the circuit shallower and the observable longer, so
+you absorb only while both stay in bounds. Here the bounds are at most 100 Pauli
+terms and a transpiled depth of at most 75% of the full chain. The fourth unit's
+depth budget then fits more time steps.
+
+**Think.** `backpropagate` returns the layers it could not absorb within the
+budget. What happens to the expectation value if you drop them?
+
+<details>
+<summary>Answer</summary>
+
+It changes. Those layers still act on the state, so they go back at the end of
+the short circuit. Only absorbed layers can leave it.
+
+</details>
+
+## A reusable module
+
+The client-side `Estimator` and `Sampler`, imported from
+`qiskit_ibm_runtime.executor_estimator` and
+`qiskit_ibm_runtime.executor_sampler`, run the same code against a fake backend
+or a real one. Put the chain, the observable and the measurement in plain
+functions of one module. The report, the tests and a QPU run then share one
+implementation.
+
+The `Sampler` returns counts, not expectation values. Each bit gives one spin
+its $\pm 1$: `0` counts $+1$ and `1` counts $-1$, and qubit 0 is the rightmost
+bit of each string.
+
+## The report
+
+A reproducible result states:
+
+- its parameters: `n`, `J`, `h`, `T`, the steps, the shots and the seed;
+- its numbers: a table of the exact curve, the Trotter curve and the Trotter
+  curve with noise at each instant;
+- the software that produced them: the Qiskit and runtime versions;
+- what to cite: Qiskit, and the processor when one ran the job.
+
+With the same seeds, anyone gets the same numbers.
 
 ```exercise
-milestone10-reference
-milestone10-curve
-milestone10-report
+absorb-layers
+client-estimator
+magnetization-from-counts
+write-report
 ```
 
 ## To think about
@@ -53,9 +70,13 @@ milestone10-report
 
 ## Summary
 
+- OBP shortens the circuit by growing the observable, within a term limit.
+- Layers that `backpropagate` cannot absorb stay in the circuit.
 - A module with plain functions lets the report, the tests and a QPU run share
   one implementation.
-- The client-side `Estimator` and `Sampler` run the same code against a fake
-  backend or a real one.
+- The client-side `Estimator` and `Sampler` run the same code on a fake or a
+  real backend.
 - A reproducible report lists parameters, results, versions and citations, and
   fixes every seed.
+
+This closes the course project.

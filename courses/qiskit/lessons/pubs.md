@@ -224,12 +224,6 @@ shots, `expectation_values` computes $\langle Z^{\otimes 9}\rangle$ over the
 samples and `concatenate_bits` joins the two registers into a ten-bit
 `BitArray`.
 
-## Your turn
-
-Three exercises: bet the shapes of the two sweeps of the lesson, fix the shape
-of some observables so that `evs` comes out `(3, 10)`, and compute the
-probability of measuring 1 by postprocessing a `BitArray` without dictionaries.
-
 ```exercise
 result-shapes
 observables-3x10

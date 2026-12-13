@@ -1,8 +1,7 @@
 // The T-shaped chip from the lesson: choose which physical qubit hosts `a`,
 // the center of the star, and see how many of its three `cx` land between
 // neighbors.
-(() => {
-  const root = document.getElementById("figure-stages");
+export default function mount(root) {
   const pos = [
     [0, 0],
     [1, 0],
@@ -121,4 +120,4 @@
     b.addEventListener("click", () => place(Number(b.dataset.i)));
   }
   place(0);
-})();
+}

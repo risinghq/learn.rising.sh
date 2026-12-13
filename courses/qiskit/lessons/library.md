@@ -87,7 +87,7 @@ Move the slider to change the repetitions: the rotation layers are always one
 more, and the parameters grow with them.
 
 ```figure
-library
+n-local
 ```
 
 **Compute.** How many parameters does `n_local(5, "ry", "cz", reps=2)` have?
@@ -216,12 +216,6 @@ print(result[0].data.res.get_int_counts())
 The adder expects the qubits in the order `cin`, `a`, `b`, `cout`.
 `initialize(6, a)` prepares the state $|6\rangle$ of register `a`, and measuring
 `[*b, *cout]` joins the three bits of `b` with the carry.
-
-## Your turn
-
-Three exercises on the library: predict how many parameters an N-local circuit
-has and check it, change its arguments so it is cheaper (8 parameters and only 3
-two-qubit gates), and write a function that adds two numbers with the adder.
 
 ```exercise
 nlocal-parameters

@@ -164,12 +164,6 @@ only bit 1: zero, a thousand times.
 3. Compute the expectation values of each group with
    `BitArray.expectation_values()` and add them up.
 
-## Your turn
-
-Three exercises: build a correction that leaves the second measurement at zero,
-fold two conditions into a two-bit register with a single `if`, and write the
-function that decides whether a circuit respects the hardware limits.
-
 ```exercise
 dynamic-correction
 single-if-register

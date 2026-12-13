@@ -157,11 +157,6 @@ $$\tilde E = \tfrac12 v^2 + \tfrac12\left(1 - \tfrac{\Delta t^2}{4}\right) x^2$$
 Its points lie on a barely flattened ellipse that closes on itself. That is why
 $E$ cannot escape. You can check it by adding $\tilde E$ to the loop above.
 
-## Your turn
-
-In the first exercise you write a leapfrog step. In the second you fix an Euler
-that does not grow the way it should.
-
 ```exercise
 leapfrog
 fix-euler

@@ -233,12 +233,6 @@ gates is deterministic. The variation comes from layout and routing. Fix
 
 </details>
 
-## Your turn
-
-Three exercises. Count the CNOTs of the GHZ on a line for each level. Choose the
-initial layout of the T chip so that the star needs no SWAP. Keep the best
-result of transpiling several times with different seeds.
-
 ```exercise
 cx-ghz-line
 star-layout

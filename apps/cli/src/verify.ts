@@ -97,6 +97,13 @@ function attempts(language: Language, course: Course, name: string): Job[] {
     ),
     ...language.checks.map((check) => () => check(course, name)),
   ];
+  if (mutants.length === 0) {
+    verdicts.push(async () => ({
+      label: "mutants",
+      good: false,
+      detail: `no ${language.extension} file in .meta/mutants`,
+    }));
+  }
   return verdicts.map((verdict) => async () => ({
     course: course.slug,
     subject: name,

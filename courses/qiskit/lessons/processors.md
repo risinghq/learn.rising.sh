@@ -202,13 +202,6 @@ job = service.job("<id>")
 jobs = service.jobs(backend_name="ibm_sherbrooke")
 ```
 
-## Your turn
-
-Now you read the properties and choose qubits with them. The first exercise
-compares the duration of a measurement with that of a `cz`. The second finds the
-qubit with the highest $T_1$. The third finds a chain of coupled qubits with the
-lowest total `cz` error.
-
 ```exercise
 measurement-ratio
 best-t1

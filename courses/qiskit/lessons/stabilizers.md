@@ -157,13 +157,6 @@ print(float(estimator.run([pub]).result()[0].data.evs))
 0.0
 ```
 
-## Your turn
-
-Three exercises: simulate a 100-qubit GHZ, impossible with a state vector; fix a
-circuit that the simulator rejects by changing only the angle of one rotation;
-and write the function that rounds the angles of a circuit to multiples of
-$\pi/2$ to get its Clifford version.
-
 ```exercise
 ghz-100
 clifford-rz

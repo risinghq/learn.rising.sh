@@ -214,12 +214,6 @@ circuit and the number of qubits do not change.
 
 </details>
 
-## Your turn
-
-Three exercises. Fill the gaps of a circuit with the XX sequence and bet how
-many pulses are added. Lengthen it to four X pulses and count double. Write a
-twirling variant of the CNOT by computing the Pauli that goes after.
-
 ```exercise
 pad-with-xx
 four-pulses

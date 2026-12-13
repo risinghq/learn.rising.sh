@@ -150,12 +150,6 @@ The directed execution model: boxes annotated with Samplomatic, a samplex and
 
 </details>
 
-## Your turn
-
-Three exercises on the options: set the same precision four ways, fix the common
-mistake of changing the wrong object, and write a function that creates a raw or
-protected `Estimator`.
-
 ```exercise
 option-four-ways
 options-copy

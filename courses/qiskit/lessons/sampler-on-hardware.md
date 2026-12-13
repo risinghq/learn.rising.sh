@@ -180,13 +180,6 @@ with Batch(backend=backend) as batch:  # batch
     other_job = sampler.run([isa])
 ```
 
-## Your turn
-
-Three exercises with the fake processor: measure what fraction of a five-qubit
-GHZ state comes out with a flipped bit, fix the submission of two PUBs with
-different numbers of shots, and write the function that computes that fraction
-so you can see how it grows with the size of the GHZ state.
-
 ```exercise
 ghz5-noise
 job-per-shots

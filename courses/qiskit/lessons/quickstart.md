@@ -139,37 +139,10 @@ plot_histogram(result[0].data.meas.get_counts())
 plt.show()
 ```
 
-## Your turn
-
-Three exercises on the Bell state: make the qubits always come out different,
-write a GHZ of any size, and fix a broken Bell circuit.
-
 ```exercise
 bell-distinct
 ghz
 bell-broken
-```
-
-## Your project: a spin chain
-
-Through the course you build a single project: simulate a spin chain, the Ising
-model with a transverse field, and finally run it on a real quantum computer.
-
-$$H = J\sum_i Z_i Z_{i+1} + h\sum_i X_i$$
-
-The $ZZ$ term aligns neighboring spins and the $X$ term makes them rotate. The
-question is how the magnetization evolves when you switch the field on
-suddenly.
-
-Milestone 1 is one time step for two spins. Exponentiating $H$ in one go
-is exact. The Trotter step applies each term separately, with an `rzz` gate
-between neighbors and an `rx` on each qubit. These exercises write the
-Hamiltonian, build the step, and measure how far it is from the exact result.
-
-```exercise
-milestone1-hamiltonian
-milestone1-step
-milestone1-fidelity
 ```
 
 ## To think about

@@ -221,12 +221,6 @@ OrderedDict({'h': 2, 'cx': 2, 'x': 2, 'sx': 1, 'cz': 1}) OrderedDict({'u': 4, 'c
 The `transpile` function does this re-synthesis on its own at high enough
 optimization levels.
 
-## Your turn
-
-Three exercises on observables: predict how many terms an Ising Hamiltonian has,
-add the basis change that lets a Sampler measure $Y$, and write the function
-that builds the magnetization observable of a chain on the axis you ask for.
-
 ```exercise
 ising-terms
 measure-y

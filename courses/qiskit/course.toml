@@ -11,7 +11,7 @@ lessons = [
   "circuits",
   "measure",
   "bit-order",
-  "first-circuit-review",
+  "project-two-spins",
 ]
 
 [[units]]
@@ -23,7 +23,7 @@ lessons = [
   "observables",
   "library",
   "visualize",
-  "operators-review",
+  "project-spin-chain",
 ]
 
 [[units]]
@@ -34,7 +34,7 @@ lessons = [
   "pubs",
   "simulate-exactly",
   "stabilizers",
-  "simulation-review",
+  "project-exact-evolution",
 ]
 
 [[units]]
@@ -48,7 +48,7 @@ lessons = [
   "pass-managers",
   "custom-passes",
   "plugins",
-  "transpile-review",
+  "project-depth-budget",
 ]
 
 [[units]]
@@ -64,6 +64,7 @@ lessons = [
   "learn-noise",
   "postselection",
   "neat",
+  "project-noisy-chain",
 ]
 
 [[units]]
@@ -81,6 +82,7 @@ lessons = [
   "timing",
   "modes",
   "jobs",
+  "project-real-run",
 ]
 
 [[units]]

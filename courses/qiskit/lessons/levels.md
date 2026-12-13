@@ -276,12 +276,6 @@ no noise to save.
 
 </details>
 
-## Your turn
-
-Three exercises. Count the ECRs of the unitary with SWAP at each level. Use the
-approximation degree to remove one more ECR. Measure how much fidelity each
-level gains in Grover's algorithm simulated with noise.
-
 ```exercise
 ecr-per-level
 approximate-unitary

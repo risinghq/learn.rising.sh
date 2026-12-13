@@ -177,12 +177,6 @@ q_1: ┤ X ├
 A note on the IBM primitives: the bit results of `Sampler` and `Estimator` come
 in big endian order by default, while `Executor` uses little endian.
 
-## Your turn
-
-Four exercises: predict the string of a circuit, prepare
-$|q_2q_1q_0\rangle = |011\rangle$, write `prepare(k, n)` for any basis index,
-and fix a version that reverses the bits.
-
 ```exercise
 read-bitstring
 prepare-011

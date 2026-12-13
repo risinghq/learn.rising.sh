@@ -269,54 +269,10 @@ has less freedom, but it is what you need. `improve` can move the qubits and
 
 </details>
 
-## Your project: milestone 3
-
-This ends transpilation, and it is milestone 3 of your project. You already have
-the circuit of several Trotter steps of the spin chain. Transpile it for
-`FakeFez`, compare the four optimization levels and measure how much depth each
-step adds. That depth will decide how many steps fit when you run on real
-hardware.
-
-```python
-from qiskit_ibm_runtime.fake_provider import FakeFez
-
-
-def chain(n, J, h, dt, steps):
-    qc = QuantumCircuit(n)
-    for _ in range(steps):
-        for i in range(n - 1):
-            qc.rzz(2 * J * dt, i, i + 1)
-        for i in range(n):
-            qc.rx(2 * h * dt, i)
-    return qc
-
-
-backend = FakeFez()
-qc = chain(6, 1.0, 0.5, 0.1, 3)
-for level in range(4):
-    pm = generate_preset_pass_manager(level, backend=backend, seed_transpiler=1)
-    print(level, pm.run(qc).depth())
-```
-
-You will see something like 126, 95, 75 and 74. The last two levels barely
-differ on this chain, and they can give one layer more or less depending on the
-machine.
-
-## Your turn
-
-Six exercises. Write the three calls that list the methods Qiskit already ships
-for Clifford, unitaries and routing. Change the routing method of a grid to
-remove CNOTs. Write your own Clifford synthesis plugin, which gives up above
-three qubits and lets the next method take over. Then the three exercises of the
-milestone.
-
 ```exercise
 list-methods
 routing-method
 clifford-plugin
-milestone3-transpiled
-milestone3-levels
-milestone3-budget
 ```
 
 ## To think about
@@ -334,7 +290,7 @@ milestone3-budget
 - You create them with a subclass and an entry point in `pyproject.toml`.
 - AI passes improve routing and synthesis: `AIRouting`, `AI*Synthesis`,
   `Collect*`, `generate_ai_pass_manager`.
-- Only the unit review is left. The next unit is about noise.
+- The unit's project is next: the depth budget of the spin chain.
 
 To go further on your own:
 

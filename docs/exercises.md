@@ -19,7 +19,7 @@ A Python exercise:
 | `<module>.py`             | The starter the learner edits. `<module>` is the slug with `_` for `-`. |
 | `<module>_test.py`        | The pytest suite.                                                       |
 | `.meta/solution.py`       | The reference. It replaces `<module>.py` and passes the suite.          |
-| `.meta/mutants/<name>.py` | Wrong programs the suite must fail. Optional.                           |
+| `.meta/mutants/<name>.py` | Wrong programs the suite must fail. At least one.                       |
 
 A shell exercise of the Git course:
 
@@ -33,8 +33,10 @@ A shell exercise of the Git course:
 
 Every language follows one contract: `.meta/solution.<ext>` solves the exercise
 and each `.meta/mutants/<name>.<ext>` must fail, where `<ext>` is the language's
-extension. The language module decides how a file goes in: the Python module
-copies it over the starter, the shell module runs it inside the target.
+extension. Every exercise has at least one mutant: name each after the mistake
+it makes, so a mutant that passes says which mistake the suite misses. The
+language module decides how a file goes in: the Python module copies it over the
+starter, the shell module runs it inside the target.
 
 `support/` holds what a course's exercises share: `lib.sh` for the Git course,
 Python modules for the others. The Python module puts it on `PYTHONPATH`.

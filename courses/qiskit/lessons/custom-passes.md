@@ -206,14 +206,6 @@ print(out.count_ops()["swap"])
 8
 ```
 
-## Your turn
-
-Three exercises. Write the function that converts a circuit into a DAG, adds
-gates at the start and at the end, and returns to the circuit. Write a
-transformation pass that replaces each `swap` with three `cx` gates. Write an
-analysis pass that counts the two-qubit gates and stores them in the
-`property_set`.
-
 ```exercise
 dag-operations
 swap-to-cx

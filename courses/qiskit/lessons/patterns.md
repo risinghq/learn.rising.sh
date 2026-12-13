@@ -161,13 +161,6 @@ samples.
 
 </details>
 
-## Your turn
-
-Three exercises on the pattern: turn a circuit into an ISA circuit for the
-five-qubit chip, fix an expectation value that forgets the layout of the ISA
-circuit, and write the whole pattern as one function that works for any circuit
-and any level.
-
 ```exercise
 isa-belem
 ideal-value

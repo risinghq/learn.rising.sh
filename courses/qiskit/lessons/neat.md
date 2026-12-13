@@ -158,57 +158,18 @@ the modeled errors.
 
 </details>
 
-## Your turn
-
-Three exercises with a five-qubit fake backend and a four-qubit mirror circuit:
-analyze one, two and three layers to see how the difference grows, replace the
-backend's noise model with your own, and write the guide's rules as a function
-that suggests techniques from the mean difference.
-
 ```exercise
 layers-and-noise
 custom-noise-model
 suggest-techniques
 ```
 
-## Your project: milestone 6
-
-You close the noise unit with milestone 6 of your Ising project:
-
-$$M_z = \tfrac{1}{N} \sum_i \langle Z_i \rangle$$
-
-| Method      | What it corrects             |
-| ----------- | ---------------------------- |
-| Unmitigated | nothing: the number to beat  |
-| TREX        | readout bias                 |
-| ZNE         | total bias, by extrapolation |
-
-First you recompute the exact magnetization and the Trotter one, and measure how
-much the unmitigated noise biases it. Then you apply TREX by hand, dividing by a
-calibration with the empty circuit. Last you extrapolate with ZNE, folding the
-circuit, and compare the three with the exact value.
-
-Everything runs by default on a simulator with the noise of a fake backend; a
-switch lets you use a real QPU if you have your account. With the simulator, ZNE
-ends up closer to the exact value than TREX, and TREX closer than no mitigation.
-Mitigation aims at the noiseless Trotter value: the remaining difference is
-Trotter error, and no technique in this unit touches it.
-
-The exercises write the measured magnetization, the TREX correction and the ZNE
-folding with extrapolation.
-
-```exercise
-milestone6-magnetization
-milestone6-trex
-milestone6-zne
-```
-
 ## To think about
 
 - NEAT works with a Clifford version of your circuit. What could that
   approximation hide about the noise in your Ising chain?
-- In milestone 6, how much of the remaining error do you attribute to noise and
-  how much to Trotter? How would you separate them with a measurement?
+- The difference between ideal and noisy grows with the layers. Which rule of
+  thumb would you apply first to a circuit three times as deep?
 
 ## Summary
 

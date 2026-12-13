@@ -17,7 +17,7 @@ More memory does not give more exact results: it only allows more qubits or more
 speed.
 
 ```figure
-simulate-exactly
+statevector-memory
 ```
 
 For large circuits there are two ways out: try smaller versions, or modify them
@@ -145,12 +145,6 @@ many shots does `qc2` get?
 300. What the PUB specifies takes priority over the global `shots`.
 
 </details>
-
-## Your turn
-
-Three exercises: bet the exact expectation values of the lesson, adjust the
-precision so that the sampling error is small but not zero, and estimate a
-probability with several shot counts in a single call to `run`.
 
 ```exercise
 exact-values

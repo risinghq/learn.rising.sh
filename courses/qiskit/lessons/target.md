@@ -205,13 +205,6 @@ The `run` method. It only sends jobs to the device. The transpiler reads the
 
 </details>
 
-## Your turn
-
-Three exercises. Complete the three-qubit backend from the lesson so that it
-translates a `cx` between the ends without a SWAP. Remove the broken pair of a
-ring from the `Target` so that the transpiler avoids it. Write a function that
-builds the `Target` of a chain of any size.
-
 ```exercise
 my-backend
 broken-ring

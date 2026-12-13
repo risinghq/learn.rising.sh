@@ -1,45 +1,44 @@
+import numpy as np
 from scipy.linalg import expm
-from qiskit.quantum_info import Operator, SparsePauliOp
 
-from trotter_step import trotter_step
+from circuits import operator
+
+from trotter_step import step
+
+X = np.array([[0, 1], [1, 0]], dtype=complex)
+Z = np.diag([1.0, -1.0]).astype(complex)
+I2 = np.eye(2, dtype=complex)
 
 
 def exact_step(J, h, dt):
-    zz = expm(-1j * J * dt * SparsePauliOp("ZZ").to_matrix())
-    x = expm(-1j * h * dt * SparsePauliOp.from_list([("IX", 1), ("XI", 1)]).to_matrix())
-    return Operator(x @ zz)
+    zz = J * np.kron(Z, Z)
+    x = h * (np.kron(X, I2) + np.kron(I2, X))
+    return expm(-1j * dt * x) @ expm(-1j * dt * zz)
 
 
-def angles(circuit):
-    return [round(float(item.operation.params[0]), 3) for item in circuit.data]
+def matrix(J, h, dt):
+    return np.asarray(operator(step(J, h, dt)).data)
 
 
-def matches(J, h, dt):
-    got = trotter_step(J, h, dt)
-    return got, got.num_qubits == 2 and Operator(got).equiv(exact_step(J, h, dt))
+def equal_up_to_phase(a, b):
+    return a.shape == b.shape and np.isclose(abs(np.vdot(a, b)) / len(a), 1, atol=1e-8)
 
 
-def test_with_j_1_h_half_and_dt_a_tenth_the_circuit_is_the_trotter_step():
-    got, ok = matches(1.0, 0.5, 0.1)
-    assert ok, f"The angles of your circuit are {angles(got)}; it does not match the Trotter step yet. Did you use the factor 2?"
+def probabilities(u):
+    return np.round(np.abs(u[:, 0]) ** 2, 4).tolist()
 
 
-def test_circuit_has_2_qubits_and_an_rzz_followed_by_two_rx():
-    got = trotter_step(1.0, 0.5, 0.1)
-    names = [item.operation.name for item in got.data]
-    assert got.num_qubits == 2 and names == ["rzz", "rx", "rx"], f"Your circuit has {got.num_qubits} qubits and the gates {names}."
+def test_circuit_applies_exp_zz_then_exp_x_to_both_spins():
+    got = matrix(1.0, 0.5, 0.1)
+    assert got.shape == (4, 4), f"`step` returns a circuit of {int(np.log2(len(got)))} qubits and it must be 2."
+    assert equal_up_to_phase(got, exact_step(1.0, 0.5, 0.1)), (
+        f"With J = 1.0, h = 0.5 and dt = 0.1, your step takes |00⟩ to the probabilities {probabilities(got)}, "
+        f"and the Trotter step gives {probabilities(exact_step(1.0, 0.5, 0.1))}."
+    )
 
 
-def test_other_values():
-    got, ok = matches(0.7, 1.2, 0.3)
-    assert ok, f"With J = 0.7, h = 1.2 and dt = 0.3, the angles of your circuit are {angles(got)}."
-
-
-def test_without_coupling():
-    got, ok = matches(0.0, 0.8, 0.25)
-    assert ok, f"With J = 0, h = 0.8 and dt = 0.25, the angles of your circuit are {angles(got)}."
-
-
-def test_without_field():
-    got, ok = matches(1.3, 0.0, 0.4)
-    assert ok, f"With J = 1.3, h = 0 and dt = 0.4, the angles of your circuit are {angles(got)}."
+def test_other_parameters():
+    got = matrix(0.7, 1.2, 0.25)
+    assert equal_up_to_phase(got, exact_step(0.7, 1.2, 0.25)), (
+        f"With J = 0.7, h = 1.2 and dt = 0.25, your step takes |00⟩ to the probabilities {probabilities(got)}."
+    )

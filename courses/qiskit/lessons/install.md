@@ -272,12 +272,6 @@ Studio it is enough to install it in a cell:
 %pip install qiskit
 ```
 
-## Your turn
-
-Three exercises. The first fixes a `settings.conf` to draw with matplotlib and
-transpile without optimizing. The second reads the code of an `.ipynb`. The
-third builds a notebook from a list of cells.
-
 ```exercise
 settings-conf
 notebook-code

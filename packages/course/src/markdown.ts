@@ -20,7 +20,7 @@ function parser(): MarkdownIt {
     const kind = token.info.trim();
     if (kind === "figure") {
       const name = md.utils.escapeHtml(token.content.trim());
-      return `<div id="figure-${name}" data-figure="${name}"></div>`;
+      return `<div data-figure="${name}"></div>`;
     }
     if (kind === "exercise") return "";
     // A wide code block scrolls sideways too.
