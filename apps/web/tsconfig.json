@@ -15,7 +15,6 @@
   "include": [
     "src",
     "scripts",
-    "file-routes.d.ts",
     ".cloudflare/types",
     "vite.config.ts",
     "cloudflare.config.ts"
