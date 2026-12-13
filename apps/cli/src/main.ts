@@ -75,10 +75,10 @@ async function dispatch(argv: string[]): Promise<number> {
     case "watch":
       return watch(await locate(arg, cwd));
     case "show":
-      print(await locate(arg, cwd), "readme.md");
+      print(await locate(arg, cwd), "task");
       return 0;
     case "hint":
-      print(await locate(arg, cwd), "hints.md");
+      print(await locate(arg, cwd), "hints");
       return 0;
     case "reset":
       await reset(await locate(arg, cwd));

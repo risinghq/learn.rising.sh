@@ -11,12 +11,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  INDEX_KEY,
-  index,
-  revisions,
-  type BucketObject,
-} from "@learn/course/build";
+import { index, revisions, type BucketObject } from "@learn/course/build";
+import { folderKey, INDEX_KEY } from "@learn/course/layout";
 import type { Card } from "@learn/course/types";
 import config from "../cloudflare.config";
 
@@ -32,13 +28,6 @@ function bucketName(name: string | undefined): string {
 const NO_SUCH_KEY = "[10007]";
 
 const local = process.argv.includes("--local");
-
-function contentType(key: string): string {
-  if (key.endsWith(".json")) return "application/json";
-  if (key.endsWith(".js")) return "text/javascript; charset=utf-8";
-  if (key.endsWith(".tar.gz")) return "application/gzip";
-  return "application/octet-stream";
-}
 
 function cf(args: string[]) {
   const command = ["r2", "objects", ...args, "--bucket-name", BUCKET];
@@ -58,8 +47,8 @@ function liveFolders(): Set<string> {
   const cards: Card[] = JSON.parse(result.stdout);
   return new Set(
     cards.flatMap((card) => [
-      `courses/${card.slug}/${card.pack}`,
-      `courses/${card.slug}/${card.content}`,
+      folderKey(card.slug, card.pack),
+      folderKey(card.slug, card.content),
     ]),
   );
 }
@@ -73,7 +62,7 @@ function put(object: BucketObject, scratch: string) {
     "--file",
     file,
     "--content-type",
-    contentType(object.key),
+    object.type,
   ]);
   if (!result.ok) throw new Error(`writing ${object.key}: ${result.stderr}`);
 }

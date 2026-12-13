@@ -7,6 +7,7 @@ import {
   statSync,
 } from "node:fs";
 import { join } from "node:path";
+import { fileUrl, PACK_ARCHIVE } from "@learn/course/layout";
 import type { Card } from "@learn/course/types";
 import { load, type Course } from "./course";
 import { dir } from "./dirs";
@@ -81,9 +82,7 @@ async function download(
   revision: string,
   into: string,
 ): Promise<void> {
-  const response = await call(
-    `/api/v1/courses/${slug}/${revision}/course.tar.gz`,
-  );
+  const response = await call(fileUrl(slug, revision, PACK_ARCHIVE));
   if (response.status === 404) throw missing(slug);
   if (!response.ok) throw refused(response.status);
   const staging = `${into}.${process.pid}`;

@@ -42,7 +42,7 @@ export type Pack = {
   title: string;
   language: Language;
   /** In course order. */
-  exercises: (TaskRef & { unit: string })[];
+  exercises: PackExercise[];
   /** The oldest version of each tool, as in `{ git: "2.39" }`. */
   requires: Record<string, string>;
   /** Null for a course without a runtime project. */
@@ -63,6 +63,13 @@ export type Course = {
 };
 
 export type TaskRef = { name: string; title: string };
+
+/** The task and hints in Markdown, which the terminal renders itself. */
+export type PackExercise = TaskRef & {
+  unit: string;
+  task: string;
+  hints: string[];
+};
 
 export type LessonRef = { id: string; title: string; tasks: TaskRef[] };
 

@@ -1,20 +1,7 @@
 import { runtimeRevision } from "./bundle";
 import { render } from "./markdown";
-import { lines, Syllabus, type Step as Source } from "./syllabus";
+import { Syllabus, type Step as Source } from "./syllabus";
 import type { Card, Course, Pack, Step } from "./types";
-
-/** The top-level bullets of a hints file, one hint each; a file without a list is one hint. */
-export function hintItems(text: string): string[] {
-  const items: string[][] = [];
-  for (const line of lines(text)) {
-    if (line.startsWith("#")) continue;
-    if (line.startsWith("- ") || line.startsWith("* "))
-      items.push([line.slice(2)]);
-    else items.at(-1)?.push(line.trim());
-  }
-  if (items.length === 0) return text.trim() ? [text] : [];
-  return items.map((item) => item.join("\n").trim());
-}
 
 function step(course: Syllabus, item: Source): Step {
   if (!("exercise" in item))
@@ -25,7 +12,7 @@ function step(course: Syllabus, item: Source): Step {
     exercise: {
       name,
       task: render(course.task(name)),
-      hints: hintItems(course.hints(name)).map(render),
+      hints: course.hints(name).map(render),
     },
   };
 }
@@ -69,6 +56,8 @@ export function compilePack(folder: string, revision: string): Pack {
           name,
           title: found.exerciseTitle(name),
           unit: unit.title,
+          task: found.task(name),
+          hints: found.hints(name),
         })),
     ),
     requires: manifest.requires ?? {},

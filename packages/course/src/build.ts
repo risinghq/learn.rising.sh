@@ -9,6 +9,14 @@ import { dirname, join } from "node:path";
 import { members, PACK_PARTS, revision } from "./bundle";
 import { pack, type File } from "./tar";
 import { card, compile, compilePack } from "./compile";
+import {
+  CONTENT,
+  contentType,
+  folderKey,
+  INDEX_KEY,
+  PACK_ARCHIVE,
+  PACK_MANIFEST,
+} from "./layout";
 import type { Card, Course, Pack } from "./types";
 
 function write(path: string, data: string | Uint8Array) {
@@ -37,12 +45,15 @@ function revised<T extends { revision: string }>(
   return { value, files: [...files, json(path, value)] };
 }
 
+/** The pack's course.json carries the task and hints, so their sources stay out. */
+const SHEET = /^exercises\/[^/]+\/(readme|hints)\.md$/;
+
 /** What `rising` downloads: the exercises, their runtime and support code. */
 export function exercisePack(folder: string): { pack: Pack; files: File[] } {
   const built = revised(
     compilePack(folder, ""),
-    "course.json",
-    members(folder, PACK_PARTS),
+    PACK_MANIFEST,
+    members(folder, PACK_PARTS).filter((file) => !SHEET.test(file.path)),
   );
   return { pack: built.value, files: built.files };
 }
@@ -54,26 +65,31 @@ export function siteContent(folder: string): {
 } {
   const built = revised(
     compile(folder, ""),
-    "content.json",
+    CONTENT,
     members(folder, ["figures"]),
   );
   return { course: built.value, files: built.files };
 }
 
-export type BucketObject = { key: string; body: Uint8Array };
+export type BucketObject = { key: string; type: string; body: Uint8Array };
 
 /** A bucket folder whose objects never change once written. */
 export type Folder = { dir: string; objects: BucketObject[] };
 
 export type Revision = { card: Card; folders: Folder[] };
 
-export const INDEX_KEY = "courses/index.json";
+function served(file: File): string {
+  const type = contentType(file.path);
+  if (!type) throw new Error(`the site does not serve ${file.path}`);
+  return type;
+}
 
 function bucketFolder(dir: string, files: File[]): Folder {
   return {
     dir,
     objects: files.map((file) => ({
       key: `${dir}/${file.path}`,
+      type: served(file),
       body: file.body,
     })),
   };
@@ -85,14 +101,14 @@ export function revisions(courses: string): Revision[] {
     const site = siteContent(source);
     const slug = exercises.pack.slug;
     const download = [
-      { path: "course.tar.gz", body: pack(exercises.files) },
-      json("course.json", exercises.pack),
+      { path: PACK_ARCHIVE, body: pack(exercises.files) },
+      json(PACK_MANIFEST, exercises.pack),
     ];
     return {
       card: card(site.course, exercises.pack),
       folders: [
-        bucketFolder(`courses/${slug}/${exercises.pack.revision}`, download),
-        bucketFolder(`courses/${slug}/${site.course.revision}`, site.files),
+        bucketFolder(folderKey(slug, exercises.pack.revision), download),
+        bucketFolder(folderKey(slug, site.course.revision), site.files),
       ],
     };
   });
@@ -102,6 +118,7 @@ export function index(live: Revision[]): BucketObject {
   const cards = live.map((item) => item.card);
   return {
     key: INDEX_KEY,
+    type: "application/json",
     body: new TextEncoder().encode(JSON.stringify(cards)),
   };
 }

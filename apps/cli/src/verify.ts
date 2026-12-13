@@ -9,6 +9,7 @@ import { availableParallelism, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { compilePack } from "@learn/course/compile";
+import { fences } from "@learn/course/markdown";
 import { Syllabus, type Checking } from "@learn/course/syllabus";
 import { TOOLCHAINS } from "@learn/course/types";
 import { exerciseDir, type Course } from "./course";
@@ -154,26 +155,6 @@ function attempts(
   }));
 }
 
-const FENCE = /^```([^\n]*)\n([\s\S]*?)^```$/gm;
-
-type Block = {
-  info: string;
-  code: string;
-  line: number;
-  start: number;
-  end: number;
-};
-
-function blocks(source: string): Block[] {
-  return [...source.matchAll(FENCE)].map((match) => ({
-    info: match[1]!.trim(),
-    code: match[2]!,
-    line: source.slice(0, match.index).split("\n").length,
-    start: match.index!,
-    end: match.index! + match[0].length,
-  }));
-}
-
 function withoutTrailingSpace(text: string): string {
   return text
     .trimEnd()
@@ -192,9 +173,9 @@ async function lesson(
     subject: basename(file),
     label: "outputs",
   };
-  const source = readFileSync(file, "utf8");
-  const all = blocks(source);
-  const runnable = all.filter((block) => block.info === lessons.fence);
+  const runnable = fences(readFileSync(file, "utf8")).filter(
+    (block) => block.info === lessons.fence,
+  );
   if (runnable.length === 0)
     return { ...check, good: true, detail: `no ${lessons.fence}` };
   const scratch = mkdtempSync(join(tmpdir(), "rising-lesson-"));
@@ -214,17 +195,11 @@ async function lesson(
     }
     const wrong: string[] = [];
     runnable.forEach((block, at) => {
-      const after = all[all.indexOf(block) + 1];
-      if (
-        !after ||
-        after.info !== "text" ||
-        source.slice(block.end, after.start).trim()
-      )
-        return;
+      if (block.shows === undefined) return;
       const output = printed.outputs[at] ?? "";
-      if (withoutTrailingSpace(output) !== withoutTrailingSpace(after.code)) {
+      if (withoutTrailingSpace(output) !== withoutTrailingSpace(block.shows)) {
         wrong.push(
-          `line ${block.line} prints\n${output}but the lesson shows\n${after.code}`,
+          `line ${block.line} prints\n${output}but the lesson shows\n${block.shows}`,
         );
       }
     });

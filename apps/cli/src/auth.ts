@@ -7,11 +7,11 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { CLI_CLIENT_ID as CLIENT } from "@learn/course/layout";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
 import { call, json, refused, SITE } from "./site";
 
-const CLIENT = "rising-cli";
 const GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 
 function file(): string {

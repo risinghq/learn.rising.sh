@@ -1,10 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "smol-toml";
-import { h2Lines } from "./markdown";
+import { fences, h2Lines, listItems, render } from "./markdown";
 import { LANGUAGES, type Language } from "./types";
-
-const EXERCISE_BLOCK = /^```exercise\n([\s\S]*?)^```\n?/gm;
 
 export type ManifestUnit = {
   title: string;
@@ -74,17 +72,16 @@ export function sections(text: string): { title: string; body: string }[] {
   for (const [i, begin] of begins.entries()) {
     const chunk = all.slice(begin, ends[i]);
     const body = chunk.slice(1).join("\n");
-    if (chunk.length === 0 || !body.replace(EXERCISE_BLOCK, "").trim())
-      continue;
+    if (chunk.length === 0 || !render(body).trim()) continue;
     found.push({ title: heading(chunk[0]!), body });
   }
   return found;
 }
 
 export function namedIn(text: string): string[] {
-  return [...text.matchAll(EXERCISE_BLOCK)].flatMap((match) =>
-    match[1]!.split(/\s+/).filter(Boolean),
-  );
+  return fences(text)
+    .filter((fence) => fence.info === "exercise")
+    .flatMap((fence) => fence.code.split(/\s+/).filter(Boolean));
 }
 
 export class Syllabus {
@@ -109,21 +106,24 @@ export class Syllabus {
     return namedIn(this.lessonText(stem));
   }
 
-  exerciseFile(name: string, file: string): string[] {
+  private sheet(name: string, file: string): { title: string; body: string } {
     const path = join(this.folder, "exercises", name, file);
-    return existsSync(path) ? lines(read(path)) : [];
+    const [first = "", ...rest] = existsSync(path) ? lines(read(path)) : [];
+    return first.startsWith("# ")
+      ? { title: heading(first), body: rest.join("\n").trim() }
+      : { title: "", body: [first, ...rest].join("\n").trim() };
   }
 
   exerciseTitle(name: string): string {
-    return heading(this.exerciseFile(name, "readme.md")[0] ?? "");
+    return this.sheet(name, "readme.md").title || name;
   }
 
   task(name: string): string {
-    return this.exerciseFile(name, "readme.md").slice(1).join("\n");
+    return this.sheet(name, "readme.md").body;
   }
 
-  hints(name: string): string {
-    return this.exerciseFile(name, "hints.md").slice(1).join("\n");
+  hints(name: string): string[] {
+    return hintItems(this.sheet(name, "hints.md").body);
   }
 
   lessonText(stem: string): string {
@@ -214,6 +214,13 @@ function mismatch(kind: string, declared: Names, present: Names): string[] {
     ...missing({ ...declared, names: [...listed] }, present, onDisk),
     ...missing(present, declared, listed),
   ];
+}
+
+/** One hint per top-level list item; text without a list is one hint. */
+function hintItems(text: string): string[] {
+  const items = listItems(text);
+  if (items.length > 0) return items;
+  return text ? [text] : [];
 }
 
 function read(path: string): string {

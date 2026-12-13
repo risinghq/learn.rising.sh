@@ -1,6 +1,5 @@
-import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
-import { join } from "node:path";
-import { exerciseDir, ref, type Course } from "./course";
+import { existsSync, rmSync, statSync } from "node:fs";
+import { exerciseOf, ref, type Course } from "./course";
 import { Fail } from "./fail";
 import { languageOf } from "./languages";
 import type { Result } from "./result";
@@ -36,11 +35,16 @@ export function recreate(place: Place): Promise<string> {
   return create(place);
 }
 
-export function text(place: Place, file: "readme.md" | "hints.md"): string {
-  return readFileSync(
-    join(exerciseDir(place.course, place.name), file),
-    "utf8",
-  );
+export type Sheet = "task" | "hints";
+
+/** Markdown for the terminal to render. */
+export function text(place: Place, sheet: Sheet): string {
+  const item = exerciseOf(place.course, place.name);
+  if (sheet === "task") return `# ${item.title}\n\n${item.task}`;
+  if (item.hints.length === 0) return "This exercise has no hints.";
+  return item.hints
+    .map((hint, at) => `${at + 1}. ${hint.replaceAll("\n", "\n   ")}`)
+    .join("\n");
 }
 
 /** A pass is also recorded as solved. */

@@ -42,6 +42,31 @@ test("units order the lessons and lessons order the exercises", () => {
   ]);
 });
 
+test("the pack carries each task and one hint per list item", () => {
+  const source = course({
+    "course.toml": manifest(["one"]),
+    "lessons/one.md": lesson("One", "numbered", "bare"),
+    "exercises/numbered/readme.md": "# Numbered\n\nSort the list.\n",
+    "exercises/numbered/hints.md":
+      "# Hints\n\n1. Use `sorted`.\n2. It takes a key:\n\n   ```python\n   sorted(xs, key=len)\n   ```\n",
+    "exercises/bare/hints.md": "Think about it.\n",
+  });
+  const [numbered, bare] = compilePack(source, "rev").exercises;
+  expect(numbered).toMatchObject({
+    title: "Numbered",
+    task: "Sort the list.",
+    hints: [
+      "Use `sorted`.",
+      "It takes a key:\n\n```python\nsorted(xs, key=len)\n```",
+    ],
+  });
+  expect(bare).toMatchObject({
+    title: "bare",
+    task: "",
+    hints: ["Think about it."],
+  });
+});
+
 test("a lesson outside every unit and a unit's missing lesson fail the build", () => {
   const broken = course({
     "course.toml": manifest(["listed", "gone"]),
