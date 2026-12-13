@@ -87,7 +87,7 @@ Move the slider to change the repetitions: the rotation layers are always one
 more, and the parameters grow with them.
 
 ```figure
-09-library
+library
 ```
 
 **Compute.** How many parameters does `n_local(5, "ry", "cz", reps=2)` have?

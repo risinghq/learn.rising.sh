@@ -116,7 +116,7 @@ days: each day that passes, the oldest usages stop counting. Move today's day
 and see which usages stay inside the window.
 
 ```figure
-64-organizations
+organizations
 ```
 
 ## Management by API and logs

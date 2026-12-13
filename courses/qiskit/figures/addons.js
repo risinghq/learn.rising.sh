@@ -5,7 +5,7 @@
   const TERMS = [6, 12, 16, 26, 64, 86, 150, 330, 370, 461, 615, 663, 774];
   const MAX_TERMS = TERMS[TERMS.length - 1];
   const MAX_DEPTH = TERMS.length - 1;
-  const root = document.getElementById("figure-46-addons");
+  const root = document.getElementById("figure-addons");
   root.innerHTML = `
     <label>absorbed layers = <output></output>
       <input type="range" min="0" max="${MAX_DEPTH}" step="1" value="4"></label>

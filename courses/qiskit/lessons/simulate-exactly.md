@@ -17,7 +17,7 @@ More memory does not give more exact results: it only allows more qubits or more
 speed.
 
 ```figure
-14-simulate-exactly
+simulate-exactly
 ```
 
 For large circuits there are two ways out: try smaller versions, or modify them

@@ -74,7 +74,7 @@ The X is on qubit 2, so the integer is $2^2 = 4$ and the string is `'100'`.
 Click the qubits and see where each one lands:
 
 ```figure
-04-bit-order
+bit-order
 ```
 
 ## From the index to the state

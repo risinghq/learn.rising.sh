@@ -280,7 +280,7 @@ approximation that improves when $dt$ is small. Move the slider to see how the
 Trotter curve separates from the exact one as $dt$ grows:
 
 ```figure
-10-visualize
+visualize
 ```
 
 ## Your turn

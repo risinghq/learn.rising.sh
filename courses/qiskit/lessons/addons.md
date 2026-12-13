@@ -132,7 +132,7 @@ slider shows how much the observable grows as you absorb each layer of this
 chain.
 
 ```figure
-46-addons
+addons
 ```
 
 When measuring the observable gets expensive, `backpropagate` accepts an

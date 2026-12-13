@@ -39,7 +39,7 @@ In code, you fix that assignment with the `initial_layout` argument of
 of virtual qubit `i`.
 
 ```figure
-18-stages
+stages
 ```
 
 The preset pass managers try several layout strategies. First they look for a

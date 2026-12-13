@@ -1,0 +1,71 @@
+import { afterEach, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { compile } from "./compile";
+
+let folder = "";
+
+function course(files: Record<string, string>): string {
+  folder = mkdtempSync(join(tmpdir(), "syllabus-"));
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(folder, path)), { recursive: true });
+    writeFileSync(join(folder, path), text);
+  }
+  return folder;
+}
+
+afterEach(() => rmSync(folder, { recursive: true, force: true }));
+
+const manifest = (lessons: string[]) =>
+  `title = "T"\nlanguage = "shell"\n[[units]]\ntitle = "U"\nlessons = ${JSON.stringify(lessons)}\n`;
+
+const lesson = (title: string, ...exercises: string[]) =>
+  `# ${title}\n\nText.\n\n\`\`\`exercise\n${exercises.join("\n")}\n\`\`\`\n`;
+
+test("units order the lessons and lessons order the exercises", () => {
+  const built = compile(
+    course({
+      "course.toml": manifest(["second", "first"]),
+      "lessons/first.md": lesson("First", "b"),
+      "lessons/second.md": lesson("Second", "c", "a"),
+      "exercises/a/readme.md": "# A\n\nDo a.\n",
+      "exercises/b/readme.md": "# B\n\nDo b.\n",
+      "exercises/c/readme.md": "# C\n\nDo c.\n",
+    }),
+    "rev",
+  );
+  expect(built.lessons.map((item) => item.title)).toEqual(["Second", "First"]);
+  expect(built.exercises.map((item) => [item.name, item.unit])).toEqual([
+    ["c", "U"],
+    ["a", "U"],
+    ["b", "U"],
+  ]);
+});
+
+test("a lesson outside every unit and a unit's missing lesson fail the build", () => {
+  const broken = course({
+    "course.toml": manifest(["listed", "gone"]),
+    "lessons/listed.md": lesson("Listed"),
+    "lessons/stray.md": lesson("Stray"),
+  });
+  expect(() => compile(broken, "rev")).toThrow(
+    "lesson gone is in course.toml but not in lessons/\n" +
+      "  lesson stray is in lessons/ but not in course.toml",
+  );
+});
+
+test("an exercise named twice, missing or never named fails the build", () => {
+  const broken = course({
+    "course.toml": manifest(["one", "two"]),
+    "lessons/one.md": lesson("One", "twice", "absent"),
+    "lessons/two.md": lesson("Two", "twice"),
+    "exercises/twice/readme.md": "# Twice\n",
+    "exercises/unused/readme.md": "# Unused\n",
+  });
+  expect(() => compile(broken, "rev")).toThrow(
+    "exercise twice is named twice in the lessons\n" +
+      "  exercise absent is in the lessons but not in exercises/\n" +
+      "  exercise unused is in exercises/ but not in the lessons",
+  );
+});

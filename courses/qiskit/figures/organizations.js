@@ -13,7 +13,7 @@
     [28, 80],
     [40, 120],
   ];
-  const root = document.getElementById("figure-64-organizations");
+  const root = document.getElementById("figure-organizations");
   root.innerHTML = `
     <label>days elapsed = <output></output>
       <input type="range" min="0" max="20" step="1" value="0"></label>

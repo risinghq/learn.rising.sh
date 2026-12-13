@@ -11,7 +11,7 @@
   const Y_HI = Math.log10(tqpu(EPS_MIN, 14));
   const Y_LO = Math.log10(B);
   const H = Y_HI - Y_LO;
-  const root = document.getElementById("figure-48-circuit-functions");
+  const root = document.getElementById("figure-circuit-functions");
   root.innerHTML = `
     <label>ε = <output class="epsv"></output>
       <input class="e" type="range" min="${EPS_MIN}" max="${EPS_MAX}" step="0.001" value="0.02"></label>

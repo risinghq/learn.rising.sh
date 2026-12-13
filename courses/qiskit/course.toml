@@ -6,39 +6,114 @@ summary = "A hands-on course in quantum computing. We build circuits, simulate t
 [[units]]
 title = "Your first circuit"
 summary = "We start with the minimum: two entangled qubits you can measure on your computer. We build circuits, measure them and read the bits in the order Qiskit writes them."
-exercises = ["bell-distinct", "ghz", "bell-broken", "milestone1-hamiltonian", "milestone1-step", "milestone1-fidelity", "depth-bet", "shallower-ghz", "theta-family", "classical-bits", "qubit-to-bit", "bell-on-1-and-3", "read-bitstring", "prepare-011", "prepare-index", "prepare-index-fix", "trotter-step"]
+lessons = [
+  "quickstart",
+  "circuits",
+  "measure",
+  "bit-order",
+  "first-circuit-review",
+]
 
 [[units]]
 title = "Operators and observables"
 summary = "A circuit exists to measure something. We write operators and observables, use the circuit library and build, step by step, the evolution of an Ising chain."
-exercises = ["isa-belem", "ideal-value", "estimator-pattern", "compose-order", "compose-qargs", "heisenberg-chain", "ising-terms", "measure-y", "magnetization", "nlocal-parameters", "cheap-nlocal", "add-integers", "probability-00", "text-drawing", "expectation-bars", "milestone2-hamiltonian", "milestone2-trotter", "milestone2-curve", "trotter-curve"]
+lessons = [
+  "patterns",
+  "operators",
+  "observables",
+  "library",
+  "visualize",
+  "operators-review",
+]
 
 [[units]]
 title = "Simulate"
 summary = "Before spending hardware time, we simulate. We use Sampler and Estimator, group work into PUBs, and see how far an exact or Clifford simulation can go."
-exercises = ["two-views", "backend-sampler", "z-from-counts", "result-shapes", "observables-3x10", "probability-one", "exact-values", "set-precision", "four-pubs", "ghz-100", "clifford-rz", "to-clifford", "validity-time"]
+lessons = [
+  "primitives",
+  "pubs",
+  "simulate-exactly",
+  "stabilizers",
+  "simulation-review",
+]
 
 [[units]]
 title = "Transpile"
 summary = "A real processor only understands certain gates and certain connections. We see how the transpiler translates your circuit, how to choose its level and how to write your own passes."
-exercises = ["cz-per-level", "complete-pass-manager", "is-isa", "cx-ghz-line", "star-layout", "best-of-seeds", "ecr-per-level", "approximate-unitary", "noisy-fidelity", "my-backend", "broken-ring", "chain-n", "translate-ions", "cancel-pairs", "dd-pass-manager", "dag-operations", "swap-to-cx", "count-two-qubit-gates", "list-methods", "routing-method", "clifford-plugin", "milestone3-transpiled", "milestone3-levels", "milestone3-budget", "max-steps"]
+lessons = [
+  "transpile",
+  "stages",
+  "levels",
+  "target",
+  "pass-managers",
+  "custom-passes",
+  "plugins",
+  "transpile-review",
+]
 
 [[units]]
 title = "Noise"
 summary = "Hardware makes mistakes, and it helps to know how many. We simulate noise with Aer, test with fake backends, and correct results with suppression and mitigation."
-exercises = ["ideal-vs-noisy", "halve-error", "readout-error", "bell-fake-backend", "noiseless-run", "noise-mitigation", "milestone4-curve", "milestone4-noise", "milestone4-validity", "noisy-bell", "more-cx-noise", "tv-distance", "pad-with-xx", "four-pulses", "twirling-variant", "linear-zne", "exponential-zne", "pec-weights", "default-options", "trex-and-zne", "prepare-primitive", "layer-inversion-cost", "amplify-noise", "learn-layer-fidelity", "filtered-fidelity", "node-mask", "edge-mask", "layers-and-noise", "custom-noise-model", "suggest-techniques", "milestone6-magnetization", "milestone6-trex", "milestone6-zne"]
+lessons = [
+  "aer-noise",
+  "local-testing",
+  "overview",
+  "suppression",
+  "mitigation",
+  "configure",
+  "learn-noise",
+  "postselection",
+  "neat",
+]
 
 [[units]]
 title = "To the hardware"
 summary = "The time has come to use a real quantum processor. We send jobs, tune the options of the primitives, use dynamic circuits and follow each job to its result."
-exercises = ["bell-six-observables", "more-shots", "ghz-correlations", "milestone5-reference", "milestone5-usage", "milestone5-estimator", "option-four-ways", "options-copy", "create-estimator", "parameter-sweep", "adjust-precision", "s-value", "ghz5-noise", "job-per-shots", "error-fraction", "circuit-item-arguments", "more-randomizations", "undo-flips", "coin-fix", "always-one", "until-one", "dynamic-correction", "single-if-register", "validate-if-limits", "compare-chain-gates", "special-angle", "ising-chain", "read-pulse-lines", "finish-in-nanoseconds", "isa-schedule", "three-jobs", "split-circuits", "choose-mode", "milestone7-chain", "milestone7-batch", "milestone7-guard", "save-and-load", "add-tag", "save-by-tag"]
+lessons = [
+  "hello-world",
+  "options",
+  "estimator-on-hardware",
+  "sampler-on-hardware",
+  "executor",
+  "classical-control",
+  "dynamic",
+  "fractional",
+  "timing",
+  "modes",
+  "jobs",
+]
 
 [[units]]
 title = "Scale up"
 summary = "When a problem grows, it no longer fits in a script. We run programs with Serverless, shrink circuits with the addons and use IBM's Functions."
-exercises = ["run-program", "serializable-input", "parallel-tasks", "backpropagate-observable", "operator-budget", "best-layers", "run-function", "reachable-backend", "job-summary", "precision-sweep", "qpu-time", "reachable-precision", "max-cut", "portfolio-penalty", "qubo-ising", "milestone9-reference", "milestone9-estimator", "milestone9-counts", "two-backends", "validate-early", "steps-on-qpu", "milestone8-start", "milestone8-absorb", "milestone8-savings", "milestone10-reference", "milestone10-curve", "milestone10-report"]
+lessons = [
+  "serverless",
+  "addons",
+  "functions",
+  "circuit-functions",
+  "application-functions",
+  "templates",
+]
 
 [[units]]
 title = "Optional guides"
 summary = "Topics to look up when you need them: installing Qiskit, your IBM Cloud account, OpenQASM, the REST API, queues, costs and security. You do not need to read them in order."
-exercises = ["bell-by-modules", "z-on-qubit-0", "exact-expectation", "settings-conf", "notebook-code", "new-notebook", "bell-program", "phase-program", "ghz-program", "qasm-instruction-count", "legacy-qasm", "qpy-round-trip", "save-account", "default-account", "free-minutes", "sampler-body", "decode-samples", "estimator-body", "measurement-ratio", "best-t1", "best-chain", "bell-usage", "pub-runs", "estimate-usage", "create-target", "target-durations", "simulated-run", "observable-summary", "observable-labels", "version-constraint", "qpus-received", "add-marrakesh", "slurm-environment", "grade-code", "fix-bell-cnot", "detect-anti-bell", "if-test-condition", "pydantic-options", "split-by-precision", "instance-url", "allowed-backends", "remaining-in-window", "jobs-after-limit", "role-calls", "reader-role", "value-conflicts", "audit-permissions", "keys-in-code", "disaster-plan", "cite-program", "cite-qpu", "citations-section"]
+lessons = [
+  "what-is-qiskit",
+  "install",
+  "quantum-composer",
+  "openqasm",
+  "account",
+  "rest-api",
+  "processors",
+  "queues-costs",
+  "providers",
+  "c-api",
+  "hpc",
+  "ai",
+  "migrations",
+  "organizations",
+  "access",
+  "security",
+  "community",
+]

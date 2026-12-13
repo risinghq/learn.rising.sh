@@ -33,9 +33,6 @@ function step(course: Syllabus, item: Source): Step {
 export function compile(folder: string, revision: string): Course {
   const found = new Syllabus(folder);
   const { manifest } = found;
-  const summaries = new Map(
-    manifest.units.map((unit) => [unit.title, unit.summary ?? ""]),
-  );
   return {
     slug: found.slug,
     revision,
@@ -43,9 +40,9 @@ export function compile(folder: string, revision: string): Course {
     language: manifest.language,
     tagline: manifest.tagline ?? "",
     summary: manifest.summary ?? "",
-    units: found.units().map(({ title, lessons }) => ({
+    units: manifest.units.map(({ title, summary, lessons }) => ({
       title,
-      summary: summaries.get(title) ?? "",
+      summary: summary ?? "",
       lessons,
     })),
     lessons: [...found.plan].map(([stem, steps]) => ({
@@ -55,11 +52,13 @@ export function compile(folder: string, revision: string): Course {
     })),
     figures: found.figures,
     exercises: manifest.units.flatMap((unit) =>
-      unit.exercises.map((name) => ({
-        name,
-        title: found.exerciseTitle(name),
-        unit: unit.title,
-      })),
+      unit.lessons
+        .flatMap((stem) => found.exercisesOf(stem))
+        .map((name) => ({
+          name,
+          title: found.exerciseTitle(name),
+          unit: unit.title,
+        })),
     ),
     requires: manifest.requires ?? {},
     runtime: environment(folder),

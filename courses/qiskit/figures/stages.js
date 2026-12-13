@@ -2,7 +2,7 @@
 // the center of the star, and see how many of its three `cx` land between
 // neighbors.
 (() => {
-  const root = document.getElementById("figure-18-stages");
+  const root = document.getElementById("figure-stages");
   const pos = [
     [0, 0],
     [1, 0],

@@ -1,7 +1,7 @@
 // Click a qubit to change its value: the string Qiskit prints, the integer
 // and the statevector index show that bit 0 goes on the right and is worth 2^0.
 (() => {
-  const root = document.getElementById("figure-04-bit-order");
+  const root = document.getElementById("figure-bit-order");
   const bits = [0, 0, 0];
   root.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center">

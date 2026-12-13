@@ -3,7 +3,7 @@
 // references.
 (() => {
   const MAX = 60;
-  const root = document.getElementById("figure-14-simulate-exactly");
+  const root = document.getElementById("figure-simulate-exactly");
   root.innerHTML = `
     <label>qubits = <output></output>
       <input type="range" min="2" max="${MAX}" step="1" value="27"></label>
