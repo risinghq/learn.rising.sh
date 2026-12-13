@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "smol-toml";
 import { fences, h2Lines, listItems, render } from "./markdown";
-import { LANGUAGES, type Language } from "./types";
+import { NAMES, type Language } from "./languages";
 
 export type ManifestUnit = {
   title: string;
@@ -138,9 +138,9 @@ export class Syllabus {
     const data = parse(read(join(this.folder, "course.toml")));
     const faults: string[] = [];
     if (typeof data.title !== "string") faults.push("course.toml has no title");
-    if (!LANGUAGES.includes(data.language as Language))
+    if (!NAMES.includes(data.language as Language))
       faults.push(
-        `course.toml names language ${String(data.language)}; rising knows ${LANGUAGES.join(", ")}`,
+        `course.toml names language ${String(data.language)}; rising knows ${NAMES.join(", ")}`,
       );
     const units = Array.isArray(data.units) ? data.units : [];
     if (units.length === 0) faults.push("course.toml has no [[units]]");

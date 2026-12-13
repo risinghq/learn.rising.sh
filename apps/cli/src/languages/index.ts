@@ -1,4 +1,4 @@
-import type { Language as Name } from "@learn/course/types";
+import type { Language as Name } from "@learn/course/languages";
 import type { Course } from "../course";
 import type { Result } from "../result";
 import { python } from "./python";

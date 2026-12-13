@@ -66,18 +66,20 @@ its toolchain, creating an exercise, grading with the language's standard test
 framework, and the program `rising run` starts. What only course authors need,
 putting a solution or mutant in place and running a lesson's code, lives in the
 verifier's [`authoring`](../apps/verify/src/authoring.ts) module, so the
-learner's binary carries none of it. The facts the compiler needs too live in
-`TOOLCHAINS` in [`types`](../packages/course/src/types.ts): the folders a run
-writes, which the archive and the ledger skip, and the system programs a grade
-runs that `mise.toml` does not pin. A rule that belongs to one course, such as
-Git's identity, lives in that course's `[verify]`
+learner's binary carries none of it. The facts more than one part needs live in
+the language's descriptor in [`languages`](../packages/course/src/languages.ts):
+the solution file's extension, the file a learner edits, the folders a run
+writes, the tools mise pins and the system programs it does not, the environment
+every grade sets, and the caches CI keeps. A rule that belongs to one course,
+such as Git's identity, lives in that course's `[verify]`
 ([lessons.md](lessons.md#a-course)), not in its language module. Course archives
 hold no executable bits: `rising` starts every script through its interpreter.
 [`languages`](../apps/cli/src/languages/index.ts) states the language module's
 contract, and `exercise` and `commands` call only it. The compiler rejects a
-course whose `language` has no module. A new language, such as Julia or a web
-app, is one new module there and, when it needs one, a runtime keyed by a file
-in the course's `runtime/`. Nothing else in `rising` or the site changes.
+course whose `language` has no descriptor. A new language, such as Julia or a
+web app, takes three entries: its descriptor, its module in `rising`, and its
+entry in the verifier's `authoring`. When it needs a runtime, a file in the
+course's `runtime/` keys it. The site does not change.
 
 Each part has its own document:
 

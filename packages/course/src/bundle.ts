@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { File } from "./tar";
-import { GENERATED } from "./types";
+import { GENERATED } from "./languages";
 
 /** The folders `rising` reads; lessons and figures are the site's alone. */
 export const PACK_PARTS = ["runtime", "support", "exercises"];

@@ -2,7 +2,6 @@ export type {
   Card,
   Course,
   Exercise,
-  Language,
   Lesson,
   LessonRef,
   Outline,
@@ -10,4 +9,5 @@ export type {
   TaskRef,
   Unit,
 } from "./types";
+export type { Language } from "./languages";
 export { exercise, lessonRef, outline } from "./outline";

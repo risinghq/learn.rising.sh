@@ -1,18 +1,13 @@
 import { copyFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import type { Language } from "@learn/course/types";
+import { LANGUAGES, type Language } from "@learn/course/languages";
 import { spawn, type Environment } from "./rising";
 
 /** Printed after each lesson block, so one run yields each block's output. */
 export const MARK = "\u001eend of block\u001e";
 
-/** What the verifier knows of a language that a learner never needs. */
+/** What the verifier does with a language that a learner never needs. */
 export type Authoring = {
-  /** The suffix of `.meta/solution` and of each file in `.meta/mutants`. */
-  extension: string;
-  /** Set while grading, so a verdict does not depend on how many exercises grade
-   * at once. A course adds its own in `[verify.environment]`. */
-  isolation: Environment;
   /** Puts a solution or a mutant from `.meta` into a pulled exercise. */
   apply: (
     file: string,
@@ -27,43 +22,42 @@ export type Authoring = {
   lessons: { fence: string; args: (blocks: string[]) => string[] } | null;
 };
 
-const python: Authoring = {
-  extension: ".py",
-  isolation: {
-    OMP_NUM_THREADS: "1",
-    OPENBLAS_NUM_THREADS: "1",
-    MKL_NUM_THREADS: "1",
-    MPLBACKEND: "Agg",
-  },
-  apply(file, name, target) {
-    copyFileSync(file, join(target, `${name.replaceAll("-", "_")}.py`));
+function copyTo(source: (exercise: string) => string): Authoring["apply"] {
+  return (file, name, target) => {
+    copyFileSync(file, join(target, source(name)));
     return Promise.resolve();
-  },
-  warmup: ["-c", ""],
-  lessons: {
-    fence: "python",
-    args: (blocks) => [
-      "-c",
-      blocks
-        .map((code) => `${code}\nprint(${JSON.stringify(MARK)}, flush=True)\n`)
-        .join(""),
-    ],
-  },
-};
+  };
+}
 
-const shell: Authoring = {
-  extension: ".sh",
-  isolation: {},
-  async apply(file, _name, target, env) {
-    const done = await spawn(["bash", file], { cwd: target, env });
-    if (done.code !== 0)
-      throw new Error(`${basename(file)} failed: ${done.stderr.trim()}`);
-  },
-  warmup: null,
-  lessons: null,
-};
+async function runScript(
+  file: string,
+  _name: string,
+  target: string,
+  env: Environment,
+): Promise<void> {
+  const done = await spawn(["bash", file], { cwd: target, env });
+  if (done.code !== 0)
+    throw new Error(`${basename(file)} failed: ${done.stderr.trim()}`);
+}
 
-const authoring: Record<Language, Authoring> = { python, shell };
+const authoring: Record<Language, Authoring> = {
+  python: {
+    apply: copyTo(LANGUAGES.python.source),
+    warmup: ["-c", ""],
+    lessons: {
+      fence: "python",
+      args: (blocks) => [
+        "-c",
+        blocks
+          .map(
+            (code) => `${code}\nprint(${JSON.stringify(MARK)}, flush=True)\n`,
+          )
+          .join(""),
+      ],
+    },
+  },
+  shell: { apply: runScript, warmup: null, lessons: null },
+};
 
 export function authoringOf(language: Language): Authoring {
   return authoring[language];

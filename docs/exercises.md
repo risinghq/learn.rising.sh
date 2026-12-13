@@ -145,14 +145,15 @@ It prints one `ok` or `BAD` line per check, with the seconds it took, and exits
 A ledger in `~/.cache/rising/verified` (`~/Library/Caches/rising/verified` on
 macOS) holds one empty file per exercise or lesson that passed. Its name hashes
 everything the result depends on: the unit's own files, the course's `runtime`
-and `support` folders, the `rising` binary, the source modules `verify` loads,
-`mise.toml` and `bun.lock`, the course's `[verify]` rules, the versions of the
-system programs the grade runs, and the platform. Those programs are the ones
-`mise.toml` does not pin: the language's own, listed in `TOOLCHAINS` in
-[`types`](../packages/course/src/types.ts) (bash for shell), and each one the
-course's `[requires]` names (git for the Git course). `verify` skips a unit
-whose hash is in the ledger and records a unit when all its checks pass, so a
-second run checks only what changed.
+and `support` folders, the `rising` binary, the modules `verify` loads with
+their dependencies, the course's `[verify]` rules, the versions of the programs
+the grade runs, and the platform. Those programs are the ones the language's
+descriptor in [`languages`](../packages/course/src/languages.ts) names, pinned
+or not (python and uv for Python, bash for shell), and each one the course's
+`[requires]` names (git for the Git course). A change to `mise.toml` or
+`bun.lock` that moves none of these leaves the ledger valid. `verify` skips a
+unit whose hash is in the ledger and records a unit when all its checks pass, so
+a second run checks only what changed.
 
 | Flag            | Effect                                                                      |
 | --------------- | --------------------------------------------------------------------------- |
