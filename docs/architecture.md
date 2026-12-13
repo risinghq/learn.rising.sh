@@ -3,18 +3,17 @@
 Every check a learner runs runs on their machine. The `rising` tool creates the
 exercises and checks them. The site, learn.rising.sh, renders the published
 lessons and serves the course API the tool downloads from. It also keeps
-accounts and which exercises each learner solved; no server runs a learner's
-code yet.
+accounts and which exercises each learner solved. No server runs a learner's
+code.
 
 ## Folders
 
-| Folder             | Contents                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `courses/`         | One folder per course: lessons, figures, exercises with their tests and solutions.    |
-| `packages/course/` | The course compiler: a course folder to `course.json`, its revision and its archive.  |
-| `apps/cli/`        | The `rising` command, in TypeScript, compiled to one native binary per system.        |
-| `apps/web/`        | The Solid app: the site Worker, the install script and the publish script.            |
-| `runner/`          | The grading image of a course runtime, for checks that run off the learner's machine. |
+| Folder             | Contents                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `courses/`         | One folder per course: lessons, figures, exercises with their tests and solutions.   |
+| `packages/course/` | The course compiler: a course folder to `course.json`, its revision and its archive. |
+| `apps/cli/`        | The `rising` command, in TypeScript, compiled to one native binary per system.       |
+| `apps/web/`        | The Solid app: the site Worker, the install script and the publish script.           |
 
 ## Layers
 
@@ -170,7 +169,7 @@ approves it on `/device` in a signed-in browser, and the terminal polls
 A solve names the exercise by its folder name, which every course has whatever
 its language, and the revision it was solved in. The server accepts it only when
 that revision holds that exercise. The check ran on the learner's machine, so
-the row's source is `local`; the runner will write `runner`.
+the server trusts the learner's report.
 
 The course pages show the same progress to a signed-in browser. Signing in on
 `/device` leaves a session cookie, and `getSolved`
@@ -197,32 +196,6 @@ client values); the deployed ones are Worker secrets.
 on master, CI checks that `/api/v1/courses` lists the commit's revisions and
 that the pages, an archive, the install script and a binary answer.
 
-The config also holds tombstones for three Durable Object classes of the earlier
-accounts-and-runner Worker. They delete the stored counters on the next deploy.
-Remove them once a deploy reports them stale.
-
-## The runner
-
-The runner grades an exercise off the learner's machine with the same
-`rising test --json` the learner runs. Each course runtime gets one image,
-`rising-runner:<slug>-<runtime>`, built by [`image.sh`](../runner/image.sh) from
-the course's `runtime/` folder:
-
-- [`python.Dockerfile`](../runner/python.Dockerfile) builds the environment as
-  [`uv`](../apps/cli/src/languages/uv.ts) does, from the uv lock, into the cache
-  folder where `rising` looks for it, and drops uv. A Julia or Node runtime adds
-  its own Dockerfile of the same shape.
-- The image holds no course, so it changes only when the lock does. A course
-  without a runtime, such as Git, has no image.
-
-A run is offline. [`grade`](../runner/grade) takes the slug, revision and
-exercise as arguments and a tar on stdin: `course.tar.gz`, the revision's
-archive from the bucket, and `exercise/`, the learner's folder. It unpacks the
-archive where `rising` keeps downloaded revisions, writes the workspace marker,
-and prints the JSON record. It kills the check after 60 seconds
-(`GRADE_SECONDS`). A run starts a fresh container, so one learner's run never
-sees another's files.
-
 ## Checks
 
 `mise run check` runs lint, types and tests. `test:ts` compiles every course and
@@ -236,7 +209,4 @@ CI runs lint, types and `test:ts` in one job, and `verify` in one job per
 course. A pull request that changes only course folders and Markdown verifies
 just the courses it changes. Any other change verifies every course, and so does
 master. The Git course also runs on the oldest Git it supports and on macOS with
-the system bash. The computational-physics course also runs
-`mise run test:runner`, which builds its image with docker and grades each
-exercise's starter and solution through it with no network. A deploy waits for
-all of these.
+the system bash. A deploy waits for all of these.

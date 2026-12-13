@@ -62,7 +62,7 @@ what it returns, and the app draws it.
 | `rising pull <course>/<slug>`    | Creates the exercise in the current folder.                |
 | `rising next [<course>]`         | Creates the first unsolved exercise.                       |
 | `rising show`, `rising hint`     | Print the statement or the hints.                          |
-| `rising test [--json]`           | Checks the exercise and records it as solved.              |
+| `rising test`                    | Checks the exercise and records it as solved.              |
 | `rising watch`                   | Checks again after every change, until it passes.          |
 | `rising reset [<course>/<slug>]` | Creates the exercise again, discarding the learner's work. |
 | `rising update`                  | Moves the workspace to the course's latest revision.       |
@@ -86,12 +86,8 @@ course's `runtime` hash of its lock, so a new lock builds a new one and removes
 the old. It is built in a staging folder and renamed into place, so a half-built
 environment is never used.
 
-`test --json` prints one JSON object instead, which a runner reads: `course`,
-`revision` and `exercise`, then the result
-[exercises.md](exercises.md#one-result-for-every-language) defines. A failure to
-grade, such as a missing file, is a result with `passed: false` and the reason
-in `error`. The exit code is 0 only when the exercise passed. `watch` repeats
-that after every save; it polls, so it also sees what a git command changes.
+The exit code of `test` is 0 only when the exercise passed. `watch` repeats the
+check after every save; it polls, so it also sees what a git command changes.
 `reset` creates the files again and discards the learner's work. `update` moves
 the workspace to the newest revision; until then, a new revision of the course
 changes nothing for it.

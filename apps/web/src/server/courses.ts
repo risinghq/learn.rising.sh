@@ -62,13 +62,7 @@ export async function hasExercise(
   name: string,
 ): Promise<boolean> {
   const entry = await revision(slug, rev);
-  return (
-    entry?.course.lessons.some((item) =>
-      item.steps.some(
-        (step) => "exercise" in step && step.exercise.name === name,
-      ),
-    ) ?? false
-  );
+  return entry?.course.exercises.some((item) => item.name === name) ?? false;
 }
 
 export async function revisionFile(

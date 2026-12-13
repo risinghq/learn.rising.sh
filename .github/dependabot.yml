@@ -20,7 +20,6 @@ updates:
 
   - package-ecosystem: uv
     directories:
-      - /
       - /courses/*/runtime
     schedule:
       interval: weekly

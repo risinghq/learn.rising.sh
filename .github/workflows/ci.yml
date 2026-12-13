@@ -132,24 +132,9 @@ jobs:
       - run: bash --version && git --version
       - run: bun apps/cli/src/verify.ts courses/git
 
-  runner:
-    name: Runner image
-    needs: [courses]
-    if: contains(fromJSON(needs.courses.outputs.list), 'computational-physics')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
-        with:
-          install_args: bun uv zig
-      - run: bun install --frozen-lockfile
-      - run: mise run test:runner
-
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [check, verify, git-floor, git-macos, runner]
+    needs: [check, verify, git-floor, git-macos]
     runs-on: ubuntu-latest
     environment: production
     permissions:
@@ -173,7 +158,7 @@ jobs:
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
-            echo "::error::The deploy job needs these secrets on the production environment:$missing (docs/deploy.md)"
+            echo "::error::The deploy job needs these secrets on the production environment:$missing"
             exit 1
           fi
       - run: mise run install

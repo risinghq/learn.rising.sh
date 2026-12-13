@@ -111,9 +111,8 @@ A module for a new language, such as Julia or JavaScript, runs that language's
 standard test framework and reads its JUnit or TAP output into the same result.
 The course's `language` in `course.toml` picks the module.
 
-Grading does not isolate the learner from the machine. It is meant for the
-learner's own machine; the remote runner adds the sandbox
-([architecture.md](architecture.md)).
+Grading does not isolate the exercise from the machine. It runs the learner's
+own code on the learner's own machine, so it needs no sandbox.
 
 ## Check the exercises
 

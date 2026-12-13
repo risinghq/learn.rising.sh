@@ -8,11 +8,11 @@ Exercises are files you edit in your own editor, and `rising` checks them on
 your machine. It needs no account, and once a course is downloaded, no network.
 Sign in to keep your progress in your account and see it on the site.
 
-| Course                  | Language | Subject                                                                |
-| ----------------------- | -------- | ---------------------------------------------------------------------- |
-| `git`                   | English  | Git in a terminal, from daily use to reading its source.               |
-| `computational-physics` | Spanish  | Numerical methods: oscillators, pendulums and planets.                 |
-| `qiskit`                | Spanish  | Quantum computing with Qiskit, with a project that grows part by part. |
+| Course                  | Subject                                                                |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `git`                   | Git in a terminal, from daily use to reading its source.               |
+| `computational-physics` | Numerical methods: oscillators, pendulums and planets.                 |
+| `qiskit`                | Quantum computing with Qiskit, with a project that grows part by part. |
 
 ## Install
 
