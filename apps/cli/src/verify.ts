@@ -1,5 +1,4 @@
 import {
-  copyFileSync,
   existsSync,
   mkdtempSync,
   readdirSync,
@@ -10,17 +9,11 @@ import { availableParallelism, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { compile } from "@learn/course/compile";
 import { exerciseDir, type Course } from "./course";
-import { graderFor, type Result } from "./graders";
-import { run } from "./run";
-import { python } from "./runtime";
+import { languageOf, type Language, type Verdict } from "./languages";
+import type { Result } from "./result";
 
-type Check = {
-  course: string;
-  subject: string;
-  label: string;
-  good: boolean;
-  detail: string;
-};
+type Check = Verdict & { course: string; subject: string };
+type Job = () => Promise<Check>;
 
 const JOBS = availableParallelism();
 const ISOLATED = {
@@ -35,8 +28,6 @@ const ISOLATED = {
   MKL_NUM_THREADS: "1",
   MPLBACKEND: "Agg",
 };
-
-const untouched = () => Promise.resolve();
 
 function load(folder: string): Course {
   return { ...compile(folder, "source"), folder: resolve(folder) };
@@ -64,102 +55,68 @@ function tally(result: Result): string {
 }
 
 async function attempt(
+  language: Language,
   course: Course,
   name: string,
   label: string,
-  apply: (target: string) => Promise<void>,
+  file: string | null,
   expectPass: boolean,
-): Promise<Check> {
+): Promise<Verdict> {
   const scratch = mkdtempSync(join(tmpdir(), "rising-verify-"));
   const target = join(scratch, name);
-  const check = { course: course.slug, subject: name, label };
   try {
-    const grader = graderFor(course);
-    await grader.create(course, name, target);
-    await apply(target);
-    const result = await grader.grade(course, name, target);
+    await language.create(course, name, target);
+    if (file) await language.apply(course, name, file, target);
+    const result = await language.grade(course, name, target);
     const good = result.passed === expectPass && result.tests.length > 0;
-    return { ...check, good, detail: tally(result) };
+    return { label, good, detail: tally(result) };
   } catch (error) {
-    return { ...check, good: false, detail: (error as Error).message };
+    return { label, good: false, detail: (error as Error).message };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
 }
 
-type Job = () => Promise<Check>;
-
-function pythonAttempts(course: Course, name: string): Job[] {
+function attempts(language: Language, course: Course, name: string): Job[] {
   const meta = join(exerciseDir(course, name), ".meta");
-  const module = `${name.replaceAll("-", "_")}.py`;
-  const replace = (file: string) => (target: string) => {
-    copyFileSync(file, join(target, module));
-    return Promise.resolve();
-  };
-  const mutants = existsSync(join(meta, "mutants"))
-    ? readdirSync(join(meta, "mutants")).filter((file) => file.endsWith(".py"))
+  const mutantDir = join(meta, "mutants");
+  const mutants = existsSync(mutantDir)
+    ? readdirSync(mutantDir)
+        .filter((file) => file.endsWith(language.extension))
+        .toSorted()
     : [];
-  return [
-    () => attempt(course, name, "starter", untouched, false),
+  const verdicts: (() => Promise<Verdict>)[] = [
+    () => attempt(language, course, name, "starter", null, false),
     () =>
       attempt(
+        language,
         course,
         name,
         "solution",
-        replace(join(meta, "solution.py")),
+        join(meta, `solution${language.extension}`),
         true,
       ),
     ...mutants.map(
       (file) => () =>
         attempt(
+          language,
           course,
           name,
           `mutant ${file}`,
-          replace(join(meta, "mutants", file)),
+          join(mutantDir, file),
           false,
         ),
     ),
+    ...language.checks.map((check) => () => check(course, name)),
   ];
-}
-
-function shellAttempts(course: Course, name: string): Job[] {
-  const solution = join(exerciseDir(course, name), ".meta", "solution.sh");
-  const solve = async (target: string) => {
-    const done = await run("bash", [solution], { cwd: target });
-    if (done.code !== 0)
-      throw new Error(`solution.sh failed: ${done.stderr.trim()}`);
-  };
-  return [
-    () => attempt(course, name, "starter", untouched, false),
-    () => attempt(course, name, "solution", solve, true),
-    () => deterministic(course, name),
-  ];
-}
-
-/** Two setups of a repository give the same commit, so checks may name commits by hash. */
-async function deterministic(course: Course, name: string): Promise<Check> {
-  const scratch = mkdtempSync(join(tmpdir(), "rising-verify-"));
-  const check = { course: course.slug, subject: name, label: "same commit" };
-  try {
-    const heads: string[] = [];
-    for (const copy of ["a", "b"]) {
-      const target = join(scratch, copy, name);
-      await graderFor(course).create(course, name, target);
-      if (!existsSync(join(target, ".git")))
-        return { ...check, good: true, detail: "no repository" };
-      const done = await run("git", ["-C", target, "rev-parse", "HEAD"]);
-      heads.push(done.stdout.trim());
-    }
-    return { ...check, good: heads[0] === heads[1], detail: heads.join(" ") };
-  } catch (error) {
-    return { ...check, good: false, detail: (error as Error).message };
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+  return verdicts.map((verdict) => async () => ({
+    course: course.slug,
+    subject: name,
+    ...(await verdict()),
+  }));
 }
 
 const FENCE = /^```([^\n]*)\n([\s\S]*?)^```$/gm;
-const MARK = "\u001eend of block\u001e";
 
 type Block = {
   info: string;
@@ -187,7 +144,11 @@ function lines(text: string): string {
     .join("\n");
 }
 
-async function lesson(course: Course, file: string): Promise<Check> {
+async function lesson(
+  lessons: NonNullable<Language["lessons"]>,
+  course: Course,
+  file: string,
+): Promise<Check> {
   const check = {
     course: course.slug,
     subject: basename(file),
@@ -195,28 +156,22 @@ async function lesson(course: Course, file: string): Promise<Check> {
   };
   const source = readFileSync(file, "utf8");
   const all = blocks(source);
-  const runnable = all.filter((block) => block.info === "python");
+  const runnable = all.filter((block) => block.info === lessons.fence);
   if (runnable.length === 0)
-    return { ...check, good: true, detail: "no python" };
-  const program = runnable
-    .map(
-      (block) => `${block.code}\nprint(${JSON.stringify(MARK)}, flush=True)\n`,
-    )
-    .join("");
+    return { ...check, good: true, detail: `no ${lessons.fence}` };
   const scratch = mkdtempSync(join(tmpdir(), "rising-lesson-"));
   try {
-    const done = await run(await python(course), ["-c", program], {
-      cwd: scratch,
-      env: { ...inherited(), PYTHONPATH: join(course.folder, "support") },
-      timeout: 600_000,
-    });
-    const printed = done.stdout.split(`${MARK}\n`);
-    if (done.code !== 0) {
-      const failed = runnable[printed.length - 1] ?? runnable.at(-1)!;
+    const printed = await lessons.run(
+      course,
+      runnable.map((block) => block.code),
+      scratch,
+    );
+    if (printed.failed) {
+      const failed = runnable[printed.outputs.length - 1] ?? runnable.at(-1)!;
       return {
         ...check,
         good: false,
-        detail: `line ${failed.line}\n${done.stderr}`,
+        detail: `line ${failed.line}\n${printed.stderr}`,
       };
     }
     const wrong: string[] = [];
@@ -228,9 +183,10 @@ async function lesson(course: Course, file: string): Promise<Check> {
         source.slice(block.end, after.start).trim()
       )
         return;
-      if (lines(printed[at]!) !== lines(after.code)) {
+      const output = printed.outputs[at] ?? "";
+      if (lines(output) !== lines(after.code)) {
         wrong.push(
-          `line ${block.line} prints\n${printed[at]}but the lesson shows\n${after.code}`,
+          `line ${block.line} prints\n${output}but the lesson shows\n${after.code}`,
         );
       }
     });
@@ -240,25 +196,19 @@ async function lesson(course: Course, file: string): Promise<Check> {
   }
 }
 
-function inherited(): Record<string, string> {
-  const env: Record<string, string> = {};
-  for (const [key, value] of Object.entries(process.env)) {
-    if (value !== undefined) env[key] = value;
-  }
-  return env;
-}
-
 async function verify(course: Course): Promise<Check[]> {
-  if (course.runtime) await python(course);
-  const attempts =
-    course.language === "python" ? pythonAttempts : shellAttempts;
-  const lessons = readdirSync(join(course.folder, "lessons"))
+  const language = languageOf(course);
+  await language.prepare(course);
+  const lessons = language.lessons;
+  const lessonFiles = readdirSync(join(course.folder, "lessons"))
     .filter((file) => file.endsWith(".md"))
     .map((file) => join(course.folder, "lessons", file));
   const jobs: Job[] = [
-    ...course.exercises.flatMap((exercise) => attempts(course, exercise.name)),
-    ...(course.runtime
-      ? lessons.map((file) => () => lesson(course, file))
+    ...course.exercises.flatMap((exercise) =>
+      attempts(language, course, exercise.name),
+    ),
+    ...(lessons
+      ? lessonFiles.map((file) => () => lesson(lessons, course, file))
       : []),
   ];
   return pool(jobs, (job) => job());

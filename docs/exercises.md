@@ -31,8 +31,13 @@ A shell exercise of the Git course:
 | `test.sh`           | Runs inside the target and prints TAP: one `ok` or `not ok` line per test. |
 | `.meta/solution.sh` | Runs inside the target and solves it.                                      |
 
+Every language follows one contract: `.meta/solution.<ext>` solves the exercise
+and each `.meta/mutants/<name>.<ext>` must fail, where `<ext>` is the language's
+extension. The language module decides how a file goes in: the Python module
+copies it over the starter, the shell module runs it inside the target.
+
 `support/` holds what a course's exercises share: `lib.sh` for the Git course,
-Python modules for the others. The Python grader puts it on `PYTHONPATH`.
+Python modules for the others. The Python module puts it on `PYTHONPATH`.
 
 `.meta/` is never published, so the solutions stay in the repository, which is
 public. The learner sees the test suite: it states what the code must do.
@@ -71,7 +76,7 @@ def test_one_step():
   that the lesson's circuit is unchanged.
 - An exercise that draws returns the figure or the axes, and the test reads what
   is behind it, such as `axes.patches` and the axis labels, not pixels. The
-  grader sets `MPLBACKEND=Agg`.
+  Python module sets `MPLBACKEND=Agg`.
 
 ## Content rules
 
@@ -87,25 +92,26 @@ def test_one_step():
 
 ## One result for every language
 
-`rising test` shows every grader's result in one shape
-([`graders`](../apps/cli/src/graders.ts)): `passed`, `tests` (each with `name`,
+`rising test` shows every language's result in one shape
+([`result`](../apps/cli/src/result.ts)): `passed`, `tests` (each with `name`,
 `passed` and `message`), the `stdout` the work printed and the `error` that
 stopped it.
 
-- The Python grader runs `python -m pytest <module>_test.py --junitxml=FILE` in
-  the course's environment, with the learner's directory as the working
-  directory and on `PYTHONPATH`. [`junit`](../apps/cli/src/junit.ts) reads the
-  report. It reads only pytest's own output, so it parses the attributes and the
-  few entities pytest escapes without an XML library. A run passes when pytest
-  exits 0 and ran at least one test.
-- The shell grader runs `test.sh` and reads its TAP lines. Other lines become
-  `stdout`, and the exit code gives `passed`.
+- [`python`](../apps/cli/src/languages/python.ts) runs
+  `python -m pytest <module>_test.py --junitxml=FILE` in the course's
+  environment, with the learner's directory as the working directory and on
+  `PYTHONPATH`. [`junit`](../apps/cli/src/junit.ts) reads the report. It reads
+  only pytest's own output, so it parses the attributes and the few entities
+  pytest escapes without an XML library. A run passes when pytest exits 0 and
+  ran at least one test.
+- [`shell`](../apps/cli/src/languages/shell.ts) runs `test.sh` and reads its TAP
+  lines. Other lines become `stdout`, and the exit code gives `passed`.
 
-A grader for a new language, such as Julia or JavaScript, runs that language's
+A module for a new language, such as Julia or JavaScript, runs that language's
 standard test framework and reads its JUnit or TAP output into the same result.
-The course's `language` in `course.toml` picks the grader.
+The course's `language` in `course.toml` picks the module.
 
-The grader does not isolate the learner from the machine. It is meant for the
+Grading does not isolate the learner from the machine. It is meant for the
 learner's own machine; the remote runner adds the sandbox
 ([architecture.md](architecture.md)).
 
@@ -117,13 +123,14 @@ bun apps/cli/src/verify.ts courses/git
 ```
 
 [`verify`](../apps/cli/src/verify.ts) grades each exercise through the same
-graders `rising` uses, in parallel. It checks that:
+language modules `rising` uses, in parallel. It checks that:
 
 1. The starter fails.
 2. The solution passes, with at least one test.
 3. Every mutant fails.
-4. A shell exercise's setup gives the same commit twice.
-5. Every lesson's Python prints what its `text` blocks show
-   ([lessons.md](lessons.md#write-a-lesson)).
+4. Every check the language adds passes. The shell module checks that setup
+   gives the same commit twice.
+5. Every lesson's code prints what its `text` blocks show, for a language that
+   runs lesson code ([lessons.md](lessons.md#write-a-lesson)).
 
 It prints one `ok` or `BAD` line per check and exits 1 on any `BAD`.

@@ -7,14 +7,14 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import type { Course } from "./course";
-import { dir } from "./dirs";
-import { Fail } from "./fail";
-import { notice } from "./notice";
-import { run } from "./run";
-import { onPath } from "./tools";
+import type { Course } from "../course";
+import { dir } from "../dirs";
+import { Fail } from "../fail";
+import { notice } from "../notice";
+import { run } from "../run";
+import { onPath } from "../tools";
 
-function interpreter(env: string): string {
+function binary(env: string): string {
   return process.platform === "win32"
     ? join(env, "Scripts", "python.exe")
     : join(env, "bin", "python");
@@ -65,7 +65,7 @@ function prune(slug: string, keep: string): void {
   }
 }
 
-export async function python(course: Course): Promise<string> {
+export async function interpreter(course: Course): Promise<string> {
   if (!course.runtime) throw new Fail(`${course.slug} does not use Python.`);
   const name = `${course.slug}-${course.runtime}`;
   const target = join(dir("cache"), "runtimes", name);
@@ -74,5 +74,5 @@ export async function python(course: Course): Promise<string> {
     await build(course, target);
     prune(course.slug, name);
   }
-  return interpreter(target);
+  return binary(target);
 }

@@ -3,8 +3,8 @@ import { relative, sep } from "node:path";
 import { names, type Course } from "./course";
 import { create, grade, recreate, text, type Place } from "./exercise";
 import { Fail } from "./fail";
-import { summary, type Result } from "./graders";
 import { nextUnsolved, solved } from "./progress";
+import { summary, type Result } from "./result";
 import { POLL_MS, sleep, snapshot } from "./watch";
 
 function printed(output: string): void {
