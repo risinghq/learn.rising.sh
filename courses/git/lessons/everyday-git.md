@@ -1,6 +1,6 @@
-# 1. Everyday git
+# Everyday git
 
-This module covers the commands you use every day. The goal is that you can
+This lesson covers the commands you use every day. The goal is that you can
 predict what each one does before you run it.
 
 ## Three places
@@ -83,8 +83,8 @@ data/
 results/
 ```
 
-Anything the code generates stays out. So does large data. Module 5 explains
-where it goes.
+Anything the code generates stays out. So does large data. "Git in a research
+group" explains where it goes.
 
 ## Exercises
 

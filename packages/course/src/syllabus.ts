@@ -1,5 +1,5 @@
-// A course folder read as lessons, steps, exercises and units, before any rendering. The folder
-// layout is in docs/lessons.md.
+// A course folder read as units, lessons, steps and exercises, before any rendering. The folder
+// layout and the rules `check` enforces are in docs/lessons.md.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -12,7 +12,7 @@ const EXERCISE_BLOCK = /^```exercise\n([\s\S]*?)^```\n?/gm;
 export type ManifestUnit = {
   title: string;
   summary?: string;
-  exercises: string[];
+  lessons: string[];
 };
 
 export type Manifest = {
@@ -39,10 +39,6 @@ function heading(line: string): string {
   return line.replace(/^[#\s]+/, "").trim();
 }
 
-export function unnumbered(title: string): string {
-  return title.replace(/^\d+\.\s+/, "");
-}
-
 /** A lesson cut at its `##` headings. A section that holds only `exercise` blocks is dropped. */
 export function sections(text: string): { title: string; body: string }[] {
   const all = lines(text);
@@ -55,10 +51,16 @@ export function sections(text: string): { title: string; body: string }[] {
     const body = chunk.slice(1).join("\n");
     if (chunk.length === 0 || !body.replace(EXERCISE_BLOCK, "").trim())
       continue;
-    const title = heading(chunk[0]!);
-    found.push({ title: begin === 0 ? unnumbered(title) : title, body });
+    found.push({ title: heading(chunk[0]!), body });
   }
   return found;
+}
+
+/** The exercise names in a lesson's `exercise` blocks, in order. */
+export function namedIn(text: string): string[] {
+  return [...text.matchAll(EXERCISE_BLOCK)].flatMap((match) =>
+    match[1]!.split(/\s+/).filter(Boolean),
+  );
 }
 
 export class Syllabus {
@@ -70,16 +72,17 @@ export class Syllabus {
   constructor(readonly folder: string) {
     this.slug = basename(folder);
     this.manifest = parse(read(join(folder, "course.toml"))) as Manifest;
-    this.lessons = list(join(folder, "lessons"), ".md");
-    this.plan = this.steps();
-  }
-
-  get names(): string[] {
-    return this.manifest.units.flatMap((unit) => unit.exercises);
+    this.lessons = this.manifest.units.flatMap((unit) => unit.lessons);
+    this.check();
+    this.plan = new Map(this.lessons.map((stem) => [stem, this.steps(stem)]));
   }
 
   get figures(): string[] {
     return list(join(this.folder, "figures"), ".js");
+  }
+
+  exercisesOf(stem: string): string[] {
+    return namedIn(this.lessonText(stem));
   }
 
   exerciseFile(name: string, file: string): string[] {
@@ -104,69 +107,70 @@ export class Syllabus {
   }
 
   lessonTitle(stem: string): string {
-    return unnumbered(heading(lines(this.lessonText(stem))[0] ?? ""));
+    return heading(lines(this.lessonText(stem))[0] ?? "");
   }
 
-  namedIn(text: string): string[] {
-    const named = [...text.matchAll(EXERCISE_BLOCK)].flatMap((match) =>
-      match[1]!.split(/\s+/).filter(Boolean),
+  private check(): void {
+    const lessonFaults = mismatch(
+      "lesson",
+      { where: "course.toml", names: this.lessons },
+      { where: "lessons/", names: list(join(this.folder, "lessons"), ".md") },
     );
-    const known = new Set(this.names);
-    const unknown = named.filter((name) => !known.has(name));
-    if (unknown.length > 0)
-      throw new Error(
-        `${this.slug}: lessons name exercises not in course.toml: ${unknown.join(", ")}`,
+    if (lessonFaults.length > 0) this.fail(lessonFaults);
+    const exerciseFaults = mismatch(
+      "exercise",
+      {
+        where: "the lessons",
+        names: this.lessons.flatMap((stem) => this.exercisesOf(stem)),
+      },
+      {
+        where: "exercises/",
+        names: folderNames(join(this.folder, "exercises")),
+      },
+    );
+    if (exerciseFaults.length > 0) this.fail(exerciseFaults);
+  }
+
+  private fail(faults: string[]): never {
+    throw new Error(`${this.slug}:\n  ${faults.join("\n  ")}`);
+  }
+
+  private steps(stem: string): Step[] {
+    const text = this.lessonText(stem);
+    const reading: Step[] = sections(text).map(({ title, body }) => ({
+      title,
+      text: body,
+    }));
+    const exercises = namedIn(text).map((name) => ({
+      title: this.exerciseTitle(name),
+      exercise: name,
+    }));
+    return [...reading, ...exercises];
+  }
+}
+
+type Names = { where: string; names: string[] };
+
+/** One line for each name declared twice, declared but absent, or present but undeclared. */
+function mismatch(kind: string, declared: Names, present: Names): string[] {
+  const onDisk = new Set(present.names);
+  const listed = new Set(declared.names);
+  const repeated = declared.names.filter(
+    (name, i) => declared.names.indexOf(name) !== i,
+  );
+  const missing = (from: Names, to: Names, set: Set<string>) =>
+    from.names
+      .filter((name) => !set.has(name))
+      .map(
+        (name) => `${kind} ${name} is in ${from.where} but not in ${to.where}`,
       );
-    return [...new Set(named)];
-  }
-
-  exercisesOf(stem: string): string[] {
-    return (this.plan.get(stem) ?? []).flatMap((step) =>
-      "exercise" in step ? [step.exercise] : [],
-    );
-  }
-
-  /** Lessons grouped by the unit of their first exercise; one without stays with the one before. */
-  units(): { title: string; lessons: string[] }[] {
-    const unitOf = new Map(
-      this.manifest.units.flatMap((unit) =>
-        unit.exercises.map((name) => [name, unit.title] as const),
-      ),
-    );
-    const units: { title: string; lessons: string[] }[] = [];
-    let current = this.manifest.units[0]!.title;
-    for (const stem of this.lessons) {
-      const first = this.exercisesOf(stem)[0];
-      current = first ? unitOf.get(first)! : current;
-      if (units.at(-1)?.title !== current)
-        units.push({ title: current, lessons: [] });
-      units.at(-1)!.lessons.push(stem);
-    }
-    return units;
-  }
-
-  /** An exercise belongs to the first lesson that names it, after that lesson's reading. */
-  private steps(): Map<string, Step[]> {
-    const taken = new Set<string>();
-    const plan = new Map<string, Step[]>();
-    for (const stem of this.lessons) {
-      const text = this.lessonText(stem);
-      const reading: Step[] = sections(text).map(({ title, body }) => ({
-        title,
-        text: body,
-      }));
-      const fresh = this.namedIn(text).filter((name) => !taken.has(name));
-      for (const name of fresh) taken.add(name);
-      plan.set(stem, [
-        ...reading,
-        ...fresh.map((name) => ({
-          title: this.exerciseTitle(name),
-          exercise: name,
-        })),
-      ]);
-    }
-    return plan;
-  }
+  return [
+    ...[...new Set(repeated)].map(
+      (name) => `${kind} ${name} is named twice in ${declared.where}`,
+    ),
+    ...missing({ ...declared, names: [...listed] }, present, onDisk),
+    ...missing(present, declared, listed),
+  ];
 }
 
 function read(path: string): string {
@@ -179,4 +183,12 @@ function list(folder: string, suffix: string): string[] {
     .filter((name) => name.endsWith(suffix))
     .toSorted()
     .map((name) => name.slice(0, -suffix.length));
+}
+
+function folderNames(folder: string): string[] {
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .toSorted();
 }

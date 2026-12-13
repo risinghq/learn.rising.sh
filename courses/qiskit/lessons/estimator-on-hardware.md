@@ -235,7 +235,7 @@ The slider sweeps θ. The curve is $S(\theta) = 2\cos\theta - 2\sin\theta$. The
 dashed lines mark the classical bound $|S| = 2$.
 
 ```figure
-36-estimator-on-hardware
+estimator-on-hardware
 ```
 
 Near $\theta = 3\pi/4$ the value drops below $-2$. That is where the violation

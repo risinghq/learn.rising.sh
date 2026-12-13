@@ -8,15 +8,14 @@ suite ([cli.md](cli.md)). All text is in English.
 ## An exercise on disk
 
 An exercise is a folder `courses/<course>/exercises/<slug>/`. The slug names it
-everywhere: in `course.toml`, in a lesson's `exercise` block and in
-`rising pull <course>/<slug>`.
+in a lesson's `exercise` block and in `rising pull <course>/<slug>`.
 
 A Python exercise:
 
 | File                      | Contents                                                                |
 | ------------------------- | ----------------------------------------------------------------------- |
 | `readme.md`               | The statement.                                                          |
-| `hints.md`                | The hints, one `##` section each.                                       |
+| `hints.md`                | The hints, one top-level bullet each.                                   |
 | `<module>.py`             | The starter the learner edits. `<module>` is the slug with `_` for `-`. |
 | `<module>_test.py`        | The pytest suite.                                                       |
 | `.meta/solution.py`       | The reference. It replaces `<module>.py` and passes the suite.          |

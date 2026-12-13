@@ -1,28 +1,28 @@
 # Teaching the course
 
-This guide is for whoever runs the course. Participants read the modules and run
+This guide is for whoever runs the course. Participants read the lessons and run
 `rising`. They do not need this file.
 
 ## Before the course
 
-- Ask participants to finish [module 0](lessons/00-setup.md) at home. The first
-  session starts with everyone running `rising list git`. Nobody upgrades
-  `rising` until the course ends.
-- Solve every challenge yourself on the machine you will project from. The
-  solutions are not published, so the checker is the only answer key in the
-  repository.
-- Open the deck for each module at <https://talks.rising.sh/git-bootcamp/>.
+- Ask participants to finish the [setup lesson](lessons/setup.md) at home. The
+  first session starts with everyone running `rising list git`.
+- Solve every challenge yourself on the machine you will project from. Each
+  exercise's `.meta/solution` holds a working answer, and `rising test` is the
+  checker.
+- Open the deck for each lesson at <https://talks.rising.sh/git-bootcamp/>.
   Press P to open the presenter window, which shows the speaker notes, the next
   slide and a timer. Put the other window on the projector. The
   [keys](https://github.com/risinghq/talks.rising.sh/blob/master/docs/presenting.md)
   work in both windows.
-- Clone git v2.53.0 for module 6 and the read-the-source challenge:
+- Clone git v2.53.0 for the reading-git-source lesson and its challenge:
   `git clone --depth 1 --branch v2.53.0 https://github.com/git/git ~/git-source`.
 
 ## Timetable
 
 Two sessions of 4 hours. Each theory block ends with its exercises, then a
-challenge. The last slide of each deck lists them. Participants start with
+challenge. The Material column names a lesson or an exercise by its slug. The
+last slide of each deck lists them. Participants start with
 `rising pull git/three-places` and move on with `rising next git`. Challenges
 not done in class become homework.
 
@@ -30,14 +30,14 @@ not done in class become homework.
 
 | Time | Block                                                                                        | Material                        |
 | ---- | -------------------------------------------------------------------------------------------- | ------------------------------- |
-| 0:00 | Check the setup; everyone runs `rising list git`                                             | module 0                        |
-| 0:15 | Three places, add -p, messages, pull requests                                                | module 1                        |
+| 0:00 | Check the setup; everyone runs `rising list git`                                             | setup                           |
+| 0:15 | Three places, add -p, messages, pull requests                                                | everyday-git                    |
 | 0:45 | Exercises                                                                                    | three-places to gitignore       |
-| 1:10 | Open `.git`: blob, tree, commit, refs, with live Python                                      | module 2                        |
+| 1:10 | Open `.git`: blob, tree, commit, refs, with live Python                                      | inside-git                      |
 | 1:55 | Break                                                                                        |                                 |
 | 2:05 | Exercises                                                                                    | read-objects to branch-by-hand  |
 | 2:20 | Challenge commit-by-hand in pairs                                                            | commit-by-hand                  |
-| 2:50 | Branches as files, merge, conflicts with zdiff3                                              | module 3                        |
+| 2:50 | Branches as files, merge, conflicts with zdiff3                                              | branches-and-merge              |
 | 3:25 | Exercises                                                                                    | fast-forward to rebase-a-branch |
 | 3:50 | Wrap-up; homework: split-commits, object-in-python, conflict, clean-rebase and shared-remote |                                 |
 
@@ -45,23 +45,23 @@ not done in class become homework.
 
 | Time | Block                                                                        | Material                            |
 | ---- | ---------------------------------------------------------------------------- | ----------------------------------- |
-| 0:00 | Review conflict, clean-rebase and shared-remote; rebase and force-with-lease | module 3                            |
-| 0:30 | reset read in `builtin/reset.c`, reflog, fsck, bisect                        | module 4                            |
+| 0:00 | Review conflict, clean-rebase and shared-remote; rebase and force-with-lease | branches-and-merge                  |
+| 0:30 | reset read in `builtin/reset.c`, reflog, fsck, bisect                        | undo-and-rescue                     |
 | 1:10 | Exercises                                                                    | squash-with-reset to restore-a-file |
 | 1:30 | Challenge reflog-rescue                                                      | reflog-rescue                       |
 | 1:55 | Break                                                                        |                                     |
-| 2:05 | Large data, notebooks, tags for papers                                       | module 5                            |
+| 2:05 | Large data, notebooks, tags for papers                                       | git-in-a-research-group             |
 | 2:35 | Exercises                                                                    | tag-a-release and which-version     |
 | 2:45 | Challenge large-data                                                         | large-data                          |
-| 3:10 | From a command to its C function, GIT_TRACE, git grep                        | module 6                            |
+| 3:10 | From a command to its C function, GIT_TRACE, git grep                        | reading-git-source                  |
 | 3:35 | Challenge read-the-source                                                    | read-the-source                     |
 | 3:55 | Wrap-up; homework: bisect                                                    |                                     |
 
 ## In the room
 
-- Project a large terminal and type the commands live. The modules are the
+- Project a large terminal and type the commands live. The lessons are the
   reference that participants keep.
-- In module 2, open an object with Python before you explain the format. The
+- In inside-git, open an object with Python before you explain the format. The
   question "what is in this file?" pulls people in more than the answer.
 - During a challenge, answer with a question. "Which reflog still holds that
   commit?" teaches more than dictating the command.

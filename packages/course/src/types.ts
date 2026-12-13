@@ -29,7 +29,7 @@ export type Course = {
   units: Unit[];
   lessons: Lesson[];
   figures: string[];
-  /** Every exercise in course.toml order, in a lesson or not: what `rising list` shows. */
+  /** Every exercise in course order with its unit: what `rising list` shows. */
   exercises: (TaskRef & { unit: string })[];
   /** The oldest version of each tool the exercises run, as in `{ git: "2.39" }`. */
   requires: Record<string, string>;

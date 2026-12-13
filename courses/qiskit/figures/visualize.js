@@ -7,7 +7,7 @@
   const H = 0.5;
   const K = 12;
   const FINE = 50;
-  const root = document.getElementById("figure-10-visualize");
+  const root = document.getElementById("figure-visualize");
   root.innerHTML = `
     <label>dt = <output></output>
       <input type="range" min="0.05" max="0.5" step="0.01" value="0.1"></label>

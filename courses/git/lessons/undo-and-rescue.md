@@ -1,8 +1,8 @@
-# 4. Undo and rescue
+# Undo and rescue
 
 Almost nothing gets lost in git. A commit stays in `.git/objects` even when no
 branch points to it, and the reflog remembers where each branch has been. This
-module teaches you to undo without fear and to rescue what you thought was gone.
+lesson teaches you to undo without fear and to rescue what you thought was gone.
 
 ## What do you want to undo
 

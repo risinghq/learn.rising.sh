@@ -1,6 +1,6 @@
-# 5. Git in a research group
+# Git in a research group
 
-The earlier modules apply to any code. This one covers the problems of a lab or
+The earlier lessons apply to any code. This one covers the problems of a lab or
 a simulation group: large data, notebooks, binaries, and the exact version of
 the code that produced a figure.
 

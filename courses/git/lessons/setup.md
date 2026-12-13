@@ -1,4 +1,4 @@
-# 0. Setup
+# Setup
 
 Do this before the first session. It takes about 20 minutes.
 
@@ -40,7 +40,7 @@ git config --global user.email "you@example.org"
 ## The course configuration
 
 These options change defaults that confuse people. Each one is explained in the
-module where it comes up.
+lesson where it comes up.
 
 ```sh
 git config --global init.defaultBranch main

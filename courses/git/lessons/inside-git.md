@@ -1,4 +1,4 @@
-# 2. Inside git
+# Inside git
 
 When git fails, the usual move is to paste the error into a search engine and
 run the first command that comes up. Sometimes that works. Other times the case
@@ -6,7 +6,7 @@ was different and the command deletes work. If you know what git stores, you can
 judge a fix before you run it.
 
 Git is a database of objects whose names are hashes. Once you know the four
-object types, the commands stop being magic. In this module you open `.git` and
+object types, the commands stop being magic. In this lesson you open `.git` and
 read what is there, byte by byte.
 
 ## Open the .git directory

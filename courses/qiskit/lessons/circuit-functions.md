@@ -94,7 +94,7 @@ The variable part grew fourfold when asking for half the error. The sliders show
 the full cost: move $\epsilon$ and the active volume.
 
 ```figure
-48-circuit-functions
+circuit-functions
 ```
 
 That is why QESEM has a mode to estimate the time before you spend any:

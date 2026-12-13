@@ -12,7 +12,7 @@ courses/<slug>/
   course.toml
   runtime/
   support/
-  lessons/NN-name.md
+  lessons/<slug>.md
   figures/<name>.js
   exercises/<slug>/
 ```
@@ -22,7 +22,7 @@ courses/<slug>/
 | `course.toml`       | `title`, `language`, `tagline`, `summary`, the tools it requires, and the units. |
 | `runtime/`          | A Python course's uv project: `pyproject.toml` and `uv.lock`.                    |
 | `support/`          | Code the exercises share.                                                        |
-| `lessons/*.md`      | The pages the site shows, in file name order.                                    |
+| `lessons/*.md`      | The pages the site shows, in the order the units list them.                      |
 | `figures/*.js`      | The interactive figures of those pages.                                          |
 | `exercises/<slug>/` | One exercise ([exercises.md](exercises.md#an-exercise-on-disk)).                 |
 | `teaching.md`       | The Git course's guide for whoever runs it.                                      |
@@ -36,13 +36,17 @@ summary = "A hands-on course in computational physics."
 [[units]]
 title = "Integrating motion"
 summary = "We start by comparing Euler with leapfrog."
-exercises = ["leapfrog", "fix-euler", "period", "fix-period", "orbit"]
+lessons = ["euler-leapfrog", "pendulum", "kepler"]
 ```
 
-`language` picks the grader: `python` or `shell`. Each unit lists the exercises
-that follow its lessons. `[requires]` names each program the exercises run and
-the oldest `x.y` version they work with, such as `git = "2.39"`; `rising` warns
-when one is missing or older, and reads the version from `<tool> --version`.
+`language` picks the grader: `python` or `shell`. Each unit lists its lessons by
+slug, and that list is the course order. The build fails when a lesson file is
+in no unit, a unit names a missing lesson, an exercise folder is in no lesson, a
+lesson names a missing exercise, or a name appears twice
+([`syllabus`](../packages/course/src/syllabus.ts)). `[requires]` names each
+program the exercises run and the oldest `x.y` version they work with, such as
+`git = "2.39"`; `rising` warns when one is missing or older, and reads the
+version from `<tool> --version`.
 
 A Python course holds `runtime/`, a uv project with `package = false`. Its
 `pyproject.toml` names the Python version and the packages the exercises and
@@ -63,8 +67,9 @@ A course is published as one archive of `course.toml`, `runtime/`, `support/`,
 
 ## Write a lesson
 
-A lesson is one Markdown file. It opens with a title and says what the learner
-needs. Formulas are `$…$` and `$$…$$`. Code is a fenced block.
+A lesson is one Markdown file, `lessons/<slug>.md`. The slug is its URL, so it
+carries no number. It opens with a title and says what the learner needs.
+Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 
 - A figure is a `figure` block that holds a name. `figures/<name>.js` draws into
   the element `figure-<name>`. Use one only where moving something teaches.
@@ -72,11 +77,10 @@ needs. Formulas are `$…$` and `$$…$$`. Code is a fenced block.
   short page to read. Keep a section to one idea. The lesson's exercises follow
   as one step each, so the learner reads a little, then does a task.
 - A lesson names its exercises in an `exercise` block that holds one slug per
-  line. The block shows nothing. An exercise belongs to the first lesson that
-  names it, and the build fails when a lesson names an exercise that
-  `course.toml` lacks. The exercise step shows the task (`readme.md`), the
-  `rising pull` and `rising test` commands, the hints (`hints.md`) and, to a
-  signed-in learner, whether it is solved.
+  line. The block shows nothing. This block is the only place an exercise is
+  named. The exercise step shows the task (`readme.md`), the `rising pull` and
+  `rising test` commands, the hints (`hints.md`) and, to a signed-in learner,
+  whether it is solved.
 - In a course with a runtime, the verifier runs a lesson's `python` blocks in
   order as one program, and a `text` block right after one must hold what it
   prints. Mark a block `python no-run` when it needs an account or a QPU.

@@ -8,7 +8,7 @@
     [1, 2],
     [0, 2],
   ];
-  const root = document.getElementById("figure-09-library");
+  const root = document.getElementById("figure-library");
   root.innerHTML = `
     <label>repetitions = <output></output>
       <input type="range" min="0" max="4" step="1" value="3"></label>

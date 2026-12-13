@@ -2,7 +2,7 @@
 // S(θ) = ⟨ZZ⟩ - ⟨ZX⟩ + ⟨XZ⟩ + ⟨XX⟩ = 2cosθ - 2sinθ. The classical bound is |S| ≤ 2.
 (() => {
   const END = 2 * Math.PI;
-  const root = document.getElementById("figure-36-estimator-on-hardware");
+  const root = document.getElementById("figure-estimator-on-hardware");
   root.innerHTML = `
     <label>θ = <output></output>
       <input type="range" min="0" max="${END}" step="0.05" value="2.35"></label>

@@ -6,4 +6,4 @@ summary = "A hands-on course in computational physics. We integrate equations of
 [[units]]
 title = "Integrating motion"
 summary = "We start by comparing Euler with leapfrog to see why the energy drifts. Then we use leapfrog to measure a pendulum's period and trace a Kepler orbit."
-exercises = ["leapfrog", "fix-euler", "period", "fix-period", "orbit"]
+lessons = ["euler-leapfrog", "pendulum", "kepler"]

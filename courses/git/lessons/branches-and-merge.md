@@ -1,6 +1,6 @@
-# 3. Branches and merge
+# Branches and merge
 
-In module 2 you saw that a branch is a file holding a hash. This module uses
+In "Inside git" you saw that a branch is a file holding a hash. This lesson uses
 that fact to explain switch, merge, rebase and push.
 
 ## A branch is a pointer
@@ -24,8 +24,8 @@ cat .git/HEAD                   # a hash, not "ref: ..."
 ```
 
 You can look around and make commits. Before you go back to a branch, create one
-for whatever you want to keep: `git switch -c name`. If you forget, module 4
-explains how to get it back.
+for whatever you want to keep: `git switch -c name`. If you forget, "Undo and
+rescue" explains how to get it back.
 
 ## Fast-forward and a real merge
 
@@ -116,7 +116,7 @@ their work.
 
 One gap remains. Many editors run `git fetch` on their own in the background.
 That fetch updates `origin/tuning` without you seeing the new commit, and the
-lease passes. `push.useForceIfIncludes=true`, from module 0, adds
+lease passes. `push.useForceIfIncludes=true`, from the setup, adds
 `--force-if-includes`: the push goes ahead only if the remote tip is reachable
 from some entry in your branch's reflog, which means you integrated it at some
 point. It is in `remote.c:2596`, `is_reachable_in_reflog`.

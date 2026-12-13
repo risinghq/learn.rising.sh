@@ -1,4 +1,4 @@
-# 6. Reading the git source
+# Reading the git source
 
 When the documentation runs out, the code answers. Git is written in C, with
 good names and long comments. You do not need to understand all of it. You need
