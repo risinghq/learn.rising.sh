@@ -30,7 +30,7 @@ def chain(n, J, h, dt, steps):
 
 backend = FakeFez()
 qc = chain(6, 1.0, 0.5, 0.1, 3)
-for level in range(4):
+for level in range(3):
     pm = generate_preset_pass_manager(level, backend=backend, seed_transpiler=1)
     print(level, pm.run(qc).depth())
 ```
@@ -39,12 +39,16 @@ for level in range(4):
 0 126
 1 95
 2 75
-3 74
 ```
 
-Level 1 already removes a quarter of the layers. Levels 2 and 3 barely differ on
-this chain: its gates already sit on a line of neighbors, so there is little
-left to route.
+Level 1 already removes a quarter of the layers. Level 2 removes a few more: the
+chain's gates already sit on a line of neighbors, so there is little left to
+route.
+
+Level 3 also resynthesizes each block of two-qubit gates from its matrix. That
+step rounds floating-point numbers, and processors round them differently, so
+the same seed can give 74 layers on one computer and 75 on another. This lesson
+measures at level 2, whose depths repeat on every machine.
 
 **Think.** You transpile the same circuit twice at level 3 and get different
 depths. What do you fix to repeat the result?
@@ -83,15 +87,15 @@ two-qubit gate. How many `cx` gates do they add?
 ## How many steps fit
 
 A real chip withstands a certain depth before noise spoils the result. Measure
-the depth at level 3 for one to eight steps.
+the depth at level 2 for one to eight steps.
 
 ```python
-pm = generate_preset_pass_manager(3, backend=backend, seed_transpiler=1)
+pm = generate_preset_pass_manager(2, backend=backend, seed_transpiler=1)
 print([pm.run(chain(6, 1.0, 0.5, 0.1, steps)).depth() for steps in range(1, 9)])
 ```
 
 ```text
-[45, 58, 74, 90, 106, 122, 138, 154]
+[45, 59, 75, 91, 107, 123, 139, 155]
 ```
 
 After the second step, each step adds 16 layers. With a budget of 150, seven
@@ -103,8 +107,8 @@ steps fit?
 <details>
 <summary>Answer</summary>
 
-10. Seven steps take 138 layers. Three more take $138 + 3 \times 16 = 186$, and
-    an eleventh would reach 202.
+10. Seven steps take 139 layers. Three more take $139 + 3 \times 16 = 187$, and
+    an eleventh would reach 203.
 
 </details>
 
