@@ -63,7 +63,7 @@ run = [
 description = "Check the TypeScript of the app, its build scripts, the Worker config, the course compiler and the CLI with tsc"
 # cf workers types writes the ignored apps/web/.cloudflare/types that declare
 # cloudflare:workers and the Worker's bindings.
-run = ["cd apps/web && cf workers types", "tsc -p apps/web", "tsc -p packages/course", "tsc -p apps/cli"]
+run = ["cd apps/web && cf workers types", "tsc -p apps/web", "tsc -p packages/course", "tsc -p apps/cli", "tsc -p apps/verify"]
 
 [tasks.typecheck]
 description = "Run every type check"
@@ -75,9 +75,10 @@ wait_for = ["lint", "typecheck"]
 run = ["bun test packages", "cd apps/cli && bun test --timeout 60000"]
 
 [tasks."test:courses"]
-description = "Grade every exercise's starter, solution and mutants through the language modules of `rising`, and run every lesson's code against the output it shows"
+description = "Grade every exercise's starter, solution and mutants with the built `rising` binary, and run every lesson's code against the output it shows"
+depends = ["build:cli"]
 wait_for = ["test:ts"]
-run = "bun apps/cli/src/verify.ts courses/*/"
+run = "bun apps/verify/src/main.ts courses/*/"
 
 [tasks.test]
 description = "Run every test that needs no service, network or secret"

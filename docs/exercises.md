@@ -120,11 +120,16 @@ own code on the learner's own machine, so it needs no sandbox.
 
 ```sh
 mise run test:courses
-bun apps/cli/src/verify.ts courses/git
+mise run build:cli && bun apps/verify/src/main.ts courses/git
 ```
 
-[`verify`](../apps/cli/src/verify.ts) grades each exercise through the same
-language modules `rising` uses, in parallel. It checks that:
+[`verify`](../apps/verify/src/verify.ts) drives the built `rising` binary, the
+one learners download, in parallel. It installs the course into a scratch
+`RISING_COURSES` folder. For each check it runs `rising pull` in a scratch home
+with its own `XDG_STATE_HOME`, `XDG_CONFIG_HOME` and `XDG_DATA_HOME`, puts the
+solution or mutant from `.meta/` in place, and reads `rising test --json`. The
+uv cache is shared, so a course's environment builds once. `--rising PATH`
+checks another binary. It checks that:
 
 1. The starter fails.
 2. The solution passes, with at least one test.
@@ -140,18 +145,19 @@ It prints one `ok` or `BAD` line per check, with the seconds it took, and exits
 A ledger in `~/.cache/rising/verified` (`~/Library/Caches/rising/verified` on
 macOS) holds one empty file per exercise or lesson that passed. Its name hashes
 everything the result depends on: the unit's own files, the course's `runtime`
-and `support` folders, the source modules `verify` loads, `mise.toml` and
-`bun.lock`, the course's `[verify]` rules, the versions of the system programs
-the grade runs, and the platform. Those programs are the ones `mise.toml` does
-not pin: the language's own, listed in `TOOLCHAINS` in
+and `support` folders, the `rising` binary, the source modules `verify` loads,
+`mise.toml` and `bun.lock`, the course's `[verify]` rules, the versions of the
+system programs the grade runs, and the platform. Those programs are the ones
+`mise.toml` does not pin: the language's own, listed in `TOOLCHAINS` in
 [`types`](../packages/course/src/types.ts) (bash for shell), and each one the
 course's `[requires]` names (git for the Git course). `verify` skips a unit
 whose hash is in the ledger and records a unit when all its checks pass, so a
 second run checks only what changed.
 
-| Flag           | Effect                                                                      |
-| -------------- | --------------------------------------------------------------------------- |
-| `--all`        | Check every unit, whatever the ledger holds.                                |
-| `--pending`    | Print each course with units the ledger lacks, and how many; check nothing. |
-| `--ledger DIR` | Keep the ledger in `DIR`.                                                   |
-| `--shard I/N`  | Check only every Nth unit of each course, starting at the Ith.              |
+| Flag            | Effect                                                                      |
+| --------------- | --------------------------------------------------------------------------- |
+| `--all`         | Check every unit, whatever the ledger holds.                                |
+| `--pending`     | Print each course with units the ledger lacks, and how many; check nothing. |
+| `--ledger DIR`  | Keep the ledger in `DIR`.                                                   |
+| `--shard I/N`   | Check only every Nth unit of each course, starting at the Ith.              |
+| `--rising PATH` | Check with this `rising` binary instead of `apps/cli/dist/rising`.          |

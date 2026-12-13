@@ -21,7 +21,7 @@ const HELP = `rising: courses from learn.rising.sh on your machine.
 
   rising pull COURSE/EXERCISE [--force]   create an exercise, such as git/three-places
   rising next [COURSE]                    create the first unsolved exercise
-  rising test                             check the exercise you are in
+  rising test [--json]                    check the exercise you are in
   rising watch [COURSE/EXERCISE]          check again after each change
   rising show [COURSE/EXERCISE]           print the task
   rising hint [COURSE/EXERCISE]           print the hints
@@ -71,7 +71,7 @@ async function dispatch(argv: string[]): Promise<number> {
       return 0;
     }
     case "test":
-      return check(await locate(undefined, cwd));
+      return check(await locate(undefined, cwd), rest.includes("--json"));
     case "watch":
       return watch(await locate(arg, cwd));
     case "show":

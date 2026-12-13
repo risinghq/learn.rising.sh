@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 import { exerciseDir, type Course } from "../course";
 import { Fail } from "../fail";
 import type { Test } from "../result";
@@ -38,17 +38,7 @@ async function create(
 }
 
 export const shell: Language = {
-  extension: ".sh",
-  prepare() {
-    needBash();
-    return Promise.resolve();
-  },
   create,
-  async apply(_course, _name, file, target) {
-    const done = await run("bash", [file], { cwd: target });
-    if (done.code !== 0)
-      throw new Error(`${basename(file)} failed: ${done.stderr.trim()}`);
-  },
   async grade(course, name, target) {
     const done = await bash(course, name, "test.sh", target, []);
     const tests: Test[] = [];
@@ -61,7 +51,5 @@ export const shell: Language = {
     stdout += done.stderr;
     return { passed: done.code === 0, tests, stdout, error: done.error };
   },
-  lessons: null,
-  isolation: {},
-  interpreter: null,
+  program: null,
 };

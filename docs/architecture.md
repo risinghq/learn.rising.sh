@@ -14,6 +14,7 @@ code.
 | `packages/course/` | The course compiler: a course folder to its exercise pack and its site content.    |
 | `apps/cli/`        | The `rising` command, in TypeScript, compiled to one native binary per system.     |
 | `apps/web/`        | The Solid app: the site Worker, the install script and the publish script.         |
+| `apps/verify/`     | The course authors' check, which drives the built `rising` binary.                 |
 
 ## Layers
 
@@ -37,35 +38,35 @@ lesson whatever the course's length.
 
 The modules of `apps/cli/src/`:
 
-| Module      | Concern                                                                        |
-| ----------- | ------------------------------------------------------------------------------ |
-| `main`      | Parses the arguments and calls one command. No logic of its own.               |
-| `locate`    | Which course and exercise a command means, from a folder or a name.            |
-| `store`     | The catalog and the course packs on this machine; downloads a missing one.     |
-| `course`    | Reads a pack's `course.json`, and which exercise a name refers to.             |
-| `workspace` | The folder of a learner's exercises and the pack it was made from.             |
-| `exercise`  | Creating, showing, checking and resetting one exercise.                        |
-| `languages` | One module per course language, with `uv` and `junit` as Python's helpers.     |
-| `result`    | The one result every language's grade gives, and how it prints.                |
-| `verify`    | The course authors' check: every starter fails, solution passes, mutant fails. |
-| `tools`     | The tools a course's `[requires]` names, and their versions.                   |
-| `watch`     | Checking again when the exercise's folder changes.                             |
-| `progress`  | Which exercises are solved. The only code that writes the progress files.      |
-| `auth`      | The account token, from the device flow.                                       |
-| `site`      | Every call to learn.rising.sh.                                                 |
-| `dirs`      | Where the data, state, cache and config folders are on each system.            |
-| `commands`  | The verbs as they print to a terminal: start, check, list, next, update, run.  |
-| `session`   | The terminal app's state and the actions that change it.                       |
-| `app`       | Draws the session and maps keys to its actions.                                |
-| `notice`    | Side notes: on stderr for a command, on the status line in the app.            |
-| `fail`      | An error the learner can act on; `main` prints its message alone.              |
-| `run`       | Runs another program without blocking, its output captured.                    |
+| Module      | Concern                                                                       |
+| ----------- | ----------------------------------------------------------------------------- |
+| `main`      | Parses the arguments and calls one command. No logic of its own.              |
+| `locate`    | Which course and exercise a command means, from a folder or a name.           |
+| `store`     | The catalog and the course packs on this machine; downloads a missing one.    |
+| `course`    | Reads a pack's `course.json`, and which exercise a name refers to.            |
+| `workspace` | The folder of a learner's exercises and the pack it was made from.            |
+| `exercise`  | Creating, showing, checking and resetting one exercise.                       |
+| `languages` | One module per course language, with `uv` and `junit` as Python's helpers.    |
+| `result`    | The one result every language's grade gives, and how it prints.               |
+| `tools`     | The tools a course's `[requires]` names, and their versions.                  |
+| `watch`     | Checking again when the exercise's folder changes.                            |
+| `progress`  | Which exercises are solved. The only code that writes the progress files.     |
+| `auth`      | The account token, from the device flow.                                      |
+| `site`      | Every call to learn.rising.sh.                                                |
+| `dirs`      | Where the data, state, cache and config folders are on each system.           |
+| `commands`  | The verbs as they print to a terminal: start, check, list, next, update, run. |
+| `session`   | The terminal app's state and the actions that change it.                      |
+| `app`       | Draws the session and maps keys to its actions.                               |
+| `notice`    | Side notes: on stderr for a command, on the status line in the app.           |
+| `fail`      | An error the learner can act on; `main` prints its message alone.             |
+| `run`       | Runs another program without blocking, its output captured.                   |
 
 A language module owns everything `rising` knows about that language: readying
-its toolchain, creating an exercise, putting a solution or mutant in place,
-grading with the language's standard test framework, running a lesson's code,
-the environment variables that make the verifier's verdict repeatable, and the
-program `rising run` starts. The facts the compiler needs too live in
+its toolchain, creating an exercise, grading with the language's standard test
+framework, and the program `rising run` starts. What only course authors need,
+putting a solution or mutant in place and running a lesson's code, lives in the
+verifier's [`authoring`](../apps/verify/src/authoring.ts) module, so the
+learner's binary carries none of it. The facts the compiler needs too live in
 `TOOLCHAINS` in [`types`](../packages/course/src/types.ts): the folders a run
 writes, which the archive and the ledger skip, and the system programs a grade
 runs that `mise.toml` does not pin. A rule that belongs to one course, such as
@@ -73,8 +74,8 @@ Git's identity, lives in that course's `[verify]`
 ([lessons.md](lessons.md#a-course)), not in its language module. Course archives
 hold no executable bits: `rising` starts every script through its interpreter.
 [`languages`](../apps/cli/src/languages/index.ts) states the language module's
-contract, and `exercise`, `verify` and `main` call only it. The compiler rejects
-a course whose `language` has no module. A new language, such as Julia or a web
+contract, and `exercise` and `commands` call only it. The compiler rejects a
+course whose `language` has no module. A new language, such as Julia or a web
 app, is one new module there and, when it needs one, a runtime keyed by a file
 in the course's `runtime/`. Nothing else in `rising` or the site changes.
 
@@ -220,13 +221,16 @@ that the pages, a pack, a content file, the install script and a binary answer.
 compiler in strict mode, which fails on a function it can only compile untyped,
 so a pull request cannot merge a CLI that the deploy cannot build. `test:ts`
 compiles every course and checks its lessons, figures and pack. `test:courses`
-runs [`verify`](../apps/cli/src/verify.ts) on every course: it grades each
-exercise's starter, solution and mutants through the language modules of
-`rising`, and runs each lesson's code against the output it shows
+builds `rising` and runs [`verify`](../apps/verify/src/verify.ts) on every
+course: it grades each exercise's starter, solution and mutants with the built
+binary, and runs each lesson's code through `rising run` against the output it
+shows. The verifier is a separate app because the course compiler's Markdown
+parser does not compile into the binary
 ([exercises.md](exercises.md#check-the-exercises)).
 
 CI runs lint, types, `test:ts` and `build:cli` in one job, and `verify` in
-course jobs. The verify ledger
+course jobs. The picker job builds `rising` once and hands it to the course jobs
+as an artifact. The verify ledger
 ([exercises.md](exercises.md#check-the-exercises)) lives in the Actions cache.
 The picker job restores the newest ledger and runs `verify --pending` to count
 each course's unverified exercises and lessons. It starts one `--shard` job per
@@ -234,9 +238,9 @@ each course's unverified exercises and lessons. It starts one `--shard` job per
 minutes. Each course job restores the same ledger, checks only its shard's
 unverified units, and uploads its entries. A record job merges them and saves
 the next ledger, even when a course failed, so the passed units are kept. A
-change to one exercise checks that exercise. A change to a module `verify` loads
-checks everything. The course jobs also cache each course's built Python
-environment.
+change to one exercise checks that exercise. A change to `rising` or to a module
+`verify` loads checks everything. The course jobs also cache each course's built
+Python environment.
 
 The Git course also runs on the oldest Git it supports and on macOS with the
 system bash, with `--all`, whenever it has work left. A deploy waits for all of

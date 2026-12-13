@@ -132,13 +132,17 @@ export function build(courses: string, out: string) {
     write(join(out, object.key), object.body);
 }
 
+/** Writes the course at `source` into `out` as `rising` installs it. */
+export function install(source: string, out: string): Pack {
+  const { pack: manifest, files } = exercisePack(source);
+  rmSync(join(out, manifest.slug), { recursive: true, force: true });
+  for (const file of files)
+    write(join(out, manifest.slug, file.path), file.body);
+  return manifest;
+}
+
 export function installed(courses: string, out: string) {
-  for (const source of folders(courses)) {
-    const { pack: manifest, files } = exercisePack(source);
-    rmSync(join(out, manifest.slug), { recursive: true, force: true });
-    for (const file of files)
-      write(join(out, manifest.slug, file.path), file.body);
-  }
+  for (const source of folders(courses)) install(source, out);
 }
 
 if (import.meta.main) {

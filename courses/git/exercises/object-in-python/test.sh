@@ -1,7 +1,7 @@
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/../../support/lib.sh"
 
-python=$(command -v "$(python_cmd)")
+python=$("$(python_cmd)" -c 'import sys; print(sys.executable)')
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
