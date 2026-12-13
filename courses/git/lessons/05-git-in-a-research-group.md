@@ -40,9 +40,9 @@ git rev-list --objects --all \
 ```
 
 If the large file is already in the history, the history has to be rewritten.
-Challenge 07 does it with `git filter-branch`, which ships with git. For a real
-repository use `git filter-repo`, which is faster and safer, and install it
-separately. After the rewrite, every collaborator has to clone again.
+The large-data challenge does it with `git filter-branch`, which ships with git.
+For a real repository use `git filter-repo`, which is faster and safer, and
+install it separately. After the rewrite, every collaborator has to clone again.
 
 ## Notebooks
 
@@ -144,12 +144,12 @@ opens a conversation that "this is wrong" closes.
 ## Exercises
 
 ```exercise
-5.1
-5.2
+tag-a-release
+which-version
 ```
 
 ## Challenge
 
 ```exercise
-07
+large-data
 ```

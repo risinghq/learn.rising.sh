@@ -1,48 +1,47 @@
-# Depurar trabajos con NEAT
+# Debugging jobs with NEAT
 
-Antes de enviar un trabajo grande, conviene revisar si el circuito y sus
-opciones tienen sentido. NEAT, el Analizador de Ruido para Estimator, ayuda a
-explorar cómo puede afectar el ruido a las expectativas que quieres medir. Usa
-simulación clásica sobre circuitos equivalentes de tipo Clifford, mucho más
-barato que probar cada alternativa en el QPU. Es una herramienta de análisis y
-comparación: sus resultados no son una promesa de lo que devolverá el
-dispositivo real.
+Before you send a large job, check that the circuit and its options make sense.
+NEAT, the Noise Analyzer for Estimator, helps you explore how noise can affect
+the expectation values you want to measure. It uses classical simulation of
+equivalent Clifford circuits, which is much cheaper than trying every
+alternative on the QPU. It is an analysis and comparison tool: its results are
+not a promise of what the real device will return.
 
-Necesitas la lección de pruebas en local con backends falsos.
+You need the lesson on local testing with fake backends.
 
-## Cliffordizar sin vaciar el circuito
+## Cliffordize without emptying the circuit
 
-Un circuito con rotaciones arbitrarias de un qubit suele ser difícil de simular.
-NEAT reemplaza las puertas de un qubit que no son Clifford por aproximaciones
-Clifford, y mantiene las puertas de dos qubits, el número de qubits y la
-profundidad.
+A circuit with arbitrary single-qubit rotations is usually hard to simulate.
+NEAT replaces the non-Clifford single-qubit gates with Clifford approximations,
+and keeps the two-qubit gates, the number of qubits and the depth.
 
-Así conserva una estructura parecida para estudiar cómo crecen los errores, pero
-ya no es exactamente el circuito original: esa aproximación es parte del
-análisis.
+It keeps a similar structure to study how errors grow, but it is no longer
+exactly the original circuit: that approximation is part of the analysis.
 
-## El circuito se analiza como PUB
+## The circuit is analyzed as a PUB
 
-El análisis recibe PUBs, con circuitos ISA y observables ya mapeados al layout:
+The analysis takes PUBs, with ISA circuits and observables already mapped to the
+layout:
 
-1. Transpila el circuito al backend objetivo y adapta el observable con el
-   layout que produjo el transpilador.
-2. Crea `Neat` con el backend y convierte los PUBs a Clifford con `to_clifford`.
-3. `ideal_sim` da una referencia sin ruido y `noisy_sim` la simulación con el
-   modelo de ruido del backend, o con uno que tú suministres.
+1. Transpile the circuit to the target backend and adapt the observable with the
+   layout the transpiler produced.
+2. Create `Neat` with the backend and convert the PUBs to Clifford with
+   `to_clifford`.
+3. `ideal_sim` gives a noiseless reference and `noisy_sim` the simulation with
+   the backend's noise model, or with one you supply.
 
-### Antes de analizar, apuesta
+### Place a bet before analyzing
 
-Un circuito espejo de seis qubits: rotaciones aleatorias y capas de CNOT,
-seguidas de su inverso. Sin ruido, cada valor esperado de $Z$ vale $1$
-exactamente. Lo analizaremos de una a seis capas, en el backend falso
-Sherbrooke. NEAT da una cifra: la diferencia absoluta media entre el resultado
-ideal y el ruidoso, en porcentaje. ¿Cuánto valdrá con seis capas?
+A six-qubit mirror circuit: random rotations and CNOT layers, followed by their
+inverse. Without noise, every expectation value of $Z$ is exactly $1$. We will
+analyze it from one to six layers, on the fake backend Sherbrooke. NEAT gives
+one figure: the mean absolute difference between the ideal and the noisy result,
+as a percentage. What will it be with six layers?
 
-1. Menos del 1 %.
-2. Alrededor del 5 %.
-3. Entre el 15 % y el 20 %.
-4. Más del 90 %.
+1. Less than 1%.
+2. Around 5%.
+3. Between 15% and 20%.
+4. More than 90%.
 
 ```python
 import random
@@ -65,7 +64,7 @@ def generate_circuit(n_qubits, n_layers):
             qc.rz(angles[layer][q], q)
         for q in qubits[::2] if layer % 2 == 0 else qubits[1 : n_qubits - 1 : 2]:
             qc.cx(q, q + 1)
-    for layer in range(n_layers)[::-1]:  # el inverso: circuito espejo
+    for layer in range(n_layers)[::-1]:  # the inverse: a mirror circuit
         for q in qubits[::2] if layer % 2 == 0 else qubits[1 : n_qubits - 1 : 2]:
             qc.cx(q, q + 1)
         for q in qubits:
@@ -80,7 +79,7 @@ obs = ["ZIIIII", "IZIIII", "IIZIII", "IIIZII", "IIIIZI", "IIIIIZ"]
 isa_obs = [SparsePauliOp(o).apply_layout(isa_qc.layout) for o in obs]
 pubs = [(pm.run(generate_circuit(6, n)), isa_obs) for n in range(1, 7)]
 
-analyzer = Neat(backend)  # sin modelo propio: el del backend
+analyzer = Neat(backend)  # no custom model: the backend's
 clifford_pubs = analyzer.to_clifford(pubs)
 ideal = analyzer.ideal_sim(clifford_pubs, seed_simulator=1)
 noisy = analyzer.noisy_sim(clifford_pubs, seed_simulator=1)
@@ -98,130 +97,131 @@ for n, (i, r) in enumerate(zip(ideal, noisy), 1):
 ```
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-Era la opción 3: la diferencia media crece con la profundidad, de un 2,8 % con
-una capa a un 17,2 % con seis. Fijamos la semilla del simulador, así que los
-números se repiten; sin ella cambiarían un poco en cada ejecución, porque la
-simulación ruidosa toma muestras.
+It was option 3: the mean difference grows with depth, from 2.8% with one layer
+to 17.2% with six. We fixed the simulator seed, so the numbers repeat; without
+it they would change a little on each run, because the noisy simulation samples.
 
 </details>
 
-## Cómo interpretar la diferencia
+## How to read the difference
 
-Compara el valor ideal con el ruidoso y repite el análisis con distintas
-profundidades. Si la diferencia crece con las capas, el circuito es más sensible
-al modelo de ruido. También puedes cambiar el modelo: `analyzer.noise_model`
-acepta uno propio de Aer, por ejemplo, un 2 % de despolarización en cada puerta
-de dos qubits.
+Compare the ideal value with the noisy one and repeat the analysis at different
+depths. If the difference grows with the layers, the circuit is more sensitive
+to the noise model. You can also change the model: `analyzer.noise_model`
+accepts your own Aer model, for example 2% depolarization on each two-qubit
+gate.
 
-Ese indicador sirve para comparar circuitos, modificar niveles de resiliencia o
-escoger factores de ruido. La simulación de Aer no representa todos los
-fenómenos físicos del QPU y puede subestimar el ruido real. NEAT evita gastar
-tiempo de QPU en algunas pruebas exploratorias; el resultado final todavía
-requiere ejecutar y medir tu circuito real.
+That indicator is useful to compare circuits, change resilience levels or pick
+noise factors. The Aer simulation does not represent every physical phenomenon
+of the QPU and can underestimate the real noise. NEAT saves QPU time on some
+exploratory tests; the final result still requires running and measuring your
+real circuit.
 
-## Reglas prácticas
+## Rules of thumb
 
-La guía da unas reglas aproximadas según la diferencia media absoluta entre los
-resultados ideal y ruidoso:
+The guide gives rough rules based on the mean absolute difference between the
+ideal and noisy results:
 
-| Diferencia media | Sugerencia                           |
-| ---------------- | ------------------------------------ |
-| > 90 %           | la mitigación probablemente no ayude |
-| < 90 %           | PEA probablemente mejore             |
-| < 80 %           | también ZNE con plegado de puertas   |
+| Mean difference | Suggestion                        |
+| --------------- | --------------------------------- |
+| > 90%           | mitigation probably will not help |
+| < 90%           | PEA will probably improve         |
+| < 80%           | ZNE with gate folding too         |
 
-NEAT sirve además para comparar estrategias: la guía prueba cinco juegos de
-factores de ruido para PEA, y el que da menor diferencia, en ese caso
-`[1, 1.5, 2]`, sugiere qué opción usar en el experimento real.
+NEAT is also useful to compare strategies: the guide tries five sets of noise
+factors for PEA, and the one with the smallest difference, in that case
+`[1, 1.5, 2]`, suggests which option to use in the real experiment.
 
-**Piensa.** NEAT prepara una versión simulable del circuito. ¿Qué preserva al
-convertirlo?
+**Think.** NEAT prepares a simulable version of the circuit. What does it keep
+when it converts it?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-Las puertas de dos qubits, el ancho y la profundidad. Algunas puertas de un
-qubit se reemplazan, y el resultado del QPU no se predice: es una aproximación
-para analizar.
+The two-qubit gates, the width and the depth. Some single-qubit gates are
+replaced, and the QPU result is not predicted: it is an approximation for
+analysis.
 
 </details>
 
-**Piensa.** El modelo de ruido de Aer da una diferencia pequeña entre ideal y
-ruidoso. ¿Qué conclusión es válida?
+**Think.** The Aer noise model gives a small difference between ideal and noisy.
+What conclusion is valid?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-Que el modelo sugiere poca desviación y sirve para comparar opciones. El QPU
-puede tener ruido que el modelo no incluye, y la simulación solo considera los
-errores modelados.
+That the model suggests little deviation and is useful to compare options. The
+QPU can have noise the model does not include, and the simulation only considers
+the modeled errors.
 
 </details>
 
-## Tu turno
+## Your turn
 
-Tres ejercicios con un backend falso de cinco qubits y un circuito espejo de
-cuatro: analizar una, dos y tres capas para ver cómo crece la diferencia,
-sustituir el modelo de ruido del backend por uno propio, y escribir las reglas
-de la guía como una función que sugiere técnicas según la diferencia media.
+Three exercises with a five-qubit fake backend and a four-qubit mirror circuit:
+analyze one, two and three layers to see how the difference grows, replace the
+backend's noise model with your own, and write the guide's rules as a function
+that suggests techniques from the mean difference.
 
-```sh
-rising pull qiskit/5.28
-cd 5.28-capas-y-ruido
-rising watch
+```exercise
+layers-and-noise
+custom-noise-model
+suggest-techniques
 ```
 
-Los otros dos son `qiskit/5.29` y `qiskit/5.30`.
+## Your project: milestone VI
 
-## Tu proyecto: hito VI
-
-Cierras la unidad de ruido con el hito seis de tu proyecto Ising:
+You close the noise unit with milestone six of your Ising project:
 
 $$M_z = \tfrac{1}{N} \sum_i \langle Z_i \rangle$$
 
-| Método      | Qué corrige                    |
-| ----------- | ------------------------------ |
-| Sin mitigar | nada: el número a batir        |
-| TREX        | sesgo de lectura               |
-| ZNE         | sesgo total, por extrapolación |
+| Method      | What it corrects             |
+| ----------- | ---------------------------- |
+| Unmitigated | nothing: the number to beat  |
+| TREX        | readout bias                 |
+| ZNE         | total bias, by extrapolation |
 
-Primero recalculas la magnetización exacta y la de Trotter, y mides cuánto sesga
-el ruido sin mitigar. Después aplicas TREX a mano, dividiendo por una
-calibración con el circuito vacío. Por último extrapolas con ZNE, plegando el
-circuito, y comparas los tres con el valor exacto.
+First you recompute the exact magnetization and the Trotter one, and measure how
+much the unmitigated noise biases it. Then you apply TREX by hand, dividing by a
+calibration with the empty circuit. Last you extrapolate with ZNE, folding the
+circuit, and compare the three with the exact value.
 
-Todo corre por defecto en un simulador con el ruido de un backend falso; un
-interruptor te deja usar un QPU real si tienes tu cuenta. Con el simulador, ZNE
-queda más cerca del exacto que TREX, y TREX más cerca que no mitigar. La
-mitigación apunta al valor de Trotter sin ruido: la diferencia restante es error
-de Trotter, y ninguna técnica de esta unidad la toca.
+Everything runs by default on a simulator with the noise of a fake backend; a
+switch lets you use a real QPU if you have your account. With the simulator, ZNE
+ends up closer to the exact value than TREX, and TREX closer than no mitigation.
+Mitigation aims at the noiseless Trotter value: the remaining difference is
+Trotter error, and no technique in this unit touches it.
 
-Los ejercicios `qiskit/5.31`, `qiskit/5.32` y `qiskit/5.33` escriben la
-magnetización medida, la corrección TREX y el plegado con extrapolación de ZNE.
+The exercises write the measured magnetization, the TREX correction and the ZNE
+folding with extrapolation.
 
-## Para pensar
+```exercise
+milestone6-magnetization
+milestone6-trex
+milestone6-zne
+```
 
-- NEAT trabaja con una versión Clifford de tu circuito. ¿Qué puede esconder esa
-  aproximación sobre el ruido de tu cadena de Ising?
-- En el hito seis, ¿qué parte del error que queda atribuyes al ruido y cuál a
-  Trotter? ¿Cómo lo separarías con una medición?
+## To think about
 
-## Resumen
+- NEAT works with a Clifford version of your circuit. What could that
+  approximation hide about the noise in your Ising chain?
+- In milestone six, how much of the remaining error do you attribute to noise
+  and how much to Trotter? How would you separate them with a measurement?
 
-- NEAT analiza PUBs de `Estimator` con simulaciones ideales y ruidosas, para
-  explorar el impacto del ruido antes de gastar tiempo de QPU.
-- Cliffordiza puertas de un qubit y conserva la estructura y profundidad del
-  circuito.
-- La comparación ayuda a escoger opciones: niveles de resiliencia o factores de
-  ruido.
-- El modelo de Aer es una aproximación: valida el resultado con el hardware
-  real.
+## Summary
 
-Para seguir por tu cuenta:
+- NEAT analyzes `Estimator` PUBs with ideal and noisy simulations, to explore
+  the impact of noise before spending QPU time.
+- It cliffordizes single-qubit gates and keeps the structure and depth of the
+  circuit.
+- The comparison helps pick options: resilience levels or noise factors.
+- The Aer model is an approximation: validate the result on real hardware.
 
-- Repite el análisis con una y tres capas de entrelazamiento y compara la
-  diferencia ideal-ruidosa sin asumir que predice el QPU.
-- Guía original:
+To go further on your own:
+
+- Repeat the analysis with one and three entangling layers and compare the
+  ideal-noisy difference without assuming it predicts the QPU.
+- Original guide:
   [debug-qiskit-runtime-jobs](https://quantum.cloud.ibm.com/docs/en/guides/debug-qiskit-runtime-jobs).

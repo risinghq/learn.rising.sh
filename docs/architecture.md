@@ -10,14 +10,11 @@ code yet.
 
 | Folder             | Contents                                                                              |
 | ------------------ | ------------------------------------------------------------------------------------- |
-| `courses/`         | One folder per course: lessons, figures, exercises and the test of the course.        |
+| `courses/`         | One folder per course: lessons, figures, exercises with their tests and solutions.    |
 | `packages/course/` | The course compiler: a course folder to `course.json`, its revision and its archive.  |
 | `cli/`             | The `rising` command, in TypeScript, compiled to one native binary per system.        |
-| `qgcheck/`         | The Python grader: runs a learner's code and returns the result of each case.         |
 | `app/`             | The Solid app: the site Worker, the install script and the publish script.            |
 | `runner/`          | The grading image of a course runtime, for checks that run off the learner's machine. |
-| `tests/`           | Tests of the Python exercises: each solution passes, each starter and mutant fails.   |
-| `stubs/`           | Types of `qiskit` and `qiskit_aer` for mypy.                                          |
 
 ## Layers
 
@@ -26,7 +23,7 @@ The compiler owns the facts; the app owns every screen and word.
 | Layer              | Concern                                                                                                                                                                                                                                                                |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/course/` | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns; `bundle` hashes the learner's files and packs the archive. No markup of the reader. |
-| `app/src/`         | The Solid app: screens, styles and `words.ts`, every word it shows by language.                                                                                                                                                                                        |
+| `app/src/`         | The Solid app: screens, styles and `words.ts`, every word it shows.                                                                                                                                                                                                    |
 | `app/src/routes/`  | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                        |
 | `app/src/server/`  | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                          |
 | `cli/src/`         | The `rising` command. It reads `course.json` through the types of `packages/course`.                                                                                                                                                                                   |
@@ -46,7 +43,9 @@ The modules of `cli/src/`:
 | `course`    | Reads a revision's `course.json`, and which exercise a name refers to.         |
 | `workspace` | The folder of a learner's exercises and the revision it was made from.         |
 | `exercise`  | Creating, showing, checking and resetting one exercise.                        |
-| `graders`   | One grader per kind of exercise, chosen by its check file.                     |
+| `graders`   | One grader per course language, each giving the same result.                   |
+| `junit`     | Reads the JUnit XML a test framework writes.                                   |
+| `verify`    | The course authors' check: every starter fails, solution passes, mutant fails. |
 | `runtime`   | Builds and finds each Python course's own environment.                         |
 | `tools`     | The tools a course's `[requires]` names, and their versions.                   |
 | `watch`     | Checking again when the exercise's folder changes.                             |
@@ -54,26 +53,27 @@ The modules of `cli/src/`:
 | `auth`      | The account token, from the device flow.                                       |
 | `site`      | Every call to learn.rising.sh.                                                 |
 | `dirs`      | Where the data, state, cache and config folders are on each system.            |
-| `messages`  | What the commands print, by language.                                          |
+| `messages`  | What the commands print.                                                       |
 
-A new kind of exercise, such as Julia or a web app, adds a grader to `graders`
-and, when it needs one, a runtime keyed by a file in the course's `runtime/`.
-Nothing else in `rising` or the site changes.
+A new language, such as Julia or a web app, adds a grader to `graders` that runs
+the language's standard test framework and, when it needs one, a runtime keyed
+by a file in the course's `runtime/`. Nothing else in `rising` or the site
+changes.
 
 Each part has its own document:
 
-| Part                               | Document                     |
-| ---------------------------------- | ---------------------------- |
-| `courses/`                         | [lessons.md](lessons.md)     |
-| `courses/*/exercises/`, `qgcheck/` | [exercises.md](exercises.md) |
-| `cli/`                             | [cli.md](cli.md)             |
+| Part                              | Document                     |
+| --------------------------------- | ---------------------------- |
+| `courses/`                        | [lessons.md](lessons.md)     |
+| `courses/*/exercises/`, `graders` | [exercises.md](exercises.md) |
+| `cli/`                            | [cli.md](cli.md)             |
 
 ## What runs where
 
 - `rising pull`, `next` and `reset` create an exercise in the current folder.
   `rising test` and `watch` check it on the same machine. Python exercises run
-  in the course's own environment, through `python -m qgcheck`. Shell exercises
-  run `check.sh` in the folder.
+  their pytest suite in the course's own environment. Shell exercises run
+  `test.sh` in the folder.
 - The learner's progress is a file in the user's state folder. Signed in, each
   solve also goes to the account
   ([Accounts and progress](#accounts-and-progress)).
@@ -99,16 +99,14 @@ binaries, and the install command fetches the current bytes. The first release,
 The first command that names a course reads the catalog at `/api/v1/courses` and
 downloads the live revision's archive into the user's data folder. A workspace
 stays on the revision it was made from until `rising update` moves it
-([cli.md](cli.md#exercises)). The archive holds the files a learner gets (no
-solution) and `course.json`.
+([cli.md](cli.md#exercises)). The archive holds the files a learner gets, the
+tests included, and `course.json`; no `.meta/` folder, so no solution.
 
-`rising` does not depend on `qgcheck` or on any course library. It installs the
-packages a course's `runtime/` lock pins into that course's environment
+`rising` depends on no course library. It installs the packages a course's
+`runtime/` lock pins, pytest included, into that course's environment
 ([`runtime`](../cli/src/runtime.ts)), so a course that does not use Qiskit never
-installs it. The compiler copies each grader a course's exercises use into its
-archive (`graders/qgcheck/` for `check.py`), so a revision pins its grader and a
-grader change needs no new `rising`. `course.json` carries `runtime`, a hash of
-the lock that names the learner's environment.
+installs it. `course.json` carries `runtime`, a hash of the lock that names the
+learner's environment.
 
 ## The site
 
@@ -218,10 +216,11 @@ sees another's files.
 ## Checks
 
 `mise run check` runs lint, types and tests. `test:ts` compiles every course and
-checks its lessons, figures and archive. `test:exercises` grades every Python
-exercise (the starter and the mutants fail, the solution passes) in each
-course's own environment. `test:courses` builds the `rising` binary and runs
-each course's `test.sh` through it, from a fresh state folder. CI also runs the
-Git course on the oldest Git it supports and on macOS, and
+checks its lessons, figures and archive. `test:courses` runs
+[`verify`](../cli/src/verify.ts) on every course: it grades each exercise's
+starter, solution and mutants through the graders of `rising`, and runs each
+lesson's Python against the output it shows
+([exercises.md](exercises.md#check-the-exercises)). CI also verifies the Git
+course on the oldest Git it supports and on macOS with the system bash, and
 `mise run test:runner`, which builds the computational-physics image with docker
 and grades each exercise's starter and solution through it with no network.

@@ -43,14 +43,14 @@ mkdir "$work/learner"
 cd "$work/learner"
 for dir in "$root/courses/$slug"/exercises/*/; do
 	name=$(basename "$dir")
-	learner pull "$slug/${name%%-*}" >/dev/null
+	learner pull "$slug/$name" >/dev/null
 	place=$slug/$name
 	if ! grade "$name" "$place" | jq -e '.passed == false' >/dev/null; then
 		echo "FAIL $name: the starter does not fail with a record"
 		status=1
 		continue
 	fi
-	cp "$dir/solution.py" "$place/${name#*-}.py"
+	cp "$dir/.meta/solution.py" "$place/${name//-/_}.py"
 	if ! grade "$name" "$place" >"$work/out" || ! jq -e '.passed == true' "$work/out" >/dev/null; then
 		echo "FAIL $name: the solution does not pass"
 		cat "$work/out"

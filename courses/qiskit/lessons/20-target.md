@@ -1,44 +1,44 @@
-# Backend y Target
+# Backend and Target
 
-Para producir un circuito ISA, el transpilador necesita saber cómo es el
-procesador. Esa información vive en dos objetos: el `Target`, que guarda todas
-las restricciones del dispositivo, y el `Backend`, que contiene un `Target` más
-la interfaz para enviar trabajos.
+To produce an ISA circuit, the transpiler needs to know what the processor is
+like. That information lives in two objects: the `Target`, which stores all the
+constraints of the device, and the `Backend`, which holds a `Target` plus the
+interface to submit jobs.
 
-Necesitas las lecciones anteriores de esta unidad.
+You need the previous lessons of this unit.
 
-## El Target
+## The Target
 
-El `Target` guarda:
+The `Target` stores:
 
-- las instrucciones que el dispositivo ejecuta,
-- la conectividad de sus qubits,
-- y la información de tiempos y errores de cada instrucción.
+- the instructions the device runs,
+- the connectivity of its qubits,
+- and the timing and error information of each instruction.
 
-Cuanta más información tenga el `Target`, mejor puede trabajar el transpilador,
-aunque como muchos de sus algoritmos son estocásticos, no hay garantía de
-encontrar el mejor circuito.
+The more information the `Target` has, the better the transpiler can work.
+Still, many of its algorithms are stochastic, so there is no guarantee of
+finding the best circuit.
 
-## El mapa de acoplamiento
+## The coupling map
 
-El mapa de acoplamiento es un grafo: dice qué qubits están conectados y pueden
-hacer puertas de dos qubits entre sí. A veces es dirigido, pero el transpilador
-siempre puede invertir una puerta añadiendo puertas de un qubit.
+The coupling map is a graph. It says which qubits are connected and can run
+two-qubit gates between them. Sometimes it is directed, but the transpiler can
+always reverse a gate by adding one-qubit gates.
 
-Un `efficient_su2` de 12 qubits con entrelazamiento circular necesita un anillo:
-cada qubit habla con el siguiente, y el último con el primero.
+A 12-qubit `efficient_su2` with circular entanglement needs a ring: each qubit
+talks to the next, and the last to the first.
 
-### Antes de ejecutar, apuesta
+### Before you run it, bet
 
-Con el nivel 0 y solo el mapa de acoplamiento de `FakeSherbrooke`, el layout
-trivial pone los qubits uno, dos, tres... en línea sobre el chip. ¿Cuántos
-`swap` inserta el routing?
+At level 0 and with only the coupling map of `FakeSherbrooke`, the trivial
+layout puts qubits one, two, three... in a line on the chip. How many `swap`
+gates does routing insert?
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-Veintipico. Con el nivel 1, `VF2Layout` y `SabreLayout` encuentran un layout
-casi en anillo: quedan un par de SWAP, muchos menos que con el nivel 0.
+Twenty-some. With level 1, `VF2Layout` and `SabreLayout` find a layout that is
+almost a ring. A couple of SWAPs remain, far fewer than at level 0.
 
 </details>
 
@@ -56,11 +56,11 @@ for level in (0, 1):
     print(level, pm.run(qc).count_ops()["swap"])
 ```
 
-## Instrucciones soportadas
+## Supported instructions
 
-Cada computador soporta un conjunto limitado de instrucciones, que debe ser
-universal: cualquier operación se puede descomponer en ellas. El pase
-`BasisTranslator` hace la traducción.
+Each computer supports a limited set of instructions, which must be universal:
+any operation can be decomposed into them. The `BasisTranslator` pass does the
+translation.
 
 ```python
 print(sorted(target.operation_names))
@@ -70,16 +70,16 @@ print(sorted(target.operation_names))
 ['delay', 'ecr', 'for_loop', 'id', 'if_else', 'measure', 'reset', 'rz', 'switch_case', 'sx', 'x']
 ```
 
-Sherbrooke usa `rz`, `sx` y `x` en un qubit, y `ecr`, la puerta de resonancia
-cruzada con eco, en dos: es la parte que entrelaza dentro de una CX. También
-admite `delay`, medición, reset y control de flujo. Otros procesadores usan
-`cz`, como Fez, Torino o los Heron. Puedes pasar `basis_gates` como argumento, y
-las `cx` se descompondrán en `ecr` más puertas de un qubit.
+Sherbrooke uses `rz`, `sx` and `x` on one qubit, and `ecr`, the echoed
+cross-resonance gate, on two. It is the entangling part inside a CX. It also
+admits `delay`, measurement, reset and control flow. Other processors use `cz`,
+such as Fez, Torino or the Herons. You can pass `basis_gates` as an argument,
+and the `cx` gates will be decomposed into `ecr` plus one-qubit gates.
 
-## Errores del dispositivo
+## Device errors
 
-El `Target` también guarda las propiedades de cada instrucción en cada qubit o
-par de qubits:
+The `Target` also stores the properties of each instruction on each qubit or
+pair of qubits:
 
 ```python
 print(target["ecr"][(1, 0)])
@@ -89,41 +89,41 @@ print(target["ecr"][(1, 0)])
 InstructionProperties(duration=5.333333333333332e-07, error=0.007494257741828603)
 ```
 
-La ECR entre los qubits 1 y 0 dura unos 533 ns y tiene un error de 0,75 %.
-Fíjate en que la ECR es direccional: el par (1, 0) no es lo mismo que el (0, 1).
-Con esa información, el pase `VF2PostLayout` elige los qubits físicos con menos
-error.
+The ECR between qubits 1 and 0 lasts about 533 ns and has an error of 0.75%.
+Note that the ECR is directional: the pair (1, 0) is not the same as (0, 1).
+With that information, the `VF2PostLayout` pass picks the physical qubits with
+the least error.
 
-También puedes construir un `Target` desde cero con `Target.from_configuration`
-y copiarle los errores de otro.
+You can also build a `Target` from scratch with `Target.from_configuration` and
+copy the errors of another into it.
 
-**Piensa.** Le das al transpilador solo el `coupling_map`, sin puertas base. ¿Es
-el resultado un circuito ISA para Sherbrooke?
+**Think.** You give the transpiler only the `coupling_map`, with no basis gates.
+Is the result an ISA circuit for Sherbrooke?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-No: respeta la conectividad, que es para lo que sirve el mapa, pero puede llevar
-puertas que el chip no ejecuta, como `cx` o `h`. Sin puertas base no hay
-traducción. Lo más simple es pasar `backend` o `target`.
+No. It respects the connectivity, which is what the map is for, but it can carry
+gates that the chip does not run, such as `cx` or `h`. With no basis gates there
+is no translation. The simplest fix is to pass `backend` or `target`.
 
 </details>
 
-## Un backend propio
+## Your own backend
 
-Qiskit no depende del fabricante: cualquiera puede describir su propio
-dispositivo. Las piezas son dos:
+Qiskit does not depend on the manufacturer: anyone can describe their own
+device. There are two pieces:
 
-- Un `BackendV2`, con cuatro partes: un `Target`, `max_circuits` (el máximo de
-  circuitos por trabajo), un método `run` y unas opciones por defecto.
-- El `Target`, que se llena con `add_instruction`: para cada puerta, un
-  diccionario de los qubits donde está disponible, con su error y su duración.
+- A `BackendV2`, with four parts: a `Target`, `max_circuits` (the maximum number
+  of circuits per job), a `run` method and some default options.
+- The `Target`, which you fill with `add_instruction`. For each gate, give a
+  dictionary of the qubits where it is available, with its error and duration.
 
-Cuando el backend vive tras un servicio, una clase propia puede encargarse de
-entregar los objetos backend y gestionar las credenciales.
+When the backend lives behind a service, a class of your own can deliver the
+backend objects and manage the credentials.
 
-Este backend es una cadena de tres qubits, 0-1-2, con `rz`, `sx`, `x`, medición
-y `cz` entre vecinos:
+This backend is a chain of three qubits, 0-1-2, with `rz`, `sx`, `x`,
+measurement and `cz` between neighbors:
 
 ```python
 from qiskit.providers import BackendV2, Options
@@ -132,10 +132,10 @@ from qiskit.circuit.library import XGate, SXGate, RZGate, CZGate
 from qiskit.circuit import Measure, Parameter
 
 
-class MiBackend(BackendV2):
+class MyBackend(BackendV2):
     def __init__(self):
-        super().__init__(name="mi_backend")
-        self._target = Target("cadena de 3", num_qubits=3)
+        super().__init__(name="my_backend")
+        self._target = Target("chain of 3", num_qubits=3)
         self._target.add_instruction(
             RZGate(Parameter("t")),
             {(q,): InstructionProperties(error=0.0, duration=0.0) for q in range(3)},
@@ -166,82 +166,80 @@ class MiBackend(BackendV2):
 qc = QuantumCircuit(3)
 qc.h(0)
 qc.cx(0, 2)
-print(sorted(transpile(qc, MiBackend()).count_ops()))
+print(sorted(transpile(qc, MyBackend()).count_ops()))
 ```
 
 ```text
 ['cz', 'rz', 'sx']
 ```
 
-El resultado usa solo puertas base que declaraste en el `Target`.
+The result uses only basis gates that you declared in the `Target`.
 
-La `cx` une los qubits 0 y 2, que no son vecinos en la cadena: el transpilador
-los coloca en dos físicos contiguos, así que no hacen falta SWAP, y traduce la
-`cx` a una `cz` más puertas de un qubit. La `x` está en el `Target`, pero el
-transpilador solo la usa cuando una secuencia de puertas de un qubit equivale,
-salvo rotaciones Z, a una `x`; aquí ninguna lo hace, y por eso no aparece. Todo
-salió de la información del `Target`.
+The `cx` joins qubits 0 and 2, which are not neighbors in the chain. The
+transpiler places them on two contiguous physical qubits, so no SWAP is needed,
+and it translates the `cx` to a `cz` plus one-qubit gates. The `x` is in the
+`Target`, but the transpiler only uses it when a sequence of one-qubit gates is
+equivalent, up to Z rotations, to an `x`. Here none is, which is why it does not
+appear. Everything came from the information in the `Target`.
 
-## Un backend de varios chips
+## A multi-chip backend
 
-La guía original construye un backend más ambicioso: tres chips, cada uno con
-conectividad heavy hex, generada con la biblioteca `rustworkx`. Dentro de cada
-chip la puerta de dos qubits es `cz`; entre chips, `ecr`, en un solo enlace. Al
-transpilar un GHZ de 50 qubits, el resultado mezcla las dos puertas y necesita
-SWAP para cruzar entre chips.
+The original guide builds a more ambitious backend: three chips, each with heavy
+hex connectivity, generated with the `rustworkx` library. Inside each chip the
+two-qubit gate is `cz`. Between chips it is `ecr`, on a single link. When you
+transpile a 50-qubit GHZ, the result mixes the two gates and needs SWAPs to
+cross between chips.
 
-`plot_gate_map` y `plot_circuit_layout` dibujan estos dispositivos y qué qubits
-usó el circuito; necesitan Graphviz. Con `rustworkx` puedes inventar cualquier
-geometría, como un toro de 20 × 20.
+`plot_gate_map` and `plot_circuit_layout` draw these devices and which qubits
+the circuit used. They need Graphviz. With `rustworkx` you can invent any
+geometry, such as a 20 × 20 torus.
 
-**Piensa.** Un backend es un `Target` más la forma de ejecutar circuitos. ¿Qué
-parte del backend no puede cambiar el circuito transpilado?
+**Think.** A backend is a `Target` plus the way to run circuits. Which part of
+the backend cannot change the transpiled circuit?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-El método `run`: solo envía trabajos al dispositivo. El transpilador lee el
-`Target`, no `run`.
+The `run` method. It only sends jobs to the device. The transpiler reads the
+`Target`, not `run`.
 
 </details>
 
-## Tu turno
+## Your turn
 
-Tres ejercicios: completar el backend de tres qubits de la lección para que
-traduzca una `cx` entre los extremos sin SWAP, quitar del `Target` el par
-averiado de un anillo para que el transpilador lo esquive, y escribir una
-función que construye el `Target` de una cadena de cualquier tamaño.
+Three exercises. Complete the three-qubit backend from the lesson so that it
+translates a `cx` between the ends without a SWAP. Remove the broken pair of a
+ring from the `Target` so that the transpiler avoids it. Write a function that
+builds the `Target` of a chain of any size.
 
-```sh
-rising pull qiskit/4.10
-cd 4.10-mi-backend
-rising watch
+```exercise
+my-backend
+broken-ring
+chain-n
 ```
 
-Los otros dos son `qiskit/4.11` y `qiskit/4.12`.
+## To think about
 
-## Para pensar
+- A qubit on your chip becomes noisy in the middle of the day. What would you
+  change in the `Target` so that the transpiler avoids it, and what would you
+  lose?
+- Your Ising chain has neighbors in a line. What would a `Target` need so that
+  the transpiler needs no SWAP with it?
 
-- Un qubit de tu chip se vuelve ruidoso a mitad del día. ¿Qué cambiarías en el
-  `Target` para que el transpilador lo evite, y qué perderías?
-- Tu cadena Ising tiene vecinos en línea. ¿Qué tendría que tener un `Target`
-  para que el transpilador no necesite ningún SWAP con ella?
+## Summary
 
-## Resumen
+- A backend is a `Target` plus the way to run.
+- The `Target` describes instructions, connectivity, errors and timings.
+- The coupling map decides how many SWAPs will be needed.
+- With `add_instruction` you can describe any device, real or imaginary.
 
-- Un backend es un `Target` más la forma de ejecutar.
-- El `Target` describe instrucciones, conectividad, errores y tiempos.
-- El mapa de acoplamiento decide cuántos SWAP harán falta.
-- Con `add_instruction` puedes describir cualquier dispositivo, real o
-  imaginario.
+To go further on your own:
 
-Para seguir por tu cuenta:
-
-- Amplía `MiBackend` a una cadena de 5 qubits y transpila un GHZ de 5: ¿cuántos
-  SWAP hacen falta?
-- Copia el `FakeLOCCBackend` de la guía original y dibújalo con `plot_gate_map`
-  (necesita Graphviz).
-- Guías originales:
+- Extend `MyBackend` to a chain of 5 qubits and transpile a 5-qubit GHZ. How
+  many SWAPs are needed?
+- Copy the `FakeLOCCBackend` from the original guide and draw it with
+  `plot_gate_map` (needs Graphviz).
+- Original guides:
   [represent quantum computers](https://quantum.cloud.ibm.com/docs/en/guides/represent-quantum-computers)
   ·
   [custom backend](https://quantum.cloud.ibm.com/docs/en/guides/custom-backend).

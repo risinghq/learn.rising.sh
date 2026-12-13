@@ -25,20 +25,17 @@ export async function start(place: Place): Promise<void> {
   if (created) printed(await create(place));
   print(place, "readme.md");
   const where = relative(process.cwd(), place.target) || ".";
-  const lang = place.course.lang;
-  console.log(
-    say(lang, created ? "ready" : "started", { name: place.name, where }),
-  );
-  console.log(say(lang, "after"));
+  console.log(say(created ? "ready" : "started", { name: place.name, where }));
+  console.log(say("after"));
 }
 
 /** Grade the work and print the result. Returns the exit code. */
 export async function check(place: Place): Promise<number> {
   const { course } = place;
   const result = await grade(place);
-  console.log(summary(course, result).join("\n"));
+  console.log(summary(result).join("\n"));
   if (!result.passed) return 1;
-  if (nextUnsolved(course) !== undefined) console.log(say(course.lang, "next"));
+  if (nextUnsolved(course) !== undefined) console.log(say("next"));
   return 0;
 }
 
@@ -71,19 +68,19 @@ export async function checkJson(place: Place): Promise<number> {
 }
 
 export async function reset(place: Place): Promise<void> {
-  const { course, name, target } = place;
+  const { name, target } = place;
   const cwd = process.cwd();
   const inside = cwd === target || cwd.startsWith(target + sep);
   printed(await recreate(place));
-  console.log(say(course.lang, "again", { name, target }));
-  if (inside) console.log(say(course.lang, "moved", { target }));
+  console.log(say("again", { name, target }));
+  if (inside) console.log(say("moved", { target }));
 }
 
 /** Check again each time the exercise's directory changes, until it passes. */
 export async function watch(place: Place): Promise<number> {
   for (;;) {
     if ((await check(place)) === 0) return 0;
-    console.log(say(place.course.lang, "watching", { name: place.name }));
+    console.log(say("watching", { name: place.name }));
     // Taken after the check, so what the check itself writes does not count.
     const before = snapshot(place.target);
     while (snapshot(place.target) === before) await sleep(POLL_MS);
@@ -93,6 +90,7 @@ export async function watch(place: Place): Promise<number> {
 /** Every exercise by unit, a check mark on the solved ones. */
 export function listing(course: Course): void {
   const done = solved(course);
+  const width = Math.max(...course.exercises.map((e) => e.name.length));
   let unit = "";
   for (const exercise of course.exercises) {
     if (exercise.unit !== unit) {
@@ -101,9 +99,9 @@ export function listing(course: Course): void {
       console.log(unit);
     }
     const mark = done.has(exercise.name) ? "✓" : " ";
-    console.log(`  ${mark} ${exercise.id.padEnd(4)} ${exercise.title}`);
+    console.log(`  ${mark} ${exercise.name.padEnd(width)} ${exercise.title}`);
   }
-  const count = say(course.lang, "count", {
+  const count = say("count", {
     done: done.size,
     total: names(course).length,
   });

@@ -1,29 +1,29 @@
-# Plugins y transpilación con IA
+# Plugins and AI transpilation
 
-Qiskit permite que paquetes de terceros añadan funciones al transpilador
-mediante plugins. Aquí van los tres tipos, cómo listarlos, usarlos y crearlos, y
-los pases de routing y síntesis con inteligencia artificial.
+Qiskit lets third-party packages add features to the transpiler through plugins.
+Here are the three kinds, how to list them, use them and create them, and the
+routing and synthesis passes that use artificial intelligence.
 
-Necesitas las lecciones anteriores de esta unidad.
+You need the previous lessons of this unit.
 
-## Tres tipos de plugins
+## Three kinds of plugins
 
-| Tipo                   | Entrada → salida                              |
-| ---------------------- | --------------------------------------------- |
-| Etapa                  | reemplaza una de las 6 etapas                 |
-| Síntesis unitaria      | matriz → circuito                             |
-| Síntesis de alto nivel | objeto (Clifford, función lineal…) → circuito |
+| Kind                 | Input → output                                  |
+| -------------------- | ----------------------------------------------- |
+| Stage                | replaces one of the 6 stages                    |
+| Unitary synthesis    | matrix → circuit                                |
+| High-level synthesis | object (Clifford, linear function...) → circuit |
 
-El primero se elige con los argumentos que terminan en `method`; el segundo, con
-`unitary_synthesis_method`, y el tercero con `hls_config`.
+The first is chosen with the arguments that end in `method`. The second with
+`unitary_synthesis_method`, and the third with `hls_config`.
 
-También hay plugins de terceros, que se instalan con `pip`. Antes de instalar
-uno, comprueba que sea compatible con tu versión de Qiskit: algunos se han
-quedado en versiones antiguas.
+There are also third-party plugins, installed with `pip`. Before you install
+one, check that it is compatible with your version of Qiskit. Some have stayed
+on old versions.
 
-## Ver qué plugins hay
+## Seeing which plugins exist
 
-Para cada tipo hay una función que lista lo instalado:
+For each kind there is a function that lists what is installed:
 
 ```python
 from qiskit.transpiler.passes.synthesis import (
@@ -43,16 +43,17 @@ print(list_stage_plugins("routing"))
 ['basic', 'default', 'lookahead', 'none', 'sabre']
 ```
 
-Entre las unitarias aparecen `aqc`, `clifford`, `gridsynth` y `sk`, el algoritmo
-de Solovay Kitaev. Para Clifford hay seis métodos contando `default`.
+Among the unitary ones are `aqc`, `clifford`, `gridsynth` and `sk`, the
+Solovay-Kitaev algorithm. For Clifford there are six methods, counting
+`default`.
 
-## Usar un plugin
+## Using a plugin
 
-Para usar un plugin de etapa, pasa su nombre en el argumento de esa etapa
-terminado en `method`: aquí, `routing_method="lookahead"`. Para síntesis
-unitaria, `unitary_synthesis_method`, y sus opciones en un diccionario libre,
-`unitary_synthesis_plugin_config`. Para alto nivel, crea un `HLSConfig` con una
-lista de métodos por tipo de objeto: se prueban en orden hasta que uno funciona.
+To use a stage plugin, pass its name in the argument of that stage that ends in
+`method`: here, `routing_method="lookahead"`. For unitary synthesis, use
+`unitary_synthesis_method`, with its options in a free dictionary,
+`unitary_synthesis_plugin_config`. For high level, create an `HLSConfig` with a
+list of methods per kind of object. They are tried in order until one works.
 
 ```python
 from qiskit.transpiler import generate_preset_pass_manager
@@ -71,13 +72,13 @@ hls_config = HLSConfig(clifford=["layers"], linear_function=["pmh"])
 pm3 = generate_preset_pass_manager(3, backend=backend, hls_config=hls_config)
 ```
 
-## Crear un plugin
+## Creating a plugin
 
-Crear un plugin es una gran forma de compartir tu trabajo. Son dos pasos.
-Primero, una subclase de la clase abstracta adecuada: `PassManagerStagePlugin`,
-`UnitarySynthesisPlugin` o `HighLevelSynthesisPlugin`. Este plugin de layout
-implementa `pass_manager`: ejecuta `VF2Layout` con más intentos cuanto mayor el
-nivel de optimización, y luego incrusta el layout en el dispositivo:
+Creating a plugin is a great way to share your work. There are two steps. First,
+a subclass of the right abstract class: `PassManagerStagePlugin`,
+`UnitarySynthesisPlugin` or `HighLevelSynthesisPlugin`. This layout plugin
+implements `pass_manager`. It runs `VF2Layout` with more trials the higher the
+optimization level, and then embeds the layout in the device:
 
 ```python
 from qiskit.transpiler import PassManager
@@ -101,7 +102,7 @@ class MyLayoutPlugin(PassManagerStagePlugin):
         return layout_pm
 ```
 
-Segundo, exponerlo como entry point en los metadatos del paquete, por ejemplo en
+Second, expose it as an entry point in the package metadata, for example in
 `pyproject.toml`:
 
 ```toml
@@ -109,19 +110,19 @@ Segundo, exponerlo como entry point en los metadatos del paquete, por ejemplo en
 "my_layout" = "my_qiskit_plugin:MyLayoutPlugin"
 ```
 
-Cada plugin necesita un nombre único; los que usa Qiskit, como `default` o `sk`,
-están reservados.
+Each plugin needs a unique name. The ones Qiskit uses, such as `default` or
+`sk`, are reserved.
 
-## Plugins de síntesis
+## Synthesis plugins
 
-Los otros dos tipos siguen el mismo esquema. Un `UnitarySynthesisPlugin`
-implementa `run`, que recibe una matriz de NumPy y devuelve un `DAGCircuit`, y
-declara qué admite con propiedades como `supports_basis_gates` o
+The other two kinds follow the same scheme. A `UnitarySynthesisPlugin`
+implements `run`, which receives a NumPy matrix and returns a `DAGCircuit`. It
+declares what it supports with properties such as `supports_basis_gates` or
 `supports_coupling_map`.
 
-Un `HighLevelSynthesisPlugin` implementa `run`, que recibe el objeto, por
-ejemplo un `Clifford`, y devuelve un `QuantumCircuit`; o `None` si no puede
-sintetizarlo, y entonces se prueba el siguiente método.
+A `HighLevelSynthesisPlugin` implements `run`, which receives the object, for
+example a `Clifford`, and returns a `QuantumCircuit`. It returns `None` if it
+cannot synthesize it, and then the next method is tried.
 
 ```python
 from qiskit.synthesis import synth_clifford_bm
@@ -135,25 +136,25 @@ class MyCliffordSynthesisPlugin(HighLevelSynthesisPlugin):
         return None
 ```
 
-Los entry points son `qiskit.unitary_synthesis` y `qiskit.synthesis`; en este
-último, el nombre lleva el tipo de objeto, punto, el nombre del plugin:
+The entry points are `qiskit.unitary_synthesis` and `qiskit.synthesis`. In the
+latter, the name carries the kind of object, a dot, and the name of the plugin:
 
 ```toml
 [project.entry-points."qiskit.synthesis"]
 "clifford.my_clifford_synthesis" = "my_qiskit_plugin:MyCliffordSynthesisPlugin"
 ```
 
-### Antes de ejecutar, apuesta
+### Before you run it, bet
 
-Pasamos ese plugin a un `HLSConfig` seguido de `greedy`, un método que ya trae
-Qiskit: se prueban en orden, y el primero que devuelve un circuito gana. Con un
-Clifford de 5 qubits, ¿quién lo sintetiza?
+We pass that plugin to an `HLSConfig` followed by `greedy`, a method that Qiskit
+already ships. They are tried in order, and the first one that returns a circuit
+wins. With a 5-qubit Clifford, who synthesizes it?
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-`greedy`. Mi plugin solo admite hasta 3 qubits y devuelve `None`, que no es un
-error: es la señal de pasar al siguiente método.
+`greedy`. My plugin only accepts up to 3 qubits and returns `None`. That is not
+an error. It is the signal to move on to the next method.
 
 </details>
 
@@ -164,17 +165,17 @@ from qiskit.transpiler import PassManager
 from qiskit.transpiler.passes import HLSConfig, HighLevelSynthesis
 
 
-def sin_sintetizar(n, metodos):
+def left_unsynthesized(n, methods):
     qc = QuantumCircuit(n)
     qc.append(random_clifford(n, seed=1), range(n))
-    out = PassManager([HighLevelSynthesis(hls_config=HLSConfig(clifford=metodos))]).run(qc)
+    out = PassManager([HighLevelSynthesis(hls_config=HLSConfig(clifford=methods))]).run(qc)
     return "clifford" in out.count_ops()
 
 
-solo = [(MyCliffordSynthesisPlugin(), {})]
-con_respaldo = [(MyCliffordSynthesisPlugin(), {}), "greedy"]
+alone = [(MyCliffordSynthesisPlugin(), {})]
+with_fallback = [(MyCliffordSynthesisPlugin(), {}), "greedy"]
 for n in (3, 5):
-    print(n, sin_sintetizar(n, solo), sin_sintetizar(n, con_respaldo))
+    print(n, left_unsynthesized(n, alone), left_unsynthesized(n, with_fallback))
 ```
 
 ```text
@@ -182,57 +183,55 @@ for n in (3, 5):
 5 True False
 ```
 
-Con mi plugin solo, el de 3 qubits se sintetiza, pero el de 5 queda como un
-`clifford` sin tocar. Con `greedy` detrás, se sintetizan los dos.
+With my plugin alone, the 3-qubit one is synthesized, but the 5-qubit one stays
+as an untouched `clifford`. With `greedy` behind it, both are synthesized.
 
-**Piensa.** Tu algoritmo recibe un operador de Clifford y devuelve un circuito
-corto. ¿Qué tipo de plugin escribes?
+**Think.** Your algorithm receives a Clifford operator and returns a short
+circuit. Which kind of plugin do you write?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-De síntesis de alto nivel: los Clifford son objetos de alto nivel, y tu plugin
-se registra como `clifford.<nombre>` en `qiskit.synthesis`. Un plugin de etapa
-reemplaza una etapa entera, y la síntesis unitaria recibe una matriz, no un
-`Clifford`.
+High-level synthesis. Cliffords are high-level objects, and your plugin
+registers as `clifford.<name>` in `qiskit.synthesis`. A stage plugin replaces a
+whole stage, and unitary synthesis receives a matrix, not a `Clifford`.
 
 </details>
 
-## Pases con inteligencia artificial
+## Passes with artificial intelligence
 
-Los pases de transpilación con inteligencia artificial sustituyen a pases
-tradicionales y suelen dar mejores resultados, con menos profundidad y menos
-CNOT, siendo mucho más rápidos que métodos exactos como los resolvedores de
-satisfacibilidad. Vienen en el paquete `qiskit-ibm-transpiler`, que no funciona
-en el entorno de este curso: exige una versión de Qiskit y de Python que él
-soporte y, para el modo local, el extra `ai-local-mode`. En un entorno propio
-que cumpla sus requisitos:
+AI transpiler passes replace traditional passes and often give better results,
+with less depth and fewer CNOTs, while being much faster than exact methods such
+as satisfiability solvers. They come in the `qiskit-ibm-transpiler` package,
+which does not work in the environment of this course. It requires a version of
+Qiskit and Python that it supports and, for local mode, the `ai-local-mode`
+extra. In an environment of your own that meets its requirements:
 
 ```sh
 pip install "qiskit-ibm-transpiler[ai-local-mode]"
 ```
 
-| Pase                        | Qué hace                                                        |
+| Pass                        | What it does                                                    |
 | --------------------------- | --------------------------------------------------------------- |
 | `AIRouting`                 | layout + routing · `layout_mode`: `keep`, `improve`, `optimize` |
-| `AICliffordSynthesis`       | bloques H, S, CX · hasta 9 qubits                               |
-| `AILinearFunctionSynthesis` | bloques CX y SWAP · hasta 9 qubits                              |
-| `AIPermutationSynthesis`    | bloques SWAP · 27, 33 o 65 qubits                               |
-| `AIPauliNetworkSynthesis`   | H, S, SX, CX, rotaciones · hasta 6 qubits                       |
+| `AICliffordSynthesis`       | H, S, CX blocks · up to 9 qubits                                |
+| `AILinearFunctionSynthesis` | CX and SWAP blocks · up to 9 qubits                             |
+| `AIPermutationSynthesis`    | SWAP blocks · 27, 33 or 65 qubits                               |
+| `AIPauliNetworkSynthesis`   | H, S, SX, CX, rotations · up to 6 qubits                        |
 
-`AIRouting` hace layout y routing a la vez. Su `layout_mode` puede ser `keep`,
-que respeta el layout anterior; `improve`, que lo usa como punto de partida; u
-`optimize`, el valor por defecto, que lo ignora.
+`AIRouting` does layout and routing at once. Its `layout_mode` can be `keep`,
+which respects the previous layout. It can be `improve`, which uses it as a
+starting point. Or it can be `optimize`, the default, which ignores it.
 
-La forma típica: primero `AIRouting`, luego un pase de recolección, que junta
-bloques del tipo adecuado y de tamaño admitido, y después el de síntesis, que
-los re-sintetiza. Por defecto solo reemplaza un bloque si el nuevo tiene menos
-CNOT. La síntesis necesita que el bloque esté sobre un subgrafo conexo del mapa
-de acoplamiento; si no, avisa y lo deja igual. También existe
-`generate_ai_pass_manager`, que combina los pases heurísticos de Qiskit con los
-de IA, con un nivel para cada parte.
+The typical shape: first `AIRouting`, then a collection pass, which gathers
+blocks of the right kind and of a supported size, and then the synthesis pass,
+which re-synthesizes them. By default it only replaces a block if the new one
+has fewer CNOTs. The synthesis needs the block to sit on a connected subgraph of
+the coupling map. If not, it warns and leaves it as it is. There is also
+`generate_ai_pass_manager`, which combines Qiskit's heuristic passes with the AI
+ones, with one level for each part.
 
-Este código necesita ese paquete y ese entorno:
+This code needs that package and that environment:
 
 ```python no-run
 from qiskit_ibm_transpiler.ai.routing import AIRouting
@@ -255,36 +254,36 @@ hybrid = generate_ai_pass_manager(
 )
 ```
 
-Los pases usan varios hilos: se ajusta con `max_threads` o la variable
-`AI_TRANSPILER_MAX_THREADS`.
+The passes use several threads. You adjust that with `max_threads` or the
+`AI_TRANSPILER_MAX_THREADS` variable.
 
-**Piensa.** Tu circuito debe ejecutarse sí o sí en los qubits físicos 10 a 15,
-que ya fijaste. ¿Qué `layout_mode` usas en `AIRouting`?
+**Think.** Your circuit must run on physical qubits 10 to 15, which you already
+fixed. Which `layout_mode` do you use in `AIRouting`?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-`keep`: respeta el layout dado. Suele dar peores resultados porque tiene menos
-libertad, pero es lo que necesitas. `improve` puede mover los qubits y
-`optimize` ignora tu layout.
+`keep`: it respects the given layout. It usually gives worse results because it
+has less freedom, but it is what you need. `improve` can move the qubits and
+`optimize` ignores your layout.
 
 </details>
 
-## Tu proyecto: transpilar la cadena
+## Your project: transpile the chain
 
-Con esto termina la transpilación, y el hito tres de tu proyecto. Ya tienes el
-circuito de varios pasos de Trotter de la cadena de espines: transpílalo para
-`FakeFez`, compara los cuatro niveles de optimización y mide cuánta profundidad
-añade cada paso. Esa profundidad decidirá cuántos pasos caben cuando ejecutes en
-hardware real.
+This ends transpilation, and it is milestone three of your project. You already
+have the circuit of several Trotter steps of the spin chain. Transpile it for
+`FakeFez`, compare the four optimization levels and measure how much depth each
+step adds. That depth will decide how many steps fit when you run on real
+hardware.
 
 ```python
 from qiskit_ibm_runtime.fake_provider import FakeFez
 
 
-def cadena(n, J, h, dt, pasos):
+def chain(n, J, h, dt, steps):
     qc = QuantumCircuit(n)
-    for _ in range(pasos):
+    for _ in range(steps):
         for i in range(n - 1):
             qc.rzz(2 * J * dt, i, i + 1)
         for i in range(n):
@@ -293,55 +292,58 @@ def cadena(n, J, h, dt, pasos):
 
 
 backend = FakeFez()
-qc = cadena(6, 1.0, 0.5, 0.1, 3)
-for nivel in range(4):
-    pm = generate_preset_pass_manager(nivel, backend=backend, seed_transpiler=1)
-    print(nivel, pm.run(qc).depth())
+qc = chain(6, 1.0, 0.5, 0.1, 3)
+for level in range(4):
+    pm = generate_preset_pass_manager(level, backend=backend, seed_transpiler=1)
+    print(level, pm.run(qc).depth())
 ```
 
-Verás algo como 126, 95, 75 y 74: los dos últimos niveles apenas se diferencian
-en esta cadena, y pueden dar una capa más o menos según la máquina.
+You will see something like 126, 95, 75 and 74. The last two levels barely
+differ on this chain, and they can give one layer more or less depending on the
+machine.
 
-## Tu turno
+## Your turn
 
-Tres ejercicios: escribir las tres llamadas que listan los métodos que Qiskit ya
-trae para Clifford, unitarias y routing; cambiar el método de routing de una
-cuadrícula para quitar CNOT; y escribir tu propio plugin de síntesis de
-Clifford, que se rinde con más de tres qubits y deja pasar al siguiente método.
+Six exercises. Write the three calls that list the methods Qiskit already ships
+for Clifford, unitaries and routing. Change the routing method of a grid to
+remove CNOTs. Write your own Clifford synthesis plugin, which gives up above
+three qubits and lets the next method take over. Then the three exercises of the
+milestone.
 
-```sh
-rising pull qiskit/4.19
-cd 4.19-listar-metodos
-rising watch
+```exercise
+list-methods
+routing-method
+clifford-plugin
+milestone3-transpiled
+milestone3-levels
+milestone3-budget
 ```
 
-Los otros dos son `qiskit/4.20` y `qiskit/4.21`. Y los tres del hito:
-`qiskit/4.22`, `qiskit/4.23` y `qiskit/4.24`.
+## To think about
 
-## Para pensar
+- What advantage does publishing a plugin have over handing your loose pass to
+  each colleague? And what does it cost to maintain?
+- AI passes reduce CNOTs, but they are a black box. In which cases would you use
+  them in your Ising project, and what would you check before trusting them?
 
-- ¿Qué ventaja tiene publicar un plugin frente a pasar tu pase suelto a cada
-  colega? ¿Y qué cuesta mantenerlo?
-- Los pases de IA reducen CNOT, pero son una caja negra. ¿En qué casos los
-  usarías en tu proyecto Ising, y qué comprobarías antes de fiarte?
+## Summary
 
-## Resumen
-
-- Hay plugins de etapa, de síntesis unitaria y de síntesis de alto nivel.
-- Se usan con los argumentos `*_method` y `hls_config`.
-- Se crean con una subclase y un entry point en `pyproject.toml`.
-- Los pases de IA mejoran routing y síntesis: `AIRouting`, `AI*Synthesis`,
+- There are stage plugins, unitary synthesis plugins and high-level synthesis
+  plugins.
+- You use them with the `*_method` arguments and `hls_config`.
+- You create them with a subclass and an entry point in `pyproject.toml`.
+- AI passes improve routing and synthesis: `AIRouting`, `AI*Synthesis`,
   `Collect*`, `generate_ai_pass_manager`.
-- Solo queda el repaso de la unidad; la siguiente trata del ruido.
+- Only the unit review is left. The next unit is about noise.
 
-Para seguir por tu cuenta:
+To go further on your own:
 
-- Transpila un `efficient_su2(20)` para `FakeSherbrooke` con `routing_method`
-  `sabre`, `lookahead` y `basic`, y compara los SWAP.
-- En un entorno separado, con una versión de Qiskit que el paquete soporte,
-  instala `qiskit-ibm-transpiler[ai-local-mode]` y compara
-  `generate_ai_pass_manager` frente al nivel 3 sobre `FakeFez`.
-- Guías originales:
+- Transpile an `efficient_su2(20)` for `FakeSherbrooke` with `routing_method`
+  `sabre`, `lookahead` and `basic`, and compare the SWAPs.
+- In a separate environment, with a Qiskit version that the package supports,
+  install `qiskit-ibm-transpiler[ai-local-mode]` and compare
+  `generate_ai_pass_manager` against level 3 on `FakeFez`.
+- Original guides:
   [transpiler plugins](https://quantum.cloud.ibm.com/docs/en/guides/transpiler-plugins)
   ·
   [create a transpiler plugin](https://quantum.cloud.ibm.com/docs/en/guides/create-transpiler-plugin)

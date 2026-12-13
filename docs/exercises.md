@@ -1,250 +1,128 @@
 # Code exercises
 
-An exercise is code that the learner writes and a grader checks. The grader,
-`qgcheck`, runs on the learner's machine and needs no network. `rising` creates
-the files, and `rising test` runs the grader ([cli.md](cli.md)).
-
-Text the learner sees (statements, hints, case names and failure messages) is in
-the course's language. The examples below are in Spanish, like the Qiskit and
-physics courses.
+An exercise is code that the learner writes and a test suite checks. The suite
+runs on the learner's machine with the language's standard test framework and
+needs no network. `rising pull` creates the files, and `rising test` runs the
+suite ([cli.md](cli.md)). All text is in English.
 
 ## An exercise on disk
 
-A Python exercise is a folder `courses/<course>/exercises/<id>-<name>/`.
+An exercise is a folder `courses/<course>/exercises/<slug>/`. The slug names it
+everywhere: in `course.toml`, in a lesson's `exercise` block and in
+`rising pull <course>/<slug>`.
 
-| File          | Contents                                             |
-| ------------- | ---------------------------------------------------- |
-| `readme.md`   | The statement.                                       |
-| `hints.md`    | The hints, one `##` section each.                    |
-| `starter.py`  | The code the learner gets when the exercise is made. |
-| `solution.py` | The reference. It must pass every case.              |
-| `check.py`    | The cases. Each `test_*` function is a case.         |
+A Python exercise:
 
-The numbers of `@hint(n)` index the hints of `hints.md`, starting at 1. Tests
-name an exercise `<course>/<id>-<name>`, such as `qiskit/1.2-ghz`.
+| File                      | Contents                                                                |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `readme.md`               | The statement.                                                          |
+| `hints.md`                | The hints, one `##` section each.                                       |
+| `<module>.py`             | The starter the learner edits. `<module>` is the slug with `_` for `-`. |
+| `<module>_test.py`        | The pytest suite.                                                       |
+| `.meta/solution.py`       | The reference. It replaces `<module>.py` and passes the suite.          |
+| `.meta/mutants/<name>.py` | Wrong programs the suite must fail. Optional.                           |
 
-Shell exercises of the Git course have no `check.py`: they use `setup.sh` and
-`check.sh` ([lessons.md](lessons.md#a-course)).
+A shell exercise of the Git course:
+
+| File                | Contents                                                                   |
+| ------------------- | -------------------------------------------------------------------------- |
+| `readme.md`         | The statement.                                                             |
+| `hints.md`          | The hints.                                                                 |
+| `setup.sh TARGET`   | Creates the exercise in `TARGET`. It must be deterministic.                |
+| `test.sh`           | Runs inside the target and prints TAP: one `ok` or `not ok` line per test. |
+| `.meta/solution.sh` | Runs inside the target and solves it.                                      |
+
+`support/` holds what a course's exercises share: `lib.sh` for the Git course,
+Python modules for the others. The Python grader puts it on `PYTHONPATH`.
+
+`.meta/` is never published, so the solutions stay in the repository, which is
+public. The learner sees the test suite: it states what the code must do.
 
 ## Fix it exercises
 
-A fix exercise starts from code that runs and has a bug, not from an empty
-starter. The learner reads it, finds the bug and fixes it. `starter.py` is the
-broken program: a copy of `solution.py` with one wrong line, and no `✏️`
-placeholder to fill. A bug that shows in the output of a visible case sends the
-learner to the right place, and a hidden case catches the fix that only hides
-that output.
+A fix exercise starts from code that runs and has a bug. The learner reads it,
+finds the bug and fixes it. The starter is a copy of the solution with one wrong
+line and no placeholder to fill. A test whose message shows the bug's effect
+sends the learner to the right place.
 
-## Write `check.py`
+## Write the tests
 
 ```python
-from qgcheck import counts, learner, visible
+from pytest import approx
+
+from fix_euler import euler
 
 
-@visible("n = 2, 3 y 4")
-def test_small():
-    for n in (2, 3, 4):
-        got = sorted(counts(learner.ghz(n)))
-        assert got == ["0" * n, "1" * n], f"Con n = {n} salen {got}."
-
-
-def test_larger():  # no @visible: the case is hidden
-    for n in (5, 7):
-        got = sorted(counts(learner.ghz(n)))
-        assert got == ["0" * n, "1" * n], f"Con n = {n} salen {got}."
+def test_one_step():
+    got = euler(1.0, 1.0, 0.1, 1)
+    assert got == approx((1.1, 0.9), abs=1e-9), (
+        f"With x = 1.0, v = 1.0, dt = 0.1 and steps = 1, euler returns {got!r}."
+    )
 ```
 
-- The `assert` message is the error text the learner sees. A hidden case shows
-  as `caso oculto 1`, `caso oculto 2`… with its message. What it must say is set
-  by the [content rules](#content-rules).
-- `@hint(n)` links a case, visible or hidden, to hint `n` of `hints.md` (the
-  first is 1). If the case fails, the learner sees that hint next to it. A hint
-  number past the last hint is an error.
-- `learner.<name>` returns what the learner's code defined. If it did not define
-  it, the case fails with "Falta definir `<name>` en tu código.". It is read
-  inside the case, not when importing `check.py`: the grader imports the file to
-  read the cases and `learner` does not yet have any learner's code.
-- The learner's code runs in another process and only data reaches the cases:
-  numbers, strings, lists, tuples, dictionaries with string keys, `bytes`, NumPy
-  arrays, `Statevector`, `Operator`, `SparsePauliOp` and `QuantumCircuit`. A
-  value of another type fails with "`<name>` contiene un valor de tipo `<Type>`
-  que no se puede comprobar.". A case that needs to pass a class, a
-  `PassManager` or a `Target`, or to read some axes, does it in a function of
-  `check.py` with `@inside`: it runs in the learner's process, reads `learner`
-  from there and receives and returns data.
-
-  ```python
-  from qgcheck import inside, learner, visible
-
-
-  @inside
-  def swaps_left(circuit):
-      return PassManager([learner.SwapACx()]).run(circuit).count_ops().get("swap", 0)
-
-
-  @visible("ningún swap")
-  def test_no_swap():
-      assert swaps_left(circuit_with_swaps()) == 0, "Todavía quedan swaps."
-  ```
-
-  The learner can alter what runs in their process, so an `@inside` function
-  only obtains data: the comparison with the expected value and the `assert` go
-  outside it.
-
-- Any exception other than `AssertionError` in a case fails with "Tu código
-  lanzó `<Type>`: `<message>`". If the case had called a function of the
-  learner, it adds "Pasó al usar `ghz(7)`." with that last call, so a hidden
-  case says which input it failed with even if the `assert` was never reached.
-  The `qgcheck` helpers fail the same way: `counts` with no measurements gives
-  "El circuito no mide ningún qubit… Pasó al usar `ghz(7)`.".
-- Compare states, not circuit text: `state(circuit).equiv(...)` removes the
-  final measurements. For sampling, use a fixed seed and a tolerance of at least
-  four standard deviations.
-- A prediction exercise leaves `prediccion` with no value (`None` or `""`) in
-  the starter code. The visible case compares the bet with what the learner's
-  circuit computes, not with a constant, and a hidden case checks that the
-  lesson's circuit is unchanged, so the learner cannot be right by changing the
-  circuit.
-- An exercise that draws returns the figure or the axes, and the case reads what
-  is behind it (for example `axes.patches` and the axis labels), not pixels. The
-  grader runs with `MPLBACKEND=Agg`.
-
-The helpers in [`qgcheck/__init__.py`](../qgcheck/__init__.py) import Qiskit
-only when called:
-
-| Helper                         | Returns                                                                                               |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `counts(circuit)`              | Counts of the first classical register with `StatevectorSampler`.                                     |
-| `aer_counts(circuit)`          | The same with Aer's `SamplerV2`, for circuits with control flow.                                      |
-| `gates(circuit)`               | `Counter` of operation names, including those inside `if_test` and `while_loop`.                      |
-| `state(circuit)`               | `Statevector` of the circuit without its final measurements.                                          |
-| `unsupported(circuit, target)` | List of the instructions the `Target` does not allow where they are, such as `['cz en 0-2']`.         |
-| `operator(circuit)`            | `Operator` over the virtual qubits: applies the layout of a transpiled circuit, even a 156-qubit one. |
+- The function name is the test's title: `test_one_step` shows as `one step`.
+- The `assert` message is the line the learner sees under a failed test. It
+  names the input and what the learner's code returned.
+- An exception other than `AssertionError` shows as the exception's own line. An
+  import error in the learner's module shows once, as the run's error.
+- Compare states, not circuit text. For sampling, use a fixed seed and a
+  tolerance of at least four standard deviations.
+- A prediction exercise leaves the prediction empty in the starter. The test
+  compares it with what the learner's circuit computes, and another test checks
+  that the lesson's circuit is unchanged.
+- An exercise that draws returns the figure or the axes, and the test reads what
+  is behind it, such as `axes.patches` and the axis labels, not pixels. The
+  grader sets `MPLBACKEND=Agg`.
 
 ## Content rules
 
-These rules hold for each exercise.
-
 1. **Hints go in this order: idea, place, shape.** First they say which idea to
-   use, then in which part of the code it goes and last the shape of the line,
-   with blanks. None contains the solved line: that is `solution.py`.
-2. **A hidden case message names the input that failed and what the learner's
-   code returned, and never the expected value.** For example,
-   `Con n = 7 salen ['0000000', '0000011'].` The learner reproduces the failure
-   with that input without reading the answer. A message that shows the expected
-   value leaves the hidden case with no effect.
-3. **A level 3 statement names each argument and the trap, or follows a solved
-   case.** A learner who creates code cannot guess the order of the arguments or
-   what the grader measures. The statement says what the function receives and
-   returns, and warns of the error that the hidden case does detect, or includes
-   a worked example with values.
+   use, then where in the code it goes, and last the shape of the line, with
+   blanks. None contains the solved line: that is `.meta/solution.py`.
+2. **A failure message names the input and what the code returned.** For
+   example, `With n = 7 the counts are ['0000000', '0000011'].` The learner
+   reproduces the failure from that input.
+3. **A hard statement names each argument and the trap, or follows a solved
+   case.** The statement says what the function receives and returns, and warns
+   of the error the tests detect, or includes a worked example with values.
 
-## Grade code
+## One result for every language
 
-```python
-from qgcheck import grade
+`rising test` shows every grader's result in one shape
+([`graders`](../cli/src/graders.ts)): `passed`, `tests` (each with `name`,
+`passed` and `message`), the `stdout` the work printed and the `error` that
+stopped it.
 
-grade(Path("courses/qiskit/exercises/1.2-ghz"), code, mode="check")
-```
+- The Python grader runs `python -m pytest <module>_test.py --junitxml=FILE` in
+  the course's environment, with the learner's directory as the working
+  directory and on `PYTHONPATH`. [`junit`](../cli/src/junit.ts) reads the
+  report. A run passes when pytest exits 0 and ran at least one test.
+- The shell grader runs `test.sh` and reads its TAP lines. Other lines become
+  `stdout`, and the exit code gives `passed`.
 
-`grade` takes the exercise folder and reads its `check.py`. The same call runs
-from a shell as `python -m qgcheck FOLDER CODE_FILE [--timeout S]`, which prints
-the result below as one JSON object. That command is the check contract:
-`rising test` runs it in the course's environment, and a remote runner would run
-the same command.
+A grader for a new language, such as Julia or JavaScript, runs that language's
+standard test framework and reads its JUnit or TAP output into the same result.
+The course's `language` in `course.toml` picks the grader.
 
-[`qgcheck/runner.py`](../qgcheck/runner.py) writes the code to a temporary
-directory and runs it with [`qgcheck/job.py`](../qgcheck/job.py) in a separate
-process. `mode="run"` only runs the learner's code; `mode="check"` also runs the
-cases. It returns:
-
-```json
-{
-  "passed": false,
-  "stdout": "listo\n",
-  "error": null,
-  "ms": 1180,
-  "killed": null,
-  "tests": [
-    {
-      "name": "n = 2, 3 y 4",
-      "visible": true,
-      "passed": false,
-      "message": "Con n = 3 salen ['000', '011'], y deberían salir solo 000 y 111.",
-      "hint": 1
-    },
-    {
-      "name": "caso oculto 1",
-      "visible": false,
-      "passed": false,
-      "message": "Con n = 5 salen ['00000', '00011'].",
-      "hint": null
-    }
-  ]
-}
-```
-
-`hint` is the number of the hint that the case names with `@hint`, or `null`.
-`killed` is what stopped the job (`time`, `memory`, `disk`, `output` or `scan`)
-or `null`.
-
-- `error` carries the error of the learner's code, with its line when the error
-  comes from a line, for example
-  `NameError: name 'y' is not defined (línea 2: print(y))`. A timeout has no
-  line. With an error, `tests` stays empty.
-- The code may not weigh more than 20 000 bytes and stops at 10 s. Those 10 s
-  count from when the process starts, with the libraries that the code and the
-  cases import included. If it prints more than 64 KiB, it stops.
-- The parameter `block=("qiskit_aer",)` makes those modules impossible to import
-  in the learner's process.
-- `grade` does not isolate the learner from the machine: it limits no memory,
-  processes or network. The learner's code runs in a process distinct from the
-  one that runs the cases, but with the same user. It is meant for the learner's
-  own machine. Never expose it on a network.
-
-## One result for every kind of exercise
-
-`rising test` shows every exercise's check through one result
-([`graders`](../cli/src/graders.ts)). It holds `passed`, `tests` (each with
-`name`, `passed` and `message`), the `stdout` the work printed and the `error`
-that stopped it. A Python exercise gets it from `qgcheck` as above, with its
-extra keys. A shell exercise gets it from its `check.sh`: each `  ok    NAME`
-line that `pass` in `exercises/lib.sh` prints becomes a passed test, each
-`  todo  NAME` line from `fail` a failed one, other lines become `stdout`, and
-the exit code gives `passed`. The verdict line `verdict` prints is for whoever
-runs `check.sh` by hand; `rising` prints its own in the course's language.
-
-A grader for a new language, such as Julia or JavaScript, is platform code that
-gives this same result. A course chooses one by the files of its exercises and
-its `runtime/`, never by a command written in `course.toml`. A grader written in
-the course's language travels in the course's archive, as `qgcheck` does in
-`graders/qgcheck/` ([`bundle`](../packages/course/src/bundle.ts)).
+The grader does not isolate the learner from the machine. It is meant for the
+learner's own machine; the remote runner adds the sandbox
+([architecture.md](architecture.md)).
 
 ## Check the exercises
 
 ```sh
-mise run test:exercises
-bash courses/qiskit/test.sh
+mise run test:courses
+bun cli/src/verify.ts courses/git
 ```
 
-[`tests/exercises_test.py`](../tests/exercises_test.py) runs one test per
-exercise. It checks that:
+[`verify`](../cli/src/verify.ts) grades each exercise through the same graders
+`rising` uses, in parallel. It checks that:
 
-1. `solution.py` passes every case.
-2. `starter.py` runs without error and fails some case.
-3. A wrong solution fails with a useful message, and so do the wrong programs of
-   `tests/mutants/<exercise>/` (the ones that make each hidden case fail; they
-   are complete programs).
-4. Every hidden case that fails names its input.
-5. The grader limits hold: the timeout, the code size and blocked modules.
+1. The starter fails.
+2. The solution passes, with at least one test.
+3. Every mutant fails.
+4. A shell exercise's setup gives the same commit twice.
+5. Every lesson's Python prints what its `text` blocks show
+   ([lessons.md](lessons.md#write-a-lesson)).
 
-`mise run test:exercises` runs them once per course with a `runtime/`, with
-`pytest -n auto` (one worker per physical core), in the environment the course's
-lock builds for learners plus the root dev group's tools. `RISING_COURSE` names
-the course a run grades, so a package the lock lacks fails here before a learner
-meets it. The grader's own tests grade Qiskit exercises and run with the Qiskit
-course.
-
-Each `courses/*/test.sh` installs `rising` into a fresh environment, then pulls
-every exercise of the course, checks that the starter fails and the solution
-passes, and reads the lessons. `mise run test:courses` runs all three.
+It prints one `ok` or `BAD` line per check and exits 1 on any `BAD`.

@@ -17,7 +17,7 @@ import type { Card } from "@learn/course/types";
 import { load, type Course } from "./course";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
-import { say, userLang } from "./messages";
+import { say } from "./messages";
 import { call, json, refused } from "./site";
 import { unpack } from "./tar";
 
@@ -30,7 +30,7 @@ function revisions(slug: string): string {
 }
 
 function missing(slug: string): Fail {
-  return new Fail(say(userLang(), "no_course", { slug }));
+  return new Fail(say("no_course", { slug }));
 }
 
 export async function catalog(): Promise<Card[]> {
@@ -45,7 +45,6 @@ export async function catalog(): Promise<Card[]> {
           slug,
           revision: course.revision,
           title: course.title,
-          lang: course.lang,
           tagline: "",
           first: null,
           lessons: 0,

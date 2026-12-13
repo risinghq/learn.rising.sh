@@ -103,7 +103,6 @@ function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
                 class="ex-row"
                 href={exerciseHref(reader.base, props.lesson.id, task.name)}
               >
-                <span class="ex-id">{task.id}</span>
                 <span class="ex-name">
                   <Ticks text={task.title} />
                 </span>

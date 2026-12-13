@@ -12,7 +12,7 @@ import {
 import { join } from "node:path";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
-import { say, userLang } from "./messages";
+import { say } from "./messages";
 import { call, json, refused, SITE } from "./site";
 
 const CLIENT = "rising-cli";
@@ -54,7 +54,6 @@ function sleep(seconds: number): Promise<void> {
 }
 
 export async function login(): Promise<void> {
-  const lang = userLang();
   const started = await call("/api/auth/device/code", {
     method: "POST",
     body: JSON.stringify({ client_id: CLIENT }),
@@ -63,7 +62,7 @@ export async function login(): Promise<void> {
   const code = json<Code>(started);
   const page = code.verification_uri_complete;
   const url = page.startsWith("/") ? `${SITE}${page}` : page;
-  console.log(say(lang, "login_open", { url, code: code.user_code }));
+  console.log(say("login_open", { url, code: code.user_code }));
   let wait = code.interval;
   const deadline = Date.now() + code.expires_in * 1000;
   while (Date.now() < deadline) {
@@ -79,13 +78,13 @@ export async function login(): Promise<void> {
     const answer = json<Answer>(polled);
     if (answer.access_token) {
       keep(answer.access_token);
-      console.log(say(lang, "login_done"));
+      console.log(say("login_done"));
       return;
     }
     if (answer.error === "slow_down") wait += 5;
     else if (answer.error === "access_denied")
-      throw new Fail(say(lang, "login_denied"));
+      throw new Fail(say("login_denied"));
     else if (answer.error !== "authorization_pending") break;
   }
-  throw new Fail(say(lang, "login_expired"));
+  throw new Fail(say("login_expired"));
 }

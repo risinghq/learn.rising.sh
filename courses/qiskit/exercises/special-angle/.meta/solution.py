@@ -1,0 +1,17 @@
+from qiskit import QuantumCircuit
+from qiskit.providers.fake_provider import GenericBackendV2
+from qiskit.transpiler import generate_preset_pass_manager
+
+
+def cz_with_angle(theta_zz):
+    circuit = QuantumCircuit(5)
+    for _ in range(3):
+        for qubit in range(5):
+            circuit.rx(0.1, qubit)
+        for qubit in range(1, 4, 2):
+            circuit.rzz(theta_zz, qubit, qubit + 1)
+        for qubit in range(0, 4, 2):
+            circuit.rzz(theta_zz, qubit, qubit + 1)
+    backend = GenericBackendV2(5, basis_gates=["cz", "rz", "sx", "x"], seed=1)
+    isa = generate_preset_pass_manager(3, backend=backend).run(circuit)
+    return isa.count_ops().get("cz", 0)

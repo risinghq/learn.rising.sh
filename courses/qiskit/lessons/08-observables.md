@@ -1,19 +1,20 @@
-# Observables y síntesis
+# Observables and synthesis
 
-Un observable es una propiedad física que se puede medir: la energía de un
-sistema, su magnetización, las correlaciones entre espines. Aquí aprendes a
-escribirlos para un computador cuántico y a medirlos.
+An observable is a physical property you can measure: the energy of a system,
+its magnetization, the correlations between spins. Here you learn to write them
+for a quantum computer and to measure them.
 
-Necesitas la lección anterior, donde viste `SparsePauliOp` y `from_sparse_list`.
+You need the previous lesson, where you saw `SparsePauliOp` and
+`from_sparse_list`.
 
-## Cadenas de Pauli
+## Pauli strings
 
-Para medir un observable de $n$ qubits hay que escribirlo como suma de productos
-tensoriales de las cuatro matrices de Pauli: identidad, $X$, $Y$ y $Z$. Como un
-observable es hermítico, los coeficientes son reales.
+To measure an observable on $n$ qubits you have to write it as a sum of tensor
+products of the four Pauli matrices: identity, $X$, $Y$ and $Z$. Because an
+observable is Hermitian, the coefficients are real.
 
-Un ejemplo clásico: espines en una línea, con interacción $ZZ$ entre vecinos y
-un campo transversal en $X$. Es el modelo de Ising de tu proyecto:
+A classic example: spins on a line, with a $ZZ$ interaction between neighbors
+and a transverse field in $X$. It is the Ising model of your project:
 
 ```python
 from qiskit.quantum_info import SparsePauliOp
@@ -24,15 +25,15 @@ field = [("X", [i], -1) for i in range(n)]
 hamiltonian = SparsePauliOp.from_sparse_list(interactions + field, num_qubits=n)
 ```
 
-### Antes de imprimirlo, apuesta
+### Before you print it, place a bet
 
-¿Cuántos términos tendrá `hamiltonian`?
+How many terms will `hamiltonian` have?
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-Siete: tres pares de vecinos más cuatro campos. Si dijiste ocho, contaste cuatro
-pares, pero en una línea abierta hay un enlace menos que espines.
+Seven: three neighbor pairs plus four fields. If you said eight, you counted
+four pairs, but on an open line there is one fewer link than spins.
 
 </details>
 
@@ -45,21 +46,21 @@ SparsePauliOp(['IIZZ', 'IZZI', 'ZZII', 'IIIX', 'IIXI', 'IXII', 'XIII'],
               coeffs=[ 1.+0.j,  1.+0.j,  1.+0.j, -1.+0.j, -1.+0.j, -1.+0.j, -1.+0.j])
 ```
 
-Las interacciones son tripletas `ZZ` sobre los qubits $i$ e $i+1$ con
-coeficiente 1, y el campo es `X` sobre cada qubit con coeficiente $-1$.
+The interactions are `ZZ` triples on qubits $i$ and $i+1$ with coefficient 1,
+and the field is `X` on each qubit with coefficient $-1$.
 
-## La magnetización media
+## The mean magnetization
 
-Si en vez de la energía quieres la magnetización media, el observable es la suma
-de las $Z$ dividida entre $n$. Es una suma de términos de un solo qubit: una
-tripleta por espín con la letra de Pauli, el espín donde actúa y el coeficiente
+If instead of the energy you want the mean magnetization, the observable is the
+sum of the $Z$ operators divided by $n$. It is a sum of single-qubit terms: one
+triple per spin with the Pauli letter, the spin it acts on and the coefficient
 $1/n$:
 
 ```python
 m = 3
-eje = "Y"
-media_y = SparsePauliOp.from_sparse_list([(eje, [i], 1 / m) for i in range(m)], num_qubits=m)
-print(media_y)
+axis = "Y"
+mean_y = SparsePauliOp.from_sparse_list([(axis, [i], 1 / m) for i in range(m)], num_qubits=m)
+print(mean_y)
 ```
 
 ```text
@@ -67,15 +68,16 @@ SparsePauliOp(['IIY', 'IYI', 'YII'],
               coeffs=[0.33333333+0.j, 0.33333333+0.j, 0.33333333+0.j])
 ```
 
-Con tres espines cada término pesa un tercio. La letra es el eje: cambiarla por
-`"X"` o `"Z"` promedia las $X$ o las $Z$ sin tocar nada más.
+With three spins each term weighs a third. The letter is the axis: changing it
+to `"X"` or `"Z"` averages the $X$ or the $Z$ operators without touching
+anything else.
 
-## De matriz a cadenas de Pauli
+## From a matrix to Pauli strings
 
-Si tu observable viene como matriz, siempre se puede descomponer: las cadenas de
-Pauli forman una base de las matrices hermíticas. Cada coeficiente es la traza
-de $O \cdot P$ dividida entre $2^n$: la traza actúa como producto interno.
-`from_operator` hace ese cálculo:
+If your observable comes as a matrix, it can always be decomposed: Pauli strings
+form a basis of the Hermitian matrices. Each coefficient is the trace of $O
+\cdot P$ divided by $2^n$: the trace acts as an inner product. `from_operator`
+does that computation:
 
 ```python
 import numpy as np
@@ -90,46 +92,45 @@ SparsePauliOp(['IZ', 'XI', 'YY'],
               coeffs=[-1. +0.j,  0.5+0.j,  1. -0.j])
 ```
 
-Esta matriz de $4 \times 4$ resulta ser $-Z$ en el qubit 0, más $\tfrac12 X$ en
-el qubit 1, más $YY$.
+This $4 \times 4$ matrix turns out to be $-Z$ on qubit 0, plus $\tfrac12 X$ on
+qubit 1, plus $YY$.
 
-**Calcula.** ¿Cómo se escribe el proyector sobre $|0\rangle$ en la base de
-Pauli? Su matriz tiene un 1 en la esquina superior izquierda y ceros en el
-resto.
+**Compute.** How do you write the projector onto $|0\rangle$ in the Pauli basis?
+Its matrix has a 1 in the top left corner and zeros everywhere else.
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-$\tfrac12(I + Z)$. Los coeficientes de $X$ e $Y$ son cero, y los de $I$ y $Z$
-valen $\tfrac12 \mathrm{Tr}(O I) = \tfrac12$ y $\tfrac12 \mathrm{Tr}(O Z) =
-\tfrac12$.
+$\tfrac12(I + Z)$. The coefficients of $X$ and $Y$ are zero, and those of $I$
+and $Z$ are $\tfrac12 \mathrm{Tr}(O I) = \tfrac12$ and $\tfrac12 \mathrm{Tr}(O
+Z) = \tfrac12$.
 
 </details>
 
-## Medir en otra base
+## Measuring in another basis
 
-Medir proyecta sobre la base computacional, así que directamente solo se pueden
-medir observables diagonales en ella: los que tienen solo $I$ y $Z$. Para medir
-$X$ primero cambias de base con una Hadamard, porque $HXH = Z$. Para medir $Y$,
-aplicas `sdg` y luego `h`.
+Measuring projects onto the computational basis, so directly you can only
+measure observables that are diagonal in it: those with only $I$ and $Z$. To
+measure $X$ you first change basis with a Hadamard, because $HXH = Z$. To
+measure $Y$, apply `sdg` and then `h`.
 
-En este circuito el qubit 0 se mide en la base $X$, el 1 en la $Y$ y el 2 en la
-$Z$, que no necesita nada:
+In this circuit qubit 0 is measured in the $X$ basis, qubit 1 in the $Y$ basis
+and qubit 2 in the $Z$ basis, which needs nothing:
 
 ```python
 from qiskit import QuantumCircuit
 
-medir = QuantumCircuit(3)
-medir.ry(0.8, 0)
-medir.cx(0, 1)
-medir.cx(1, 2)
-medir.barrier()
-medir.h(0)
-medir.sdg(1)
-medir.h(1)
-medir.barrier()
-medir.measure_all()
-print(medir.draw())
+measure = QuantumCircuit(3)
+measure.ry(0.8, 0)
+measure.cx(0, 1)
+measure.cx(1, 2)
+measure.barrier()
+measure.h(0)
+measure.sdg(1)
+measure.h(1)
+measure.barrier()
+measure.measure_all()
+print(measure.draw())
 ```
 
 ```text
@@ -144,53 +145,53 @@ meas: 3/════════════════════════
                                                    0  1  2
 ```
 
-Comprobemos el cambio de base de $Y$: $|{+i}\rangle$ es el autoestado de $Y$ con
-valor $+1$, así que medido en $Y$ debe dar siempre el bit `0`:
+Let us check the change of basis for $Y$: $|{+i}\rangle$ is the eigenstate of
+$Y$ with value $+1$, so measured in $Y$ it must always give the bit `0`:
 
 ```python
 from qiskit.primitives import StatevectorSampler
 
-mas_i = QuantumCircuit(1)
-mas_i.h(0)
-mas_i.s(0)
+plus_i = QuantumCircuit(1)
+plus_i.h(0)
+plus_i.s(0)
 
-en_y = mas_i.copy()
-en_y.sdg(0)
-en_y.h(0)
-en_y.measure_all()
-print(StatevectorSampler(seed=7).run([en_y], shots=512).result()[0].data.meas.get_counts())
+in_y = plus_i.copy()
+in_y.sdg(0)
+in_y.h(0)
+in_y.measure_all()
+print(StatevectorSampler(seed=7).run([in_y], shots=512).result()[0].data.meas.get_counts())
 ```
 
 ```text
 {'0': 512}
 ```
 
-Si usas Estimator, estos cambios de base se hacen solos.
+If you use Estimator, these basis changes happen on their own.
 
-## Sintetizar una matriz
+## Synthesizing a matrix
 
-El problema inverso: tienes una matriz unitaria y quieres un circuito que la
-implemente. Eso se llama síntesis. Para algunas clases de unitarias es
-eficiente, como las de Clifford o los productos tensoriales, pero en general el
-costo crece exponencialmente con los qubits.
+The inverse problem: you have a unitary matrix and you want a circuit that
+implements it. That is called synthesis. For some classes of unitaries it is
+efficient, such as Clifford ones or tensor products, but in general the cost
+grows exponentially with the number of qubits.
 
-Si no conoces una descomposición mejor, `unitary` la añade como una puerta, y
-Qiskit la sintetiza al transpilar. El aviso: los circuitos que salen suelen ser
-profundos, poco adecuados para hardware ruidoso.
+If you do not know a better decomposition, `unitary` adds it as a gate, and
+Qiskit synthesizes it when it transpiles. The warning: the circuits that come
+out are usually deep, and a poor fit for noisy hardware.
 
-La síntesis también sirve para optimizar. Este circuito usa tres puertas de dos
-qubits: dos CX y una CZ.
+Synthesis also helps to optimize. This circuit uses three two-qubit gates: two
+CX and one CZ.
 
-### Antes de re-sintetizar, apuesta
+### Before you re-synthesize, place a bet
 
-Si calculamos su matriz y la volvemos a sintetizar, ¿cuántas puertas de dos
-qubits quedarán?
+If we compute its matrix and synthesize it again, how many two-qubit gates will
+be left?
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-Una sola CX, rodeada de rotaciones de un qubit. Una matriz de dos qubits nunca
-necesita más de tres puertas de dos qubits, y aquí bastó una.
+A single CX, surrounded by single-qubit rotations. A two-qubit matrix never
+needs more than three two-qubit gates, and here one was enough.
 
 </details>
 
@@ -217,47 +218,44 @@ print(circuit.count_ops(), better.decompose().count_ops())
 OrderedDict({'h': 2, 'cx': 2, 'x': 2, 'sx': 1, 'cz': 1}) OrderedDict({'u': 4, 'cx': 1})
 ```
 
-La función `transpile` hace esta re-síntesis sola con niveles de optimización
-suficientemente altos.
+The `transpile` function does this re-synthesis on its own at high enough
+optimization levels.
 
-## Tu turno
+## Your turn
 
-Tres ejercicios sobre observables: predecir cuántos términos tiene un
-hamiltoniano de Ising, añadir el cambio de base que permite medir $Y$ con un
-Sampler y escribir la función que construye el observable de magnetización de
-una cadena en el eje que le pidas.
+Three exercises on observables: predict how many terms an Ising Hamiltonian has,
+add the basis change that lets a Sampler measure $Y$, and write the function
+that builds the magnetization observable of a chain on the axis you ask for.
 
-```sh
-rising pull qiskit/2.7
-cd 2.7-terminos-ising
-rising watch
+```exercise
+ising-terms
+measure-y
+magnetization
 ```
 
-Los otros dos son `qiskit/2.8` y `qiskit/2.9`.
+## To think about
 
-## Para pensar
+- The Hamiltonian of a closed chain joins the last spin to the first. How many
+  terms would it have with $n$ spins?
+- Measuring in $Y$ uses `sdg` and `h`, in that order. What would happen if you
+  wrote them the other way around?
 
-- El hamiltoniano de una cadena cerrada une el último espín con el primero.
-  ¿Cuántos términos tendría con $n$ espines?
-- Medir en $Y$ usa `sdg` y `h`, en ese orden. ¿Qué pasaría si las escribieras al
-  revés?
+## Summary
 
-## Resumen
+- Every observable is a sum of Pauli strings; `from_sparse_list` builds them
+  from triples.
+- `from_operator` decomposes any Hermitian matrix.
+- To measure $X$ or $Y$ you have to change basis, except with Estimator.
+- Synthesis turns matrices into gates, and sometimes shortens circuits.
 
-- Todo observable es una suma de cadenas de Pauli; `from_sparse_list` las arma
-  con tripletas.
-- `from_operator` descompone cualquier matriz hermítica.
-- Para medir $X$ o $Y$ hay que cambiar de base, salvo con Estimator.
-- La síntesis convierte matrices en puertas, y a veces acorta circuitos.
+To go further on your own:
 
-Para seguir por tu cuenta:
-
-- Construye el Ising de 12 qubits de la guía original y calcula su valor
-  esperado en $|0\rangle^{\otimes 12}$ con
+- Build the 12-qubit Ising model from the original guide and compute its
+  expectation value on $|0\rangle^{\otimes 12}$ with
   `Statevector(...).expectation_value(H)`.
-- Toma un circuito aleatorio de 2 qubits con `random_circuit(2, 10)` y
-  re-sintetízalo. ¿Cuántas CX quedan como máximo? La respuesta general es 3.
-- Las guías originales de IBM:
+- Take a random 2-qubit circuit with `random_circuit(2, 10)` and re-synthesize
+  it. How many CX gates are left at most? The general answer is 3.
+- The original IBM guides:
   [specify-observables-pauli](https://quantum.cloud.ibm.com/docs/en/guides/specify-observables-pauli)
-  y
+  and
   [synthesize-unitary-operators](https://quantum.cloud.ibm.com/docs/en/guides/synthesize-unitary-operators).

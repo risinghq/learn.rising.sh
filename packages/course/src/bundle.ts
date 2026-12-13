@@ -1,33 +1,21 @@
-// The files a learner gets from a course, their revision, and the archive that carries them.
-//
-// The archive holds the manifest, the locked runtime project, the exercises without their
-// solutions, the lessons, the figures, the graders its exercises need and the compiled
-// `course.json`. The same files give the same bytes, so an unchanged course keeps its revision and
-// its cache entries.
+// The files a learner gets from a course, their revision, and the archive that carries them. The
+// same files give the same bytes, so an unchanged course keeps its revision and its cache entries.
 
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const PARTS = ["course.toml", "runtime", "exercises", "lessons", "figures"];
-
-// A grader travels inside each course that uses it, so a revision pins the grader it was tested
-// with and grading needs no download. `check` is the file that marks an exercise of its kind.
-const GRADERS = [
-  {
-    check: "check.py",
-    source: fileURLToPath(new URL("../../../qgcheck", import.meta.url)),
-    into: "graders/qgcheck",
-    keep: (name: string) => name.endsWith(".py"),
-  },
+const PARTS = [
+  "course.toml",
+  "runtime",
+  "support",
+  "exercises",
+  "lessons",
+  "figures",
 ];
-// A solution, in any language, serves the course's own tests; __pycache__ and runtime/.venv come
-// from running them.
-const SKIP = new Set(["__pycache__", ".venv"]);
-const skipped = (part: string) =>
-  SKIP.has(part) || /^solution(\.|$)/.test(part);
+
+const SKIP = new Set([".meta", "__pycache__", ".venv"]);
 
 export type File = { path: string; body: Uint8Array };
 
@@ -35,7 +23,7 @@ export function members(folder: string): File[] {
   const found: File[] = [];
   const walk = (path: string) => {
     const name = relative(folder, path).split(sep);
-    if (name.some(skipped)) return;
+    if (name.some((part) => SKIP.has(part))) return;
     if (statSync(path).isDirectory()) {
       for (const entry of readdirSync(path)) walk(join(path, entry));
     } else {
@@ -45,31 +33,12 @@ export function members(folder: string): File[] {
   for (const part of PARTS) {
     if (existsSync(join(folder, part))) walk(join(folder, part));
   }
-  found.push(...graders(folder));
   return found.toSorted((a, b) =>
     a.path < b.path ? -1 : a.path > b.path ? 1 : 0,
   );
 }
 
-function graders(folder: string): File[] {
-  const exercises = join(folder, "exercises");
-  const names = existsSync(exercises) ? readdirSync(exercises) : [];
-  return GRADERS.filter((grader) =>
-    names.some((name) => existsSync(join(exercises, name, grader.check))),
-  ).flatMap((grader) =>
-    readdirSync(grader.source)
-      .filter(grader.keep)
-      .map((name) => ({
-        path: `${grader.into}/${name}`,
-        body: readFileSync(join(grader.source, name)),
-      })),
-  );
-}
-
-/**
- * The first 12 hex digits of a hash over the course's locked runtime project, or null for a
- * course without one.
- */
+/** A hash over the course's locked runtime project, or null for a course without one. */
 export function environment(folder: string): string | null {
   const runtime = join(folder, "runtime");
   if (!existsSync(join(runtime, "uv.lock"))) return null;
@@ -104,7 +73,6 @@ function field(
   block.set(bytes, offset);
 }
 
-/** Shell scripts run as they are: a check, a setup or a helper. */
 export function mode(path: string): number {
   return path.endsWith(".sh") ? 0o755 : 0o644;
 }

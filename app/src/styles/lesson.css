@@ -39,7 +39,7 @@
 }
 .ex-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   padding: 16px 20px;
@@ -48,10 +48,6 @@
 }
 .ex-row:hover {
   background: var(--raise);
-}
-.ex-id {
-  font: 13px var(--mono);
-  color: var(--muted);
 }
 .ex-name {
   font-size: 17px;

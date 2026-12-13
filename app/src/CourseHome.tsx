@@ -82,7 +82,7 @@ function Way() {
                     )}
                     label={reader.words.continue}
                   >
-                    {spot().task.id} <Ticks text={spot().task.title} />
+                    <Ticks text={spot().task.title} />
                   </GoButton>
                 )}
               </Match>

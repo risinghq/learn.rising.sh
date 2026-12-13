@@ -10,10 +10,10 @@ export const route = {
 export default function NotFound() {
   return (
     <main class="missing">
-      <Title>No encontrado · rising</Title>
-      <h1>Esta página no existe</h1>
+      <Title>Not found · rising</Title>
+      <h1>This page does not exist</h1>
       <a class="missing-back" href="/">
-        ← Ver los cursos
+        ← See the courses
       </a>
     </main>
   );

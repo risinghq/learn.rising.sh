@@ -1,177 +1,174 @@
-# Integrar un planeta: la órbita de Kepler
+# Integrating a planet: the Kepler orbit
 
-La órbita de un planeta tiene dos cantidades que no cambian: la energía y el
-momento angular. Leapfrog las respeta. Euler no.
+A planet's orbit has two quantities that do not change: the energy and the
+angular momentum. Leapfrog respects them. Euler does not.
 
-Necesitas el método leapfrog y saber qué es un vector de posición y de
-velocidad.
+You need the leapfrog method and to know what position and velocity vectors are.
 
-## La gravedad de un Sol
+## The gravity of a Sun
 
-Un planeta de masa despreciable gira alrededor del Sol. Con unidades en las que
-$GM = 1$, la aceleración apunta al Sol y vale uno entre la distancia al
-cuadrado:
+A planet of negligible mass goes around the Sun. In units where $GM = 1$, the
+acceleration points at the Sun and equals one over the distance squared:
 
 $$\vec a = -\frac{\vec r}{r^3}$$
 
-La energía suma la cinética y la potencial. El momento angular mezcla posición y
-velocidad:
+The energy adds the kinetic and the potential parts. The angular momentum mixes
+position and velocity:
 
 $$E = \tfrac12 v^2 - \frac1r \qquad L = x\,v_y - y\,v_x$$
 
-Ninguna de las dos cambia durante el movimiento. A distancia 1, la órbita
-circular tiene velocidad 1 y periodo $2\pi$.
+Neither changes during the motion. At distance 1, the circular orbit has speed 1
+and period $2\pi$.
 
-### Antes de integrar, apuesta
+### Before you integrate, guess
 
-Lanzas el planeta desde distancia 1 con velocidad 0,8, perpendicular a la
-dirección del Sol. Es menos que la velocidad circular. ¿Qué órbita sigue?
+You launch the planet from distance 1 with speed 0.8, perpendicular to the
+direction of the Sun. That is less than the circular speed. Which orbit does it
+follow?
 
-1. Una circunferencia un poco más pequeña.
-2. Una elipse; el punto de partida es el más lejano del Sol.
-3. Una elipse; el punto de partida es el más cercano al Sol.
-4. Una espiral que cae al Sol.
+1. A slightly smaller circle.
+2. An ellipse; the starting point is the farthest from the Sun.
+3. An ellipse; the starting point is the closest to the Sun.
+4. A spiral that falls into the Sun.
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-La segunda. El planeta va demasiado despacio para mantener el círculo, cae hacia
-el Sol, gana velocidad, da la vuelta y regresa al punto de partida. El Sol queda
-en un foco de la elipse, no en el centro.
+The second. The planet is too slow to hold the circle, falls toward the Sun,
+gains speed, swings around and comes back to the starting point. The Sun sits at
+a focus of the ellipse, not at its centre.
 
 </details>
 
-## El bucle de leapfrog
+## The leapfrog loop
 
 ```python
 import math
 
 
-def aceleracion(x, y):
+def acceleration(x, y):
     r3 = (x * x + y * y) ** 1.5
     return -x / r3, -y / r3
 
 
-def energia(x, y, vx, vy):
+def energy(x, y, vx, vy):
     return 0.5 * (vx * vx + vy * vy) - 1 / math.hypot(x, y)
 
 
 x, y, vx, vy = 1.0, 0.0, 0.0, 0.8
-dt, pasos = 0.01, 1200
-E0, L0 = energia(x, y, vx, vy), x * vy - y * vx
-ax, ay = aceleracion(x, y)
-for _ in range(pasos):
+dt, steps = 0.01, 1200
+E0, L0 = energy(x, y, vx, vy), x * vy - y * vx
+ax, ay = acceleration(x, y)
+for _ in range(steps):
     vx += 0.5 * dt * ax
     vy += 0.5 * dt * ay
     x += dt * vx
     y += dt * vy
-    ax, ay = aceleracion(x, y)
+    ax, ay = acceleration(x, y)
     vx += 0.5 * dt * ax
     vy += 0.5 * dt * ay
-print(f"error de energía: {energia(x, y, vx, vy) - E0:.1e}")
-print(f"momento angular intacto: {abs(x * vy - y * vx - L0) < 1e-12}")
+print(f"energy error: {energy(x, y, vx, vy) - E0:.1e}")
+print(f"angular momentum kept: {abs(x * vy - y * vx - L0) < 1e-12}")
 ```
 
 ```text
-error de energía: 4.8e-09
-momento angular intacto: True
+energy error: 4.8e-09
+angular momentum kept: True
 ```
 
-Ahora lo mismo con Euler, con el mismo paso y el mismo número de pasos. Añade
-esto al final:
+Now the same with Euler, with the same step and the same number of steps. Add
+this at the end:
 
 ```python
 x, y, vx, vy = 1.0, 0.0, 0.0, 0.8
-for _ in range(pasos):
-    ax, ay = aceleracion(x, y)
+for _ in range(steps):
+    ax, ay = acceleration(x, y)
     x, y, vx, vy = x + dt * vx, y + dt * vy, vx + dt * ax, vy + dt * ay
-print(f"error de energía: {energia(x, y, vx, vy) - E0:.2f}")
-print(f"error de momento angular: {x * vy - y * vx - L0:.2f}")
+print(f"energy error: {energy(x, y, vx, vy) - E0:.2f}")
+print(f"angular momentum error: {x * vy - y * vx - L0:.2f}")
 ```
 
 ```text
-error de energía: 0.26
-error de momento angular: 0.16
+energy error: 0.26
+angular momentum error: 0.16
 ```
 
-El momento angular era 0,8 y ha crecido un 20 %.
+The angular momentum was 0.8 and has grown by 20%.
 
-## Muévelo
+## Move it
 
-El deslizador cambia la velocidad inicial $v_0$. Las dos curvas usan el mismo
-paso, durante el mismo tiempo.
+The slider changes the starting speed $v_0$. Both curves use the same step, for
+the same time.
 
 ```figure
-orbita
+orbit
 ```
 
-Con leapfrog las vueltas caen una encima de otra. Con Euler el planeta gana
-energía, se aleja un poco más en cada vuelta y la elipse se abre.
+With leapfrog the laps fall on top of each other. With Euler the planet gains
+energy, moves a little farther out on every lap, and the ellipse opens up.
 
-## Por qué leapfrog conserva L
+## Why leapfrog keeps L
 
-**Piensa.** El error de leapfrog en $L$ no es pequeño: es cero, salvo redondeo.
-¿Por qué? Mira qué cambia en cada sub-paso.
+**Think.** Leapfrog's error in $L$ is not small: it is zero, up to rounding.
+Why? Look at what changes in each sub-step.
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-El momento angular es $\vec r \times \vec v$. El kick suma a $\vec v$ un vector
-paralelo a $\vec r$, así que $\vec r \times \Delta\vec v = 0$. El drift suma a
-$\vec r$ un vector paralelo a $\vec v$, así que $\Delta\vec r \times \vec v =
-0$. Euler cambia las dos cosas a la vez con valores viejos y deja un término
-$\Delta t^2\,\vec v \times \vec a \neq 0$.
+The angular momentum is $\vec r \times \vec v$. The kick adds to $\vec v$ a
+vector parallel to $\vec r$, so $\vec r \times \Delta\vec v = 0$. The drift adds
+to $\vec r$ a vector parallel to $\vec v$, so $\Delta\vec r \times \vec v = 0$.
+Euler changes both at once with old values and leaves a term $\Delta t^2\,\vec v
+\times \vec a \neq 0$.
 
 </details>
 
-## La tercera ley
+## The third law
 
-El periodo depende solo del semieje mayor $a$ de la elipse:
+The period depends only on the ellipse's semi-major axis $a$:
 
 $$T = 2\pi\,a^{3/2} \qquad a = \frac{1}{2 - v_0^2}$$
 
-**Calcula.** Con $v_0 = 0{,}8$, ¿cuánto dura una vuelta?
+**Calculate.** With $v_0 = 0.8$, how long does one lap take?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-$a = 1/(2 - 0{,}64) = 0{,}7353$ y $T = 2\pi\,a^{3/2} = 3{,}96$. Con $\Delta t =
-0{,}01$ son 396 pasos.
+$a = 1/(2 - 0.64) = 0.7353$ and $T = 2\pi\,a^{3/2} = 3.96$. With $\Delta t =
+0.01$ that is 396 steps.
 
 </details>
 
-## Tu turno
+## Your turn
 
-Escribe la función que avanza el planeta y comprueba que la energía y el momento
-angular se quedan donde estaban.
+Write the function that moves the planet and check that the energy and the
+angular momentum stay where they were.
 
-```sh
-rising pull computational-physics/1.5
-cd 1.5-orbita
-rising watch
+```exercise
+orbit
 ```
 
-## Para pensar
+## To think about
 
-Conservar una cantidad es una prueba de la simulación, y también una pista del
-método.
+Keeping a quantity is a test of the simulation, and also a clue about the
+method.
 
-- Si no conocieras la solución, ¿cómo usarías $E$ y $L$ para saber si tu
-  simulación de una órbita es fiable?
-- Leapfrog conserva $L$ para cualquier fuerza que apunte al Sol, valga lo que
-  valga. ¿Qué te dice eso sobre lo que comprueba $L$ y lo que no?
+- If you did not know the solution, how would you use $E$ and $L$ to tell
+  whether your simulation of an orbit is reliable?
+- Leapfrog keeps $L$ for any force that points at the Sun, whatever its size.
+  What does that tell you about what $L$ checks and what it does not?
 
-## Resumen
+## Summary
 
-- La energía y el momento angular de un planeta no cambian.
-- Leapfrog conserva el momento angular exactamente y la energía con un error
-  acotado.
-- Euler hace crecer los dos, y la órbita se abre en espiral.
-- El periodo sale de la tercera ley: $T = 2\pi\,a^{3/2}$.
+- A planet's energy and angular momentum do not change.
+- Leapfrog keeps the angular momentum exactly and the energy within a bounded
+  error.
+- Euler makes both grow, and the orbit spirals open.
+- The period comes from the third law: $T = 2\pi\,a^{3/2}$.
 
-Para seguir por tu cuenta:
+To go further on your own:
 
-- Lanza el planeta con velocidad 1,2 y dibuja la órbita. ¿Dónde queda ahora el
-  punto de salida respecto del Sol?
-- Prueba con velocidad $\sqrt2$, la de escape. ¿Qué pasa con la energía y con la
-  forma de la órbita?
+- Launch the planet with speed 1.2 and draw the orbit. Where is the starting
+  point now relative to the Sun?
+- Try speed $\sqrt2$, the escape speed. What happens to the energy and to the
+  shape of the orbit?

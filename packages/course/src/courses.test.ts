@@ -1,6 +1,3 @@
-// Every course in the repository compiles into data the reader can show in full, and its archive
-// carries no solution.
-
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -32,23 +29,17 @@ function names(tar: Uint8Array): string[] {
 for (const name of folders) {
   const folder = join(COURSES, name);
   describe(name, () => {
-    test("the archive carries the course files but no solution", () => {
+    test("the archive carries the course files but not .meta", () => {
       const files = members(folder);
       const inside = names(gunzipSync(archive(files)));
       expect(inside).toEqual(files.map((file) => file.path));
       expect(inside).toContain("course.toml");
-      expect(
-        inside.filter((path) => /(^|\/)solution(\.|\/|$)/.test(path)),
-      ).toEqual([]);
+      expect(inside.filter((path) => path.includes(".meta/"))).toEqual([]);
     });
 
-    test("only a course of Python exercises carries qgcheck and a runtime", () => {
-      const python = readdirSync(join(folder, "exercises")).some((exercise) =>
-        existsSync(join(folder, "exercises", exercise, "check.py")),
-      );
-      const paths = members(folder).map((file) => file.path);
-      expect(paths.includes("graders/qgcheck/__main__.py")).toBe(python);
-      expect(learner(folder).course.runtime !== null).toBe(python);
+    test("a Python course has a locked runtime", () => {
+      const { course } = learner(folder);
+      expect(course.runtime !== null).toBe(course.language === "python");
     });
 
     if (!existsSync(join(folder, "lessons"))) return;
@@ -62,13 +53,6 @@ for (const name of folders) {
           expect(body.trim(), `${lesson.id}: ${step.title}`).not.toBe("");
         }
       }
-    });
-
-    test("units name existing lessons", () => {
-      const ids = new Set(course.lessons.map((lesson) => lesson.id));
-      for (const unit of course.units)
-        for (const id of unit.lessons)
-          expect(ids.has(id), unit.title).toBe(true);
     });
 
     test("every figure a lesson draws exists", () => {

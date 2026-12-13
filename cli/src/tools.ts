@@ -24,15 +24,13 @@ function older(have: string, need: string): boolean {
 export function warnRequires(course: Course): void {
   for (const [tool, need] of Object.entries(course.requires)) {
     const have = version(tool);
-    if (have === undefined) notice(say(course.lang, "no_tool", { tool, need }));
-    else if (older(have, need))
-      notice(say(course.lang, "old_tool", { tool, have, need }));
+    if (have === undefined) notice(say("no_tool", { tool, need }));
+    else if (older(have, need)) notice(say("old_tool", { tool, have, need }));
   }
 }
 
-export function needBash(course: Course): void {
-  if (version("bash") === undefined)
-    throw new Fail(say(course.lang, "no_bash"));
+export function needBash(): void {
+  if (version("bash") === undefined) throw new Fail(say("no_bash"));
 }
 
 export function onPath(tool: string): boolean {

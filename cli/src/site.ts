@@ -2,7 +2,7 @@
 // a preview deploy or a local dev server.
 
 import { Fail } from "./fail";
-import { say, userLang } from "./messages";
+import { say } from "./messages";
 
 export const SITE = (
   process.env.RISING_SITE || "https://learn.rising.sh"
@@ -39,7 +39,7 @@ export async function call(path: string, how: Call = {}): Promise<Reply> { // sc
     return { status: response.status, ok: response.ok, body };
   } catch (error) {
     const why = error instanceof Error ? error.message : String(error);
-    throw new Fail(say(userLang(), "unreachable", { site: SITE, why }));
+    throw new Fail(say("unreachable", { site: SITE, why }));
   }
 }
 
@@ -50,5 +50,5 @@ export function json<T>(reply: Reply): T {
 
 /** A Fail for a status the caller does not handle. */
 export function refused(status: number): Fail {
-  return new Fail(say(userLang(), "site_error", { site: SITE, code: status }));
+  return new Fail(say("site_error", { site: SITE, code: status }));
 }

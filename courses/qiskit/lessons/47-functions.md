@@ -1,35 +1,34 @@
 # Qiskit Functions
 
-Las Qiskit Functions empaquetan parte del flujo de trabajo cuántico y lo
-ejecutan en la nube de IBM. Las ofrecen IBM y empresas socias. Vas a distinguir
-sus dos tipos, cargar una función del catálogo, ejecutarla y seguir su trabajo.
+Qiskit Functions package part of the quantum workflow and run it in the IBM
+cloud. IBM and partner companies offer them. You will tell their two kinds
+apart, load a function from the catalog, run it and follow its job.
 
-Necesitas saber qué es un PUB y cómo se sigue un `job`, de las lecciones
-anteriores.
+You need to know what a PUB is and how to follow a `job`, from the earlier
+lessons.
 
-## Dos tipos de funciones
+## Two kinds of functions
 
-Son experimentales y solo están en los planes Premium, Flex y On-Prem.
+They are experimental and only available on the Premium, Flex and On-Prem plans.
 
-- **De circuito**: reciben PUBs abstractos y devuelven valores esperados
-  mitigados. Transpilan, suprimen y mitigan errores por ti. Son para
-  investigadores que quieren centrarse en el algoritmo.
-- **De aplicación**: reciben datos del dominio, como moléculas o grafos, y
-  devuelven respuestas del dominio, como energías u óptimos. Son para expertos
-  de otras áreas que integran computación cuántica sin traducir sus datos a
-  circuitos.
+- **Circuit functions**: take abstract PUBs and return mitigated expectation
+  values. They transpile, suppress and mitigate errors for you. They are for
+  researchers who want to focus on the algorithm.
+- **Application functions**: take domain data, such as molecules or graphs, and
+  return domain answers, such as energies or optima. They are for experts in
+  other fields who bring in quantum computing without translating their data
+  into circuits.
 
-## Acceder al catálogo
+## Access the catalog
 
-Las funciones de IBM se pueden usar directamente; las de terceros piden una
-licencia o una prueba gratuita, que se solicita desde el catálogo indicando el
-identificador de tu grupo de acceso de IBM Cloud.
+You can use IBM's functions directly. Third-party functions ask for a license or
+a free trial, which you request from the catalog with the identifier of your IBM
+Cloud access group.
 
-El cliente es el paquete `qiskit-ibm-catalog`. Igual que con el servicio de
-Runtime, guardas tu cuenta una vez con `save_account`, en un entorno de
-confianza, y después basta con `QiskitFunctionsCatalog`. La instancia debe tener
-habilitado el acceso a Functions. Y lo de siempre: nunca pongas tu clave de API
-en el código.
+The client is the `qiskit-ibm-catalog` package. As with the Runtime service, you
+save your account once with `save_account`, in a trusted environment, and after
+that `QiskitFunctionsCatalog` is enough. The instance must have Functions access
+enabled. And as always: never put your API key in the code.
 
 ```sh
 pip install qiskit-ibm-catalog
@@ -39,8 +38,8 @@ pip install qiskit-ibm-catalog
 from qiskit_ibm_catalog import QiskitFunctionsCatalog
 
 QiskitFunctionsCatalog.save_account(
-    channel="ibm_quantum_platform", token="<tu-clave>", instance="<crn>"
-)  # una vez
+    channel="ibm_quantum_platform", token="<your-key>", instance="<crn>"
+)  # once
 catalog = QiskitFunctionsCatalog(channel="ibm_quantum_platform")
 catalog.list()
 ```
@@ -53,11 +52,11 @@ catalog.list()
  QiskitFunction(q-ctrl/optimization-solver), ...]
 ```
 
-## Ejecutar una función
+## Run a function
 
-Cargas una función con `catalog.load` y su nombre, `proveedor/nombre`. Cada
-función tiene sus propias entradas y opciones: esta, QESEM de Qedma, recibe PUBs
-y el nombre del backend.
+You load a function with `catalog.load` and its name, `provider/name`. Each
+function has its own inputs and options: this one, Qedma's QESEM, takes PUBs and
+the backend name.
 
 ```python no-run
 qesem = catalog.load("qedma/qesem")
@@ -68,79 +67,80 @@ job = qesem.run(
 print(job.job_id)
 ```
 
-Por defecto solo puedes tener un trabajo de función en ejecución a la vez.
+By default you can only have one function job running at a time.
 
-### Antes de ejecutar, apuesta
+### Before you run, bet
 
-Ejecutas la función nombrando un backend al que tu instancia no tiene acceso:
+You run the function naming a backend your instance has no access to:
 
 ```python no-run
 job = qesem.run(
     pubs=[(circuit, [avg_magnetization])],
-    backend_name="ibm_inexistente",  # tu instancia no lo ve
+    backend_name="ibm_nonexistent",  # your instance cannot see it
 )
 ```
 
-¿Qué hace `run`?
+What does `run` do?
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-Falla enseguida, con un error. Antes de enviar nada, `run` comprueba tu
-capacidad restante y el acceso al backend, en vez de dejar que el trabajo falle
-después en la cola.
+It fails right away, with an error. Before sending anything, `run` checks your
+remaining capacity and your access to the backend, instead of letting the job
+fail later in the queue.
 
 </details>
 
-La misma comprobación, en local: la función conoce sus backends y rechaza el
-trabajo antes de lanzarlo.
+The same check, locally: the function knows its backends and rejects the job
+before launching it.
 
 ```python
-class Funcion:
+class Function:
     backends = frozenset(("fake_fez", "fake_brisbane"))
 
     def run(self, pubs, backend_name):
         if backend_name not in self.backends:
-            raise ValueError(f"sin acceso a {backend_name}")
+            raise ValueError(f"no access to {backend_name}")
         return "job"
 
 
 try:
-    Funcion().run(pubs=[], backend_name="ibm_inexistente")
+    Function().run(pubs=[], backend_name="ibm_nonexistent")
 except ValueError as e:
     print("ValueError:", e)
 ```
 
 ```text
-ValueError: sin acceso a ibm_inexistente
+ValueError: no access to ibm_nonexistent
 ```
 
-## Estados del trabajo
+## Job states
 
-Los estados son los de Serverless:
+The states are the same as in Serverless:
 
-- `QUEUED`: en cola, con prioridad según cuánto hayas usado Functions.
-- `INITIALIZING`: se prepara el entorno.
-- `RUNNING`: con los subestados `MAPPING`, `OPTIMIZING_FOR_HARDWARE`,
-  `WAITING_FOR_QPU`, `EXECUTING_QPU` y `POST_PROCESSING`.
-- `DONE`: terminado.
-- `ERROR`: si algo falló; `job.error_message()` dice por qué.
-- `CANCELED`: cancelado.
+- `QUEUED`: in the queue, with a priority based on how much Functions you have
+  used.
+- `INITIALIZING`: the environment is prepared.
+- `RUNNING`: with the substates `MAPPING`, `OPTIMIZING_FOR_HARDWARE`,
+  `WAITING_FOR_QPU`, `EXECUTING_QPU` and `POST_PROCESSING`.
+- `DONE`: finished.
+- `ERROR`: something failed; `job.error_message()` says why.
+- `CANCELED`: canceled.
 
-## Seguir y depurar
+## Follow and debug
 
-`status`, `result` y `cancel`, como siempre. Una función lanza sus propios
-trabajos de Runtime: `runtime_jobs()` devuelve sus identificadores y
-`runtime_sessions()` las sesiones o lotes que agrupó. `logs()` trae los
-registros, y `filtered_logs(include=...)` solo las líneas que coinciden con una
-expresión regular. `catalog.jobs` lista tus trabajos con filtros por función,
-estado o fecha, y `catalog.job` recupera uno por su identificador.
+`status`, `result` and `cancel`, as always. A function launches its own Runtime
+jobs: `runtime_jobs()` returns their identifiers and `runtime_sessions()` the
+sessions or batches it grouped. `logs()` fetches the logs, and
+`filtered_logs(include=...)` only the lines that match a regular expression.
+`catalog.jobs` lists your jobs with filters by function, status or date, and
+`catalog.job` retrieves one by its identifier.
 
 ```python no-run
 job.status()
 job.result()
 job.cancel()
-job.runtime_jobs()  # IDs de los trabajos de Runtime
+job.runtime_jobs()  # IDs of the Runtime jobs
 job.runtime_sessions()
 print(job.filtered_logs(include="iteration"))
 catalog.jobs(function=qesem, status="ERROR", created_after="2024-01-01T00:00:00Z", limit=5)
@@ -148,57 +148,54 @@ catalog.job(job_id)
 job.error_message()
 ```
 
-**Piensa.** Una química quiere la energía del estado fundamental de una molécula
-y no sabe nada de circuitos. ¿Qué tipo de función le conviene?
+**Think.** A chemist wants the ground-state energy of a molecule and knows
+nothing about circuits. Which kind of function suits her?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-Una función de aplicación, por ejemplo HI-VQE de Qunova: recibe la geometría de
-la molécula y devuelve energías. Una de circuito necesitaría que ya tuviera
-circuitos y observables.
+An application function, for example Qunova's HI-VQE: it takes the geometry of
+the molecule and returns energies. A circuit function would need her to already
+have circuits and observables.
 
 </details>
 
-## Tu turno
+## Your turn
 
-Tres ejercicios sobre la interfaz del catálogo, en local: cargar y ejecutar una
-función y seguir sus estados, corregir el nombre de un backend accesible y
-reunir en un resumen los estados, trabajos de Runtime, registros y error de un
-trabajo.
+Three exercises on the catalog interface, run locally: load and run a function
+and follow its states, fix the name of a reachable backend, and gather the
+states, Runtime jobs, logs and error of a job into one summary.
 
-```sh
-rising pull qiskit/7.7
-cd 7.7-ejecutar-funcion
-rising watch
+```exercise
+run-function
+reachable-backend
+job-summary
 ```
 
-Los otros dos son `qiskit/7.8` y `qiskit/7.9`.
+## To think about
 
-## Para pensar
+- Why is it good for `run` to validate backend access before sending the job,
+  instead of letting it fail in the queue?
+- Your job has been `RUNNING` for hours and you want to know what is going on.
+  Which job methods would you use, in what order, and what do you expect to find
+  in each?
 
-- ¿Por qué conviene que `run` valide el acceso al backend antes de enviar el
-  trabajo, en lugar de dejar que falle en la cola?
-- Tu trabajo lleva horas en `RUNNING` y quieres saber qué pasa. ¿Qué métodos del
-  trabajo usarías, en qué orden, y qué esperas encontrar en cada uno?
+## Summary
 
-## Resumen
-
-- Funciones de circuito (PUBs → valores mitigados) y de aplicación (datos del
-  dominio → solución).
-- `QiskitFunctionsCatalog` · `catalog.list()` ·
-  `catalog.load("proveedor/nombre")`.
-- `function.run(...)` · un trabajo a la vez · `status`, `result`, `logs`,
+- Circuit functions (PUBs → mitigated values) and application functions (domain
+  data → solution).
+- `QiskitFunctionsCatalog` · `catalog.list()` · `catalog.load("provider/name")`.
+- `function.run(...)` · one job at a time · `status`, `result`, `logs`,
   `cancel`.
 - `runtime_jobs()`, `runtime_sessions()`, `catalog.jobs(...)`,
   `error_message()`.
 
-Para seguir por tu cuenta:
+To go further on your own:
 
-- Abre el [catálogo de funciones](https://quantum.cloud.ibm.com/functions) y lee
-  la ficha de una función de circuito y una de aplicación.
-- Si tienes plan Premium, ejecuta `ibm/circuit-function` con un circuito pequeño
-  y revisa sus `runtime_jobs()`.
-- Guías originales:
-  [functions](https://quantum.cloud.ibm.com/docs/en/guides/functions) y
+- Open the [function catalog](https://quantum.cloud.ibm.com/functions) and read
+  the page of one circuit function and one application function.
+- If you have a Premium plan, run `ibm/circuit-function` with a small circuit
+  and look at its `runtime_jobs()`.
+- Original guides:
+  [functions](https://quantum.cloud.ibm.com/docs/en/guides/functions) and
   [functions-get-started](https://quantum.cloud.ibm.com/docs/en/guides/functions-get-started).

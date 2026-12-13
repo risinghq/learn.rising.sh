@@ -1,13 +1,13 @@
-// El sobrecosto de QPU de QESEM crece como a·e^(alfa·Va)/eps^2 + b: pedir la
-// mitad de error cuadruplica la parte variable. Los deslizadores mueven la
-// precision eps y el volumen activo Va (con la infidelidad ya incorporada).
+// QESEM's QPU overhead grows as a·e^(alpha·Va)/eps^2 + b: asking for half the
+// error quadruples the variable part. The sliders move the precision eps and
+// the active volume Va (with the infidelity already folded in).
 (() => {
   const A = 0.004,
-    ALFA = 0.35,
+    ALPHA = 0.35,
     B = 60;
   const EPS_MIN = 0.005,
     EPS_MAX = 0.05;
-  const tqpu = (eps, va) => (A * Math.exp(ALFA * va)) / (eps * eps) + B;
+  const tqpu = (eps, va) => (A * Math.exp(ALPHA * va)) / (eps * eps) + B;
   const Y_HI = Math.log10(tqpu(EPS_MIN, 14));
   const Y_LO = Math.log10(B);
   const H = Y_HI - Y_LO;
@@ -15,17 +15,17 @@
   root.innerHTML = `
     <label>ε = <output class="epsv"></output>
       <input class="e" type="range" min="${EPS_MIN}" max="${EPS_MAX}" step="0.001" value="0.02"></label>
-    <label>volumen activo = <output class="vav"></output>
+    <label>active volume = <output class="vav"></output>
       <input class="v" type="range" min="0" max="14" step="1" value="10"></label>
     <div class="plots">
       <figure>
         <svg viewBox="${EPS_MIN} 0 ${EPS_MAX - EPS_MIN} ${H}" preserveAspectRatio="none"
-             role="img" aria-label="Tiempo de QPU en escala logarítmica frente a la precision">
+             role="img" aria-label="QPU time on a logarithmic scale against precision">
           <path class="leapfrog" d=""/>
           <path class="exact mark" d=""/>
         </svg>
-        <figcaption>Tiempo de QPU (escala logarítmica) frente a la precisión ε,
-          para el volumen activo elegido.</figcaption>
+        <figcaption>QPU time (logarithmic scale) against the precision ε,
+          for the chosen active volume.</figcaption>
       </figure>
     </div>
     <p class="readout"></p>`;
@@ -50,7 +50,7 @@
     const t = tqpu(e, v);
     const total = t < 600 ? `${t.toFixed(0)} s` : `${(t / 60).toFixed(1)} min`;
     root.querySelector(".readout").textContent =
-      `T_QPU ≈ ${total} (parte fija ${B} s)`;
+      `T_QPU ≈ ${total} (fixed part ${B} s)`;
   }
   eps.addEventListener("input", draw);
   va.addEventListener("input", draw);

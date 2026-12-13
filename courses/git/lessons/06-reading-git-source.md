@@ -123,5 +123,5 @@ path the code really takes.
 ## Challenge
 
 ```exercise
-08
+read-the-source
 ```

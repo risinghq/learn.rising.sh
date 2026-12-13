@@ -63,7 +63,7 @@ export function PublicReader(props: {
     },
     lesson: (id) => props.lesson(id),
     get words() {
-      return words[props.course.lang];
+      return words;
     },
     get base() {
       return props.base;

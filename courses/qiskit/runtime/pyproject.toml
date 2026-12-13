@@ -12,6 +12,7 @@ dependencies = [
   "qiskit-addon-obp>=0.3.0",
   "qiskit-addon-utils~=0.4.0",
   "samplomatic",
+  "pytest",
   "matplotlib",
   "scipy",
   "nbformat>=5.11.1",

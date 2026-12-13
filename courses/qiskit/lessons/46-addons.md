@@ -1,43 +1,43 @@
-# Addons de Qiskit
+# Qiskit addons
 
-Los addons son paquetes de Qiskit que resuelven una etapa del patrón: mapear el
-problema, optimizar el circuito, aprender y gestionar el ruido o posprocesar.
-Corren en tu computadora o como pasos de un programa de Serverless. Aquí vas a
-generar un Hamiltoniano con `qiskit-addon-utils` y a acortar un circuito de
-Trotter con `qiskit-addon-obp`.
+Addons are Qiskit packages that solve one stage of the pattern: map the problem,
+optimize the circuit, learn and manage noise, or postprocess. They run on your
+computer or as steps of a Serverless program. Here you will generate a
+Hamiltonian with `qiskit-addon-utils` and shorten a Trotter circuit with
+`qiskit-addon-obp`.
 
-Necesitas recordar `SparsePauliOp`, los valores esperados y la transpilación por
-niveles.
+You need to remember `SparsePauliOp`, expectation values and transpilation by
+levels.
 
-## El mapa de los addons
+## The map of the addons
 
-Se agrupan en seis categorías:
+They fall into six categories:
 
-| Categoría                  | Addon               | Qué hace                                                  |
-| -------------------------- | ------------------- | --------------------------------------------------------- |
-| Mapear problemas           | Optimization mapper | problemas de optimización → Hamiltonianos Ising           |
-|                            | Qiskit Fermions     | sistemas fermiónicos → operadores y circuitos de qubits   |
-|                            | AQC-Tensor          | compilación aproximada → circuitos cortos y fieles        |
-|                            | MPF                 | reduce el error de Trotter combinando ejecuciones         |
-| Optimizar circuitos        | OBP                 | mueve puertas del final del circuito al observable        |
-|                            | Circuit cutting     | parte un circuito en trozos y recombina resultados        |
-| Aprender modelos de ruido  | Noise learning      | experimentos de caracterización y su análisis             |
-|                            | Shaded lightcones   | quita del modelo el ruido que apenas afecta al observable |
-| Ruido en valores esperados | PNA                 | absorción de ruido propagado, de la unidad de ruido       |
-|                            | Qiskit Mitigation   | tus propios flujos de mitigación con Samplomatic          |
-| Ruido en el muestreo       | SQD                 | recupera configuraciones desde los bits muestreados       |
-|                            | M3                  | mitigación de lectura en un subespacio reducido           |
-| Herramientas de apoyo      | Pauli propagation   | aproxima la evolución de operadores, base de PNA y SLC    |
-|                            | qiskit-addon-utils  | genera problemas, corta circuitos en capas                |
+| Category                    | Addon               | What it does                                                      |
+| --------------------------- | ------------------- | ----------------------------------------------------------------- |
+| Map problems                | Optimization mapper | optimization problems → Ising Hamiltonians                        |
+|                             | Qiskit Fermions     | fermionic systems → qubit operators and circuits                  |
+|                             | AQC-Tensor          | approximate compilation → short, faithful circuits                |
+|                             | MPF                 | reduces Trotter error by combining runs                           |
+| Optimize circuits           | OBP                 | moves gates from the end of the circuit into the observable       |
+|                             | Circuit cutting     | splits a circuit into pieces and recombines the results           |
+| Learn noise models          | Noise learning      | characterization experiments and their analysis                   |
+|                             | Shaded lightcones   | drops from the model the noise that barely affects the observable |
+| Noise in expectation values | PNA                 | propagated noise absorption, from the noise unit                  |
+|                             | Qiskit Mitigation   | your own mitigation flows with Samplomatic                        |
+| Noise in sampling           | SQD                 | recovers configurations from the sampled bits                     |
+|                             | M3                  | readout mitigation in a reduced subspace                          |
+| Support tools               | Pauli propagation   | approximates operator evolution, the basis of PNA and SLC         |
+|                             | qiskit-addon-utils  | generates problems, cuts circuits into layers                     |
 
-Los nombres son paquetes `qiskit-addon-*` que se instalan por separado.
+The names are `qiskit-addon-*` packages that you install separately.
 
-## Generar el problema con addon-utils
+## Generate the problem with addon-utils
 
-`qiskit-addon-utils` trae utilidades que las demás librerías usan. Dos de ellas
-generan un Hamiltoniano XYZ sobre un mapa de acoplamiento y su circuito de
-evolución temporal. Aquí, el modelo de Ising con campo transversal en una cadena
-de seis espines, y su evolución con la fórmula de Lie-Trotter en dos pasos:
+`qiskit-addon-utils` ships utilities that the other libraries use. Two of them
+generate an XYZ Hamiltonian over a coupling map and its time evolution circuit.
+Here, the transverse-field Ising model on a chain of six spins, and its
+evolution with the Lie-Trotter formula in two steps:
 
 ```python
 from qiskit.transpiler import CouplingMap
@@ -62,34 +62,34 @@ print(circuit.decompose().count_ops())
 OrderedDict({'cx': 20, 'r': 12, 'rz': 10})
 ```
 
-Once términos: cinco interacciones $ZZ$ entre vecinos y seis campos $X$, uno por
-espin. El circuito de dos pasos ya suma 20 `cx`.
+Eleven terms: five $ZZ$ interactions between neighbors and six $X$ fields, one
+per spin. The two-step circuit already adds up to 20 `cx`.
 
-## Retropropagar el observable
+## Backpropagate the observable
 
-Un circuito de evolución largo no cabe en el QPU, pero para medir un valor
-esperado no hace falta ejecutarlo entero. La retropropagación de observables
-(OBP) corta el circuito en capas y absorbe las últimas en el observable: el
-circuito se acorta y el observable crece en términos de Pauli, mientras el valor
-esperado se conserva.
+A long evolution circuit does not fit on the QPU, but to measure an expectation
+value you do not need to run all of it. Observable backpropagation (OBP) cuts
+the circuit into layers and absorbs the last ones into the observable. The
+circuit gets shorter and the observable grows in Pauli terms, while the
+expectation value is preserved.
 
-`qiskit-addon-utils` corta el circuito en capas con `slice_by_gate_types` y
-`qiskit-addon-obp` las absorbe con `backpropagate`, que devuelve el observable
-nuevo, las capas que no pudo absorber y metadatos. `combine_slices` recompone el
-circuito corto.
+`qiskit-addon-utils` cuts the circuit into layers with `slice_by_gate_types`,
+and `qiskit-addon-obp` absorbs them with `backpropagate`. It returns the new
+observable, the layers it could not absorb and metadata. `combine_slices`
+rebuilds the short circuit.
 
-### Antes de absorber, apuesta
+### Before you absorb, bet
 
-La cadena de seis espines con cuatro pasos tiene doce capas. El observable de
-magnetización $M = (1/n)\sum_i Z_i$ tiene 6 términos. Si absorbes las cuatro
-últimas capas en el observable, ¿cuántos términos tendrá: menos de 10, unos 60 o
-unos 700?
+The six-spin chain with four steps has twelve layers. The magnetization
+observable $M = (1/n)\sum_i Z_i$ has 6 terms. If you absorb the last four layers
+into the observable, how many terms will it have: fewer than 10, about 60 or
+about 700?
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-Unos 60 (64 exactos). Cada capa absorbida multiplica los términos: absorberlas
-todas llegaría a 774. El deslizador de abajo muestra la compensación completa.
+About 60 (exactly 64). Each absorbed layer multiplies the terms. Absorbing all
+of them would reach 774. The slider below shows the full trade-off.
 
 </details>
 
@@ -100,105 +100,103 @@ from qiskit_addon_utils.slicing import combine_slices, slice_by_gate_types
 from qiskit_addon_obp import backpropagate
 
 n = 6
-circuito = QuantumCircuit(n)
+circuit = QuantumCircuit(n)
 for _ in range(4):
     for a in range(0, n - 1, 2):
-        circuito.rzz(0.4, a, a + 1)
+        circuit.rzz(0.4, a, a + 1)
     for a in range(1, n - 1, 2):
-        circuito.rzz(0.4, a, a + 1)
+        circuit.rzz(0.4, a, a + 1)
     for a in range(n):
-        circuito.rx(0.2, a)
+        circuit.rx(0.2, a)
 
 M = SparsePauliOp.from_sparse_list([("Z", [i], 1 / n) for i in range(n)], num_qubits=n)
-capas = slice_by_gate_types(circuito)
-obs, resto, meta = backpropagate(M, capas[-4:])
-corto = combine_slices(capas[:-4] + list(resto), include_barriers=False)
+layers = slice_by_gate_types(circuit)
+obs, rest, meta = backpropagate(M, layers[-4:])
+short = combine_slices(layers[:-4] + list(rest), include_barriers=False)
 
-valor = lambda c, o: Statevector(c).expectation_value(o).real
-print("términos:", len(M), "->", len(obs))
-print("profundidad:", circuito.depth(), "->", corto.depth())
-print(f"valor: {valor(circuito, M):.4f} {valor(corto, obs):.4f}")
+value = lambda c, o: Statevector(c).expectation_value(o).real
+print("terms:", len(M), "->", len(obs))
+print("depth:", circuit.depth(), "->", short.depth())
+print(f"value: {value(circuit, M):.4f} {value(short, obs):.4f}")
 ```
 
 ```text
-términos: 6 -> 64
-profundidad: 12 -> 8
-valor: 0.8249 0.8249
+terms: 6 -> 64
+depth: 12 -> 8
+value: 0.8249 0.8249
 ```
 
-Cuatro capas menos de circuito a cambio de medir 64 términos en vez de 6. La
-compensación siempre es la misma: profundidad de circuito por tamaño del
-observable. El deslizador muestra cuánto crece el observable al absorber cada
-capa de esta cadena.
+Four layers less of circuit, in exchange for measuring 64 terms instead of 6.
+The trade-off is always the same: circuit depth against observable size. The
+slider shows how much the observable grows as you absorb each layer of this
+chain.
 
 ```figure
 46-addons
 ```
 
-Cuando medir el observable se vuelve caro, `backpropagate` acepta un
-`operator_budget` que detiene la absorción al llegar a un tope de términos: el
-resto de las capas se queda en el circuito.
+When measuring the observable gets expensive, `backpropagate` accepts an
+`operator_budget` that stops the absorption when it reaches a cap on terms. The
+rest of the layers stay in the circuit.
 
 ```python
 from qiskit_addon_obp.utils.simplify import OperatorBudget
 
-obs, resto, meta = backpropagate(M, capas, operator_budget=OperatorBudget(max_paulis=100))
-print("términos:", len(obs), "| capas sin absorber:", len(resto))
+obs, rest, meta = backpropagate(M, layers, operator_budget=OperatorBudget(max_paulis=100))
+print("terms:", len(obs), "| unabsorbed layers:", len(rest))
 ```
 
 ```text
-términos: 86 | capas sin absorber: 7
+terms: 86 | unabsorbed layers: 7
 ```
 
-**Piensa.** Tu circuito de evolución temporal es demasiado profundo para el QPU
-y solo necesitas un valor esperado de un observable. ¿Qué addon lo acorta?
+**Think.** Your time evolution circuit is too deep for the QPU and you only need
+an expectation value of one observable. Which addon shortens it?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-OBP: traslada las últimas capas del circuito al observable, sin tocar el valor
-esperado. Circuit cutting partiría el circuito, pero sirve cuando no cabe en el
-ancho, no solo en la profundidad.
+OBP. It moves the last layers of the circuit into the observable, without
+changing the expectation value. Circuit cutting would split the circuit, but it
+helps when the circuit does not fit in width, not only in depth.
 
 </details>
 
-## Tu turno
+## Your turn
 
-Tres ejercicios con OBP en local: absorber capas y medir el efecto, fijar un
-presupuesto de términos con `OperatorBudget` y buscar el mayor número de capas
-que cabe en un límite.
+Three exercises with OBP, run locally: absorb layers and measure the effect, set
+a term budget with `OperatorBudget`, and find the largest number of layers that
+fits in a limit.
 
-```sh
-rising pull qiskit/7.4
-cd 7.4-retropropaga-observable
-rising watch
+```exercise
+backpropagate-observable
+operator-budget
+best-layers
 ```
 
-Los otros dos son `qiskit/7.5` y `qiskit/7.6`.
+## To think about
 
-## Para pensar
+- OBP moves the cost from the circuit to the observable. When would absorbing
+  more layers stop paying off?
+- Your observable has a single $Z$ term on one qubit. Do you think OBP would
+  grow as fast as with the average magnetization? Why?
 
-- OBP mueve el costo del circuito al observable. ¿Cuándo dejaría de compensar
-  absorber más capas?
-- Tu observable tiene un solo término $Z$ en un qubit. ¿Crees que OBP crecería
-  igual de rápido que con la magnetización media? ¿Por qué?
+## Summary
 
-## Resumen
+- To map: Optimization mapper, Qiskit Fermions, AQC-Tensor, MPF.
+- To optimize: OBP and circuit cutting.
+- For noise: noise learning, PNA, Qiskit Mitigation, SQD, M3.
+- For support: `qiskit-addon-utils` and Pauli propagation.
+- `backpropagate` moves the final layers into the observable: less depth, more
+  terms, same value.
+- `OperatorBudget(max_paulis=...)` caps the observable. The rest of the layers
+  stay in the circuit.
 
-- Para mapear: Optimization mapper, Qiskit Fermions, AQC-Tensor, MPF.
-- Para optimizar: OBP y el corte de circuitos.
-- Para el ruido: noise learning, PNA, Qiskit Mitigation, SQD, M3.
-- De apoyo: `qiskit-addon-utils` y Pauli propagation.
-- `backpropagate` mueve las capas finales al observable: menos profundidad, más
-  términos, mismo valor.
-- `OperatorBudget(max_paulis=...)` pone un tope al observable; el resto de capas
-  queda en el circuito.
+To go further on your own:
 
-Para seguir por tu cuenta:
-
-- Absorbe las capas de un circuito de Trotter de ocho pasos y mide cuántos
-  términos tiene el observable en cada paso.
-- Recorre los tutoriales de
-  [SQD](https://quantum.cloud.ibm.com/docs/en/addons/qiskit-addon-sqd) para una
-  molécula pequeña.
-- Guía original: [addons](https://quantum.cloud.ibm.com/docs/en/guides/addons).
+- Absorb the layers of an eight-step Trotter circuit and measure how many terms
+  the observable has at each step.
+- Work through the
+  [SQD](https://quantum.cloud.ibm.com/docs/en/addons/qiskit-addon-sqd) tutorials
+  for a small molecule.
+- Original guide: [addons](https://quantum.cloud.ibm.com/docs/en/guides/addons).

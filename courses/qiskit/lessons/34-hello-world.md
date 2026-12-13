@@ -1,16 +1,16 @@
-# Hola mundo en un procesador cuántico
+# Hello world on a quantum processor
 
-Vas a ejecutar el primer programa en un procesador cuántico real: un estado de
-Bell medido con `Estimator` en lugar de conteos. Todo en esta página corre
-también en una copia simulada del procesador, sin cuenta ni clave.
+You will run your first program on a quantum processor: a Bell state measured
+with `Estimator` instead of counts. Everything on this page also runs on a
+simulated copy of the processor, with no account and no key.
 
-Necesitas saber construir y transpilar un circuito y escribir observables con
-`SparsePauliOp`, de las unidades anteriores.
+You need to know how to build and transpile a circuit and how to write
+observables with `SparsePauliOp`, from the earlier units.
 
-## El servicio
+## The service
 
-En hardware el acceso es `QiskitRuntimeService`, que usa las credenciales que
-guardaste una vez. `least_busy` devuelve el procesador real menos ocupado.
+On hardware, access goes through `QiskitRuntimeService`, which uses the
+credentials you saved once. `least_busy` returns the least busy real processor.
 
 ```python no-run
 from qiskit_ibm_runtime import QiskitRuntimeService
@@ -19,15 +19,14 @@ service = QiskitRuntimeService()
 backend = service.least_busy(simulator=False, operational=True)
 ```
 
-Si te conectas a través de un proxy necesitas `qiskit-ibm-runtime` 0.44 o
-superior.
+If you connect through a proxy you need `qiskit-ibm-runtime` 0.44 or later.
 
-En esta página el backend es `FakeBelemV2`, una copia con ruido de un procesador
-real que corre en tu computadora. Cuando tengas cuenta, solo cambia esa línea.
+On this page the backend is `FakeBelemV2`, a noisy copy of a real processor that
+runs on your computer. When you have an account, only that line changes.
 
-## El programa
+## The program
 
-Tiene los cuatro pasos de siempre: mapear, optimizar, ejecutar y posprocesar.
+It has the usual four steps: map, optimize, execute and post-process.
 
 ```python
 from qiskit import QuantumCircuit
@@ -36,27 +35,27 @@ from qiskit.transpiler import generate_preset_pass_manager
 from qiskit_ibm_runtime.executor_estimator import Estimator
 from qiskit_ibm_runtime.fake_provider import FakeBelemV2
 
-# 1. Mapear
+# 1. Map
 qc = QuantumCircuit(2)
 qc.h(0)
 qc.cx(0, 1)
 labels = ["IZ", "IX", "ZI", "XI", "ZZ", "XX"]
 observables = [SparsePauliOp(label) for label in labels]
 
-# 2. Optimizar
-backend = FakeBelemV2()  # en hardware: service.least_busy(...)
+# 2. Optimize
+backend = FakeBelemV2()  # on hardware: service.least_busy(...)
 pm = generate_preset_pass_manager(backend=backend, optimization_level=1, seed_transpiler=42)
 isa_circuit = pm.run(qc)
 mapped = [obs.apply_layout(isa_circuit.layout) for obs in observables]
 ```
 
-`IZ`, `ZI` y sus primos con `X` miden un solo qubit. `ZZ` es la abreviatura del
-producto tensorial $Z \otimes Z$: mide $Z$ en los dos qubits a la vez e informa
-de la correlación entre ellos. `apply_layout` reescribe cada observable sobre
-los qubits físicos que eligió la transpilación.
+`IZ`, `ZI` and their cousins with `X` measure a single qubit. `ZZ` is short for
+the tensor product $Z \otimes Z$: it measures $Z$ on both qubits at once and
+reports the correlation between them. `apply_layout` rewrites each observable
+over the physical qubits that the transpiler chose.
 
 ```python
-# 3. Ejecutar
+# 3. Execute
 estimator = Estimator(mode=backend)
 estimator.options.resilience_level = 1
 estimator.options.default_shots = 5000
@@ -64,28 +63,27 @@ estimator.options.simulator.seed_simulator = 7
 job = estimator.run([(isa_circuit, mapped)])
 ```
 
-`resilience_level=1` activa la mitigación de errores de lectura, y
-`default_shots` fija los disparos. `run` devuelve un trabajo (`job`); en
-hardware, `job.job_id()` guarda su identificador para recuperar el resultado más
-tarde, porque el trabajo espera en una cola.
+`resilience_level=1` turns on readout error mitigation, and `default_shots` sets
+the shots. `run` returns a job. On hardware, `job.job_id()` saves its identifier
+so you can fetch the result later, because the job waits in a queue.
 
-### Antes de leer el resultado, apuesta
+### Before you read the result, bet
 
-Para el estado de Bell, ¿cuánto vale $\langle ZZ \rangle$? ¿Y $\langle IZ
-\rangle$, que mide un solo qubit? Recuerda que $Z$ vale $+1$ si el bit sale 0 y
-$-1$ si sale 1.
+For the Bell state, what is $\langle ZZ \rangle$? And $\langle IZ \rangle$,
+which measures a single qubit? Remember that $Z$ is $+1$ if the bit comes out 0
+and $-1$ if it comes out 1.
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-Los cuatro observables de un solo qubit dan cero: cada qubit, por separado, es
-completamente aleatorio. Pero `XX` y `ZZ` dan casi uno: las correlaciones son
-perfectas, salvo por el ruido. Esa es la firma del entrelazamiento.
+The four single-qubit observables give zero: each qubit, on its own, is
+completely random. But `XX` and `ZZ` give almost one: the correlations are
+perfect, apart from noise. That is the signature of entanglement.
 
 </details>
 
 ```python
-# 4. Posprocesar
+# 4. Post-process
 values = job.result()[0].data.evs
 print(dict(zip(labels, values.round(2).tolist())))
 ```
@@ -94,36 +92,35 @@ print(dict(zip(labels, values.round(2).tolist())))
 {'IZ': -0.0, 'IX': 0.02, 'ZI': 0.0, 'XI': 0.02, 'ZZ': 0.96, 'XX': 0.97}
 ```
 
-## La firma del entrelazamiento
+## The signature of entanglement
 
-Si el estado está entrelazado, el valor esperado del producto no es el producto
-de los valores esperados:
+If the state is entangled, the expected value of the product is not the product
+of the expected values:
 
 $$\langle Z_1 Z_0 \rangle \neq \langle Z_1 \rangle \langle Z_0 \rangle$$
 
-Aquí el lado izquierdo vale casi 1 y el derecho vale $0 \cdot 0 = 0$. Dos
-monedas trucadas que siempre caen igual no pueden dar esto en las dos bases a la
-vez.
+Here the left side is almost 1 and the right side is $0 \cdot 0 = 0$. Two rigged
+coins that always land the same way cannot give this in both bases at once.
 
-**Piensa.** Un estado de dos qubits da $\langle Z_0 \rangle = 0$, $\langle Z_1
-\rangle = 0$ y $\langle Z_1 Z_0 \rangle = 0$. ¿Está entrelazado?
+**Think.** A two-qubit state gives $\langle Z_0 \rangle = 0$, $\langle Z_1
+\rangle = 0$ and $\langle Z_1 Z_0 \rangle = 0$. Is it entangled?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-No hace falta que lo esté: $|{+}{+}\rangle$ da exactamente eso, porque cada
-qubit vale $+1$ o $-1$ con la misma probabilidad y de forma independiente. Con
-correlación cero, los dos resultados no comparten información.
+It does not have to be: $|{+}{+}\rangle$ gives exactly that, because each qubit
+is $+1$ or $-1$ with equal probability and independently. With zero correlation,
+the two results share no information.
 
 </details>
 
-## A escala de utilidad
+## At utility scale
 
-La investigación real usa circuitos de más de cien qubits y miles de puertas. La
-guía original repite el experimento con un estado GHZ de 100 qubits y mide
-$\langle Z_0 Z_i \rangle$ para $i = 1, \dots, 99$: la correlación del qubit 0
-con cada uno de los demás, cada vez más lejos. En un procesador de cinco qubits
-puedes ver la versión pequeña:
+Real research uses circuits with more than a hundred qubits and thousands of
+gates. The original guide repeats the experiment with a 100-qubit GHZ state and
+measures $\langle Z_0 Z_i \rangle$ for $i = 1, \dots, 99$: the correlation of
+qubit 0 with each of the others, farther and farther away. On a five-qubit
+processor you can see the small version:
 
 ```python
 n = 5
@@ -142,68 +139,70 @@ print(dict(zip(labels, values.round(2).tolist())))
 {'IIIZZ': 0.94, 'IIZIZ': 0.93, 'IZIIZ': 0.91, 'ZIIIZ': 0.9}
 ```
 
-Cada etiqueta tiene `n` letras: una `Z` en los qubits 0 e `i` y una `I` en los
-demás; el qubit 0 es la letra de más a la derecha. Idealmente todas las
-correlaciones valen 1; aquí ya se ve que decaen con la distancia.
+Each label has `n` letters: a `Z` on qubits 0 and `i` and an `I` on the others.
+Qubit 0 is the rightmost letter. Ideally all the correlations are 1. Here you
+can already see them decay with distance.
 
-En el hardware, a 100 qubits, decaen con la distancia: el ruido se acumula a lo
-largo de la cadena de CNOT, y $\langle Z_0 Z_{99} \rangle$ sale mucho menor que
-$\langle Z_0 Z_1 \rangle$. La guía lo ejecuta con
-`dynamical_decoupling.enable = True` y `sequence_type = "XY4"`, que protege a
-los qubits mientras esperan.
+On hardware, at 100 qubits, they decay with distance: noise builds up along the
+chain of CNOTs, and $\langle Z_0 Z_{99} \rangle$ comes out much lower than
+$\langle Z_0 Z_1 \rangle$. The guide runs it with
+`dynamical_decoupling.enable = True` and `sequence_type = "XY4"`, which protects
+the qubits while they wait.
 
-## Tu turno
+## Your turn
 
-Tres ejercicios sobre este primer programa: reproducir el estado de Bell con sus
-seis observables, subir los disparos hasta que el error estándar de $\langle ZZ
-\rangle$ baje de $0{,}004$, y medir las correlaciones de un GHZ de dos a cinco
-qubits.
+Three exercises on this first program: reproduce the Bell state with its six
+observables, raise the shots until the standard error of $\langle ZZ \rangle$
+drops below $0.004$, and measure the correlations of a GHZ state from two to
+five qubits.
 
-```sh
-rising pull qiskit/6.1
-cd 6.1-bell-seis-observables
-rising watch
+```exercise
+bell-six-observables
+more-shots
+ghz-correlations
 ```
 
-Los otros dos son `qiskit/6.2` y `qiskit/6.3`.
+## Your project: milestone V
 
-## Tu proyecto: hito V
-
-Es tu primera ejecución en un procesador real, con un presupuesto de como máximo
-un minuto de QPU. El proyecto mide la magnetización media de la cadena de
-espines:
+This is your first run on a real processor, with a budget of at most one minute
+of QPU. The project measures the mean magnetization of the spin chain:
 
 $$M(t) = \frac{1}{N} \sum_i \langle Z_i \rangle$$
 
-Antes de enviar nada, estimas el tiempo de QPU que costará: cada disparo dura el
-circuito más la espera entre repeticiones. La práctica corre en un procesador
-falso y un interruptor, bien marcado, permite enviar el mismo trabajo a hardware
-real solo si la estimación cabe en el presupuesto. Los ejercicios `qiskit/6.4`,
-`qiskit/6.5` y `qiskit/6.6` escriben la referencia ideal, la estimación de uso y
-la ejecución con `Estimator`.
+Before you send anything, you estimate the QPU time it will cost: each shot
+lasts the circuit plus the wait between repetitions. The practice runs on a fake
+processor, and a clearly marked switch lets you send the same job to real
+hardware only if the estimate fits the budget. These exercises write the ideal
+reference, the usage estimate and the run with `Estimator`:
 
-## Para pensar
+```exercise
+milestone5-reference
+milestone5-usage
+milestone5-estimator
+```
 
-- Un número sin su incertidumbre es solo la mitad del resultado. ¿Qué añade
-  `stds` al valor esperado que no te dan los conteos de un `Sampler`?
-- Las correlaciones $\langle Z_0 Z_i \rangle$ decaen con la distancia en el GHZ.
-  ¿Qué es peor para tu proyecto: más qubits o más pasos de Trotter?
+## To think about
 
-## Resumen
+- A number without its uncertainty is only half the result. What does `stds` add
+  to the expected value that the counts of a `Sampler` do not give you?
+- The correlations $\langle Z_0 Z_i \rangle$ decay with distance in the GHZ
+  state. Which is worse for your project: more qubits or more Trotter steps?
 
-- `service.least_busy(simulator=False, operational=True)` elige un procesador
-  real; `FakeBelemV2` es su copia local con ruido.
-- El programa sigue cuatro pasos: mapear, optimizar, ejecutar, posprocesar.
-- `Estimator` con `resilience_level` y `default_shots` ejecuta el trabajo;
-  `data.evs` trae los valores esperados.
-- Bell: $\langle X \rangle = \langle Z \rangle = 0$ por qubit, pero $\langle XX
+## Summary
+
+- `service.least_busy(simulator=False, operational=True)` picks a real
+  processor. `FakeBelemV2` is its local noisy copy.
+- The program follows four steps: map, optimize, execute, post-process.
+- `Estimator` with `resilience_level` and `default_shots` runs the job.
+  `data.evs` holds the expected values.
+- Bell: $\langle X \rangle = \langle Z \rangle = 0$ per qubit, but $\langle XX
   \rangle = \langle ZZ \rangle \approx 1$.
-- A gran escala el ruido hace decaer $\langle Z_0 Z_i \rangle$ con la distancia.
+- At large scale, noise makes $\langle Z_0 Z_i \rangle$ decay with distance.
 
-Para seguir por tu cuenta:
+To go further on your own:
 
-- Repite el GHZ de 5 qubits y grafica $\langle Z_0 Z_i \rangle$ frente a $i$.
-- Con una cuenta, cambia el backend por `service.least_busy(...)` y manda el
-  trabajo a un QPU de verdad.
-- La
-  [guía original de IBM](https://quantum.cloud.ibm.com/docs/en/guides/hello-world).
+- Repeat the 5-qubit GHZ state and plot $\langle Z_0 Z_i \rangle$ against $i$.
+- With an account, change the backend to `service.least_busy(...)` and send the
+  job to a real QPU.
+- The
+  [original IBM guide](https://quantum.cloud.ibm.com/docs/en/guides/hello-world).

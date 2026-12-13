@@ -1,21 +1,15 @@
-// What a course folder contains: its lessons, steps, exercises and units. No HTML, no progress.
-//
-// A lesson is `lessons/*.md`. Its `##` headings cut it into reading steps, then it gets one step
-// per exercise it names, so the learner reads a little, then does a task. A lesson names its
-// exercises in `exercise` blocks (one id per line) or, without a block, by mentioning
-// `<course>/<id>`. An exercise belongs to the first lesson that names it. Lessons group into the
-// units of `course.toml` by their first exercise.
+// A course folder read as lessons, steps, exercises and units, before any rendering. The folder
+// layout is in docs/lessons.md.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "smol-toml";
 import { h2Lines } from "./markdown";
+import type { Language } from "./types";
 
 const EXERCISE_BLOCK = /^```exercise\n([\s\S]*?)^```\n?/gm;
-const PULL_LINE = /^(rising pull .*|cd \S+)\n?/gm;
-const TEST_PARAGRAPH = /\n*Run `rising test`[^\n]*(\n[^\n]+)*\s*$/;
 
-export type Module = {
+export type ManifestUnit = {
   title: string;
   summary?: string;
   exercises: string[];
@@ -23,15 +17,13 @@ export type Module = {
 
 export type Manifest = {
   title: string;
-  lang: "en" | "es";
+  language: Language;
   tagline?: string;
   summary?: string;
-  /** The oldest version of each tool the exercises run, as in `git = "2.39"`. */
   requires?: Record<string, string>;
-  modules: Module[];
+  units: ManifestUnit[];
 };
 
-/** One page of a lesson: a piece of reading, or one exercise. */
 export type Step =
   | { title: string; text: string }
   | { title: string; exercise: string };
@@ -47,33 +39,11 @@ function heading(line: string): string {
   return line.replace(/^[#\s]+/, "").trim();
 }
 
-/** A title without its leading "3. ": the page shows its own position. */
 export function unnumbered(title: string): string {
   return title.replace(/^\d+\.\s+/, "");
 }
 
-/** The id a learner types: "1.3" or "03". */
-export function short(name: string): string {
-  return name.split("-", 1)[0]!;
-}
-
-/**
- * The task without the pull and test steps the exercise panel already shows. A readme ends with
- * `rising pull ...`, `cd ...` and a "Run `rising test`" paragraph; the panel prints them once.
- */
-export function withoutCommands(task: string): string {
-  return task
-    .replace(TEST_PARAGRAPH, "\n")
-    .replace(/```sh\n[\s\S]*?```/g, (block) =>
-      block.includes("rising pull") ? block.replace(PULL_LINE, "") : block,
-    )
-    .replace(/```sh\n\s*```\n*/g, "");
-}
-
-/**
- * A lesson cut at its `##` headings, as title and Markdown under the heading. A section with
- * nothing but `exercise` blocks under its heading is dropped.
- */
+/** A lesson cut at its `##` headings. A section that holds only `exercise` blocks is dropped. */
 export function sections(text: string): { title: string; body: string }[] {
   const all = lines(text);
   const starts = h2Lines(text);
@@ -105,16 +75,11 @@ export class Syllabus {
   }
 
   get names(): string[] {
-    return this.manifest.modules.flatMap((module) => module.exercises);
+    return this.manifest.units.flatMap((unit) => unit.exercises);
   }
 
   get figures(): string[] {
     return list(join(this.folder, "figures"), ".js");
-  }
-
-  resolve(wanted: string): string | undefined {
-    const padded = /^\d+$/.test(wanted) ? wanted.padStart(2, "0") : wanted;
-    return this.names.find((name) => padded === name || padded === short(name));
   }
 
   exerciseFile(name: string, file: string): string[] {
@@ -126,11 +91,8 @@ export class Syllabus {
     return heading(this.exerciseFile(name, "readme.md")[0] ?? "");
   }
 
-  /** The readme of an exercise without its title and its commands. */
   task(name: string): string {
-    return withoutCommands(
-      this.exerciseFile(name, "readme.md").slice(1).join("\n"),
-    );
+    return this.exerciseFile(name, "readme.md").slice(1).join("\n");
   }
 
   hints(name: string): string {
@@ -145,24 +107,17 @@ export class Syllabus {
     return unnumbered(heading(lines(this.lessonText(stem))[0] ?? ""));
   }
 
-  /** The exercises a lesson names: its `exercise` blocks, else its `<course>/<id>` mentions. */
   namedIn(text: string): string[] {
-    const blocks = [...text.matchAll(EXERCISE_BLOCK)].map((match) => match[1]!);
-    let names: (string | undefined)[];
-    if (blocks.length > 0) {
-      names = blocks
-        .flatMap((block) => block.split(/\s+/).filter(Boolean))
-        .map((id) => this.resolve(id));
-      if (names.includes(undefined))
-        throw new Error(`${this.slug}: a lesson names an unknown exercise`);
-    } else {
-      const slug = this.slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const mention = new RegExp(`\\b${slug}/(\\d+(?:\\.\\d+)?)\\b`, "g");
-      names = [...text.matchAll(mention)].map((match) =>
-        this.resolve(match[1]!),
+    const named = [...text.matchAll(EXERCISE_BLOCK)].flatMap((match) =>
+      match[1]!.split(/\s+/).filter(Boolean),
+    );
+    const known = new Set(this.names);
+    const unknown = named.filter((name) => !known.has(name));
+    if (unknown.length > 0)
+      throw new Error(
+        `${this.slug}: lessons name exercises not in course.toml: ${unknown.join(", ")}`,
       );
-    }
-    return [...new Set(names.filter((name): name is string => Boolean(name)))];
+    return [...new Set(named)];
   }
 
   exercisesOf(stem: string): string[] {
@@ -174,12 +129,12 @@ export class Syllabus {
   /** Lessons grouped by the unit of their first exercise; one without stays with the one before. */
   units(): { title: string; lessons: string[] }[] {
     const unitOf = new Map(
-      this.manifest.modules.flatMap((module) =>
-        module.exercises.map((name) => [name, module.title] as const),
+      this.manifest.units.flatMap((unit) =>
+        unit.exercises.map((name) => [name, unit.title] as const),
       ),
     );
     const units: { title: string; lessons: string[] }[] = [];
-    let current = this.manifest.modules[0]!.title;
+    let current = this.manifest.units[0]!.title;
     for (const stem of this.lessons) {
       const first = this.exercisesOf(stem)[0];
       current = first ? unitOf.get(first)! : current;
@@ -190,6 +145,7 @@ export class Syllabus {
     return units;
   }
 
+  /** An exercise belongs to the first lesson that names it, after that lesson's reading. */
   private steps(): Map<string, Step[]> {
     const taken = new Set<string>();
     const plan = new Map<string, Step[]>();
@@ -217,7 +173,6 @@ function read(path: string): string {
   return readFileSync(path, "utf8");
 }
 
-/** The stems of a folder's files with this suffix, sorted; none when the folder is missing. */
 function list(folder: string, suffix: string): string[] {
   if (!existsSync(folder)) return [];
   return readdirSync(folder)

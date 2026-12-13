@@ -1,29 +1,29 @@
-# Modo de prueba local y backends falsos
+# Local testing mode and fake backends
 
-El modo de prueba local permite probar programas escritos para IBM Quantum en tu
-computadora, antes de enviarlos a hardware real. Cuando funcionan, solo cambias
-el backend.
+Local testing mode lets you test programs written for IBM Quantum on your own
+computer, before you send them to real hardware. Once they work, you only change
+the backend.
 
-Necesitas la lección anterior: los modelos de ruido de Aer.
+You need the previous lesson: Aer noise models.
 
-## Backends falsos y AerSimulator
+## Fake backends and AerSimulator
 
-Hay dos caminos:
+There are two paths:
 
-- Los **backends falsos**, de `qiskit_ibm_runtime.fake_provider`, imitan
-  procesadores reales con instantáneas: mapa de acoplamiento, puertas base y
-  propiedades de los qubits, incluido su ruido.
-- Un **`AerSimulator`**, más rápido y flexible, con modelos de ruido propios.
+- The **fake backends**, from `qiskit_ibm_runtime.fake_provider`, imitate real
+  processors with snapshots: coupling map, basis gates and qubit properties,
+  noise included.
+- An **`AerSimulator`**, faster and more flexible, with your own noise models.
 
-Conviene tener Qiskit Aer instalado: los backends falsos lo usan por debajo, y
-ya viene con `rising`.
+It helps to have Qiskit Aer installed: the fake backends use it underneath, and
+it already comes with `rising`.
 
-## Con un backend falso
+## With a fake backend
 
-Desde `qiskit-ibm-runtime` 0.50, `Sampler` y `Estimator` son primitivas del lado
-del cliente: viven en los módulos `executor_sampler` y `executor_estimator`. El
-backend falso se pasa como `mode`, y una semilla en las opciones del simulador
-da resultados reproducibles.
+Since `qiskit-ibm-runtime` 0.50, `Sampler` and `Estimator` are client-side
+primitives: they live in the `executor_sampler` and `executor_estimator`
+modules. You pass the fake backend as `mode`, and a seed in the simulator
+options gives reproducible results.
 
 ```python
 from qiskit.circuit import QuantumCircuit
@@ -45,18 +45,18 @@ print(sampler.run([isa_qc]).result()[0].data.meas.get_counts())
 {'11': 1934, '00': 1904, '10': 138, '01': 120}
 ```
 
-Por el ruido aparecen algunos `01` y `10`: `FakeManilaV2` reproduce un
-procesador real de cinco qubits. Y fíjate: por defecto se usan 4096 disparos.
+Because of the noise, some `01` and `10` appear: `FakeManilaV2` reproduces a
+real five-qubit processor. And notice: by default it uses 4096 shots.
 
-## Con AerSimulator
+## With AerSimulator
 
-Con `AerSimulator` es igual: el programa no cambia, solo el backend. Se puede
-usar la sintaxis de sesión, aunque en modo local se ignora, porque no hay
-sesiones en tu computadora.
+With `AerSimulator` it is the same: the program does not change, only the
+backend. You can use the session syntax, although in local mode it is ignored,
+because there are no sessions on your computer.
 
-Para simular con el ruido de un dispositivo real, `AerSimulator.from_backend`
-construye un simulador con su modelo de ruido. Ojo: ese modelo solo incluye
-algunos tipos de ruido, así que suele ser menos severo que el hardware.
+To simulate with the noise of a real device, `AerSimulator.from_backend` builds
+a simulator with its noise model. Watch out: that model only includes some kinds
+of noise, so it is usually less severe than the hardware.
 
 ```python
 from qiskit_aer import AerSimulator
@@ -64,38 +64,38 @@ from qiskit_ibm_runtime import Session
 
 aer_sim = AerSimulator()
 isa_qc = generate_preset_pass_manager(backend=aer_sim, optimization_level=1).run(qc)
-with Session(backend=aer_sim) as session:  # se ignora en local
+with Session(backend=aer_sim) as session:  # ignored locally
     result = Sampler(mode=session).run([isa_qc]).result()
 
-noisy_sim = AerSimulator.from_backend(fake_manila)  # o un backend real
+noisy_sim = AerSimulator.from_backend(fake_manila)  # or a real backend
 ```
 
-## Métodos de simulación
+## Simulation methods
 
-`AerSimulator` tiene varios métodos, elegidos con `method=`:
+`AerSimulator` has several methods, chosen with `method=`:
 
-| Método                                   | Para                                        |
-| ---------------------------------------- | ------------------------------------------- |
-| `automatic`                              | elegir según circuito y ruido (por defecto) |
-| `statevector`                            | ideal; con ruido, trayectorias por disparo  |
-| `density_matrix`                         | circuitos ruidosos                          |
-| `stabilizer` · `extended_stabilizer`     | Clifford · Clifford + pocas T               |
-| `matrix_product_state`                   | poco entrelazamiento, muchos qubits         |
-| `unitary` · `superop` · `tensor_network` | matriz del circuito · canal · GPU           |
+| Method                                   | For                                      |
+| ---------------------------------------- | ---------------------------------------- |
+| `automatic`                              | pick by circuit and noise (default)      |
+| `statevector`                            | ideal; with noise, per-shot trajectories |
+| `density_matrix`                         | noisy circuits                           |
+| `stabilizer` · `extended_stabilizer`     | Clifford · Clifford + a few T            |
+| `matrix_product_state`                   | little entanglement, many qubits         |
+| `unitary` · `superop` · `tensor_network` | circuit matrix · channel · GPU           |
 
-### Antes de mitigar, apuesta
+### Place a bet before mitigating
 
-Con las primitivas del lado del cliente, la supresión y la mitigación de errores
-ocurren en tu computadora. Con las primitivas antiguas del servidor, esas
-opciones no tenían efecto en modo local.
+With the client-side primitives, error suppression and mitigation happen on your
+computer. With the old server-side primitives, those options had no effect in
+local mode.
 
-Probemos la mitigación de errores de lectura con `Estimator` sobre `FakeManila`.
-El estado de Bell ideal daría $\langle ZZ\rangle = 1$. ¿Qué valores esperas?
+Let us try readout error mitigation with `Estimator` on `FakeManila`. The ideal
+Bell state would give $\langle ZZ\rangle = 1$. What values do you expect?
 
-1. 1,0 en ambos casos: el simulador es exacto.
-2. Sin mitigar, cerca de 0,87; mitigado, más cerca de 1.
-3. Sin mitigar, cerca de 0,99; mitigado, cerca de 0,87.
-4. Ambos cerca de 0,5.
+1. 1.0 in both cases: the simulator is exact.
+2. Unmitigated, close to 0.87; mitigated, closer to 1.
+3. Unmitigated, close to 0.99; mitigated, close to 0.87.
+4. Both close to 0.5.
 
 ```python
 from qiskit.quantum_info import SparsePauliOp
@@ -118,111 +118,113 @@ True 0.9817262725501472
 ```
 
 <details>
-<summary>Resultado</summary>
+<summary>Result</summary>
 
-Era la opción 2: sin mitigación sale 0,864, y con `measure_mitigation` sube a
-0,982. La mitigación añade memoria y tiempo: para que las pruebas locales sigan
-siendo manejables, usa backends pequeños, simuladores sin ruido o simulación de
-Clifford.
+It was option 2: without mitigation the result is 0.864, and with
+`measure_mitigation` it rises to 0.982. Mitigation adds memory and time: to keep
+local tests manageable, use small backends, noiseless simulators or Clifford
+simulation.
 
 </details>
 
-## Adiós a los simuladores en la nube
+## Goodbye to cloud simulators
 
-IBM retiró sus simuladores en la nube el 15 de mayo de 2024. Las razones: la
-simulación general deja de servir alrededor de 50 qubits, incluso en
-supercomputadoras, y ningún modelo de ruido captura toda la dinámica de un QPU
-real.
+IBM retired its cloud simulators on May 15, 2024. The reasons: general
+simulation stops being useful around 50 qubits, even on supercomputers, and no
+noise model captures all the dynamics of a real QPU.
 
-Trabajar con hardware enseña a usar mitigación y supresión, y a adaptar
-algoritmos al dispositivo. Los simuladores siguen siendo útiles para desarrollar
-y probar, y en tu computadora rinden bien. La recomendación: simula en local,
-ejecuta en hardware.
+Working with hardware teaches you to use mitigation and suppression, and to
+adapt algorithms to the device. Simulators are still useful for developing and
+testing, and on your computer they perform well. The recommendation: simulate
+locally, run on hardware.
 
-|            | Backends falsos        | `AerSimulator`          | Clifford              |
-| ---------- | ---------------------- | ----------------------- | --------------------- |
-| Propósito  | imitar un QPU concreto | uso general, rápido     | circuitos de Clifford |
-| Ruido      | el de la instantánea   | propio o de calibración | ideal (o de Pauli)    |
-| Tamaño     | el del QPU imitado     | mayor                   | cientos de qubits     |
-| Uso típico | probar transpilación   | desarrollo general      | corrección de errores |
+|             | Fake backends            | `AerSimulator`             | Clifford           |
+| ----------- | ------------------------ | -------------------------- | ------------------ |
+| Purpose     | imitate a specific QPU   | general use, fast          | Clifford circuits  |
+| Noise       | the snapshot's           | custom or from calibration | ideal (or Pauli)   |
+| Size        | that of the imitated QPU | larger                     | hundreds of qubits |
+| Typical use | test transpilation       | general development        | error correction   |
 
-**Piensa.** Quieres comprobar cómo transpila y cuánto ruido sufre tu circuito en
-un QPU concreto de IBM, sin gastar tiempo de hardware. ¿Qué usas?
+**Think.** You want to check how your circuit transpiles and how much noise it
+suffers on a specific IBM QPU, without spending hardware time. What do you use?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-Un backend falso de ese QPU: reproduce el mapa de acoplamiento, las puertas base
-y el ruido de la instantánea. `AerSimulator(method="stabilizer")` no imita un
-QPU concreto, y `StatevectorSampler` es ideal, sin mapa ni ruido.
+A fake backend of that QPU: it reproduces the coupling map, the basis gates and
+the noise of the snapshot. `AerSimulator(method="stabilizer")` does not imitate
+a specific QPU, and `StatevectorSampler` is ideal, with no map and no noise.
 
 </details>
 
-**Piensa.** Con `qiskit-ibm-runtime` 0.50 o posterior, activas
-`measure_mitigation` en un `Estimator` con un backend falso. ¿Tiene efecto?
+**Think.** With `qiskit-ibm-runtime` 0.50 or later, you turn on
+`measure_mitigation` in an `Estimator` with a fake backend. Does it have an
+effect?
 
 <details>
-<summary>Respuesta</summary>
+<summary>Answer</summary>
 
-Sí: las primitivas del lado del cliente la aplican localmente. Que solo el
-servidor la aplicara era así con las primitivas antiguas, anteriores a la 0.50.
+Yes: the client-side primitives apply it locally. Only the server applying it
+was how the old primitives, before 0.50, worked.
 
 </details>
 
-## Tu turno
+## Your turn
 
-Tres ejercicios: apostar cuántos disparos hace por defecto el `Sampler` sobre un
-backend falso y ejecutar un estado de Bell, cambiar el backend por un
-`AerSimulator` ideal sin tocar el resto del programa, y completar una función
-que estima $\langle ZZ\rangle$ con y sin mitigación.
+Three exercises. Bet how many shots `Sampler` takes by default on a fake backend
+and run a Bell state. Swap the backend for an ideal `AerSimulator` without
+touching the rest of the program. Complete a function that estimates $\langle
+ZZ\rangle$ with and without mitigation.
 
-```sh
-rising pull qiskit/5.4
-cd 5.4-bell-fake
-rising watch
+```exercise
+bell-fake-backend
+noiseless-run
+noise-mitigation
 ```
 
-Los otros dos son `qiskit/5.5` y `qiskit/5.6`.
+## Your project: milestone IV
 
-## Tu proyecto: hito IV
-
-El hito cuatro responde la pregunta de la cadena de espines con simuladores:
-cómo evoluciona la magnetización tras encender el campo, comparando la curva
-exacta con una simulación de Aer con ruido:
+Milestone four answers the spin-chain question with simulators: how the
+magnetization evolves after the field is switched on, comparing the exact curve
+with a noisy Aer simulation:
 
 $$M(t) = \frac{1}{N} \sum_i \langle Z_i \rangle$$
 
-Primero recalculas lo que ya tienes, el Hamiltoniano, el circuito de Trotter y
-el observable, y completas la curva exacta. Después añades ruido despolarizante
-a las CX y simulas con Aer. Por último escribes una función que dice hasta qué
-instante te puedes fiar de la simulación ruidosa: ese instante te dirá cuántos
-pasos pedirle al QPU cuando llegues al hardware.
+First you recompute what you already have, the Hamiltonian, the Trotter circuit
+and the observable, and complete the exact curve. Then you add depolarizing
+noise to the CX gates and simulate with Aer. Last, you write a function that
+tells you up to which time you can trust the noisy simulation: that time will
+tell you how many steps to ask of the QPU when you reach the hardware.
 
-Los ejercicios `qiskit/5.7`, `qiskit/5.8` y `qiskit/5.9` escriben la curva
-exacta, el modelo de ruido y el tiempo de validez.
+The exercises write the exact curve, the noise model and the validity time.
 
-## Para pensar
+```exercise
+milestone4-curve
+milestone4-noise
+milestone4-validity
+```
 
-- Con tus palabras: ¿por qué IBM recomienda simular en local y ejecutar en
-  hardware, si un simulador con ruido ya se parece al QPU?
-- En el hito IV usaste un ruido despolarizante simple. ¿Qué crees que le falta
-  frente al backend falso de un QPU real, y cómo lo comprobarías?
+## To think about
 
-## Resumen
+- In your own words: why does IBM recommend simulating locally and running on
+  hardware, if a noisy simulator already looks like the QPU?
+- In milestone IV you used a simple depolarizing noise. What do you think it is
+  missing compared with the fake backend of a real QPU, and how would you check?
 
-- En modo local pasas un backend falso o un `AerSimulator` como `mode`.
-- Los backends falsos imitan QPUs reales: mapa, puertas base y ruido de la
-  instantánea.
-- Desde `qiskit-ibm-runtime` 0.50 la mitigación del lado del cliente también se
-  prueba en local.
-- Los simuladores en la nube se retiraron el 15 de mayo de 2024: simula en
-  local, ejecuta en hardware.
+## Summary
 
-Para seguir por tu cuenta:
+- In local mode you pass a fake backend or an `AerSimulator` as `mode`.
+- Fake backends imitate real QPUs: map, basis gates and the snapshot's noise.
+- Since `qiskit-ibm-runtime` 0.50, client-side mitigation can also be tested
+  locally.
+- Cloud simulators were retired on May 15, 2024: simulate locally, run on
+  hardware.
 
-- Repite la prueba de mitigación con `FakeBelemV2` y un GHZ de 5 qubits midiendo
+To go further on your own:
+
+- Repeat the mitigation test with `FakeBelemV2` and a 5-qubit GHZ, measuring
   $\langle Z_0 Z_4 \rangle$.
-- Prueba `AerSimulator(method="matrix_product_state")` con un GHZ de 60 qubits.
-- Guías originales:
+- Try `AerSimulator(method="matrix_product_state")` with a 60-qubit GHZ.
+- Original guides:
   [local-testing-mode](https://quantum.cloud.ibm.com/docs/en/guides/local-testing-mode),
   [local-simulators](https://quantum.cloud.ibm.com/docs/en/guides/local-simulators).

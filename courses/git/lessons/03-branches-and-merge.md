@@ -131,16 +131,16 @@ team uses one convention.
 ## Exercises
 
 ```exercise
-3.1
-3.2
-3.3
-3.4
+fast-forward
+merge-commit
+detached-head
+rebase-a-branch
 ```
 
 ## Challenges
 
 ```exercise
-04
-05
-09
+conflict
+clean-rebase
+shared-remote
 ```

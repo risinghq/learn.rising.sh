@@ -3,6 +3,7 @@ bun = "1.4.3"
 gitleaks = "8.30.1"
 node = "26.12.0"
 python = "3.15.0"
+ruff = "0.17.7"
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
 uv = "0.13.3"
@@ -16,16 +17,15 @@ UV_LOCKED = "1"
 _.path = ["app/node_modules/.bin"]
 
 [tasks.install]
-description = "Install the Python and JavaScript dependencies from the lockfiles"
+description = "Install the course environments and the JavaScript dependencies from the lockfiles"
 run = [
-  "uv sync --locked --all-groups --compile-bytecode",
   "for project in courses/*/runtime; do uv sync --locked --compile-bytecode --project \"$project\" || exit 1; done",
   "bun install --frozen-lockfile",
 ]
 
 [tasks."lint:py"]
 description = "Check Python with ruff"
-run = ["uv run ruff check .", "uv run ruff format --check ."]
+run = ["ruff check .", "ruff format --check ."]
 
 [tasks."lint:js"]
 description = "Check JavaScript and TypeScript with oxlint"
@@ -42,7 +42,7 @@ run = "gitleaks dir . --no-banner --redact"
 [tasks."lint:sh"]
 description = "Check the install script and the shell scripts of the courses with shellcheck and shfmt"
 run = [
-  "shellcheck app/public/install.sh courses/*/test.sh courses/*/exercises/lib.sh courses/*/exercises/*/*.sh runner/grade runner/*.sh",
+  "shellcheck app/public/install.sh courses/*/support/*.sh courses/*/exercises/*/*.sh courses/*/exercises/*/.meta/*.sh runner/grade runner/*.sh",
   "shfmt --diff app/public/install.sh courses runner",
 ]
 
@@ -53,21 +53,11 @@ depends = ["lint:*"]
 [tasks.fix]
 description = "Apply safe fixes and format Python, JavaScript, TypeScript, Markdown, JSON and YAML"
 run = [
-  "uv run ruff check --fix .",
-  "uv run ruff format .",
+  "ruff check --fix .",
+  "ruff format .",
   "oxlint --fix",
   "oxfmt --write",
 ]
-
-[tasks."tools:py"]
-description = "Write the root dev group, pinned by uv.lock, to .cache/tools.txt for the course environments"
-hide = true
-run = "mkdir -p .cache && uv export --only-group dev --no-hashes --quiet -o .cache/tools.txt"
-
-[tasks."typecheck:py"]
-description = "Check Python types with mypy in strict mode, in the qiskit course's environment, which the exercise tests import"
-depends = ["tools:py"]
-run = "uv run --project courses/qiskit/runtime --with-requirements .cache/tools.txt mypy"
 
 [tasks."typecheck:ts"]
 description = "Check the TypeScript of the app, its build scripts, the Worker config, the course compiler and the CLI with tsc"
@@ -84,27 +74,10 @@ description = "Compile every course with packages/course and check its lessons, 
 wait_for = ["lint", "typecheck"]
 run = ["bun test packages", "cd cli && bun test --timeout 60000"]
 
-[tasks."test:exercises"]
-description = "Grade every Python exercise with its solution, its starter and its wrong answers, each course in the environment its runtime/ lock builds for learners"
-depends = ["tools:py"]
-wait_for = ["lint", "typecheck"]
-run = '''
-for project in courses/*/runtime; do
-  course=${project#courses/}
-  RISING_COURSE=${course%/runtime} uv run --project "$project" --with-requirements .cache/tools.txt \
-    pytest -n auto --dist loadgroup tests/exercises_test.py || exit 1
-done
-'''
-
 [tasks."test:courses"]
-description = "Create and check every exercise through the built `rising` binary; GIT_COURSE_SOLUTIONS also applies the private solutions"
-depends = ["build:cli"]
-wait_for = ["test:ts", "test:exercises"]
-run = [
-  "bash courses/git/test.sh",
-  "bash courses/computational-physics/test.sh",
-  "bash courses/qiskit/test.sh",
-]
+description = "Grade every exercise's starter, solution and mutants through the graders of `rising`, and run every lesson's Python against the output it shows"
+wait_for = ["test:ts"]
+run = "bun cli/src/verify.ts courses/*/"
 
 [tasks."test:runner"]
 description = "Build the computational-physics runner image with docker and grade every exercise's starter and solution through it, offline"
@@ -113,7 +86,7 @@ run = "bash runner/test.sh computational-physics"
 
 [tasks.test]
 description = "Run every test that needs no service, network or secret"
-depends = ["test:ts", "test:exercises", "test:courses"]
+depends = ["test:ts", "test:courses"]
 
 [tasks."build:cli"]
 description = "Build the `rising` binary for this machine into cli/dist/rising; SCRIPTC_TARGET picks another target, such as aarch64-macos"

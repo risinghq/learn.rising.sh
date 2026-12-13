@@ -16,46 +16,46 @@ This guide is for whoever runs the course. Participants read the modules and run
   slide and a timer. Put the other window on the projector. The
   [keys](https://github.com/risinghq/talks.rising.sh/blob/master/docs/presenting.md)
   work in both windows.
-- Clone git v2.53.0 for module 6 and challenge 08:
+- Clone git v2.53.0 for module 6 and the read-the-source challenge:
   `git clone --depth 1 --branch v2.53.0 https://github.com/git/git ~/git-source`.
 
 ## Timetable
 
 Two sessions of 4 hours. Each theory block ends with its exercises, then a
 challenge. The last slide of each deck lists them. Participants start with
-`rising pull git/M.1` and move on with `rising next git`. Challenges not done in
-class become homework.
+`rising pull git/three-places` and move on with `rising next git`. Challenges
+not done in class become homework.
 
 ### Session 1
 
-| Time | Block                                                   | Material     |
-| ---- | ------------------------------------------------------- | ------------ |
-| 0:00 | Check the setup; everyone runs `rising list git`        | module 0     |
-| 0:15 | Three places, add -p, messages, pull requests           | module 1     |
-| 0:45 | Exercises                                               | 1.1 to 1.5   |
-| 1:10 | Open `.git`: blob, tree, commit, refs, with live Python | module 2     |
-| 1:55 | Break                                                   |              |
-| 2:05 | Exercises                                               | 2.1 to 2.3   |
-| 2:20 | Challenge 01 in pairs                                   | challenge 01 |
-| 2:50 | Branches as files, merge, conflicts with zdiff3         | module 3     |
-| 3:25 | Exercises                                               | 3.1 to 3.4   |
-| 3:50 | Wrap-up; homework: challenges 10, 02, 04, 05 and 09     |              |
+| Time | Block                                                                                        | Material                        |
+| ---- | -------------------------------------------------------------------------------------------- | ------------------------------- |
+| 0:00 | Check the setup; everyone runs `rising list git`                                             | module 0                        |
+| 0:15 | Three places, add -p, messages, pull requests                                                | module 1                        |
+| 0:45 | Exercises                                                                                    | three-places to gitignore       |
+| 1:10 | Open `.git`: blob, tree, commit, refs, with live Python                                      | module 2                        |
+| 1:55 | Break                                                                                        |                                 |
+| 2:05 | Exercises                                                                                    | read-objects to branch-by-hand  |
+| 2:20 | Challenge commit-by-hand in pairs                                                            | commit-by-hand                  |
+| 2:50 | Branches as files, merge, conflicts with zdiff3                                              | module 3                        |
+| 3:25 | Exercises                                                                                    | fast-forward to rebase-a-branch |
+| 3:50 | Wrap-up; homework: split-commits, object-in-python, conflict, clean-rebase and shared-remote |                                 |
 
 ### Session 2
 
-| Time | Block                                                        | Material     |
-| ---- | ------------------------------------------------------------ | ------------ |
-| 0:00 | Review challenges 04, 05 and 09; rebase and force-with-lease | module 3     |
-| 0:30 | reset read in `builtin/reset.c`, reflog, fsck, bisect        | module 4     |
-| 1:10 | Exercises                                                    | 4.1 to 4.4   |
-| 1:30 | Challenge 03                                                 | challenge 03 |
-| 1:55 | Break                                                        |              |
-| 2:05 | Large data, notebooks, tags for papers                       | module 5     |
-| 2:35 | Exercises                                                    | 5.1 and 5.2  |
-| 2:45 | Challenge 07                                                 | challenge 07 |
-| 3:10 | From a command to its C function, GIT_TRACE, git grep        | module 6     |
-| 3:35 | Challenge 08                                                 | challenge 08 |
-| 3:55 | Wrap-up; homework: challenge 06                              |              |
+| Time | Block                                                                        | Material                            |
+| ---- | ---------------------------------------------------------------------------- | ----------------------------------- |
+| 0:00 | Review conflict, clean-rebase and shared-remote; rebase and force-with-lease | module 3                            |
+| 0:30 | reset read in `builtin/reset.c`, reflog, fsck, bisect                        | module 4                            |
+| 1:10 | Exercises                                                                    | squash-with-reset to restore-a-file |
+| 1:30 | Challenge reflog-rescue                                                      | reflog-rescue                       |
+| 1:55 | Break                                                                        |                                     |
+| 2:05 | Large data, notebooks, tags for papers                                       | module 5                            |
+| 2:35 | Exercises                                                                    | tag-a-release and which-version     |
+| 2:45 | Challenge large-data                                                         | large-data                          |
+| 3:10 | From a command to its C function, GIT_TRACE, git grep                        | module 6                            |
+| 3:35 | Challenge read-the-source                                                    | read-the-source                     |
+| 3:55 | Wrap-up; homework: bisect                                                    |                                     |
 
 ## In the room
 
@@ -75,7 +75,7 @@ class become homework.
 Each section lists the mistakes participants make most often and a question that
 moves them forward without giving the answer away.
 
-### 01 commit-by-hand
+### commit-by-hand
 
 Usual mistakes:
 
@@ -89,7 +89,7 @@ Usual mistakes:
 Ask: "Run `git cat-file -t` on that hash. What did you just make, and what
 points to it?"
 
-### 02 object-in-python
+### object-in-python
 
 Usual mistakes:
 
@@ -99,7 +99,7 @@ Usual mistakes:
 
 Ask: "Decompress an object that git wrote. Do your bytes start the same way?"
 
-### 03 reflog-rescue
+### reflog-rescue
 
 Usual mistakes:
 
@@ -110,7 +110,7 @@ Usual mistakes:
 Ask: "While you were on `experiment`, which ref moved every time you committed?
 Where is that recorded?"
 
-### 04 conflict
+### conflict
 
 Usual mistakes:
 
@@ -121,7 +121,7 @@ Usual mistakes:
 
 Ask: "What did the base have, and what did each side change from it?"
 
-### 05 clean-rebase
+### clean-rebase
 
 Usual mistakes:
 
@@ -133,7 +133,7 @@ Usual mistakes:
 Ask: "Which of the three places does `reset --soft` change, and which does it
 leave alone?"
 
-### 06 bisect
+### bisect
 
 Usual mistakes:
 
@@ -144,7 +144,7 @@ Usual mistakes:
 
 Ask: "How many steps did it take? How does that compare with log2(40)?"
 
-### 07 large-data
+### large-data
 
 Usual mistakes:
 
@@ -156,7 +156,7 @@ Usual mistakes:
 Ask: "After you deleted the file, why does `git count-objects -vH` show the same
 size?"
 
-### 08 read-the-source
+### read-the-source
 
 Usual mistakes:
 
@@ -167,7 +167,7 @@ Usual mistakes:
 
 Ask: "Show me the line where that value is set."
 
-### 09 shared-remote
+### shared-remote
 
 Usual mistakes:
 
@@ -180,7 +180,7 @@ Usual mistakes:
 
 Ask: "Which commits does the server have that your clone has not seen yet?"
 
-### 10 split-commits
+### split-commits
 
 Usual mistakes:
 
