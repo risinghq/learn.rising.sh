@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { compile } from "./compile";
+import { compile, compilePack } from "./compile";
 
 let folder = "";
 
@@ -24,19 +24,18 @@ const lesson = (title: string, ...exercises: string[]) =>
   `# ${title}\n\nText.\n\n\`\`\`exercise\n${exercises.join("\n")}\n\`\`\`\n`;
 
 test("units order the lessons and lessons order the exercises", () => {
-  const built = compile(
-    course({
-      "course.toml": manifest(["second", "first"]),
-      "lessons/first.md": lesson("First", "b"),
-      "lessons/second.md": lesson("Second", "c", "a"),
-      "exercises/a/readme.md": "# A\n\nDo a.\n",
-      "exercises/b/readme.md": "# B\n\nDo b.\n",
-      "exercises/c/readme.md": "# C\n\nDo c.\n",
-    }),
-    "rev",
-  );
+  const source = course({
+    "course.toml": manifest(["second", "first"]),
+    "lessons/first.md": lesson("First", "b"),
+    "lessons/second.md": lesson("Second", "c", "a"),
+    "exercises/a/readme.md": "# A\n\nDo a.\n",
+    "exercises/b/readme.md": "# B\n\nDo b.\n",
+    "exercises/c/readme.md": "# C\n\nDo c.\n",
+  });
+  const built = compile(source, "rev");
   expect(built.lessons.map((item) => item.title)).toEqual(["Second", "First"]);
-  expect(built.exercises.map((item) => [item.name, item.unit])).toEqual([
+  const pack = compilePack(source, "rev");
+  expect(pack.exercises.map((item) => [item.name, item.unit])).toEqual([
     ["c", "U"],
     ["a", "U"],
     ["b", "U"],

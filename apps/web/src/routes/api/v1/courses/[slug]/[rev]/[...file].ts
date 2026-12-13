@@ -2,7 +2,7 @@ import type { APIHandler } from "filesystem-routing/api";
 import { revisionFile } from "../../../../../../server/courses";
 
 const TYPES: [RegExp, string][] = [
-  [/^course\.json$/, "application/json"],
+  [/^(course|content)\.json$/, "application/json"],
   [/^course\.tar\.gz$/, "application/gzip"],
   [/^figures\/[\w-]+\.js$/, "text/javascript; charset=utf-8"],
 ];

@@ -4,7 +4,7 @@
 //   bun scripts/publish.ts           into the real bucket; cf reads CLOUDFLARE_API_TOKEN and
 //                                    CLOUDFLARE_ACCOUNT_ID
 //
-// A revision folder never changes, so only revisions the live index does not name are uploaded.
+// A revision folder never changes, so only folders the live index does not name are uploaded.
 // The index goes last: until it is written, readers see the previous revisions whole.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -17,6 +17,7 @@ import {
   revisions,
   type BucketObject,
 } from "@learn/course/build";
+import type { Card } from "@learn/course/types";
 import config from "../cloudflare.config";
 
 const APP = fileURLToPath(new URL("..", import.meta.url));
@@ -50,12 +51,17 @@ function cf(args: string[]) {
   };
 }
 
-function liveRevisions(): Set<string> {
+function liveFolders(): Set<string> {
   const result = cf(["get", INDEX_KEY]);
   if (!result.ok && result.stderr.includes(NO_SUCH_KEY)) return new Set();
   if (!result.ok) throw new Error(`reading ${INDEX_KEY}: ${result.stderr}`);
-  const cards: { slug: string; revision: string }[] = JSON.parse(result.stdout);
-  return new Set(cards.map((card) => `${card.slug}/${card.revision}`));
+  const cards: Card[] = JSON.parse(result.stdout);
+  return new Set(
+    cards.flatMap((card) => [
+      `courses/${card.slug}/${card.pack}`,
+      `courses/${card.slug}/${card.content}`,
+    ]),
+  );
 }
 
 function put(object: BucketObject, scratch: string) {
@@ -75,12 +81,11 @@ function put(object: BucketObject, scratch: string) {
 const scratch = mkdtempSync(join(tmpdir(), "publish-"));
 try {
   const live = revisions(COURSES);
-  const published = liveRevisions();
-  for (const item of live) {
-    const name = `${item.card.slug}/${item.card.revision}`;
-    if (published.has(name)) continue;
-    for (const object of item.objects) put(object, scratch);
-    console.log(`published ${name}`);
+  const published = liveFolders();
+  for (const folder of live.flatMap((item) => item.folders)) {
+    if (published.has(folder.dir)) continue;
+    for (const object of folder.objects) put(object, scratch);
+    console.log(`published ${folder.dir}`);
   }
   put(index(live), scratch);
 } finally {

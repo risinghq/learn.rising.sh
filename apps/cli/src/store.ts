@@ -36,7 +36,8 @@ export async function catalog(): Promise<Card[]> {
         const course = load(join(local, slug));
         return {
           slug,
-          revision: course.revision,
+          pack: course.revision,
+          content: "",
           title: course.title,
           tagline: "",
           first: null,
@@ -72,7 +73,7 @@ export async function latest(slug: string): Promise<string> {
   }
   const card = cards.find((one) => one.slug === slug);
   if (!card) throw missing(slug);
-  return card.revision;
+  return card.pack;
 }
 
 async function download(

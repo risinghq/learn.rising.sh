@@ -4,18 +4,12 @@ import { join, relative, sep } from "node:path";
 import type { File } from "./tar";
 import { GENERATED } from "./types";
 
-const PARTS = [
-  "course.toml",
-  "runtime",
-  "support",
-  "exercises",
-  "lessons",
-  "figures",
-];
+/** The folders `rising` reads; lessons and figures are the site's alone. */
+export const PACK_PARTS = ["runtime", "support", "exercises"];
 
 const SKIP = new Set([".meta", ...GENERATED]);
 
-export function members(folder: string, parts = PARTS, skip = SKIP): File[] {
+export function members(folder: string, parts: string[], skip = SKIP): File[] {
   const found: File[] = [];
   const walk = (path: string) => {
     const name = relative(folder, path).split(sep);

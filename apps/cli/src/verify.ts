@@ -8,7 +8,7 @@ import {
 import { availableParallelism, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { compile } from "@learn/course/compile";
+import { compilePack } from "@learn/course/compile";
 import { Syllabus, type Checking } from "@learn/course/syllabus";
 import { TOOLCHAINS } from "@learn/course/types";
 import { exerciseDir, type Course } from "./course";
@@ -25,7 +25,7 @@ type Job = () => Promise<Outcome>;
 const JOBS = availableParallelism();
 
 function load(folder: string): Course {
-  return { ...compile(folder, "source"), folder: resolve(folder) };
+  return { ...compilePack(folder, "source"), folder: resolve(folder) };
 }
 
 function checkingOf(folder: string): Checking {

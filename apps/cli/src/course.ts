@@ -1,25 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Course as Compiled } from "@learn/course/types";
+import type { Pack } from "@learn/course/types";
 import { Fail } from "./fail";
 
-type Manifest = Pick<
-  Compiled,
-  | "slug"
-  | "revision"
-  | "title"
-  | "language"
-  | "exercises"
-  | "requires"
-  | "runtime"
->;
-
-export type Course = Manifest & { folder: string };
+export type Course = Pack & { folder: string };
 
 export function load(folder: string): Course {
   const data = JSON.parse(
     readFileSync(join(folder, "course.json"), "utf8"),
-  ) as Manifest;
+  ) as Pack;
   return {
     slug: data.slug,
     revision: data.revision,

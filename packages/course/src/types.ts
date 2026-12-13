@@ -35,6 +35,21 @@ export type Lesson = { id: string; title: string; steps: Step[] };
 
 export type Unit = { title: string; summary: string; lessons: string[] };
 
+/** What `rising` needs of a course: the manifest of its exercise pack. */
+export type Pack = {
+  slug: string;
+  revision: string;
+  title: string;
+  language: Language;
+  /** In course order. */
+  exercises: (TaskRef & { unit: string })[];
+  /** The oldest version of each tool, as in `{ git: "2.39" }`. */
+  requires: Record<string, string>;
+  /** Null for a course without a runtime project. */
+  runtime: string | null;
+};
+
+/** What the site shows of a course. */
 export type Course = {
   slug: string;
   revision: string;
@@ -45,12 +60,6 @@ export type Course = {
   units: Unit[];
   lessons: Lesson[];
   figures: string[];
-  /** In course order. */
-  exercises: (TaskRef & { unit: string })[];
-  /** The oldest version of each tool, as in `{ git: "2.39" }`. */
-  requires: Record<string, string>;
-  /** Null for a course without a runtime project. */
-  runtime: string | null;
 };
 
 export type TaskRef = { name: string; title: string };
@@ -66,7 +75,10 @@ export type Outline = Pick<
 
 export type Card = {
   slug: string;
-  revision: string;
+  /** The live revision of the exercise pack, which a solve records. */
+  pack: string;
+  /** The live revision of the site's pages and figures. */
+  content: string;
   title: string;
   tagline: string;
   /** Null for a course with no lessons. */

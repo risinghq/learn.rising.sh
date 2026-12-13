@@ -1,7 +1,7 @@
 import { runtimeRevision } from "./bundle";
 import { render } from "./markdown";
 import { lines, Syllabus, type Step as Source } from "./syllabus";
-import type { Card, Course, Step } from "./types";
+import type { Card, Course, Pack, Step } from "./types";
 
 /** The top-level bullets of a hints file, one hint each; a file without a list is one hint. */
 export function hintItems(text: string): string[] {
@@ -51,6 +51,17 @@ export function compile(folder: string, revision: string): Course {
       steps: steps.map((item) => step(found, item)),
     })),
     figures: found.figures,
+  };
+}
+
+export function compilePack(folder: string, revision: string): Pack {
+  const found = new Syllabus(folder);
+  const { manifest } = found;
+  return {
+    slug: found.slug,
+    revision,
+    title: manifest.title,
+    language: manifest.language,
     exercises: manifest.units.flatMap((unit) =>
       unit.lessons
         .flatMap((stem) => found.exercisesOf(stem))
@@ -65,17 +76,16 @@ export function compile(folder: string, revision: string): Course {
   };
 }
 
-export function card(course: Course): Card {
+export function card(course: Course, pack: Pack): Card {
   const first = course.lessons[0];
   return {
     slug: course.slug,
-    revision: course.revision,
+    pack: pack.revision,
+    content: course.revision,
     title: course.title,
     tagline: course.tagline,
     first: first ? { id: first.id, title: first.title } : null,
     lessons: course.lessons.length,
-    exercises: course.lessons
-      .flatMap((lesson) => lesson.steps)
-      .filter((item) => "exercise" in item).length,
+    exercises: pack.exercises.length,
   };
 }
