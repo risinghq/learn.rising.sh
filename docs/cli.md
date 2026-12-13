@@ -75,22 +75,22 @@ what it returns, and the app draws it.
 
 An exercise is a folder of files the learner owns. `pull` and `next` create it
 in the current folder, which becomes the course's workspace: its `.rising.json`
-names the course and the revision the exercises came from. The marker sits above
-the exercise folders, never inside one, because a Git exercise is a repository
-whose status the marker would change. `test` checks the exercise of the folder
-it runs in against that revision, so it works offline, and prints each test. A
-Python exercise runs the exercise's pytest suite in the course's environment,
-with a time limit; the suite comes inside the course's archive, so each revision
-grades with the tests it was verified with. The environment is named by the
-course's `runtime` hash of its lock, so a new lock builds a new one and removes
-the old. It is built in a staging folder and renamed into place, so a half-built
-environment is never used.
+names the course and the pack revision the exercises came from. The marker sits
+above the exercise folders, never inside one, because a Git exercise is a
+repository whose status the marker would change. `test` checks the exercise of
+the folder it runs in against that revision, so it works offline, and prints
+each test. A Python exercise runs the exercise's pytest suite in the course's
+environment, with a time limit; the suite comes inside the course's pack, so
+each revision grades with the tests it was verified with. The environment is
+named by the course's `runtime` hash of its lock, so a new lock builds a new one
+and removes the old. It is built in a staging folder and renamed into place, so
+a half-built environment is never used.
 
 The exit code of `test` is 0 only when the exercise passed. `watch` repeats the
 check after every save; it polls, so it also sees what a git command changes.
 `reset` creates the files again and discards the learner's work. `update` moves
-the workspace to the newest revision; until then, a new revision of the course
-changes nothing for it.
+the workspace to the newest pack; until then, a new pack of the course changes
+nothing for it.
 
 ### Progress
 
@@ -110,11 +110,12 @@ the learner to sign in again.
 ## Courses
 
 The tool ships no course. The first command that names a course, such as
-`rising pull git/three-places`, finds the course's live revision in the catalog
-at `learn.rising.sh/api/v1/courses` and downloads its archive into the user's
-data folder. A revision never changes once published, so it is kept and read
-offline. With nothing installed, `rising list` prints the courses of the
-catalog.
+`rising pull git/three-places`, finds the course's live exercise pack in the
+catalog at `learn.rising.sh/api/v1/courses` and downloads it into the user's
+data folder. The pack holds the exercises and their tests, not the lessons,
+which stay on the site. A pack revision never changes once published, so it is
+kept and read offline. With nothing installed, `rising list` prints the courses
+of the catalog.
 
 | Folder | Linux                   | macOS                                         |
 | ------ | ----------------------- | --------------------------------------------- |

@@ -8,26 +8,26 @@ code.
 
 ## Folders
 
-| Folder             | Contents                                                                             |
-| ------------------ | ------------------------------------------------------------------------------------ |
-| `courses/`         | One folder per course: lessons, figures, exercises with their tests and solutions.   |
-| `packages/course/` | The course compiler: a course folder to `course.json`, its revision and its archive. |
-| `apps/cli/`        | The `rising` command, in TypeScript, compiled to one native binary per system.       |
-| `apps/web/`        | The Solid app: the site Worker, the install script and the publish script.           |
+| Folder             | Contents                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `courses/`         | One folder per course: lessons, figures, exercises with their tests and solutions. |
+| `packages/course/` | The course compiler: a course folder to its exercise pack and its site content.    |
+| `apps/cli/`        | The `rising` command, in TypeScript, compiled to one native binary per system.     |
+| `apps/web/`        | The Solid app: the site Worker, the install script and the publish script.         |
 
 ## Layers
 
 The compiler owns the facts; the app owns every screen and word.
 
-| Layer                      | Concern                                                                                                                                                                                                                                                                                                                                                                                                        |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/course/`         | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` writes `course.json`, whose shape `types` owns and which imports nothing, so a client takes the types without the compiler's dependencies; `bundle` picks and hashes the learner's files; `tar` packs the archive and unpacks it, for the CLI too. No markup of the reader. |
-| `apps/web/src/`            | The Solid app's entry points: the document, the router, the Worker and the middleware.                                                                                                                                                                                                                                                                                                                         |
-| `apps/web/src/routes/`     | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                                                                                                                                                                |
-| `apps/web/src/components/` | The parts the pages share. Each component holds the words it shows.                                                                                                                                                                                                                                                                                                                                            |
-| `apps/web/src/lib/`        | What pages and components share that draws nothing: links and lesson pages (`course`), the course context, progress, the server functions the pages call, the theme.                                                                                                                                                                                                                                           |
-| `apps/web/src/server/`     | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                                                                                                                                                                  |
-| `apps/cli/src/`            | The `rising` command. It reads `course.json` through the types of `packages/course`.                                                                                                                                                                                                                                                                                                                           |
+| Layer                      | Concern                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/course/`         | A course folder to data. `syllabus` reads lessons, steps and exercises; `markdown` turns Markdown into HTML with MathML; `compile` makes the pack manifest (`Pack`) and the site's course (`Course`), whose shapes `types` owns and which imports nothing, so a client takes the types without the compiler's dependencies; `bundle` picks and hashes the learner's files; `build` assembles both artifacts and their bucket folders; `tar` packs the archive and unpacks it, for the CLI too. No markup of the reader. |
+| `apps/web/src/`            | The Solid app's entry points: the document, the router, the Worker and the middleware.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `apps/web/src/routes/`     | The site's pages and API, one file per URL. `api/v1/courses` is the course API.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `apps/web/src/components/` | The parts the pages share. Each component holds the words it shows.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `apps/web/src/lib/`        | What pages and components share that draws nothing: links and lesson pages (`course`), the course context, progress, the server functions the pages call, the theme.                                                                                                                                                                                                                                                                                                                                                    |
+| `apps/web/src/server/`     | The only code that reads the course bucket (`courses`) and the database (`auth`, `progress`).                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `apps/cli/src/`            | The `rising` command. It reads the pack's `course.json` through the types of `packages/course`.                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 The screens get a course outline (`Outline`: units, lessons and exercise names,
 no text) and a function that loads one lesson, through `CourseContext` in
@@ -41,9 +41,9 @@ The modules of `apps/cli/src/`:
 | ----------- | ------------------------------------------------------------------------------ |
 | `main`      | Parses the arguments and calls one command. No logic of its own.               |
 | `locate`    | Which course and exercise a command means, from a folder or a name.            |
-| `store`     | The catalog and the course revisions on this machine; downloads a missing one. |
-| `course`    | Reads a revision's `course.json`, and which exercise a name refers to.         |
-| `workspace` | The folder of a learner's exercises and the revision it was made from.         |
+| `store`     | The catalog and the course packs on this machine; downloads a missing one.     |
+| `course`    | Reads a pack's `course.json`, and which exercise a name refers to.             |
+| `workspace` | The folder of a learner's exercises and the pack it was made from.             |
 | `exercise`  | Creating, showing, checking and resetting one exercise.                        |
 | `languages` | One module per course language, with `uv` and `junit` as Python's helpers.     |
 | `result`    | The one result every language's grade gives, and how it prints.                |
@@ -115,10 +115,11 @@ binaries, and the install command fetches the current bytes. The first release,
 0.0.1, ends this.
 
 The first command that names a course reads the catalog at `/api/v1/courses` and
-downloads the live revision's archive into the user's data folder. A workspace
-stays on the revision it was made from until `rising update` moves it
-([cli.md](cli.md#exercises)). The archive holds the files a learner gets, the
-tests included, and `course.json`; no `.meta/` folder, so no solution.
+downloads the course's live exercise pack into the user's data folder. A
+workspace stays on the pack it was made from until `rising update` moves it
+([cli.md](cli.md#exercises)). The pack holds `exercises/`, `support/`,
+`runtime/` and its manifest `course.json`, with the tests but no `.meta/`
+folder, so no solution. Lessons and figures stay on the site.
 
 `rising` depends on no course library. It installs the packages a course's
 `runtime/` lock pins, pytest included, into that course's environment
@@ -133,22 +134,26 @@ R2 bucket of courses. The Worker renders the pages with Solid on the server
 (`@solidjs/vite-plugin`, hosted in workerd by `@cloudflare/vite-plugin`, in
 `vite` dev and in the build) and serves the course API.
 
-Courses live in the bucket, not in the Worker. Each revision is one folder that
-never changes ([`build`](../packages/course/src/build.ts)):
+Courses live in the bucket, not in the Worker. A course publishes two artifacts,
+each in a folder named by its own revision that never changes
+([`build`](../packages/course/src/build.ts)):
 
-| Key                                   | Contents                                  |
-| ------------------------------------- | ----------------------------------------- |
-| `courses/<slug>/<rev>/course.json`    | The compiled course the pages read.       |
-| `courses/<slug>/<rev>/course.tar.gz`  | The archive `rising` installs.            |
-| `courses/<slug>/<rev>/figures/<f>.js` | The lessons' figure scripts.              |
-| `courses/index.json`                  | One card per course, naming its live rev. |
+| Key                                       | Contents                                               |
+| ----------------------------------------- | ------------------------------------------------------ |
+| `courses/<slug>/<pack>/course.tar.gz`     | The exercise pack `rising` installs.                   |
+| `courses/<slug>/<pack>/course.json`       | The pack's manifest, which a solve is checked against. |
+| `courses/<slug>/<content>/content.json`   | The compiled lessons the pages read.                   |
+| `courses/<slug>/<content>/figures/<f>.js` | The lessons' figure scripts.                           |
+| `courses/index.json`                      | One card per course, naming its live pack and content. |
 
-The revision is the first 12 hex digits of a sha256 over everything the archive
-carries: the files a learner gets and the compiled `course.json`. It changes
-when either does, so a compiler change republishes every course and a published
-folder never changes. `mise run publish` uploads the revisions the bucket lacks,
-then the index, so readers see the old revisions whole until the index names the
-new ones. A new course or a lesson fix goes live without a Worker deploy.
+A revision is the first 12 hex digits of a sha256 over the artifact's files and
+its compiled JSON, so a compiler change republishes and a published folder never
+changes. The two are apart so that a lesson fix leaves the learners' workspaces
+on their pack, and an exercise fix leaves the pages' caches alone. Pages load a
+figure from its content folder, so a cached page never meets a newer figure.
+`mise run publish` uploads the folders the live index does not name, then the
+index, so readers see the old folders whole until the index names the new ones.
+A new course or a lesson fix goes live without a Worker deploy.
 
 The course API answers from the bucket:
 
@@ -177,8 +182,8 @@ approves it on `/device` in a signed-in browser, and the terminal polls
 | `GET /api/v1/progress?course=` | The signed-in learner's solves in that course.                         |
 
 A solve names the exercise by its folder name, which every course has whatever
-its language, and the revision it was solved in. The server accepts it only when
-that revision holds that exercise. The check ran on the learner's machine, so
+its language, and the pack revision it was solved in. The server accepts it only
+when that pack holds that exercise. The check ran on the learner's machine, so
 the server trusts the learner's report.
 
 The course pages show the same progress to a signed-in browser. Signing in on
@@ -205,17 +210,17 @@ client values); the deployed ones are Worker secrets.
 
 `mise run deploy` publishes the courses, then deploys the Worker. After a deploy
 on master, CI checks that `/api/v1/courses` lists the commit's revisions and
-that the pages, an archive, the install script and a binary answer.
+that the pages, a pack, a content file, the install script and a binary answer.
 
 ## Checks
 
 `mise run check` runs lint, types, tests and `build:cli`. The build runs the
 compiler in strict mode, which fails on a function it can only compile untyped,
 so a pull request cannot merge a CLI that the deploy cannot build. `test:ts`
-compiles every course and checks its lessons, figures and archive.
-`test:courses` runs [`verify`](../apps/cli/src/verify.ts) on every course: it
-grades each exercise's starter, solution and mutants through the language
-modules of `rising`, and runs each lesson's code against the output it shows
+compiles every course and checks its lessons, figures and pack. `test:courses`
+runs [`verify`](../apps/cli/src/verify.ts) on every course: it grades each
+exercise's starter, solution and mutants through the language modules of
+`rising`, and runs each lesson's code against the output it shows
 ([exercises.md](exercises.md#check-the-exercises)).
 
 CI runs lint, types, `test:ts` and `build:cli` in one job, and `verify` in
