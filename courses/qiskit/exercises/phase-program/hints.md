@@ -4,5 +4,5 @@
    accepts any angle.
 2. In OpenQASM 2, the controlled phase is called `cu1` and takes the angle in
    parentheses.
-3. Since the program is text, the angle goes in with an f-string:
-   `cu1({angle!r}) q[0], q[1];`.
+3. The program is text, so build the line with an f-string. Use `!r` so the
+   float keeps every digit.
