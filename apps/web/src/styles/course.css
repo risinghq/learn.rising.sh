@@ -28,7 +28,7 @@
   font-size: 48px;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  font-weight: 700;
+  font-weight: 600;
   text-wrap: balance;
 }
 .course-summary {
@@ -79,7 +79,7 @@
   margin: 4px 0 12px;
   font-size: 26px;
   line-height: 1.25;
-  font-weight: 650;
+  font-weight: 600;
 }
 .module-info p {
   margin: 0;

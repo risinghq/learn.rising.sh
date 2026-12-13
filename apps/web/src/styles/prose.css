@@ -2,9 +2,9 @@
    .prose. Figure scripts draw into [data-figure] and rely on the classes below. */
 
 .prose p {
-  margin: 0 0 20px;
+  margin: 0 0 1.5em;
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 .task .prose p {
@@ -25,15 +25,16 @@
 .prose ol {
   display: grid;
   gap: 8px;
-  margin: 0 0 20px;
+  margin: 0 0 1.5em;
   padding-left: 24px;
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.5;
 }
 /* A drawn underline that clears on hover: it sits below descenders and fades instead of
    jumping. */
 .prose a {
   color: var(--accent);
+  font-weight: 500;
   text-decoration: none;
   box-shadow: 0 1.5px 0 currentColor;
   transition: box-shadow 200ms;
@@ -42,29 +43,31 @@
   box-shadow: 0 1.5px 0 transparent;
 }
 .prose :not(pre) > code {
-  padding: 1px 5px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--code);
-  font: 0.86em var(--mono);
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: var(--code-tint);
+  font: 0.9em var(--mono);
+  letter-spacing: -0.02em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
+/* The block bleeds 24px past the text column, so its code lines up with the prose. */
 .prose .code {
   position: relative;
-  margin: 24px 0;
+  margin: 32px -24px;
   background: var(--code);
-  border: 1px solid var(--line);
   border-radius: var(--r-sm);
 }
 .prose .code pre {
   margin: 0;
-  padding: 16px 56px 16px 20px;
-  font: 14px/1.65 var(--mono);
+  padding: 24px 56px 24px 24px;
+  font: 14px/1.6 var(--mono);
   overflow-x: auto;
 }
 .prose .code .copy {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 12px;
+  right: 12px;
 }
 .prose math {
   font-size: 1.08em;
@@ -164,10 +167,14 @@
   .prose ul,
   .prose ol {
     font-size: 17px;
-    line-height: 1.65;
+    line-height: 1.55;
+  }
+  .prose .code {
+    margin-inline: -20px;
+    border-radius: 0;
   }
   .prose .code pre {
-    padding: 14px 52px 14px 14px;
+    padding: 20px 52px 20px 20px;
     font-size: 13px;
   }
 }

@@ -20,6 +20,9 @@
   --ink: light-dark(#23232b, #e6e7ee);
   --muted: light-dark(#5d5e6b, #9ea2b1);
   --accent: light-dark(#3d36d6, #a9a4ff);
+  --heading: light-dark(hsl(255 85% 30%), hsl(255 100% 84%));
+  --code-tint: light-dark(rgb(0 85 204 / 0.1), rgb(120 160 255 / 0.14));
+  --paper-selection: light-dark(hsl(50 100% 78%), rgb(91 80 255 / 0.85));
   --go: #4b4bf5;
   --go-hover: #5c5cff;
   --pink: #ff1a8c;
@@ -31,10 +34,10 @@
   --term-muted: #7d8394;
   --euler: light-dark(#b83d0c, #ff922b);
   --leapfrog: light-dark(#0b7285, #3bc9db);
-  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: "Figtree Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, Menlo, Consolas, monospace;
   --r-sm: 8px;
-  --r-lg: 14px;
+  --r-lg: 8px;
   /* Motion. --ease settles fast and has no overshoot; --spring overshoots a little, for presses
      and pops; --glide is the long, soft one for drawers and bars. */
   --ease: cubic-bezier(0, 0.7, 0.6, 1);
@@ -81,6 +84,10 @@ html {
   background: rgb(91 80 255 / 0.85);
   color: #fff;
 }
+.card ::selection {
+  background: var(--paper-selection);
+  color: inherit;
+}
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -121,7 +128,7 @@ a {
   height: 40px;
   padding: 0 4px;
   color: var(--f-ink);
-  font: 700 20px var(--sans);
+  font: 600 20px var(--sans);
   letter-spacing: -0.01em;
   text-decoration: none;
 }
