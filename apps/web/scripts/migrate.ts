@@ -1,8 +1,4 @@
-// Apply migrations/ to the site's database through the cf CLI. cf names a D1 database by its id,
-// so this reads the id from cloudflare.config.ts.
-//
-//   bun scripts/migrate.ts --local   to the database `vite dev` reads
-//   bun scripts/migrate.ts           to the real database
+// cf names a D1 database by its id, not its name.
 import { spawnSync } from "node:child_process";
 import config from "../cloudflare.config";
 

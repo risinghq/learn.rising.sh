@@ -1,9 +1,3 @@
-// Publish the repository's courses to the course bucket through the cf CLI.
-//
-//   bun scripts/publish.ts --local   into the bucket `vite dev` reads (.cloudflare/state)
-//   bun scripts/publish.ts           into the real bucket; cf reads CLOUDFLARE_API_TOKEN and
-//                                    CLOUDFLARE_ACCOUNT_ID
-//
 // A revision folder never changes, so only folders the live index does not name are uploaded.
 // The index goes last: until it is written, readers see the previous revisions whole.
 import { spawnSync } from "node:child_process";

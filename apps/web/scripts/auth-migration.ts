@@ -1,9 +1,3 @@
-// Print the SQL that takes a database at the current migrations/ to the schema Better Auth needs
-// for src/server/auth-schema.ts. Run it after changing the auth plugins, and save a non-empty
-// result as the next migration:
-//
-//   node scripts/auth-migration.ts > migrations/NNNN_name.sql
-//
 // D1 is reachable only from a Worker, so the diff runs against an in-memory SQLite built from the
 // migrations instead.
 import { readdirSync, readFileSync } from "node:fs";
