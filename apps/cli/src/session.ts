@@ -1,5 +1,4 @@
 import { existsSync } from "node:fs";
-import type { Card } from "@learn/course/types";
 import { names } from "./course";
 import { create, grade, type Place } from "./exercise";
 import { Fail } from "./fail";
@@ -7,7 +6,7 @@ import { openCourse, placeIn, type Opened } from "./locate";
 import { onNotice } from "./notice";
 import { nextUnsolved } from "./progress";
 import type { Result } from "./result";
-import { catalog } from "./store";
+import { catalog, type Listing } from "./store";
 import { snapshot } from "./watch";
 import { around, exerciseAt } from "./workspace";
 
@@ -20,7 +19,7 @@ export type Host = {
 
 /** `opened` null means the catalog is showing. `busy` wins over `status` on screen. */
 type State = {
-  cards: Card[] | null;
+  cards: Listing[] | null;
   opened: Opened | null;
   highlighted: string;
   hints: boolean;

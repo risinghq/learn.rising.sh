@@ -1,3 +1,4 @@
+import { HOST } from "@learn/course/site";
 import { runApp } from "tui";
 import { learn } from "./app";
 import { forget, login } from "./auth";
@@ -17,7 +18,7 @@ import { locate, openHere } from "./locate";
 import { sync } from "./progress";
 import { POLL_MS } from "./watch";
 
-const HELP = `rising: courses from learn.rising.sh on your machine.
+const HELP = `rising: courses from ${HOST} on your machine.
 
   rising pull COURSE/EXERCISE [--force]   create an exercise, such as git/three-places
   rising next [COURSE]                    create the first unsolved exercise

@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { compile, compilePack } from "./compile";
+import { Syllabus } from "./syllabus";
 
 let folder = "";
 
@@ -32,9 +33,10 @@ test("units order the lessons and lessons order the exercises", () => {
     "exercises/b/readme.md": "# B\n\nDo b.\n",
     "exercises/c/readme.md": "# C\n\nDo c.\n",
   });
-  const built = compile(source, "rev");
+  const found = new Syllabus(source);
+  const built = compile(found, "rev");
   expect(built.lessons.map((item) => item.title)).toEqual(["Second", "First"]);
-  const pack = compilePack(source, "rev");
+  const pack = compilePack(found, "rev");
   expect(pack.exercises.map((item) => [item.name, item.unit])).toEqual([
     ["c", "U"],
     ["a", "U"],
@@ -51,7 +53,7 @@ test("the pack carries each task and one hint per list item", () => {
       "# Hints\n\n1. Use `sorted`.\n2. It takes a key:\n\n   ```python\n   sorted(xs, key=len)\n   ```\n",
     "exercises/bare/hints.md": "Think about it.\n",
   });
-  const [numbered, bare] = compilePack(source, "rev").exercises;
+  const [numbered, bare] = compilePack(new Syllabus(source), "rev").exercises;
   expect(numbered).toMatchObject({
     title: "Numbered",
     task: "Sort the list.",
@@ -73,7 +75,7 @@ test("a lesson outside every unit and a unit's missing lesson fail the build", (
     "lessons/listed.md": lesson("Listed"),
     "lessons/stray.md": lesson("Stray"),
   });
-  expect(() => compile(broken, "rev")).toThrow(
+  expect(() => new Syllabus(broken)).toThrow(
     "lesson gone is in course.toml but not in lessons/\n" +
       "  lesson stray is in lessons/ but not in course.toml",
   );
@@ -87,7 +89,7 @@ test("an exercise named twice, missing or never named fails the build", () => {
     "exercises/twice/readme.md": "# Twice\n",
     "exercises/unused/readme.md": "# Unused\n",
   });
-  expect(() => compile(broken, "rev")).toThrow(
+  expect(() => new Syllabus(broken)).toThrow(
     "exercise twice is named twice in the lessons\n" +
       "  exercise absent is in the lessons but not in exercises/\n" +
       "  exercise unused is in exercises/ but not in the lessons",
@@ -99,7 +101,7 @@ test("a language rising has no module for fails the build", () => {
     "course.toml": manifest(["one"]).replace('"shell"', '"cobol"'),
     "lessons/one.md": lesson("One"),
   });
-  expect(() => compile(broken, "rev")).toThrow(
+  expect(() => new Syllabus(broken)).toThrow(
     "course.toml names language cobol; rising knows python, shell",
   );
 });

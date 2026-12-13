@@ -10,6 +10,7 @@
     "./languages": "./src/languages.ts",
     "./layout": "./src/layout.ts",
     "./markdown": "./src/markdown.ts",
+    "./site": "./src/site.ts",
     "./syllabus": "./src/syllabus.ts",
     "./tar": "./src/tar.ts",
     "./types": "./src/types.ts"

@@ -8,8 +8,8 @@ export async function recordSolve(
   solve: Solve,
 ): Promise<boolean> {
   const result = await env.DB.prepare(
-    `insert into progress ("userId", course, exercise, revision, source, "solvedAt")
-     values (?, ?, ?, ?, 'local', ?) on conflict do nothing`,
+    `insert into progress ("userId", course, exercise, revision, "solvedAt")
+     values (?, ?, ?, ?, ?) on conflict do nothing`,
   )
     .bind(
       userId,

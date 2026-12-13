@@ -1,12 +1,10 @@
+import { HOST } from "@learn/course/site";
 import { bindings, defineConfig } from "cf/config";
-
-// The site's host. CI's smoke check reads it from this line.
-const HOME_HOST = "learn.rising.sh";
 
 export default defineConfig({
   worker: {
-    name: "duo",
-    domains: [HOME_HOST],
+    name: "learn",
+    domains: [HOST],
     workersDev: false,
     compatibilityDate: "2026-10-01",
     entrypoint: "./src/worker.ts",

@@ -118,8 +118,6 @@ run = "bun scripts/publish.ts"
 description = "Publish the courses, apply the database migrations, then build and deploy the site Worker with cf; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
 depends = ["build:dl"]
 dir = "apps/web"
-# Migrations only add, so the Worker still running during the deploy keeps working on the new
-# schema.
 run = [
   "bun scripts/publish.ts",
   "bun scripts/migrate.ts",

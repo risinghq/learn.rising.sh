@@ -1,4 +1,5 @@
 import { relative } from "node:path";
+import { HOST } from "@learn/course/site";
 import {
   createMarkdown,
   drawLines,
@@ -44,7 +45,7 @@ function footer(
 
 function coursesView(frame: Frame, session: Session): void {
   const [top, body, bottom] = split(frame.rect, "rows", [1, -1, 1]);
-  header(frame, top.y, "Courses", "learn.rising.sh");
+  header(frame, top.y, "Courses", HOST);
   const items = (session.state.cards ?? []).map((card) => ({
     value: card.slug,
     label: `${card.title}  ·  ${card.exercises}`,

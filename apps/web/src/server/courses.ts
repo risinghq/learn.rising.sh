@@ -5,7 +5,7 @@ import {
   type Course,
   type Lesson,
   type Outline,
-} from "../lib/course";
+} from "@learn/course";
 import {
   CONTENT,
   INDEX_KEY,

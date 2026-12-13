@@ -17,6 +17,7 @@ import {
   PACK_ARCHIVE,
   PACK_MANIFEST,
 } from "./layout";
+import { Syllabus } from "./syllabus";
 import type { Card, Course, Pack } from "./types";
 
 function write(path: string, data: string | Uint8Array) {
@@ -49,24 +50,24 @@ function revised<T extends { revision: string }>(
 const SHEET = /^exercises\/[^/]+\/(readme|hints)\.md$/;
 
 /** What `rising` downloads: the exercises, their runtime and support code. */
-export function exercisePack(folder: string): { pack: Pack; files: File[] } {
+export function exercisePack(found: Syllabus): { pack: Pack; files: File[] } {
   const built = revised(
-    compilePack(folder, ""),
+    compilePack(found, ""),
     PACK_MANIFEST,
-    members(folder, PACK_PARTS).filter((file) => !SHEET.test(file.path)),
+    members(found.folder, PACK_PARTS).filter((file) => !SHEET.test(file.path)),
   );
   return { pack: built.value, files: built.files };
 }
 
 /** What the site serves: the pages and their figures. */
-export function siteContent(folder: string): {
+export function siteContent(found: Syllabus): {
   course: Course;
   files: File[];
 } {
   const built = revised(
-    compile(folder, ""),
+    compile(found, ""),
     CONTENT,
-    members(folder, ["figures"]),
+    members(found.folder, ["figures"]),
   );
   return { course: built.value, files: built.files };
 }
@@ -97,8 +98,9 @@ function bucketFolder(dir: string, files: File[]): Folder {
 
 export function revisions(courses: string): Revision[] {
   return folders(courses).map((source) => {
-    const exercises = exercisePack(source);
-    const site = siteContent(source);
+    const found = new Syllabus(source);
+    const exercises = exercisePack(found);
+    const site = siteContent(found);
     const slug = exercises.pack.slug;
     const download = [
       { path: PACK_ARCHIVE, body: pack(exercises.files) },
@@ -134,7 +136,7 @@ export function build(courses: string, out: string) {
 
 /** Writes the course at `source` into `out` as `rising` installs it. */
 export function install(source: string, out: string): Pack {
-  const { pack: manifest, files } = exercisePack(source);
+  const { pack: manifest, files } = exercisePack(new Syllabus(source));
   rmSync(join(out, manifest.slug), { recursive: true, force: true });
   for (const file of files)
     write(join(out, manifest.slug, file.path), file.body);
