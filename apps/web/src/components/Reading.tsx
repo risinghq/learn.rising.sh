@@ -21,8 +21,8 @@ export function Html(props: { html: string; lede?: boolean; class?: string }) {
     ([node, , slug, revision]) => {
       if (!node) return;
       const disposers = [
-        ...[...node.querySelectorAll("pre:not([data-file])")].map((pre) =>
-          runWithOwner(owner, () => enhance(pre as HTMLPreElement)),
+        ...[...node.querySelectorAll<HTMLElement>("[data-code]")].map((frame) =>
+          runWithOwner(owner, () => enhance(frame)),
         ),
         ...[...node.querySelectorAll<HTMLElement>("[data-playground]")].map(
           (root, index) =>
@@ -58,13 +58,11 @@ async function drawFigure(
   figure.default(root);
 }
 
-function enhance(pre: HTMLPreElement): () => void {
-  const wrap = document.createElement("div");
-  wrap.className = styles.code;
-  pre.replaceWith(wrap);
-  wrap.appendChild(pre);
-  pre.tabIndex = 0;
-  const slot = wrap.appendChild(document.createElement("span"));
+function enhance(frame: HTMLElement): () => void {
+  const pre = frame.querySelector("pre")!;
+  const slot = (frame.querySelector("[data-bar]") ?? frame).appendChild(
+    document.createElement("span"),
+  );
   slot.className = styles.copySlot;
   return render(() => <CopyButton text={() => pre.textContent ?? ""} />, slot);
 }

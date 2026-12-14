@@ -57,7 +57,7 @@ the commits reachable from each side and stops where the colours meet.
 A conflict happens when both sides change the same lines. With
 `merge.conflictStyle=zdiff3`, git shows you three versions:
 
-```
+```text
 <<<<<<< HEAD
 dt = 1e-3  # s, integrator step
 ||||||| base
@@ -87,7 +87,7 @@ again on top of the tip of `main`. Each new commit has a different parent, so it
 has a different hash. The old ones stay in `.git/objects` until garbage
 collection deletes them.
 
-```
+```text
 before:  A---B---C main          after:    A---B---C main
               \                                     \
                D---E tuning                          D'---E' tuning

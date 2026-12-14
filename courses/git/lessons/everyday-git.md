@@ -48,7 +48,7 @@ even when you touched three things in the same file.
 The first line says what the commit does, in the imperative and under 72
 characters. When it helps, leave a blank line and explain why.
 
-```
+```text
 Fix the spectrum normalisation
 
 The area used the step of the old grid. With the new grid the
@@ -73,7 +73,7 @@ On GitHub the flow is: branch, commits, push, pull request, review, merge. The
 
 Write a `.gitignore` on the first day:
 
-```
+```text
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

@@ -1,6 +1,7 @@
 import { tex } from "@mdit/plugin-tex";
 import markdownIt, { type MarkdownIt } from "markdown-it";
 import temml from "temml";
+import { highlight } from "./highlight";
 
 function math(content: string, display: boolean): string {
   const rendered = temml.renderToString(content, {
@@ -21,10 +22,9 @@ export const PLAYGROUND = [
 function parser(): MarkdownIt {
   const md = markdownIt("commonmark").enable("table");
   md.use(tex, { render: math, allowInlineWithSpace: true });
-  const fence = md.renderer.rules.fence!;
   const file = (content: string, name: string) =>
     `<pre tabindex="0" data-file="${name}"><code>${md.utils.escapeHtml(content)}</code></pre>`;
-  md.renderer.rules.fence = (tokens, index, options, env, self) => {
+  md.renderer.rules.fence = (tokens, index) => {
     const token = tokens[index]!;
     const kind = token.info.trim();
     if (kind === "figure") {
@@ -49,11 +49,7 @@ function parser(): MarkdownIt {
       )
         return "";
     }
-    // A wide code block scrolls sideways too.
-    return fence(tokens, index, options, env, self).replace(
-      "<pre",
-      '<pre tabindex="0"',
-    );
+    return highlight(token.content, kind);
   };
   return md;
 }
@@ -91,6 +87,23 @@ export function fences(text: string): Fence[] {
       },
     ];
   });
+}
+
+/** Fences that render as code blocks, at any depth, such as inside a list item. */
+export function codeFences(text: string): { info: string; line: number }[] {
+  const special = new Set([
+    "figure",
+    "exercise",
+    ...PLAYGROUND.map((p) => p.fence),
+  ]);
+  return md
+    .parse(text, {})
+    .filter((token) => token.type === "fence")
+    .map((token) => ({
+      info: token.info.trim(),
+      line: (token.map?.[0] ?? 0) + 1,
+    }))
+    .filter(({ info }) => !special.has(info));
 }
 
 /** The Markdown of each item of the top-level lists, markers removed. */

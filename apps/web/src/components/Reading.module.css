@@ -70,19 +70,59 @@
   margin-bottom: 0;
 }
 
-.prose .code {
+.prose [data-code] {
   position: relative;
   margin: 0 0 20px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--sunk);
 }
-.prose .code pre {
+.prose [data-code] pre {
   margin: 0;
-  padding: 16px 48px 16px 18px;
+  padding: 16px 18px;
   overflow-x: auto;
   font: 400 13.5px/1.75 var(--mono);
   scrollbar-width: thin;
+}
+/* Program output and other plain text sits on the page, apart from code. */
+.prose [data-code="plain"] {
+  background: transparent;
+}
+.prose [data-code="plain"] pre {
+  padding-right: 48px;
+}
+/* The bar's height already holds the 32px copy button, which arrives after load. */
+.prose [data-bar] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 39px;
+  padding: 3px 3px 3px 18px;
+  border-bottom: 1px solid var(--line);
+  font: 500 12px/1 var(--sans);
+  color: var(--text3);
+}
+.prose [data-token="keyword"] {
+  color: var(--code-keyword);
+}
+.prose [data-token="string"],
+.prose [data-token="string-expression"] {
+  color: var(--code-string);
+}
+.prose [data-token="constant"] {
+  color: var(--code-constant);
+}
+.prose [data-token="function"],
+.prose [data-token="link"] {
+  color: var(--code-name);
+}
+.prose [data-token="parameter"],
+.prose [data-token="punctuation"] {
+  color: var(--code-quiet);
+}
+.prose [data-token="comment"] {
+  color: var(--code-comment);
+  font-style: italic;
 }
 /* A playground's files read as code blocks until the editor mounts over them. */
 .prose [data-playground] > pre {
@@ -98,6 +138,9 @@
   position: absolute;
   top: 8px;
   right: 8px;
+}
+.prose [data-bar] .copy-slot {
+  position: static;
 }
 
 .prose table {

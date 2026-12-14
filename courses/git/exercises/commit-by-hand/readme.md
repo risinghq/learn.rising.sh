@@ -10,7 +10,7 @@ The commit must meet these conditions:
 - It contains `hello.txt` with the line `hello world`.
 - It contains `data/position.csv` with these three lines:
 
-  ```
+  ```text
   t,x
   0,0
   1,4.9

@@ -20,7 +20,7 @@ ls builtin/ | head
 git grep -n '^int cmd_reset' builtin/
 ```
 
-```
+```text
 builtin/reset.c:336:int cmd_reset(int argc,
 ```
 
@@ -43,7 +43,7 @@ outside one and `git hash-object` does not.
 GIT_TRACE=1 git version
 ```
 
-```
+```text
 21:07:34.330052 git.c:502               trace: built-in: git version
 ```
 

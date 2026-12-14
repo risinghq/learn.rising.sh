@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "smol-toml";
-import { fences, h2Lines, listItems, render } from "./markdown";
+import { isMarked, MARKS } from "./highlight";
+import { codeFences, fences, h2Lines, listItems, render } from "./markdown";
 import { NAMES, type Language } from "./languages";
 
 export type ManifestUnit = {
@@ -144,6 +145,23 @@ export class Syllabus {
     return hintItems(this.sheet(name, "hints.md").body);
   }
 
+  /** Every Markdown file the site renders, by its path in the course. */
+  private pages(): [string, string][] {
+    const lessons = this.lessons.map((stem): [string, string] => [
+      `lessons/${stem}.md`,
+      this.lessonText(stem),
+    ]);
+    const sheets = folderNames(join(this.folder, "exercises")).flatMap((name) =>
+      ["readme.md", "hints.md"].flatMap((file): [string, string][] => {
+        const path = join(this.folder, "exercises", name, file);
+        return existsSync(path)
+          ? [[`exercises/${name}/${file}`, read(path)]]
+          : [];
+      }),
+    );
+    return [...lessons, ...sheets];
+  }
+
   lessonText(stem: string): string {
     return read(join(this.folder, "lessons", `${stem}.md`));
   }
@@ -179,6 +197,15 @@ export class Syllabus {
       { where: "lessons/", names: list(join(this.folder, "lessons"), ".md") },
     );
     if (lessonFaults.length > 0) this.fail(lessonFaults);
+    const markFaults = this.pages().flatMap(([where, text]) =>
+      codeFences(text)
+        .filter(({ info }) => !isMarked(info))
+        .map(
+          ({ info, line }) =>
+            `${where}:${line} marks a code block \`${info}\`; mark it ${MARKS}`,
+        ),
+    );
+    if (markFaults.length > 0) this.fail(markFaults);
     const exerciseFaults = mismatch(
       "exercise",
       {
