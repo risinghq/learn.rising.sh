@@ -28,6 +28,8 @@ export function outline(course: Course): Outline {
     revision: course.revision,
     title: course.title,
     language: course.language,
+    level: course.level,
+    minutes: course.minutes,
     tagline: course.tagline,
     summary: course.summary,
     art: course.art,

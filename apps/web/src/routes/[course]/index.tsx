@@ -35,6 +35,12 @@ function plural(n: number, noun: string): string {
   return `${n} ${noun}${n === 1 ? "" : "s"}`;
 }
 
+function duration(minutes: number): string {
+  if (minutes < 90)
+    return `${Math.max(5, Math.round(minutes / 5) * 5)} minutes`;
+  return `About ${Math.round(minutes / 60)} hours`;
+}
+
 function artUrl(course: Outline, art: string): string {
   return fileUrl(course.slug, course.revision, `art/${art}.webp`);
 }
@@ -99,6 +105,8 @@ export default function CourseHome() {
             <p class={styles.lede}>{course.outline.tagline}</p>
             <div class={styles.facts}>
               <LanguageTag language={course.outline.language} tone="hero" />
+              <span class={styles.level}>{course.outline.level}</span>
+              <span>{duration(course.outline.minutes)}</span>
               <span>{plural(course.outline.lessons.length, "lesson")}</span>
               <span>
                 {count().exercises > 0

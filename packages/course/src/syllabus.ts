@@ -23,9 +23,16 @@ export type ManifestAuthor = {
   url?: string;
 };
 
+export const LEVELS = ["beginner", "intermediate", "advanced"] as const;
+
+export type Level = (typeof LEVELS)[number];
+
 export type Manifest = {
   title: string;
   language: Language;
+  level: Level;
+  /** Replaces the estimate from lesson and exercise counts when the author knows better. */
+  hours?: number;
   tagline?: string;
   summary?: string;
   /** The course's cover picture in `art/`. */
@@ -220,6 +227,13 @@ export class Syllabus {
       faults.push(
         `course.toml names language ${String(data.language)}; rising knows ${NAMES.join(", ")}`,
       );
+    if (!LEVELS.includes(data.level as Level))
+      faults.push(`course.toml level is one of ${LEVELS.join(", ")}`);
+    if (
+      data.hours !== undefined &&
+      !(typeof data.hours === "number" && data.hours > 0)
+    )
+      faults.push("course.toml hours is a number above 0");
     const units = Array.isArray(data.units) ? data.units : [];
     if (units.length === 0) faults.push("course.toml has no [[units]]");
     units.forEach((unit, at) => {

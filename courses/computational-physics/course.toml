@@ -1,5 +1,6 @@
 title = "Computational physics"
 language = "python"
+level = "intermediate"
 art = "cover"
 tagline = "Simulate motion in Python, from the pendulum to three stars in a figure eight."
 summary = "A hands-on course in computational physics. We integrate equations of motion in Python, see why one method keeps the energy and another does not, simulate a pendulum and a planet's orbit, and finish with a NumPy simulator for any number of bodies."
