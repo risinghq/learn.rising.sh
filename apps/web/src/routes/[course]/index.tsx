@@ -1,7 +1,7 @@
 import { fileUrl } from "@learn/course/layout";
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 import { GetStarted } from "../../components/GetStarted";
-import { ArrowIcon } from "../../components/Icons";
+import { ArrowIcon, ChevronIcon } from "../../components/Icons";
 import { LanguageTag } from "../../components/LanguageTag";
 import { Mark, type MarkState } from "../../components/Mark";
 import { SiteHeader } from "../../components/SiteHeader";
@@ -19,8 +19,16 @@ import {
   credits,
 } from "../../lib/course";
 import { useCourse } from "../../lib/course-context";
-import { finished, nextUnsolved, tally } from "../../lib/progress";
+import {
+  finished,
+  nextUnsolved,
+  tally,
+  tallyLessons,
+} from "../../lib/progress";
 import styles from "./index.module.css";
+
+/** A unit with more rows than this shows its first rows and a button for the rest. */
+const FOLD_ROWS = 14;
 
 function plural(n: number, noun: string): string {
   return `${n} ${noun}${n === 1 ? "" : "s"}`;
@@ -234,13 +242,22 @@ function UnitCard(props: {
   next: string | undefined;
 }) {
   const course = useCourse();
+  const listId = `unit-${props.unit.n}-lessons`;
   const tasks = () => props.unit.lessons.flatMap((item) => item.tasks);
-  const done = () =>
-    tasks().filter((task) => props.solved.has(task.name)).length;
+  const steps = createMemo(() =>
+    tallyLessons(props.unit.lessons, props.solved),
+  );
   const complete = () =>
-    !!course.progress && tasks().length > 0 && done() === tasks().length;
-  const percent = () =>
-    tasks().length > 0 ? Math.round((done() / tasks().length) * 100) : 0;
+    !!course.progress && steps().total > 0 && steps().done === steps().total;
+  const rows = () =>
+    props.unit.lessons.reduce((sum, item) => sum + 1 + item.tasks.length, 0);
+  const long = () => rows() > FOLD_ROWS;
+  const holdsNext = () =>
+    props.unit.lessons.some((item) =>
+      item.tasks.some((task) => task.name === props.next),
+    );
+  const [open, setOpen] = createSignal(() => holdsNext());
+  const folded = () => long() && !open();
   const meta = () =>
     [
       plural(props.unit.lessons.length, "lesson"),
@@ -280,24 +297,48 @@ function UnitCard(props: {
           </Show>
           <div class={styles.unitFoot}>
             <span class={styles.unitMeta}>{meta()}</span>
-            <Show when={course.progress && tasks().length > 0}>
+            <Show when={course.progress && steps().total > 0}>
               <div class={styles.unitProgress}>
-                <Track class={styles.unitTrack} percent={percent()} />
+                <Track class={styles.unitTrack} percent={steps().percent} />
                 <span>
-                  {done()} of {tasks().length} done
+                  {steps().done} of {steps().total} done
                 </span>
               </div>
             </Show>
           </div>
         </div>
       </Show>
-      <ol class={styles.lessons}>
-        <For each={props.unit.lessons}>
-          {(item) => (
-            <LessonRow lesson={item} solved={props.solved} next={props.next} />
-          )}
-        </For>
-      </ol>
+      <div
+        class={styles.fold}
+        data-folded={folded() ? "" : undefined}
+        onFocusIn={() => setOpen(true)}
+      >
+        <ol class={styles.lessons} id={listId}>
+          <For each={props.unit.lessons}>
+            {(item) => (
+              <LessonRow
+                lesson={item}
+                solved={props.solved}
+                next={props.next}
+              />
+            )}
+          </For>
+        </ol>
+        <Show when={long()}>
+          <button
+            type="button"
+            class={styles.more}
+            aria-expanded={open() ? "true" : "false"}
+            aria-controls={listId}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open()
+              ? "Show fewer lessons"
+              : `Show all ${props.unit.lessons.length} lessons`}
+            <ChevronIcon />
+          </button>
+        </Show>
+      </div>
     </article>
   );
 }

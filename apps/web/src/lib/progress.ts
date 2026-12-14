@@ -139,25 +139,33 @@ export function finished(
     : solved.has(readKey(item.id));
 }
 
-export function tally(
-  course: Outline,
+type Item = Outline["lessons"][number];
+
+export function tallyLessons(
+  items: readonly Item[],
   solved: ReadonlySet<string>,
-): { done: number; total: number; percent: number; exercises: number } {
-  const steps = course.lessons.flatMap((item) =>
+): { done: number; total: number; percent: number } {
+  const steps = items.flatMap((item) =>
     item.tasks.length > 0
       ? item.tasks.map((task) => task.name)
       : [readKey(item.id)],
   );
   const done = steps.filter((name) => solved.has(name)).length;
   const total = steps.length;
-  const exercises = course.lessons.reduce(
-    (sum, item) => sum + item.tasks.length,
-    0,
-  );
   return {
     done,
     total,
     percent: total === 0 ? 0 : Math.round((done / total) * 100),
-    exercises,
   };
+}
+
+export function tally(
+  course: Outline,
+  solved: ReadonlySet<string>,
+): { done: number; total: number; percent: number; exercises: number } {
+  const exercises = course.lessons.reduce(
+    (sum, item) => sum + item.tasks.length,
+    0,
+  );
+  return { ...tallyLessons(course.lessons, solved), exercises };
 }
