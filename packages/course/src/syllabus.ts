@@ -9,6 +9,8 @@ import { PLAYGROUNDS, unavailable } from "./playground";
 export type ManifestUnit = {
   title: string;
   summary?: string;
+  /** The stem of a picture in `art/`, as `"loop"` for `art/loop.webp`. */
+  art?: string;
   lessons: string[];
 };
 
@@ -17,6 +19,8 @@ export type Manifest = {
   language: Language;
   tagline?: string;
   summary?: string;
+  /** The course's cover picture in `art/`. */
+  art?: string;
   requires?: Record<string, string>;
   verify?: Checking;
   units: ManifestUnit[];
@@ -122,6 +126,13 @@ export class Syllabus {
     return list(join(this.folder, "figures"), ".js");
   }
 
+  private get artNames(): string[] {
+    const { art, units } = this.manifest;
+    return [art, ...units.map((unit) => unit.art)].filter(
+      (name): name is string => name !== undefined,
+    );
+  }
+
   exercisesOf(stem: string): string[] {
     return namedIn(this.lessonText(stem));
   }
@@ -182,10 +193,14 @@ export class Syllabus {
     const units = Array.isArray(data.units) ? data.units : [];
     if (units.length === 0) faults.push("course.toml has no [[units]]");
     units.forEach((unit, at) => {
-      const { title, lessons } = unit as Partial<ManifestUnit>;
+      const { title, lessons, art } = unit as Partial<ManifestUnit>;
       if (typeof title !== "string" || !Array.isArray(lessons))
         faults.push(`unit ${at + 1} in course.toml needs a title and lessons`);
+      if (!artName(art))
+        faults.push(`unit ${at + 1} in course.toml names art ${String(art)}`);
     });
+    if (!artName(data.art))
+      faults.push(`course.toml names art ${String(data.art)}`);
     faults.push(...checkingFaults(data.verify));
     if (faults.length > 0) this.fail(faults);
     return data as Manifest;
@@ -221,6 +236,12 @@ export class Syllabus {
       },
     );
     if (exerciseFaults.length > 0) this.fail(exerciseFaults);
+    const artFaults = mismatch(
+      "art",
+      { where: "course.toml", names: this.artNames },
+      { where: "art/", names: list(join(this.folder, "art"), ".webp") },
+    );
+    if (artFaults.length > 0) this.fail(artFaults);
   }
 
   private playgroundFaults(): string[] {
@@ -319,6 +340,9 @@ function list(folder: string, suffix: string): string[] {
     .toSorted()
     .map((name) => name.slice(0, -suffix.length));
 }
+
+const artName = (value: unknown): boolean =>
+  value === undefined || (typeof value === "string" && /^[\w-]+$/.test(value));
 
 function folderNames(folder: string): string[] {
   if (!existsSync(folder)) return [];

@@ -66,6 +66,18 @@
     box-shadow 0.15s var(--ease);
 }
 
+.card-art {
+  display: block;
+  width: calc(100% + 40px);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: -20px -20px 6px;
+  object-fit: cover;
+  border-radius: calc(var(--r-md) - 1px) calc(var(--r-md) - 1px) 0 0;
+  background: #2a2580;
+}
+
 .card:hover {
   border-color: var(--line2);
   box-shadow: var(--shadow);

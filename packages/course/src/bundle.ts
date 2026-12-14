@@ -4,7 +4,7 @@ import { join, relative, sep } from "node:path";
 import type { File } from "./tar";
 import { GENERATED } from "./languages";
 
-/** The folders `rising` reads; lessons and figures are the site's alone. */
+/** The folders `rising` reads; lessons, figures and art are the site's alone. */
 export const PACK_PARTS = ["runtime", "support", "exercises"];
 
 const SKIP = new Set([".meta", ...GENERATED]);

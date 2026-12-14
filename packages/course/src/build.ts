@@ -59,7 +59,7 @@ export function exercisePack(found: Syllabus): { pack: Pack; files: File[] } {
   return { pack: built.value, files: built.files };
 }
 
-/** What the site serves: the pages and their figures. */
+/** What the site serves: the pages, their figures and the course's art. */
 export function siteContent(found: Syllabus): {
   course: Course;
   files: File[];
@@ -67,7 +67,7 @@ export function siteContent(found: Syllabus): {
   const built = revised(
     compile(found, ""),
     CONTENT,
-    members(found.folder, ["figures"]),
+    members(found.folder, ["figures", "art"]),
   );
   return { course: built.value, files: built.files };
 }

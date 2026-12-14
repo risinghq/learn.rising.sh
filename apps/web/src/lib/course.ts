@@ -96,6 +96,7 @@ export type UnitView = {
   n: number;
   title: string;
   summary: string;
+  art: string | null;
   lessons: LessonRef[];
 };
 
@@ -104,6 +105,7 @@ export function units(course: Outline): UnitView[] {
     n: i + 1,
     title: unit.title,
     summary: unit.summary,
+    art: unit.art,
     lessons: unit.lessons.flatMap((id) => lesson(course, id) ?? []),
   }));
 }

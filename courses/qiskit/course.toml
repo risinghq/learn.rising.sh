@@ -1,10 +1,12 @@
 title = "Qiskit"
 language = "python"
+art = "cover"
 tagline = "Program quantum computers with Qiskit, from your first circuit to IBM hardware."
 summary = "A hands-on course in quantum computing. We build circuits, simulate them on your computer, understand noise and, at the end, run them on real quantum processors."
 
 [[units]]
 title = "Your first circuit"
+art = "first-circuit"
 summary = "We start with the minimum: two entangled qubits you can measure on your computer. We build circuits, measure them and read the bits in the order Qiskit writes them."
 lessons = [
   "quickstart",
@@ -16,6 +18,7 @@ lessons = [
 
 [[units]]
 title = "Operators and observables"
+art = "operators"
 summary = "A circuit exists to measure something. We write operators and observables, use the circuit library and build, step by step, the evolution of an Ising chain."
 lessons = [
   "patterns",
@@ -28,6 +31,7 @@ lessons = [
 
 [[units]]
 title = "Simulate"
+art = "simulate"
 summary = "Before spending hardware time, we simulate. We use Sampler and Estimator, group work into PUBs, and see how far an exact or Clifford simulation can go."
 lessons = [
   "primitives",
@@ -39,6 +43,7 @@ lessons = [
 
 [[units]]
 title = "Transpile"
+art = "transpile"
 summary = "A real processor only understands certain gates and certain connections. We see how the transpiler translates your circuit, how to choose its level and how to write your own passes."
 lessons = [
   "transpile",
@@ -53,6 +58,7 @@ lessons = [
 
 [[units]]
 title = "Noise"
+art = "noise"
 summary = "Hardware makes mistakes, and it helps to know how many. We simulate noise with Aer, test with fake backends, and correct results with suppression and mitigation."
 lessons = [
   "aer-noise",
@@ -69,6 +75,7 @@ lessons = [
 
 [[units]]
 title = "To the hardware"
+art = "hardware"
 summary = "The time has come to use a real quantum processor. We send jobs, tune the options of the primitives, use dynamic circuits and follow each job to its result."
 lessons = [
   "hello-world",
@@ -87,6 +94,7 @@ lessons = [
 
 [[units]]
 title = "Finish the project"
+art = "finish"
 summary = "Deep circuits need help to fit a real processor. We shorten the spin chain with the addons, package it as a module and write a report anyone can reproduce."
 lessons = [
   "addons",
@@ -95,6 +103,7 @@ lessons = [
 
 [[units]]
 title = "Optional guides"
+art = "guides"
 summary = "Topics to look up when you need them: what Qiskit is, installing it, OpenQASM, your IBM Cloud account, processors, queues and costs, and other providers. You do not need to read them in order."
 lessons = [
   "what-is-qiskit",

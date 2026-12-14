@@ -1,5 +1,6 @@
 title = "Julia"
 language = "julia"
+art = "cover"
 tagline = "Write numerical Julia that reads like the math and runs like C."
 summary = "A hands-on start in Julia for people who already write Python or MATLAB. We write functions and broadcast them over arrays, build a number type that differentiates any function through multiple dispatch, and learn what makes the compiler produce fast code."
 

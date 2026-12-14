@@ -173,6 +173,7 @@ each in a folder named by its own revision that never changes
 | `courses/<slug>/<pack>/course.json`       | The pack's manifest, which a solve is checked against. |
 | `courses/<slug>/<content>/content.json`   | The compiled lessons the pages read.                   |
 | `courses/<slug>/<content>/figures/<f>.js` | The lessons' figure scripts.                           |
+| `courses/<slug>/<content>/art/<a>.webp`   | The course's cover and unit pictures.                  |
 | `courses/index.json`                      | One card per course, naming its live pack and content. |
 
 A revision is the first 12 hex digits of a sha256 over the artifact's files and

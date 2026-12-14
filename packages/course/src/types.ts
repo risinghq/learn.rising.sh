@@ -12,7 +12,13 @@ export type Step =
 
 export type Lesson = { id: string; title: string; steps: Step[] };
 
-export type Unit = { title: string; summary: string; lessons: string[] };
+/** `art` is the stem of a picture under `art/` in the course's content folder. */
+export type Unit = {
+  title: string;
+  summary: string;
+  art: string | null;
+  lessons: string[];
+};
 
 /** What `rising` needs of a course: the manifest of its exercise pack. */
 export type Pack = {
@@ -37,6 +43,8 @@ export type Course = {
   language: Language;
   tagline: string;
   summary: string;
+  /** The cover picture's stem under `art/`. */
+  art: string | null;
   units: Unit[];
   lessons: Lesson[];
   figures: string[];
@@ -55,7 +63,14 @@ export type LessonRef = { id: string; title: string; tasks: TaskRef[] };
 
 export type Outline = Pick<
   Course,
-  "slug" | "revision" | "title" | "language" | "tagline" | "summary" | "units"
+  | "slug"
+  | "revision"
+  | "title"
+  | "language"
+  | "tagline"
+  | "summary"
+  | "art"
+  | "units"
 > & {
   lessons: LessonRef[];
 };
@@ -69,6 +84,7 @@ export type Card = {
   title: string;
   tagline: string;
   language: Language;
+  art: string | null;
   /** Null for a course with no lessons. */
   first: { id: string; title: string } | null;
   lessons: number;

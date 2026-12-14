@@ -1,5 +1,6 @@
 title = "React"
 language = "react"
+art = "cover"
 tagline = "Build interfaces from components that own their state."
 summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, and render lists that filter as you type, each checked by tests that click and type like a user."
 

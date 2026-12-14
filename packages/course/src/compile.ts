@@ -27,9 +27,11 @@ export function compile(found: Syllabus, revision: string): Course {
     language: manifest.language,
     tagline: manifest.tagline ?? "",
     summary: manifest.summary ?? "",
-    units: manifest.units.map(({ title, summary, lessons }) => ({
+    art: manifest.art ?? null,
+    units: manifest.units.map(({ title, summary, art, lessons }) => ({
       title,
       summary: summary ?? "",
+      art: art ?? null,
       lessons,
     })),
     lessons: [...found.plan].map(([stem, steps]) => ({
@@ -74,6 +76,7 @@ export function card(course: Course, pack: Pack): Card {
     title: course.title,
     tagline: course.tagline,
     language: course.language,
+    art: course.art,
     first: first ? { id: first.id, title: first.title } : null,
     lessons: course.lessons.length,
     exercises: pack.exercises.length,

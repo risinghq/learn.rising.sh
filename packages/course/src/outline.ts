@@ -30,6 +30,7 @@ export function outline(course: Course): Outline {
     language: course.language,
     tagline: course.tagline,
     summary: course.summary,
+    art: course.art,
     units: course.units,
     lessons: course.lessons.map(lessonRef),
   };
