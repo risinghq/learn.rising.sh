@@ -20,7 +20,7 @@ export default function Home() {
   const standings = createMemo(() => getStandings());
   return (
     <>
-      <Title>rising</Title>
+      <Title>rising.sh / Learn</Title>
       <Meta name="description" content={DESCRIPTION} />
       <Catalog cards={cards()} standings={standings()} />
     </>

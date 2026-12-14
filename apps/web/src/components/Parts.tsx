@@ -24,9 +24,8 @@ export function SiteBar() {
     <header class="dash-top">
       <a class="brand" href="/">
         <BrandMark />
-        <span class="brand-name">
-          rising
-          <small>learn</small>
+        <span class="brand-word">
+          rising.sh <span>/ Learn</span>
         </span>
       </a>
       <span class="grow" />

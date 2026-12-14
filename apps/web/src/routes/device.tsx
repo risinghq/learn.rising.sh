@@ -47,7 +47,7 @@ export default function Device() {
 
   return (
     <div class="dash">
-      <Title>Connect your terminal · rising</Title>
+      <Title>Connect your terminal · rising.sh / Learn</Title>
       <SiteBar />
       <main class="device">
         <h1 class="dash-title">Connect your terminal</h1>

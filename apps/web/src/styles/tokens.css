@@ -125,35 +125,28 @@ a {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.3em;
   padding: 4px;
+  font: 500 17px/1 var(--sans);
+  letter-spacing: -0.025em;
   color: var(--f-ink);
   text-decoration: none;
 }
-.brand svg {
+.brand-mark {
   flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: -0.1em;
 }
-.brand-name {
-  display: flex;
-  flex-direction: column;
-  font: 700 21px/1 var(--sans);
-  letter-spacing: -0.02em;
-}
-.brand-name small {
-  margin-top: 3px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+.brand-word span {
   color: var(--f-muted);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .brand svg path {
-    transform-origin: 50% 100%;
-    transition: transform 400ms var(--spring);
+  .brand {
+    transition: transform 200ms var(--spring);
   }
-  .brand:hover svg path {
-    transform: translateY(-2px);
+  .brand:hover {
+    transform: scale(1.02);
   }
 }
 

@@ -8,7 +8,7 @@ export default function App() {
     <Router>
       {(props) => (
         <>
-          <Title>rising</Title>
+          <Title>rising.sh / Learn</Title>
           <Errored
             fallback={<p class="failed">The page could not be loaded.</p>}
           >
