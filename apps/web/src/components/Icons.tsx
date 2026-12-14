@@ -33,25 +33,14 @@ export function HomeIcon() {
   );
 }
 
-/** A sun half over the horizon. */
+export const FLAME =
+  "M12 22A7 7 0 0 1 5 15A8 8 0 0 1 8 8A6 6 0 0 0 10 1A15 15 0 0 1 19 15A7 7 0 0 1 12 22ZM9 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z";
+
+/** The rising.sh flame, shared with every rising.sh product. */
 export function BrandMark() {
   return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-      <defs>
-        <linearGradient id="brand-sun" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffb84d" />
-          <stop offset="1" stop-color="#ff1a8c" />
-        </linearGradient>
-      </defs>
-      <path d="M5 19a9 9 0 0 1 18 0z" fill="url(#brand-sun)" />
-      <rect
-        x="2"
-        y="21"
-        width="24"
-        height="2.5"
-        rx="1.25"
-        fill="currentColor"
-      />
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={FLAME} fill="currentColor" fill-rule="evenodd" />
     </svg>
   );
 }
