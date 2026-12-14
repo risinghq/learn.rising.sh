@@ -1,10 +1,13 @@
 import numpy as np
+from numba.core.dispatcher import Dispatcher
 
 from escape_time import escape_time
 from speedup import speedup
 
 TARGET = 4
-"""@njit runs these loops about 9 times as fast: plain Python's complex arithmetic already runs in C."""
+"""@njit runs these loops about 9 times as fast: plain Python's complex arithmetic already runs in C.
+NumPy's masked version reaches about 6 and a compacting one about 11, so the speed alone
+cannot tell loops from NumPy; test_stays_compiled does."""
 
 
 def plain(re, im, limit):
@@ -55,6 +58,13 @@ def test_a_grid_matches_plain_python():
         f"On a 13 by 27 grid over [-2, 0.6] × [-1.2, 1.2] with a limit of 50, "
         f"escape_time differs from plain Python in "
         f"{int((np.array(expected) != got).sum())} points."
+    )
+
+
+def test_stays_compiled():
+    assert isinstance(escape_time, Dispatcher), (
+        "escape_time runs as plain Python. Keep @njit above it and loop over the "
+        "points, so each one stops as soon as it escapes."
     )
 
 
