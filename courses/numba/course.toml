@@ -1,0 +1,9 @@
+title = "Numba"
+language = "python"
+tagline = "Make Python loops run at the speed of compiled code."
+summary = "A hands-on course in Numba. We compile plain Python loops to machine code, learn what Numba can compile, and measure every speedup against the same loop in plain Python."
+
+[[units]]
+title = "Compile a loop"
+summary = "We compile a loop with @njit, see why the first call is slow, write a histogram with the types Numba accepts, and fill a grid where NumPy has no single array operation."
+lessons = ["jit", "nopython", "grids"]
