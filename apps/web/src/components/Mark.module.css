@@ -3,8 +3,10 @@
   display: grid;
   place-items: center;
   flex: none;
-  border: 1.5px solid var(--line2);
+  position: relative;
+  border: 2px solid var(--line2);
   border-radius: 50%;
+  background: var(--surface);
   color: var(--surface);
 }
 .sm {
@@ -15,12 +17,10 @@
   width: 18px;
   height: 18px;
 }
-/* The large ring is opaque so the course page's connector line stops at its edge. */
+/* Every ring is opaque and positioned, so the course page's connector line passes behind it and stops at its edge. */
 .lg {
   width: 24px;
   height: 24px;
-  border-width: 2px;
-  background: var(--surface);
 }
 .mark.done {
   border: 0;
