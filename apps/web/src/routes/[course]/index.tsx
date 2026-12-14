@@ -105,6 +105,7 @@ export default function CourseHome() {
                   ? plural(count().exercises, "exercise")
                   : "Reading only"}
               </span>
+              <span>Free certificate</span>
             </div>
             <For each={credits(course.outline.authors)}>
               {(credit) => (
