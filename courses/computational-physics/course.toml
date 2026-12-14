@@ -8,8 +8,14 @@ summary = "A hands-on course in computational physics. We integrate equations of
 [[units]]
 title = "Integrating motion"
 art = "integrating"
-summary = "We start by comparing Euler with leapfrog to see why the energy drifts. Then we use leapfrog to measure a pendulum's period and trace a Kepler orbit."
-lessons = ["euler-leapfrog", "pendulum", "kepler"]
+summary = "We start by comparing Euler with leapfrog to see why the energy drifts. Then we use leapfrog to measure a pendulum's period and trace a Kepler orbit. Then we measure how fast each method converges and meet Runge-Kutta."
+lessons = ["euler-leapfrog", "pendulum", "kepler", "convergence", "rk4"]
+
+[[units]]
+title = "Chaos and chance"
+art = "chaos"
+summary = "We time how fast two almost equal Lorenz trajectories part, then average many random walkers to see diffusion."
+lessons = ["lorenz", "random-walk"]
 
 [[units]]
 title = "Project: three bodies"
