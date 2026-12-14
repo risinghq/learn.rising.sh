@@ -22,6 +22,18 @@ export async function recordSolve(
   return result.meta.changes > 0;
 }
 
+export async function forgetSolve(
+  userId: string,
+  course: string,
+  exercise: string,
+): Promise<void> {
+  await env.DB.prepare(
+    `delete from progress where "userId" = ? and course = ? and exercise = ?`,
+  )
+    .bind(userId, course, exercise)
+    .run();
+}
+
 export type Solved = { exercise: string; revision: string; solvedAt: string };
 
 /** Every exercise the learner solved, keyed by course. */

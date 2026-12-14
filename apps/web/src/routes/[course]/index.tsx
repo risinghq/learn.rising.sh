@@ -53,6 +53,7 @@ export default function CourseHome() {
   const solved = () => course.progress?.solved() ?? new Set<string>();
   const count = createMemo(() => tally(course.outline, solved()));
   const next = createMemo(() => nextUnsolved(course.outline, solved()));
+  const complete = () => count().total > 0 && count().done === count().total;
   const bookmark = useBookmark(() => course.outline.slug);
   const resume = createMemo((): Resume | undefined => {
     const marked = bookmarked(course.outline, bookmark.at());
@@ -91,8 +92,8 @@ export default function CourseHome() {
               <LanguageTag language={course.outline.language} tone="hero" />
               <span>{plural(course.outline.lessons.length, "lesson")}</span>
               <span>
-                {count().total > 0
-                  ? plural(count().total, "exercise")
+                {count().exercises > 0
+                  ? plural(count().exercises, "exercise")
                   : "Reading only"}
               </span>
             </div>
@@ -134,7 +135,7 @@ export default function CourseHome() {
                       class={styles.primary}
                       href={lessonHref(course.outline.slug, first().id)}
                     >
-                      {count().total > 0 && !next() ? "Read it again" : "Start"}
+                      {complete() ? "Read it again" : "Start"}
                       <ArrowIcon />
                     </a>
                   }
@@ -176,18 +177,14 @@ export default function CourseHome() {
               </span>
             </Show>
             <a class={styles.barLink} href={barHref()}>
-              {resume()
-                ? "Continue"
-                : count().total > 0 && !next()
-                  ? "Read again"
-                  : "Start"}
+              {resume() ? "Continue" : complete() ? "Read again" : "Start"}
               <ArrowIcon />
             </a>
           </div>
         </div>
       </Show>
       <main class={["page", styles.home]}>
-        <Show when={!course.progress && count().total > 0}>
+        <Show when={!course.progress && count().exercises > 0}>
           <GetStarted
             example={course.outline.slug}
             course={{ title: course.outline.title }}

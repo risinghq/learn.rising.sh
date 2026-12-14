@@ -45,6 +45,14 @@ export function exerciseHref(
   return `/${slug}/${lessonId}/${name}`;
 }
 
+/**
+ * A lesson without exercises is complete when the learner marks it, stored as a progress row
+ * under this name. Exercise names never hold a colon, so the two cannot meet.
+ */
+export function readKey(lessonId: string): string {
+  return `read:${lessonId}`;
+}
+
 export function lesson(course: Outline, id: string): LessonRef | undefined {
   return course.lessons.find((item) => item.id === id);
 }

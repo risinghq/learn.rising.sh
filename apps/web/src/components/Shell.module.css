@@ -213,18 +213,33 @@
   fill: currentColor;
 }
 
+/* The trunk runs through the centre of the lesson's number tab (10px padding + 12px) and behind
+   each exercise's opaque ring. Exercise rows keep the lesson row's 10px edge and 44px title column. */
 .exercises {
-  gap: 1px;
-  margin: 2px 0 8px 17px;
-  padding-left: 10px;
-  border-left: 1px solid var(--line);
+  margin: 0 0 8px;
+}
+.exercises > li {
+  position: relative;
+}
+.exercises > li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 21px;
+  width: 2px;
+  background: var(--line);
+}
+.exercises > li:last-child::before {
+  bottom: auto;
+  height: 16px;
 }
 
 .exercise {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 6px 8px;
+  gap: 13px;
+  padding: 6px 10px 6px 13px;
   border-radius: var(--r-sm);
   font-size: 14px;
   line-height: 1.4;
@@ -237,7 +252,7 @@
   font-weight: 600;
 }
 .exercise-mark {
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 /* A ribbon hanging from the sheet's top edge; it drops lower when the page holds the bookmark.
