@@ -1,0 +1,22 @@
+/* An exercise's state: a filled check when solved, an accent ring when next, a faint ring. */
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--line2);
+  border-radius: 50%;
+  color: var(--surface);
+}
+.mark.done {
+  border: 0;
+  background: var(--ok);
+}
+.mark.next {
+  border: 2px solid var(--accent);
+}
+.mark.big {
+  width: 18px;
+  height: 18px;
+}

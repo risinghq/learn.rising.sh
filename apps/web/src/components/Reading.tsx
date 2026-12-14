@@ -1,10 +1,15 @@
 import { createEffect, createSignal, getOwner, runWithOwner } from "solid-js";
-import { render } from "@solidjs/web";
+import { render, type JSX } from "@solidjs/web";
 import { fileUrl } from "@learn/course/layout";
 import { useCourse } from "../lib/course-context";
 import { CopyButton } from "./Copy";
+import styles from "./Reading.module.css";
 
-export function Html(props: { html: string; class?: string }) {
+export function Article(props: { children: JSX.Element }) {
+  return <article class={styles.read}>{props.children}</article>;
+}
+
+export function Html(props: { html: string; lede?: boolean; class?: string }) {
   const course = useCourse();
   const [el, setEl] = createSignal<HTMLElement>();
   // An effect's apply phase has no owner; the copy buttons' roots belong to this component.
@@ -26,7 +31,11 @@ export function Html(props: { html: string; class?: string }) {
     },
   );
   return (
-    <div ref={setEl} class={["prose", props.class]} innerHTML={props.html} />
+    <div
+      ref={setEl}
+      class={[styles.prose, { [styles.lede]: props.lede }, props.class]}
+      innerHTML={props.html}
+    />
   );
 }
 
@@ -44,10 +53,11 @@ async function drawFigure(
 
 function enhance(pre: HTMLPreElement): () => void {
   const wrap = document.createElement("div");
-  wrap.className = "code";
+  wrap.className = styles.code;
   pre.replaceWith(wrap);
   wrap.appendChild(pre);
   pre.tabIndex = 0;
   const slot = wrap.appendChild(document.createElement("span"));
+  slot.className = styles.copySlot;
   return render(() => <CopyButton text={() => pre.textContent ?? ""} />, slot);
 }

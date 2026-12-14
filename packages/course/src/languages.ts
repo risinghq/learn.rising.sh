@@ -1,6 +1,8 @@
 /** What every part of the platform knows of a course language. The CLI, the verifier,
  * the compiler, mise and CI read it here; behaviour stays with each of them. */
 type Descriptor = {
+  /** The name the site shows on a course card. */
+  label: string;
   /** The suffix of `.meta/solution` and of each file in `.meta/mutants`. */
   extension: string;
   /** The file a learner edits, where a solution or mutant goes; null when the
@@ -22,6 +24,7 @@ type Descriptor = {
 };
 
 const python = {
+  label: "Python",
   extension: ".py",
   source: (exercise) => `${exercise.replaceAll("-", "_")}.py`,
   generated: ["__pycache__", ".pytest_cache", ".venv"],
@@ -37,6 +40,7 @@ const python = {
 } satisfies Descriptor;
 
 const shell = {
+  label: "Shell",
   extension: ".sh",
   source: null,
   generated: [],

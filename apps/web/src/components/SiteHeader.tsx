@@ -1,0 +1,148 @@
+import { useLocation } from "@solidjs/router";
+import { createMemo, createSignal, Loading, onSettled, Show } from "solid-js";
+import {
+  getAccount,
+  initials,
+  PROVIDER_NAMES,
+  signOut,
+  type Learner,
+} from "../lib/account";
+import { toggleTheme } from "../lib/preferences";
+import { BrandMark, ChevronIcon, MoonIcon, SunIcon } from "./Icons";
+import styles from "./SiteHeader.module.css";
+
+export function SiteHeader(props: { wide?: boolean; account?: boolean }) {
+  return (
+    <header class={styles.siteHeader}>
+      <div class={["page", styles.row, { wide: props.wide }]}>
+        <a class={styles.brand} href="/">
+          <BrandMark />
+          rising.sh <span>/ Learn</span>
+        </a>
+        <div class={styles.tools}>
+          <ThemeButton />
+          <Show when={props.account ?? true}>
+            <Loading fallback={<span class={styles.accountSlot} />}>
+              <AccountEntry />
+            </Loading>
+          </Show>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function ThemeButton() {
+  return (
+    <button
+      type="button"
+      class={["icon-button", styles.themeButton]}
+      aria-label="Switch theme"
+      title="Switch theme"
+      onClick={toggleTheme}
+    >
+      <MoonIcon />
+      <SunIcon />
+    </button>
+  );
+}
+
+function AccountEntry() {
+  const account = createMemo(() => getAccount());
+  const location = useLocation();
+  const signInHref = () =>
+    `/signin?return=${encodeURIComponent(location.pathname)}`;
+  return (
+    <Show
+      when={account().learner}
+      fallback={
+        <a class={["button", styles.signIn]} href={signInHref()}>
+          Sign in
+        </a>
+      }
+    >
+      {(learner) => <AccountMenu learner={learner()} />}
+    </Show>
+  );
+}
+
+export function Avatar(props: { learner: Learner; size?: number }) {
+  return (
+    <span
+      class={styles.avatar}
+      style={
+        props.size
+          ? {
+              width: `${props.size}px`,
+              height: `${props.size}px`,
+              "font-size": `${Math.round(props.size * 0.375)}px`,
+            }
+          : undefined
+      }
+    >
+      <Show when={props.learner.image} fallback={initials(props.learner.name)}>
+        {(image) => <img src={image()} alt="" referrerpolicy="no-referrer" />}
+      </Show>
+    </span>
+  );
+}
+
+function AccountMenu(props: { learner: Learner }) {
+  const [open, setOpen] = createSignal(false);
+  const [root, setRoot] = createSignal<HTMLElement>();
+  const close = (event: Event) => {
+    if (event instanceof KeyboardEvent && event.key !== "Escape") return;
+    if (event.target instanceof Node && root()?.contains(event.target)) return;
+    setOpen(false);
+  };
+  onSettled(() => {
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  });
+  return (
+    <div class={styles.account} ref={setRoot}>
+      <button
+        type="button"
+        class={styles.accountButton}
+        aria-label="Account"
+        aria-expanded={open() ? "true" : "false"}
+        onClick={() => setOpen(!open())}
+      >
+        <Avatar learner={props.learner} />
+        <ChevronIcon size={14} />
+      </button>
+      <Show when={open()}>
+        <div class={styles.menu} role="menu">
+          <div class={styles.menuHead}>
+            <Avatar learner={props.learner} size={36} />
+            <div>
+              <p class={styles.menuName}>{props.learner.name}</p>
+              <Show when={props.learner.provider}>
+                {(provider) => (
+                  <p class={styles.menuProvider}>
+                    Signed in with {PROVIDER_NAMES[provider()]}
+                  </p>
+                )}
+              </Show>
+            </div>
+          </div>
+          <a class={styles.menuItem} role="menuitem" href="/">
+            Progress
+          </a>
+          <button
+            type="button"
+            class={styles.menuItem}
+            role="menuitem"
+            onClick={signOut}
+          >
+            Sign out
+          </button>
+        </div>
+      </Show>
+    </div>
+  );
+}

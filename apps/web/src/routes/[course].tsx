@@ -4,7 +4,7 @@ import { Show, createMemo, type ParentProps } from "solid-js";
 import { CourseContext } from "../lib/course-context";
 import { getLesson, getOutline } from "../lib/courses";
 import { accountProgress } from "../lib/progress";
-import NotFound from "./[...404]";
+import { NotFound } from "../components/Missing";
 
 export const route = {
   preload: ({ params }) => void getOutline(params.course!),

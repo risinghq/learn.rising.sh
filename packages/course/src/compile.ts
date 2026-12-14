@@ -73,6 +73,7 @@ export function card(course: Course, pack: Pack): Card {
     content: course.revision,
     title: course.title,
     tagline: course.tagline,
+    language: course.language,
     first: first ? { id: first.id, title: first.title } : null,
     lessons: course.lessons.length,
     exercises: pack.exercises.length,

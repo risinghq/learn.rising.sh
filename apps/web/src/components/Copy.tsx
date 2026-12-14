@@ -1,5 +1,6 @@
 import { For, Show, createSignal, onSettled } from "solid-js";
 import { CheckIcon, CopyIcon } from "./Icons";
+import styles from "./Copy.module.css";
 
 const SHOWN_MS = 1500;
 
@@ -17,7 +18,7 @@ export function CopyButton(props: { text: () => string }) {
   return (
     <button
       type="button"
-      class="copy"
+      class={styles.copy}
       data-copied={done() ? "" : undefined}
       aria-label={label()}
       title={label()}
@@ -30,9 +31,15 @@ export function CopyButton(props: { text: () => string }) {
   );
 }
 
-export function Command(props: { lines: string[] }) {
+export function Command(props: { lines: string[]; class?: string }) {
   return (
-    <div class="cmd">
+    <div
+      class={[
+        styles.command,
+        { [styles.single]: props.lines.length === 1 },
+        props.class,
+      ]}
+    >
       <code tabindex="0">
         <For each={props.lines}>{(line) => <span>{line}</span>}</For>
       </code>

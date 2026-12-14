@@ -1,15 +1,7 @@
-import {
-  For,
-  Loading,
-  Match,
-  Show,
-  Switch,
-  createMemo,
-  createSignal,
-  onSettled,
-} from "solid-js";
+import { For, Loading, Show, createMemo, onSettled } from "solid-js";
 import type { RouteProps } from "@solidjs/router";
 import {
+  courseHref,
   findExercise,
   lesson,
   type Exercise,
@@ -19,11 +11,13 @@ import {
 import { useCourse } from "../../../lib/course-context";
 import type { Progress } from "../../../lib/progress";
 import { Command } from "../../../components/Copy";
-import { CheckIcon } from "../../../components/Icons";
+import { GetStartedLink } from "../../../components/GetStarted";
+import { CheckIcon, ChevronIcon } from "../../../components/Icons";
 import { Missing, MissingText } from "../../../components/Missing";
-import { GetRising, Ticks } from "../../../components/Parts";
-import { Html } from "../../../components/Reading";
+import { Article, Html } from "../../../components/Reading";
 import { Shell } from "../../../components/Shell";
+import { Ticks } from "../../../components/Ticks";
+import styles from "./[exercise].module.css";
 
 export default function ExerciseRoute(
   props: RouteProps<"/:course/:lesson/:exercise">,
@@ -55,56 +49,68 @@ function ExerciseText(props: { lesson: LessonRef; task: TaskRef }) {
     const item = await course.lesson(props.lesson.id);
     return item && findExercise(item, props.task.name)?.exercise;
   });
+  const back = () => ({
+    href: courseHref(course.outline.slug),
+    label: `Back to ${course.outline.title}`,
+  });
   return (
-    <Show when={text()} fallback={<MissingText />}>
-      {(ex) => (
-        <ExerciseView lesson={props.lesson} task={props.task} exercise={ex()} />
-      )}
+    <Show when={text()} fallback={<MissingText back={back()} />}>
+      {(ex) => <ExerciseView task={props.task} exercise={ex()} />}
     </Show>
   );
 }
 
-function ExerciseView(props: {
-  lesson: LessonRef;
-  task: TaskRef;
-  exercise: Exercise;
-}) {
+function ExerciseView(props: { task: TaskRef; exercise: Exercise }) {
   const course = useCourse();
-  const ex = () => props.exercise;
+  const id = () => `${course.outline.slug}/${props.exercise.name}`;
   return (
-    <article class="read">
+    <Article>
       <h1>
         <Ticks text={props.task.title} />
       </h1>
-      <Html class="task" html={ex().task} />
+      <div class={styles.meta}>
+        <code>{id()}</code>
+        <Show when={course.progress}>
+          {(progress) => (
+            <Status name={props.exercise.name} progress={progress()} />
+          )}
+        </Show>
+      </div>
+      <Html html={props.exercise.task} />
       <h2>In your terminal</h2>
-      <Command
-        lines={[
-          `rising pull ${course.outline.slug}/${ex().name}`,
-          `cd ${ex().name}`,
-          "rising watch",
-        ]}
-      />
-      <p class="loop-text">
-        Open the folder in your editor and solve the task.{" "}
-        <code>rising watch</code> checks your code now and every time you save,
-        until it passes. To check just once, run <code>rising test</code>.
+      <Command lines={[`rising pull ${id()}`, `rising watch ${id()}`]} />
+      <p class={styles.note}>
+        rising watch checks your work now and after every save, until it passes.
+        <Show when={!course.progress}>
+          {" "}
+          <GetStartedLink page={courseHref(course.outline.slug)} />
+        </Show>
       </p>
-      <Show when={course.progress}>
-        {(progress) => <Status exercise={ex()} progress={progress()} />}
+      <Show when={props.exercise.hints.length > 0}>
+        <h2>Hints</h2>
+        <div class={styles.hints}>
+          <For each={props.exercise.hints}>
+            {(hint, i) => (
+              <details class={styles.hint}>
+                <summary>
+                  Hint {i() + 1}
+                  <ChevronIcon />
+                </summary>
+                <Html html={hint} class={styles.hintText} />
+              </details>
+            )}
+          </For>
+        </div>
       </Show>
-      <GetRising />
-      <Show when={ex().hints.length > 0}>
-        <Hints exercise={ex()} />
-      </Show>
-    </article>
+    </Article>
   );
 }
 
 const POLL_MS = 10_000;
 
-function Status(props: { exercise: Exercise; progress: Progress }) {
-  const solved = () => props.progress.solved().has(props.exercise.name);
+/** A solve arrives from the terminal, so the page asks again while it waits for one. */
+function Status(props: { name: string; progress: Progress }) {
+  const solved = () => props.progress.solved().has(props.name);
   onSettled(() => {
     const timer = setInterval(() => {
       if (document.visibilityState === "visible" && !solved())
@@ -113,65 +119,23 @@ function Status(props: { exercise: Exercise; progress: Progress }) {
     return () => clearInterval(timer);
   });
   return (
-    <div
-      class="status"
-      data-state={solved() ? "solved" : "waiting"}
-      role="status"
-    >
-      <span class="status-dot">
-        <Show when={solved()}>
-          <CheckIcon size={22} />
-        </Show>
-      </span>
-      <div>
-        <Switch>
-          <Match when={solved()}>
-            <div class="status-title">Solved</div>
-            <div class="status-sub">The check passed on your machine.</div>
-          </Match>
-          <Match when={!solved()}>
-            <div class="status-title">Waiting for your solution</div>
-            <div class="status-sub">
-              This page updates on its own when the check passes.
-            </div>
-          </Match>
-        </Switch>
-      </div>
-    </div>
-  );
-}
-
-function Hints(props: { exercise: Exercise }) {
-  // Keyed by exercise name so moving to another exercise starts with its hints hidden.
-  const [shown, setShown] = createSignal({ name: "", n: 0 });
-  const count = () => (shown().name === props.exercise.name ? shown().n : 0);
-  const total = () => props.exercise.hints.length;
-  return (
-    <section class="hints">
-      <div class="hints-bar">
-        <span>
-          {total() === 1
-            ? "Stuck? There's one hint."
-            : `Stuck? There are ${total()} hints.`}
+    <span class={styles.status} role="status">
+      <Show
+        when={solved()}
+        fallback={
+          <>
+            <span class="pill idle">Not solved yet</span>
+            <span class={styles.statusNote}>
+              This page updates when the check passes.
+            </span>
+          </>
+        }
+      >
+        <span class="pill passed">
+          <CheckIcon size={12} />
+          Solved
         </span>
-        <Show when={count() < total()}>
-          <button
-            type="button"
-            onClick={() =>
-              setShown({ name: props.exercise.name, n: count() + 1 })
-            }
-          >
-            Show hint {count() + 1}
-          </button>
-        </Show>
-      </div>
-      <For each={props.exercise.hints.slice(0, count())}>
-        {(hint) => (
-          <div class="hint">
-            <Html html={hint} />
-          </div>
-        )}
-      </For>
-    </section>
+      </Show>
+    </span>
   );
 }

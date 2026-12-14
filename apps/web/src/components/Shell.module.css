@@ -1,0 +1,219 @@
+/* The lesson and exercise pages: the course contents beside one article and its pager. */
+.reading {
+  display: flex;
+  align-items: flex-start;
+  gap: 64px;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: clamp(20px, 3cqi, 48px) 0 80px;
+}
+
+.contents {
+  position: sticky;
+  top: 0;
+  flex: none;
+  width: 256px;
+  max-height: 100dvh;
+  padding: 40px 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.toggle {
+  display: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.course {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.count {
+  font-size: 13px;
+  color: var(--text3);
+}
+
+.lessons,
+.exercises {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lessons {
+  gap: 2px;
+}
+
+.lesson {
+  display: flex;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text2);
+}
+.lesson:hover {
+  background: var(--sunk);
+  color: var(--text);
+}
+.lesson.open {
+  color: var(--text);
+  font-weight: 600;
+}
+.lesson[aria-current="page"] {
+  background: var(--sunk);
+}
+
+.n {
+  flex: none;
+  width: 14px;
+  font: 500 13px/21px var(--mono);
+  color: var(--text3);
+}
+
+.exercises {
+  gap: 1px;
+  margin: 2px 0 8px 17px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.exercise {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text2);
+}
+.exercise:hover {
+  color: var(--text);
+}
+.exercise[aria-current="page"] {
+  background: var(--sunk);
+  color: var(--text);
+  font-weight: 600;
+}
+.exercise-mark {
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .reading {
+    flex-direction: column;
+    gap: 0;
+  }
+  .contents {
+    position: static;
+    width: 100%;
+    max-height: none;
+    padding: 20px 0 0;
+    overflow: visible;
+  }
+  .toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .toggle svg {
+    color: var(--text3);
+    transition: rotate 200ms var(--ease);
+  }
+  .contents[data-open] .toggle svg {
+    rotate: 180deg;
+  }
+  .body {
+    display: none;
+    padding: 16px 0 8px;
+  }
+  .contents[data-open] .body {
+    display: flex;
+  }
+  .main {
+    width: 100%;
+    padding-top: 28px;
+  }
+}
+
+/* Previous and next, at the foot of every page. */
+.pager {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  max-width: 68ch;
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
+}
+
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.pager-link:hover {
+  border-color: var(--line2);
+}
+.pager-link.forward {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.pager-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text3);
+}
+.pager-label svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pager-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+@media (max-width: 600px) {
+  .pager > span:empty {
+    display: none;
+  }
+}

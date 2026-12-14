@@ -1,0 +1,244 @@
+/* The article. Course text compiled from Markdown renders inside .prose; figure scripts draw
+   into [data-figure] and set the global classes at the end. */
+.read {
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.read h1 {
+  margin-bottom: 20px;
+  font-size: clamp(30px, 2.8cqi, 40px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.read h2 {
+  margin: 44px 0 14px;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.read .lede {
+  margin-bottom: 18px;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--text2);
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 18px;
+}
+.prose ul,
+.prose ol {
+  padding-left: 22px;
+}
+.prose li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+.prose h3 {
+  margin: 32px 0 10px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.prose a {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  text-decoration-thickness: 2px;
+}
+.prose :not(pre) > code {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--sunk);
+  font-size: 0.86em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .code {
+  position: relative;
+  margin: 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+}
+.prose .code pre {
+  margin: 0;
+  padding: 16px 48px 16px 18px;
+  overflow-x: auto;
+  font: 400 13.5px/1.75 var(--mono);
+  scrollbar-width: thin;
+}
+.prose .copy-slot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.prose table {
+  display: block;
+  max-width: 100%;
+  margin: 0 0 20px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.prose th,
+.prose td {
+  padding: 10px 14px;
+  text-align: left;
+}
+.prose th {
+  border-bottom: 1px solid var(--line);
+  background: var(--sunk);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+}
+.prose td {
+  border-top: 1px solid var(--line);
+}
+
+.prose math {
+  font-size: 1.08em;
+}
+.prose math[display="block"] {
+  display: block;
+  margin: 20px 0;
+  overflow-x: auto;
+  font-size: 22px;
+  text-align: center;
+}
+
+/* A reveal inside a reading: closed, its summary is a button; open, it titles the answer. */
+.prose details {
+  margin: 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.prose summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.prose summary::-webkit-details-marker {
+  display: none;
+}
+.prose summary::before {
+  content: "Reveal: ";
+  color: var(--text3);
+  font-weight: 500;
+  white-space: pre;
+}
+.prose details > :not(summary) {
+  margin-inline: 16px;
+}
+.prose details > :last-child {
+  margin-bottom: 16px;
+}
+
+/* An ordered list right before a reveal is a guess: each option is a numbered card. */
+.prose ol:has(+ details) {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+  counter-reset: option;
+}
+.prose ol:has(+ details) > li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  counter-increment: option;
+}
+.prose ol:has(+ details) > li::before {
+  content: counter(option);
+  flex: none;
+  font: 600 13px/1 var(--mono);
+  color: var(--text3);
+}
+
+.prose [data-figure] {
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.prose figcaption {
+  font-size: 14px;
+  color: var(--text3);
+}
+[data-figure] input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+[data-figure] :global(.plots) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+[data-figure] :global(.plots) figure {
+  flex: 1 1 17rem;
+  margin: 0;
+  font-size: 14px;
+}
+[data-figure] :global(.plots) svg {
+  width: 100%;
+  height: 19rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+[data-figure] svg * {
+  fill: none;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+[data-figure] :global(.axis) {
+  stroke: var(--line2);
+}
+[data-figure] :global(.exact) {
+  stroke: var(--text3);
+  stroke-dasharray: 5 4;
+}
+[data-figure] path:global(.euler) {
+  stroke: var(--euler);
+}
+[data-figure] path:global(.leapfrog) {
+  stroke: var(--leapfrog);
+}
+[data-figure] b:global(.euler) {
+  color: var(--euler);
+}
+[data-figure] b:global(.leapfrog) {
+  color: var(--leapfrog);
+}

@@ -1,0 +1,47 @@
+/* Sign-in and the terminal's device code: one short column, centred. */
+.page {
+  display: flex;
+  justify-content: center;
+  padding: clamp(48px, 7cqi, 112px) 20px 80px;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.head h1 {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.head p {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text2);
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.good {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}

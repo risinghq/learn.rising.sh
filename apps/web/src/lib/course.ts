@@ -128,3 +128,21 @@ export function upNext(
   const after = course.lessons[position(course, lessonId) + 1];
   return after ? { lesson: after } : undefined;
 }
+
+/**
+ * What comes before a page in reading order. An exercise follows its earlier sibling, and the
+ * first exercise follows its own lesson. Undefined on the first lesson.
+ */
+export function previous(
+  course: Outline,
+  lessonId: string,
+  taskName?: string,
+): { task: TaskRef } | { lesson: LessonRef } | undefined {
+  const here = lesson(course, lessonId);
+  if (taskName && here) {
+    const i = here.tasks.findIndex((item) => item.name === taskName);
+    return i > 0 ? { task: here.tasks[i - 1]! } : { lesson: here };
+  }
+  const before = course.lessons[position(course, lessonId) - 1];
+  return before ? { lesson: before } : undefined;
+}

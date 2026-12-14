@@ -1,6 +1,7 @@
 import { For, Loading, Show, createMemo } from "solid-js";
 import type { RouteProps } from "@solidjs/router";
 import {
+  courseHref,
   exerciseHref,
   lesson,
   lessonPage,
@@ -9,11 +10,14 @@ import {
   type TaskRef,
 } from "../../../lib/course";
 import { useCourse } from "../../../lib/course-context";
-import { CheckIcon } from "../../../components/Icons";
+import { nextUnsolved } from "../../../lib/progress";
+import { GetStartedLink } from "../../../components/GetStarted";
+import { Mark, type MarkState } from "../../../components/Mark";
 import { Missing, MissingText } from "../../../components/Missing";
-import { GetRising, Ticks } from "../../../components/Parts";
-import { Html } from "../../../components/Reading";
+import { Article, Html } from "../../../components/Reading";
 import { Shell } from "../../../components/Shell";
+import { Ticks } from "../../../components/Ticks";
+import styles from "./index.module.css";
 
 export default function LessonRoute(props: RouteProps<"/:course/:lesson">) {
   const course = useCourse();
@@ -34,8 +38,12 @@ export default function LessonRoute(props: RouteProps<"/:course/:lesson">) {
 function LessonText(props: { lesson: LessonRef }) {
   const course = useCourse();
   const text = createMemo(() => course.lesson(props.lesson.id));
+  const back = () => ({
+    href: courseHref(course.outline.slug),
+    label: `Back to ${course.outline.title}`,
+  });
   return (
-    <Show when={text()} fallback={<MissingText />}>
+    <Show when={text()} fallback={<MissingText back={back()} />}>
       {(item) => <LessonView lesson={item()} />}
     </Show>
   );
@@ -44,9 +52,9 @@ function LessonText(props: { lesson: LessonRef }) {
 function LessonView(props: { lesson: Lesson }) {
   const page = createMemo(() => lessonPage(props.lesson));
   return (
-    <article class="read">
+    <Article>
       <h1>{props.lesson.title}</h1>
-      <Show when={page().intro}>{(intro) => <Html html={intro()} />}</Show>
+      <Show when={page().intro}>{(intro) => <Html lede html={intro()} />}</Show>
       <For each={page().sections}>
         {(item) => (
           <section>
@@ -60,47 +68,56 @@ function LessonView(props: { lesson: Lesson }) {
       <Show when={page().tasks.length > 0}>
         <Practice lesson={props.lesson} tasks={page().tasks} />
       </Show>
-    </article>
+    </Article>
   );
 }
 
 function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
   const course = useCourse();
-  const solved = (task: TaskRef) => !!course.progress?.solved().has(task.name);
+  const next = createMemo(() =>
+    course.progress
+      ? nextUnsolved(course.outline, course.progress.solved())?.task.name
+      : undefined,
+  );
+  const state = (task: TaskRef): MarkState => {
+    if (course.progress?.solved().has(task.name)) return "done";
+    return task.name === next() ? "next" : "todo";
+  };
   return (
-    <section>
+    <section class={styles.practice}>
       <h2>Your turn</h2>
-      <p class="practice-lead">
-        Each exercise runs on your machine. You pull it with rising, solve it in
-        your editor, and rising tells you when it works.
+      <p>
+        Each exercise runs on your machine. rising creates it, checks it after
+        every save, and tells you when it works.
+        <Show when={!course.progress}>
+          {" "}
+          <GetStartedLink page={courseHref(course.outline.slug)} />
+        </Show>
       </p>
-      <ul class="ex-list">
+      <ul class={styles.list}>
         <For each={props.tasks}>
           {(task) => (
             <li>
               <a
-                class="ex-row"
+                class={styles.row}
                 href={exerciseHref(
                   course.outline.slug,
                   props.lesson.id,
                   task.name,
                 )}
               >
-                <span class="ex-name">
+                <Mark state={state(task)} big />
+                <span class={styles.title}>
                   <Ticks text={task.title} />
                 </span>
-                <Show when={solved(task)}>
-                  <span class="ex-solved">
-                    <CheckIcon size={14} />
-                    Solved
-                  </span>
+                <Show when={state(task) === "next"}>
+                  <span class="pill next">Next</span>
                 </Show>
               </a>
             </li>
           )}
         </For>
       </ul>
-      <GetRising />
     </section>
   );
 }

@@ -1,118 +1,132 @@
-import { REPOSITORY } from "@learn/course/site";
-import { For, Match, Show, Switch } from "solid-js";
-import { courseHref, exerciseHref, lessonHref, type Card } from "../lib/course";
-import { INSTALL_COMMAND } from "../lib/install";
+import { For, Show } from "solid-js";
+import { courseHref, exerciseHref, type Card } from "../lib/course";
 import type { Standing } from "../lib/progress";
-import { Command } from "./Copy";
+import { GetStarted } from "./GetStarted";
 import { ArrowIcon } from "./Icons";
-import { GoButton, Meter, SiteBar, Ticks } from "./Parts";
+import { LanguageTag } from "./LanguageTag";
+import { Ticks } from "./Ticks";
+import styles from "./Catalog.module.css";
+
+type Started = { card: Card; standing: Standing };
 
 export function Catalog(props: {
   cards: Card[];
   standings: Record<string, Standing> | null | undefined;
 }) {
+  const started = (): Started[] =>
+    props.cards.flatMap((card) => {
+      const standing = props.standings?.[card.slug];
+      return standing && standing.done > 0 ? [{ card, standing }] : [];
+    });
+  const rest = () =>
+    props.cards.filter((card) => !props.standings?.[card.slug]?.done);
   return (
-    <div class="dash">
-      <SiteBar />
-      <div class="dash-grid">
-        <section>
-          <h2 class="dash-title">Courses</h2>
-          <ul class="course-grid">
-            <For each={props.cards}>
-              {(card) => (
-                <CourseCard
-                  card={card}
-                  standing={props.standings?.[card.slug]}
-                />
-              )}
-            </For>
+    <main class={["page", styles.home]}>
+      <Show
+        when={started().length > 0}
+        fallback={
+          <>
+            <div class={styles.head}>
+              <h1>Free programming courses</h1>
+              <p>
+                Read the lessons here. Solve the exercises in your own terminal,
+                with your own editor.
+              </p>
+            </div>
+            <Show when={props.cards[0]}>
+              {(card) => <GetStarted example={card().slug} />}
+            </Show>
+            <CourseGrid title="Courses" cards={props.cards} />
+          </>
+        }
+      >
+        <section class={styles.section}>
+          <h1>Your courses</h1>
+          <ul class={styles.progressGrid}>
+            <For each={started()}>{(item) => <ProgressCard {...item} />}</For>
           </ul>
         </section>
-        <aside class="dash-side">
-          <section class="how" id="install">
-            <h2 class="dash-title">How to start</h2>
-            <p>
-              You read the lessons here. You do the exercises on your machine
-              with rising, our terminal tool.
-            </p>
-            <p>Install it with this command, which also updates it:</p>
-            <Command lines={[INSTALL_COMMAND]} />
-            <Show when={props.cards[0]}>
-              {(card) => (
-                <p>
-                  Then list a course's exercises with{" "}
-                  <code>rising list {card().slug}</code> and pull each one with
-                  rising pull.
-                </p>
-              )}
-            </Show>
-          </section>
-          <section>
-            <h2 class="dash-title">Links</h2>
-            <ul class="links">
-              <li>
-                <a href={REPOSITORY}>
-                  Source on GitHub
-                  <ArrowIcon />
-                </a>
-              </li>
-            </ul>
-          </section>
-        </aside>
-      </div>
-    </div>
+        <Show when={rest().length > 0}>
+          <CourseGrid title="More courses" cards={rest()} />
+        </Show>
+      </Show>
+    </main>
   );
 }
 
-function count(n: number, noun: string): string {
+function plural(n: number, noun: string): string {
   return `${n} ${noun}${n === 1 ? "" : "s"}`;
 }
 
-function CourseCard(props: { card: Card; standing: Standing | undefined }) {
-  const started = () => (props.standing?.done ?? 0) > 0;
+function CourseGrid(props: { title: string; cards: Card[] }) {
   return (
-    <li class="course-card">
-      <div class="course-card-body">
-        <h3>
-          <a href={courseHref(props.card.slug)}>{props.card.title}</a>
-        </h3>
+    <section class={styles.section}>
+      <h2>{props.title}</h2>
+      <ul class={styles.courseGrid}>
+        <For each={props.cards}>{(card) => <CourseCard card={card} />}</For>
+      </ul>
+    </section>
+  );
+}
+
+function CourseCard(props: { card: Card }) {
+  const counts = () =>
+    props.card.exercises > 0
+      ? `${plural(props.card.lessons, "lesson")} · ${plural(props.card.exercises, "exercise")}`
+      : "Reading only, no exercises";
+  return (
+    <li>
+      <a class={styles.card} href={courseHref(props.card.slug)}>
+        <div class={styles.cardTitle}>
+          <h3>{props.card.title}</h3>
+          <LanguageTag language={props.card.language} />
+        </div>
         <p>{props.card.tagline}</p>
-        <Switch>
-          <Match when={started() && props.standing?.next}>
+        <span class={styles.cardMeta}>{counts()}</span>
+      </a>
+    </li>
+  );
+}
+
+function ProgressCard(props: Started) {
+  const href = () => {
+    const next = props.standing.next;
+    return next
+      ? exerciseHref(props.card.slug, next.lesson, next.task)
+      : courseHref(props.card.slug);
+  };
+  return (
+    <li>
+      <a class={[styles.card, styles.progressCard]} href={href()}>
+        <div class={styles.cardTitle}>
+          <h3>{props.card.title}</h3>
+          <span class={styles.percent}>{props.standing.percent}%</span>
+        </div>
+        <div class={styles.progressBar}>
+          <div class="track">
+            <span style={{ width: `${props.standing.percent}%` }} />
+          </div>
+          <span class={styles.cardMeta}>
+            {props.standing.done} of {plural(props.card.exercises, "exercise")}
+          </span>
+        </div>
+        <div class={styles.progressNext}>
+          <Show
+            when={props.standing.next}
+            fallback={<span>Every exercise solved</span>}
+          >
             {(next) => (
-              <GoButton
-                href={exerciseHref(props.card.slug, next().lesson, next().task)}
-                label="Continue with"
-              >
-                <Ticks text={next().title} />
-              </GoButton>
+              <span>
+                Next:{" "}
+                <strong>
+                  <Ticks text={next().title} />
+                </strong>
+              </span>
             )}
-          </Match>
-          <Match when={props.card.first}>
-            {(first) => (
-              <GoButton
-                href={lessonHref(props.card.slug, first().id)}
-                label={started() ? "Read it again from" : "Start with"}
-              >
-                <Ticks text={first().title} />
-              </GoButton>
-            )}
-          </Match>
-        </Switch>
-      </div>
-      <div class="course-card-foot">
-        <Show
-          when={started() && props.standing}
-          fallback={
-            <p>
-              {count(props.card.lessons, "lesson")} ·{" "}
-              {count(props.card.exercises, "exercise")}
-            </p>
-          }
-        >
-          {(standing) => <Meter percent={standing().percent} layout="stack" />}
-        </Show>
-      </div>
+          </Show>
+          <ArrowIcon />
+        </div>
+      </a>
     </li>
   );
 }
