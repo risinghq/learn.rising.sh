@@ -1,6 +1,7 @@
 import type { Language as Name } from "@learn/course/languages";
 import type { Course } from "../course";
 import type { Result } from "../result";
+import { julia } from "./julia";
 import { python } from "./python";
 import { shell } from "./shell";
 
@@ -14,7 +15,7 @@ export type Language = {
   program: ((course: Course) => Promise<Program>) | null;
 };
 
-const languages: Record<Name, Language> = { python, shell };
+const languages: Record<Name, Language> = { python, shell, julia };
 
 export function languageOf(course: Course): Language {
   return languages[course.language];

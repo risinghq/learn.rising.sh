@@ -38,28 +38,28 @@ lesson whatever the course's length.
 
 The modules of `apps/cli/src/`:
 
-| Module      | Concern                                                                       |
-| ----------- | ----------------------------------------------------------------------------- |
-| `main`      | Parses the arguments and calls one command. No logic of its own.              |
-| `locate`    | Which course and exercise a command means, from a folder or a name.           |
-| `store`     | The catalog and the course packs on this machine; downloads a missing one.    |
-| `course`    | Reads a pack's `course.json`, and which exercise a name refers to.            |
-| `workspace` | The folder of a learner's exercises and the pack it was made from.            |
-| `exercise`  | Creating, showing, checking and resetting one exercise.                       |
-| `languages` | One module per course language, with `uv` and `junit` as Python's helpers.    |
-| `result`    | The one result every language's grade gives, and how it prints.               |
-| `tools`     | The tools a course's `[requires]` names, and their versions.                  |
-| `watch`     | Checking again when the exercise's folder changes.                            |
-| `progress`  | Which exercises are solved. The only code that writes the progress files.     |
-| `auth`      | The account token, from the device flow.                                      |
-| `site`      | Every call to learn.rising.sh.                                                |
-| `dirs`      | Where the data, state, cache and config folders are on each system.           |
-| `commands`  | The verbs as they print to a terminal: start, check, list, next, update, run. |
-| `session`   | The terminal app's state and the actions that change it.                      |
-| `app`       | Draws the session and maps keys to its actions.                               |
-| `notice`    | Side notes: on stderr for a command, on the status line in the app.           |
-| `fail`      | An error the learner can act on; `main` prints its message alone.             |
-| `run`       | Runs another program without blocking, its output captured.                   |
+| Module      | Concern                                                                         |
+| ----------- | ------------------------------------------------------------------------------- |
+| `main`      | Parses the arguments and calls one command. No logic of its own.                |
+| `locate`    | Which course and exercise a command means, from a folder or a name.             |
+| `store`     | The catalog and the course packs on this machine; downloads a missing one.      |
+| `course`    | Reads a pack's `course.json`, and which exercise a name refers to.              |
+| `workspace` | The folder of a learner's exercises and the pack it was made from.              |
+| `exercise`  | Creating, showing, checking and resetting one exercise.                         |
+| `languages` | One module per course language, and the report readers and runtimes they share. |
+| `result`    | The one result every language's grade gives, and how it prints.                 |
+| `tools`     | The tools a course's `[requires]` names, and their versions.                    |
+| `watch`     | Checking again when the exercise's folder changes.                              |
+| `progress`  | Which exercises are solved. The only code that writes the progress files.       |
+| `auth`      | The account token, from the device flow.                                        |
+| `site`      | Every call to learn.rising.sh.                                                  |
+| `dirs`      | Where the data, state, cache and config folders are on each system.             |
+| `commands`  | The verbs as they print to a terminal: start, check, list, next, update, run.   |
+| `session`   | The terminal app's state and the actions that change it.                        |
+| `app`       | Draws the session and maps keys to its actions.                                 |
+| `notice`    | Side notes: on stderr for a command, on the status line in the app.             |
+| `fail`      | An error the learner can act on; `main` prints its message alone.               |
+| `run`       | Runs another program without blocking, its output captured.                     |
 
 A language module owns everything `rising` knows about that language: readying
 its toolchain, creating an exercise, grading with the language's standard test
@@ -76,10 +76,14 @@ such as Git's identity, lives in that course's `[verify]`
 hold no executable bits: `rising` starts every script through its interpreter.
 [`languages`](../apps/cli/src/languages/index.ts) states the language module's
 contract, and `exercise` and `commands` call only it. The compiler rejects a
-course whose `language` has no descriptor. A new language, such as Julia or a
-web app, takes three entries: its descriptor, its module in `rising`, and its
-entry in the verifier's `authoring`. When it needs a runtime, a file in the
-course's `runtime/` keys it. The site does not change.
+course whose `language` has no descriptor. A new language, such as JavaScript or
+a web app, takes three entries: its descriptor, its module in `rising`, and its
+entry in the verifier's `authoring`. Its grade reads the test framework's report
+with a shared reader, [`junit`](../apps/cli/src/languages/junit.ts) or
+[`tap`](../apps/cli/src/languages/tap.ts), when the framework writes one of
+those. When it needs a runtime, the course's `runtime/` holds the language's own
+lock files, and [`runtimes`](../apps/cli/src/languages/runtimes.ts) builds it
+once into the cache. The site does not change.
 
 Each part has its own document:
 
@@ -93,8 +97,9 @@ Each part has its own document:
 
 - `rising pull`, `next` and `reset` create an exercise in the current folder.
   `rising test` and `watch` check it on the same machine. Python exercises run
-  their pytest suite in the course's own environment. Shell exercises run
-  `test.sh` in the folder.
+  their pytest suite in the course's own environment. Julia exercises run their
+  `Test` suite in the course's own project. Shell exercises run `test.sh` in the
+  folder.
 - The learner's progress is a file in the user's state folder. Signed in, each
   solve also goes to the account
   ([Accounts and progress](#accounts-and-progress)).
@@ -140,10 +145,13 @@ change also changes the pack's revision, because the revision hashes the
 manifest.
 
 `rising` depends on no course library. It installs the packages a course's
-`runtime/` lock pins, pytest included, into that course's environment
-([`uv`](../apps/cli/src/languages/uv.ts)), so a course that does not use Qiskit
-never installs it. `course.json` carries `runtime`, a hash of every file in
-`runtime/` that names the learner's environment.
+`runtime/` lock pins into that course's environment, so a course that does not
+use Qiskit never installs it. `course.json` carries `runtime`, a hash of every
+file in `runtime/` that names the learner's environment.
+[`runtimes`](../apps/cli/src/languages/runtimes.ts) builds each environment in a
+staging folder, renames it into `runtimes/<course>/<runtime>` in the cache when
+the build finished, and deletes the course's older ones. The language module
+supplies the build: `uv sync` for Python, `Pkg.instantiate` for Julia.
 
 ## The site
 
