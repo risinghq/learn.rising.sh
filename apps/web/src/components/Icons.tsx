@@ -88,6 +88,33 @@ export function BookIcon() {
   );
 }
 
+export function BookmarkIcon(props: { size?: number }) {
+  return (
+    <svg
+      width={props.size ?? 16}
+      height={props.size ?? 16}
+      viewBox="0 0 24 24"
+      {...stroke}
+    >
+      <path d="M6 3h12v18l-6-4.5L6 21Z" />
+    </svg>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      {...stroke}
+      stroke-width="2"
+    >
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
 export function AlertIcon() {
   return (
     <svg

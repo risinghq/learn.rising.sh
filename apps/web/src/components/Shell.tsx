@@ -1,17 +1,26 @@
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, children, createMemo, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { samePlace, useBookmark, type Place } from "../lib/bookmark";
 import {
   courseHref,
   exerciseHref,
   lessonHref,
   previous,
+  units,
   upNext,
   type LessonRef,
   type TaskRef,
 } from "../lib/course";
 import { useCourse } from "../lib/course-context";
-import { nextUnsolved, tally } from "../lib/progress";
-import { ArrowIcon, ChevronIcon } from "./Icons";
+import { finished, nextUnsolved, tally } from "../lib/progress";
+import { useSeen, type Addition } from "../lib/seen";
+import {
+  ArrowIcon,
+  BookmarkIcon,
+  CheckIcon,
+  ChevronIcon,
+  CloseIcon,
+} from "./Icons";
 import { Mark, type MarkState } from "./Mark";
 import { SiteHeader } from "./SiteHeader";
 import { Ticks } from "./Ticks";
@@ -22,24 +31,64 @@ export type Here = {
   exercise?: string;
 };
 
-export function Shell(props: { here: Here; children: JSX.Element }) {
+/** A page of a course: the unit's lessons, the page on its sheet, and an optional right rail. */
+export function Shell(props: {
+  here: Here;
+  rail?: JSX.Element;
+  children: JSX.Element;
+}) {
+  const course = useCourse();
+  const bookmark = useBookmark(() => course.outline.slug);
+  const seen = useSeen(
+    () => course.outline,
+    () => props.here.lesson.id,
+  );
+  const rail = children(() => props.rail);
+  const place = (): Place => ({
+    lesson: props.here.lesson.id,
+    exercise: props.here.exercise,
+  });
   return (
-    <>
+    <div class={styles.desk}>
       <SiteHeader wide />
       <div class={["page wide", styles.reading]}>
-        <Contents here={props.here} />
+        <Contents
+          here={props.here}
+          bookmark={bookmark.at()}
+          added={seen.additions()}
+        />
         <main class={styles.main}>
-          {props.children}
+          <div class={styles.sheet}>
+            <Ribbon
+              on={samePlace(bookmark.at(), place())}
+              page={props.here.exercise ? "exercise" : "lesson"}
+              onToggle={() => bookmark.toggle(place())}
+            />
+            <Show when={seen.additions().length > 0}>
+              <Notice added={seen.additions()} onDismiss={seen.dismiss} />
+            </Show>
+            {props.children}
+          </div>
           <Pager here={props.here} />
         </main>
+        <div class={styles.rail}>{rail()}</div>
       </div>
-    </>
+    </div>
   );
 }
 
-function Contents(props: { here: Here }) {
+function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
   const course = useCourse();
   const [open, setOpen] = createSignal(false);
+  const all = createMemo(() => units(course.outline));
+  const unit = createMemo(
+    () =>
+      all().find((item) =>
+        item.lessons.some((entry) => entry.id === props.here.lesson.id),
+      ) ?? all()[0]!,
+  );
+  const number = (item: LessonRef) =>
+    course.outline.lessons.findIndex((entry) => entry.id === item.id) + 1;
   const count = createMemo(() =>
     course.progress
       ? tally(course.outline, course.progress.solved())
@@ -59,12 +108,18 @@ function Contents(props: { here: Here }) {
         aria-controls="contents-list"
         onClick={() => setOpen((value) => !value)}
       >
-        Lessons
+        <span>
+          <Show when={all().length > 1}>Unit {unit().n}: </Show>
+          {unit().title}
+        </span>
         <ChevronIcon />
       </button>
       <div id="contents-list" class={styles.body}>
         <a class={styles.course} href={courseHref(course.outline.slug)}>
-          <span class={styles.title}>{course.outline.title}</span>
+          <span class={styles.back}>
+            <ArrowIcon back />
+            {course.outline.title}
+          </span>
           <Show when={count()}>
             {(value) => (
               <>
@@ -78,14 +133,26 @@ function Contents(props: { here: Here }) {
             )}
           </Show>
         </a>
+        <div class={styles.unit}>
+          <Show when={all().length > 1}>
+            <span class={styles.unitN}>
+              Unit {unit().n} of {all().length}
+            </span>
+          </Show>
+          <span class={styles.unitTitle}>{unit().title}</span>
+        </div>
         <ol class={styles.lessons}>
-          <For each={course.outline.lessons}>
-            {(item, i) => (
+          <For each={unit().lessons}>
+            {(item) => (
               <ContentsLesson
                 lesson={item}
-                n={i() + 1}
+                n={number(item)}
                 here={item.id === props.here.lesson.id ? props.here : undefined}
                 next={next()}
+                marked={props.bookmark?.lesson === item.id}
+                added={props.added.some(
+                  (entry) => entry.lesson.id === item.id && !entry.task,
+                )}
               />
             )}
           </For>
@@ -100,8 +167,12 @@ function ContentsLesson(props: {
   n: number;
   here?: Here;
   next?: string;
+  marked: boolean;
+  added: boolean;
 }) {
   const course = useCourse();
+  const done = () =>
+    !!course.progress && finished(props.lesson, course.progress.solved());
   const state = (task: TaskRef): MarkState => {
     if (course.progress?.solved().has(task.name)) return "done";
     return task.name === props.next ? "next" : "todo";
@@ -113,8 +184,25 @@ function ContentsLesson(props: {
         href={lessonHref(course.outline.slug, props.lesson.id)}
         aria-current={props.here && !props.here.exercise ? "page" : undefined}
       >
-        <span class={styles.n}>{props.n}</span>
-        {props.lesson.title}
+        <span class={styles.n}>
+          {props.n}
+          <Show when={done()}>
+            <span class={styles.corner}>
+              <CheckIcon size={9} />
+              <span class="visually-hidden">finished</span>
+            </span>
+          </Show>
+        </span>
+        <span class={styles.lessonTitle}>{props.lesson.title}</span>
+        <Show when={props.added}>
+          <span class="pill next">New</span>
+        </Show>
+        <Show when={props.marked}>
+          <span class={styles.marked} title="Bookmarked">
+            <BookmarkIcon size={14} />
+            <span class="visually-hidden">bookmarked</span>
+          </span>
+        </Show>
       </a>
       <Show when={props.here && props.lesson.tasks.length > 0}>
         <ul class={styles.exercises}>
@@ -143,6 +231,67 @@ function ContentsLesson(props: {
         </ul>
       </Show>
     </li>
+  );
+}
+
+/** A ribbon hanging from the top of the sheet; one bookmark per course. */
+function Ribbon(props: {
+  on: boolean;
+  page: "lesson" | "exercise";
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      class={styles.ribbon}
+      aria-pressed={props.on ? "true" : "false"}
+      title={props.on ? "Remove the bookmark" : `Bookmark this ${props.page}`}
+      onClick={() => props.onToggle()}
+    >
+      <span class={styles.ribbonShape} />
+      <span class="visually-hidden">Bookmark</span>
+    </button>
+  );
+}
+
+const NOTICE_LIMIT = 3;
+
+function Notice(props: { added: Addition[]; onDismiss: () => void }) {
+  const course = useCourse();
+  const shown = () => props.added.slice(0, NOTICE_LIMIT);
+  const href = (item: Addition) =>
+    item.task
+      ? exerciseHref(course.outline.slug, item.lesson.id, item.task.name)
+      : lessonHref(course.outline.slug, item.lesson.id);
+  return (
+    <aside class={styles.notice} aria-label="New in this course">
+      <p>
+        New since your last visit:{" "}
+        <For each={shown()}>
+          {(item, i) => (
+            <>
+              {i() > 0 && ", "}
+              <a href={href(item)}>
+                <Ticks text={item.task?.title ?? item.lesson.title} />
+              </a>
+            </>
+          )}
+        </For>
+        <Show when={props.added.length > NOTICE_LIMIT}>
+          {" "}
+          and {props.added.length - NOTICE_LIMIT} more
+        </Show>
+        .
+      </p>
+      <button
+        type="button"
+        class={styles.dismiss}
+        aria-label="Dismiss"
+        onClick={() => props.onDismiss()}
+      >
+        <CloseIcon />
+      </button>
+    </aside>
   );
 }
 

@@ -14,6 +14,7 @@ import { nextUnsolved } from "../../../lib/progress";
 import { GetStartedLink } from "../../../components/GetStarted";
 import { Mark, type MarkState } from "../../../components/Mark";
 import { Missing, MissingText } from "../../../components/Missing";
+import { OnThisPage, type Heading } from "../../../components/OnThisPage";
 import { Article, Html } from "../../../components/Reading";
 import { Shell } from "../../../components/Shell";
 import { Ticks } from "../../../components/Ticks";
@@ -25,12 +26,41 @@ export default function LessonRoute(props: RouteProps<"/:course/:lesson">) {
   return (
     <Show when={entry()} fallback={<Missing />}>
       {(item) => (
-        <Shell here={{ lesson: item() }}>
+        <Shell
+          here={{ lesson: item() }}
+          rail={
+            <Loading on={item().id}>
+              <Headings lesson={item()} />
+            </Loading>
+          }
+        >
           <Loading on={item().id}>
             <LessonText lesson={item()} />
           </Loading>
         </Shell>
       )}
+    </Show>
+  );
+}
+
+const PRACTICE_ID = "your-turn";
+
+function Headings(props: { lesson: LessonRef }) {
+  const course = useCourse();
+  const headings = createMemo(async (): Promise<Heading[]> => {
+    const item = await course.lesson(props.lesson.id);
+    if (!item) return [];
+    const page = lessonPage(item);
+    const practice =
+      page.tasks.length > 0 ? [{ id: PRACTICE_ID, title: "Your turn" }] : [];
+    return [
+      ...page.sections.map(({ id, title }) => ({ id, title })),
+      ...practice,
+    ];
+  });
+  return (
+    <Show when={headings().length > 1}>
+      <OnThisPage headings={headings()} />
     </Show>
   );
 }
@@ -85,7 +115,7 @@ function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
   };
   return (
     <section class={styles.practice}>
-      <h2>Your turn</h2>
+      <h2 id={PRACTICE_ID}>Your turn</h2>
       <p>
         Each exercise runs on your machine. rising creates it, checks it after
         every save, and tells you when it works.
