@@ -18,6 +18,7 @@ import {
   inherited,
   Rising,
   spawn,
+  toolPath,
   type Environment,
   type Result,
 } from "./rising";
@@ -296,7 +297,7 @@ export class Verifier {
     folder: string,
     { again, shard }: { again: boolean; shard: Shard },
   ): Promise<Verification> {
-    const bench = this.bench(folder);
+    const bench = await this.bench(folder);
     const all = await units(bench, this.binary);
     const left = again ? all : all.filter((unit) => !this.ledger.has(unit.key));
     const mine = new Set(
@@ -317,19 +318,20 @@ export class Verifier {
 
   /** How many exercises and lessons of the course lack a passing entry in the ledger. */
   async pending(folder: string): Promise<Pending> {
-    const bench = this.bench(folder);
+    const bench = await this.bench(folder);
     const all = await units(bench, this.binary);
     const count = all.filter((unit) => !this.ledger.has(unit.key)).length;
     return { pack: bench.pack, checking: bench.checking, count };
   }
 
-  private bench(folder: string): Bench {
+  private async bench(folder: string): Promise<Bench> {
     const pack = install(folder, this.store);
     const authoring = authoringOf(pack.language);
     const checking = new Syllabus(folder).manifest.verify ?? {};
-    const { grading, isolation } = LANGUAGES[pack.language];
+    const { grading, isolation, pinned } = LANGUAGES[pack.language];
     const base = {
       ...inherited(),
+      PATH: await toolPath(pinned),
       ...grading,
       ...isolation,
       ...checking.environment,

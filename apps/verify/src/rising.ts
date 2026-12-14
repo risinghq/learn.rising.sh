@@ -1,4 +1,5 @@
-import { join } from "node:path";
+import { homedir } from "node:os";
+import { delimiter, join } from "node:path";
 
 export type Environment = Record<string, string>;
 
@@ -32,6 +33,34 @@ export async function spawn(
     child.exited,
   ]);
   return { code: child.signalCode ? null : code, stdout, stderr };
+}
+
+function miseData(): string {
+  return (
+    process.env.MISE_DATA_DIR ||
+    join(
+      process.env.XDG_DATA_HOME || join(homedir(), ".local", "share"),
+      "mise",
+    )
+  );
+}
+
+/** The course's pinned tools from mise, then the system. Whatever else mise
+ * installed on this machine stays out, so the picker and every course job see the
+ * same programs and compute the same ledger keys. */
+export async function toolPath(pinned: string[]): Promise<string> {
+  const data = miseData();
+  const system = (process.env.PATH ?? "")
+    .split(delimiter)
+    .filter((entry) => entry && !entry.startsWith(data));
+  if (pinned.length === 0) return system.join(delimiter);
+  const done = await spawn(["mise", "bin-paths", ...pinned], {
+    env: inherited(),
+  });
+  if (done.code !== 0)
+    throw failure(`mise bin-paths ${pinned.join(" ")}`, done);
+  const tools = done.stdout.split("\n").filter(Boolean);
+  return [...tools, ...system].join(delimiter);
 }
 
 export function inherited(): Environment {
