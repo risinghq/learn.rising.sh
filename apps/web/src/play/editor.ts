@@ -35,16 +35,19 @@ const theme = EditorView.theme({
 const highlight = HighlightStyle.define([
   {
     tag: [tags.keyword, tags.operatorKeyword, tags.modifier],
-    color: "var(--accent)",
+    color: "var(--code-keyword)",
   },
-  { tag: [tags.string, tags.special(tags.string)], color: "var(--ok)" },
-  { tag: [tags.number, tags.bool, tags.null], color: "var(--euler)" },
+  {
+    tag: [tags.string, tags.special(tags.string)],
+    color: "var(--code-string)",
+  },
+  { tag: [tags.number, tags.bool, tags.null], color: "var(--code-constant)" },
   {
     tag: [tags.tagName, tags.typeName, tags.className],
-    color: "var(--leapfrog)",
+    color: "var(--code-name)",
   },
-  { tag: [tags.attributeName, tags.propertyName], color: "var(--text2)" },
-  { tag: tags.comment, color: "var(--text3)", fontStyle: "italic" },
+  { tag: [tags.attributeName, tags.propertyName], color: "var(--code-quiet)" },
+  { tag: tags.comment, color: "var(--code-comment)", fontStyle: "italic" },
 ]);
 
 function language(name: string): Extension {

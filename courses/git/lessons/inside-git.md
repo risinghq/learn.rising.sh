@@ -27,7 +27,7 @@ git add hello.txt
 find .git/objects -type f
 ```
 
-```
+```text
 .git/objects/3b/18e512dba79e4c8300dd08aeb37f8e728b8dad
 ```
 
@@ -60,7 +60,7 @@ git commit -m "First commit"
 git cat-file -p HEAD
 ```
 
-```
+```text
 tree 68aba62e560c0ebc3396e8ae9335232cd93a3f60
 author Ada Lovelace <ada@example.org> 1767229200 +0000
 committer Ada Lovelace <ada@example.org> 1767229200 +0000
@@ -75,7 +75,7 @@ and the current time.
 git cat-file -p 68aba62e
 ```
 
-```
+```text
 100644 blob 3b18e512dba79e4c8300dd08aeb37f8e728b8dad	hello.txt
 ```
 
@@ -94,7 +94,7 @@ git ls-tree HEAD~1
 git ls-tree HEAD
 ```
 
-```
+```text
 100644 blob 3b18e512dba79e4c8300dd08aeb37f8e728b8dad	hello.txt
 
 040000 tree 9cab3d0bcce32260c547c6006417b5fda484a210	data

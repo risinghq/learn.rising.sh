@@ -24,6 +24,13 @@
   --bad-soft: light-dark(#fbe9e8, #3a1d1c);
   --euler: light-dark(#b83d0c, #ff922b);
   --leapfrog: light-dark(#0b7285, #3bc9db);
+  /* One code palette for lesson blocks and the playground editor. */
+  --code-keyword: var(--accent);
+  --code-string: var(--ok);
+  --code-constant: var(--euler);
+  --code-name: var(--leapfrog);
+  --code-quiet: var(--text2);
+  --code-comment: var(--text3);
   --shadow: 0 10px 30px rgb(22 22 40 / 0.1), 0 1px 3px rgb(22 22 40 / 0.08);
 
   --sans: "Figtree Variable", system-ui, sans-serif;
