@@ -118,6 +118,21 @@
   outline-color: var(--hero-ink);
 }
 
+.certificate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  color: var(--hero-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.certificate:focus-visible {
+  outline-color: var(--hero-ink);
+}
+
 .object {
   display: flex;
   flex: 0 1 400px;

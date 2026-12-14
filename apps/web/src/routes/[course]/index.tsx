@@ -18,6 +18,7 @@ import {
   type UnitView,
   credits,
 } from "../../lib/course";
+import { certificateHref } from "../../lib/certificate";
 import { useCourse } from "../../lib/course-context";
 import {
   finished,
@@ -133,6 +134,15 @@ export default function CourseHome() {
                   {count().done} of {count().total} done
                 </span>
               </div>
+            </Show>
+            <Show when={complete() && course.progress}>
+              <a
+                class={styles.certificate}
+                href={certificateHref(course.outline.slug)}
+              >
+                Get your certificate
+                <ArrowIcon />
+              </a>
             </Show>
             <Show when={course.outline.lessons[0]}>
               {(first) => (
