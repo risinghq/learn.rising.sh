@@ -85,6 +85,11 @@
   }
 }
 
+/* A short page such as /signin has no scrollbar and a long one has; reserving the gutter keeps the layout from shifting between them. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background: var(--bg);

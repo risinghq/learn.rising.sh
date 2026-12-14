@@ -156,6 +156,23 @@ lease passes. `push.useForceIfIncludes=true`, from the setup, adds
 from some entry in your branch's reflog, which means you integrated it at some
 point. It is in `remote.c:2596`, `is_reachable_in_reflog`.
 
+## A second working tree
+
+You are halfway through a change when a colleague asks you to fix `main`. You
+could stash your work, or commit it half done. A linked working tree needs
+neither: it is a second folder with its own checkout that shares this
+repository's history.
+
+```sh
+git worktree add -b hotfix ../hotfix main
+cd ../hotfix                    # edit, commit and push here
+cd - && git worktree remove ../hotfix
+```
+
+Git refuses to check out one branch in two working trees, so two folders can
+never move the same branch. `.git` in the new folder is a file that points back
+to the main repository.
+
 ## Merge or rebase
 
 Both work. This course uses `pull.rebase=true`: when you pull from the remote
@@ -178,4 +195,5 @@ rebase-a-branch
 conflict
 clean-rebase
 shared-remote
+worktree
 ```

@@ -4,6 +4,10 @@ art = "cover"
 tagline = "Git for people who do research, from everyday commits to Git's own source."
 summary = "A hands-on Git course for researchers. We'll learn the commands we use every day, look inside the repository to see how Git really works, and practice undoing and rescuing work without fear."
 
+[[authors]]
+name = "David"
+url = "https://github.com/totallynotdavid"
+
 # The setup lesson's merge.conflictStyle=zdiff3 needs git 2.37; large-data's
 # random.randbytes needs Python 3.9.
 [requires]

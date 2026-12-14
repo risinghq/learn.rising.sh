@@ -16,6 +16,7 @@ import {
   type LessonRef,
   type Outline,
   type UnitView,
+  credits,
 } from "../../lib/course";
 import { useCourse } from "../../lib/course-context";
 import { finished, nextUnsolved, tally } from "../../lib/progress";
@@ -95,6 +96,27 @@ export default function CourseHome() {
                   : "Reading only"}
               </span>
             </div>
+            <For each={credits(course.outline.authors)}>
+              {(credit) => (
+                <p class={styles.credit}>
+                  {credit.role}{" "}
+                  <For each={credit.people}>
+                    {(person, at) => (
+                      <>
+                        {at() > 0 ? ", " : ""}
+                        <Show when={person.url} fallback={person.name}>
+                          {(url) => (
+                            <a href={url()} rel="noopener">
+                              {person.name}
+                            </a>
+                          )}
+                        </Show>
+                      </>
+                    )}
+                  </For>
+                </p>
+              )}
+            </For>
             <Show when={course.progress && count().total > 0}>
               <div class={styles.progress}>
                 <Track class={styles.heroTrack} percent={count().percent} />

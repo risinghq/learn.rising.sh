@@ -19,6 +19,16 @@ export type {
 } from "@learn/course";
 export { outline } from "@learn/course";
 
+export type Credit = { role: string; people: Outline["authors"] };
+
+/** One credit per role, in the order the roles first appear in the manifest. */
+export function credits(authors: Outline["authors"]): Credit[] {
+  const found = new Map<string, Outline["authors"]>();
+  for (const author of authors)
+    found.set(author.role, [...(found.get(author.role) ?? []), author]);
+  return [...found].map(([role, people]) => ({ role, people }));
+}
+
 export function courseHref(slug: string): string {
   return `/${slug}/`;
 }

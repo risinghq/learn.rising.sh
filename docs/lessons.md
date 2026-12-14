@@ -35,6 +35,12 @@ language = "python"
 tagline = "Simulate motion in Python, from the pendulum to a planet's orbit."
 summary = "A hands-on course in computational physics."
 
+# Optional. `role` defaults to "Written by"; `url` must be https.
+[[authors]]
+name = "Ada Lovelace"
+role = "Written by"
+url = "https://example.org/ada"
+
 [[units]]
 title = "Integrating motion"
 summary = "We start by comparing Euler with leapfrog."

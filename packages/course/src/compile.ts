@@ -28,6 +28,11 @@ export function compile(found: Syllabus, revision: string): Course {
     tagline: manifest.tagline ?? "",
     summary: manifest.summary ?? "",
     art: manifest.art ?? null,
+    authors: (manifest.authors ?? []).map(({ name, role, url }) => ({
+      name,
+      role: role ?? "Written by",
+      url: url ?? null,
+    })),
     units: manifest.units.map(({ title, summary, art, lessons }) => ({
       title,
       summary: summary ?? "",
