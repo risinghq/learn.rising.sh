@@ -55,8 +55,10 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
-.prose a:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+  .prose a:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 .prose :not(pre) > code {
   padding: 1px 5px;

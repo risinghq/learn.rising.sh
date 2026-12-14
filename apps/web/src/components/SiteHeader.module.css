@@ -75,8 +75,10 @@
   background: var(--surface);
   color: var(--text2);
 }
-.account-button:hover {
-  border-color: var(--line2);
+@media (hover: hover) and (pointer: fine) {
+  .account-button:hover {
+    border-color: var(--line2);
+  }
 }
 
 .menu {
@@ -120,8 +122,10 @@
   font-size: 15px;
   text-align: left;
 }
-.menu-item:hover {
-  background: var(--sunk);
+@media (hover: hover) and (pointer: fine) {
+  .menu-item:hover {
+    background: var(--sunk);
+  }
 }
 
 .avatar {

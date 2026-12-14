@@ -25,9 +25,12 @@
   background: var(--surface);
   font-size: 16px;
   line-height: 1.4;
+  transition: background-color 200ms var(--ease);
 }
-.row:hover {
-  background: var(--sunk);
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--sunk);
+  }
 }
 
 .title {

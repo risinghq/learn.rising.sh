@@ -88,9 +88,6 @@
   width: 14px;
   height: 14px;
 }
-.course:hover .back {
-  color: var(--text);
-}
 
 .count {
   font-size: 13px;
@@ -138,10 +135,9 @@
   font-size: 15px;
   line-height: 1.4;
   color: var(--text2);
-}
-.lesson:hover {
-  background: var(--sunk);
-  color: var(--text);
+  transition:
+    background-color 200ms var(--ease),
+    color 200ms var(--ease);
 }
 .lesson.open {
   color: var(--text);
@@ -170,6 +166,15 @@
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
+  animation: arrive 450ms
+    linear(0, 0.42 9%, 0.79 20%, 1.04 32%, 1.12 41%, 1.1 50%, 1.02 62%, 0.98 74%, 1);
+}
+
+/* The open lesson's tab settles in with a small spring, so arriving on a lesson is seen in the rail. */
+@keyframes arrive {
+  from {
+    scale: 0.667;
+  }
 }
 
 .corner {
@@ -222,9 +227,7 @@
   font-size: 14px;
   line-height: 1.4;
   color: var(--text2);
-}
-.exercise:hover {
-  color: var(--text);
+  transition: color 200ms var(--ease);
 }
 .exercise[aria-current="page"] {
   background: var(--sunk);
@@ -257,10 +260,6 @@
   transition:
     height 220ms var(--ease),
     background-color 150ms var(--ease);
-}
-.ribbon:hover .ribbon-shape {
-  height: 42px;
-  background: var(--text3);
 }
 .ribbon[aria-pressed="true"] .ribbon-shape {
   height: 50px;
@@ -307,9 +306,26 @@
   background: none;
   color: var(--text2);
 }
-.dismiss:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--text);
+/* Hover only where a pointer hovers; on touch a tap would leave the style stuck. */
+@media (hover: hover) and (pointer: fine) {
+  .course:hover .back {
+    color: var(--text);
+  }
+  .lesson:hover {
+    background: var(--sunk);
+    color: var(--text);
+  }
+  .exercise:hover {
+    color: var(--text);
+  }
+  .ribbon:not([aria-pressed="true"]):hover .ribbon-shape {
+    height: 42px;
+    background: var(--text3);
+  }
+  .dismiss:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--text);
+  }
 }
 
 @media (max-width: 900px) {
@@ -387,9 +403,12 @@
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--surface);
+  transition: border-color 200ms var(--ease);
 }
-.pager-link:hover {
-  border-color: var(--line2);
+@media (hover: hover) and (pointer: fine) {
+  .pager-link:hover {
+    border-color: var(--line2);
+  }
 }
 .pager-link.forward {
   align-items: flex-end;

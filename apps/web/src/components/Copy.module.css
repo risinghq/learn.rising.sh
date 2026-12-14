@@ -46,9 +46,11 @@
   background: transparent;
   color: var(--text3);
 }
-.copy:hover {
-  background: var(--line);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .copy:hover {
+    background: var(--line);
+    color: var(--text);
+  }
 }
 .copy[data-copied] {
   color: var(--ok);
