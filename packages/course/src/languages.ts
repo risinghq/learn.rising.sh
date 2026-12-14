@@ -1,13 +1,18 @@
 /** What every part of the platform knows of a course language. The CLI, the verifier,
  * the compiler, mise and CI read it here; behaviour stays with each of them. */
-type Descriptor = {
+type Source = (exercise: string) => string;
+
+/** Each language is typed as a whole Descriptor, not by `satisfies`: the compiled CLI
+ * turns a function dynamic once its argument takes several object shapes, as
+ * per-language literal types of `grading` would give it. */
+type Descriptor<S extends Source | null = Source> = {
   /** The name the site shows on a course card. */
   label: string;
   /** The suffix of `.meta/solution` and of each file in `.meta/mutants`. */
   extension: string;
   /** The file a learner edits, where a solution or mutant goes; null when the
    * exercise's own script applies it. */
-  source: ((exercise: string) => string) | null;
+  source: S;
   /** Folders a run writes inside a course, which no course input may use as a name. */
   generated: string[];
   /** Tools mise pins and CI installs for the course. */
@@ -23,7 +28,7 @@ type Descriptor = {
   caches: string[];
 };
 
-const python = {
+const python: Descriptor = {
   label: "Python",
   extension: ".py",
   source: (exercise) => `${exercise.replaceAll("-", "_")}.py`,
@@ -37,9 +42,9 @@ const python = {
     MKL_NUM_THREADS: "1",
   },
   caches: ["~/.cache/uv", "~/.cache/rising/runtimes"],
-} satisfies Descriptor;
+};
 
-const shell = {
+const shell: Descriptor<null> = {
   label: "Shell",
   extension: ".sh",
   source: null,
@@ -49,9 +54,9 @@ const shell = {
   grading: {},
   isolation: {},
   caches: [],
-} satisfies Descriptor;
+};
 
-const julia = {
+const julia: Descriptor = {
   label: "Julia",
   extension: ".jl",
   source: (exercise) => `${exercise.replaceAll("-", "_")}.jl`,
@@ -61,12 +66,21 @@ const julia = {
   grading: {},
   isolation: { JULIA_NUM_THREADS: "1", OPENBLAS_NUM_THREADS: "1" },
   caches: ["~/.julia", "~/.cache/rising/runtimes"],
-} satisfies Descriptor;
+};
 
-export const LANGUAGES = { python, shell, julia } satisfies Record<
-  string,
-  Descriptor
->;
+const react: Descriptor = {
+  label: "React",
+  extension: ".jsx",
+  source: (exercise) => `${exercise}.jsx`,
+  generated: ["node_modules"],
+  pinned: ["bun"],
+  system: [],
+  grading: { NODE_ENV: "test" },
+  isolation: {},
+  caches: ["~/.bun/install/cache", "~/.cache/rising/runtimes"],
+};
+
+export const LANGUAGES = { python, shell, julia, react };
 
 export type Language = keyof typeof LANGUAGES;
 

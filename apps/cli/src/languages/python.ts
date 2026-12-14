@@ -4,13 +4,46 @@ import { basename, delimiter, join } from "node:path";
 import { LANGUAGES } from "@learn/course/languages";
 import { exerciseDir, type Course } from "../course";
 import { Fail } from "../fail";
-import { report } from "./junit";
+import type { Test } from "../result";
 import { environment, run } from "../run";
 import type { Language } from ".";
+import { cases } from "./junit";
 import { interpreter } from "./uv";
 
 const TIMEOUT = 60_000;
 const { source, generated, grading } = LANGUAGES.python;
+
+/** "test_one_radian_is_slower" reads "one radian is slower". */
+function title(name: string): string {
+  return name.replace(/^test_/, "").replaceAll("_", " ");
+}
+
+function sentence(message: string): string {
+  return message.split("\n", 1)[0]!.replace(/^AssertionError: /, "");
+}
+
+/** pytest reports an import error as a testcase with no classname, the exception on its "E" lines. */
+function raised(body: string): string {
+  return body
+    .split("\n")
+    .filter((line) => line.startsWith("E "))
+    .map((line) => line.slice(2))
+    .join("\n");
+}
+
+function report(xml: string): { tests: Test[]; error: string | null } {
+  const tests: Test[] = [];
+  const errors: string[] = [];
+  for (const { classname, name, problem } of cases(xml)) {
+    if (classname === "" && problem) {
+      errors.push(raised(problem.body) || name);
+      continue;
+    }
+    const message = problem ? sentence(problem.message) : null;
+    tests.push({ name: title(name), passed: !problem, message });
+  }
+  return { tests, error: errors.length > 0 ? errors.join("\n") : null };
+}
 
 function forLearner(path: string): boolean {
   const name = basename(path);

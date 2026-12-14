@@ -102,6 +102,6 @@ test("a language rising has no module for fails the build", () => {
     "lessons/one.md": lesson("One"),
   });
   expect(() => new Syllabus(broken)).toThrow(
-    "course.toml names language cobol; rising knows python, shell, julia",
+    "course.toml names language cobol; rising knows python, shell, julia, react",
   );
 });

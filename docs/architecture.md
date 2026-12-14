@@ -98,7 +98,8 @@ Each part has its own document:
 - `rising pull`, `next` and `reset` create an exercise in the current folder.
   `rising test` and `watch` check it on the same machine. Python exercises run
   their pytest suite in the course's own environment. Julia exercises run their
-  `Test` suite in the course's own project. Shell exercises run `test.sh` in the
+  `Test` suite in the course's own project. React exercises run their `bun test`
+  suite against the course's own packages. Shell exercises run `test.sh` in the
   folder.
 - The learner's progress is a file in the user's state folder. Signed in, each
   solve also goes to the account
@@ -151,7 +152,8 @@ file in `runtime/` that names the learner's environment.
 [`runtimes`](../apps/cli/src/languages/runtimes.ts) builds each environment in a
 staging folder, renames it into `runtimes/<course>/<runtime>` in the cache when
 the build finished, and deletes the course's older ones. The language module
-supplies the build: `uv sync` for Python, `Pkg.instantiate` for Julia.
+supplies the build: `uv sync` for Python, `Pkg.instantiate` for Julia,
+`bun install --frozen-lockfile` for React.
 
 ## The site
 

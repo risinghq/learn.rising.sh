@@ -39,14 +39,14 @@ summary = "We start by comparing Euler with leapfrog."
 lessons = ["euler-leapfrog", "pendulum", "kepler"]
 ```
 
-`language` picks the language module: `python`, `julia` or `shell`. Each unit
-lists its lessons by slug, and that list is the course order. The build fails
-when a lesson file is in no unit, a unit names a missing lesson, an exercise
-folder is in no lesson, a lesson names a missing exercise, or a name appears
-twice ([`syllabus`](../packages/course/src/syllabus.ts)). `[requires]` names
-each program the exercises run and the oldest `x.y` version they work with, such
-as `git = "2.39"`; `rising` warns when one is missing or older, and reads the
-version from `<tool> --version`.
+`language` picks the language module: `python`, `julia`, `react` or `shell`.
+Each unit lists its lessons by slug, and that list is the course order. The
+build fails when a lesson file is in no unit, a unit names a missing lesson, an
+exercise folder is in no lesson, a lesson names a missing exercise, or a name
+appears twice ([`syllabus`](../packages/course/src/syllabus.ts)). `[requires]`
+names each program the exercises run and the oldest `x.y` version they work
+with, such as `git = "2.39"`; `rising` warns when one is missing or older, and
+reads the version from `<tool> --version`.
 
 `[verify]` holds the rules the course authors' check
 ([exercises.md](exercises.md#check-the-exercises)) needs for this course alone.
@@ -77,12 +77,19 @@ in the user's cache, and grading runs with it as `JULIA_PROJECT`
 the learner's own install, so `[requires]` names the Julia the manifest was
 resolved on, and `rising` warns on an older one.
 
-Each course locks on its own, so two courses may pin versions that conflict. The
-files are the language's own: a JavaScript course would hold `package.json` and
-`bun.lock`. After a change to `runtime/pyproject.toml`, run
+A React course's `runtime/` holds `package.json` and `bun.lock`: React, Testing
+Library and happy-dom. The first `rising test` installs them in the user's cache
+with Bun, and the exercise folder gets a `node_modules` link to that install, so
+imports resolve for the tests and the editor
+([`react`](../apps/cli/src/languages/react.ts)). The learner needs Bun itself.
+
+Each course locks on its own, so two courses may pin versions that conflict.
+After a change to `runtime/pyproject.toml`, run
 `uv lock --project courses/<slug>/runtime`. After a change to
 `runtime/Project.toml`, run
-`julia --project=courses/<slug>/runtime -e 'using Pkg; Pkg.resolve()'`.
+`julia --project=courses/<slug>/runtime -e 'using Pkg; Pkg.resolve()'`. After a
+change to `runtime/package.json`, run `bun install --lockfile-only` in
+`courses/<slug>/runtime`.
 
 A course is published as two artifacts. The exercise pack is one archive of
 `runtime/`, `support/`, `exercises/` and the compiled `course.json`, without any
@@ -120,8 +127,8 @@ Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 ## Add a course
 
 1. Create `courses/<slug>/` with `course.toml` and `lessons/`.
-2. Add `runtime/` for a Python or Julia course, then the exercises, each with
-   its tests and `.meta/` solution.
+2. Add `runtime/` for a Python, Julia or React course, then the exercises, each
+   with its tests and `.meta/` solution.
 3. Run `mise run build:cli`, then `bun apps/verify/src/main.ts courses/<slug>`.
 
 The site, `rising` and `mise run test:courses` pick the course up from the

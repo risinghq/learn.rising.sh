@@ -73,6 +73,11 @@ const authoring: Record<Language, Authoring> = {
       ],
     },
   },
+  react: {
+    apply: copyTo(LANGUAGES.react.source),
+    warmup: ["-e", ""],
+    lessons: null,
+  },
 };
 
 export function authoringOf(language: Language): Authoring {

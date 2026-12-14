@@ -1,0 +1,9 @@
+title = "React"
+language = "react"
+tagline = "Build interfaces from components that own their state."
+summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, and render lists that filter as you type, each checked by tests that click and type like a user."
+
+[[units]]
+title = "Components and state"
+summary = "We write a component that greets the reader from its props, a counter that keeps state between renders, a fix for a button that reads stale state, and a list that filters as you type."
+lessons = ["components", "state", "lists"]
