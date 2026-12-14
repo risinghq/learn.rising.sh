@@ -1,9 +1,20 @@
 /* The article. Course text compiled from Markdown renders inside .prose; figure scripts draw
    into [data-figure] and set the global classes at the end. */
 .read {
-  max-width: 68ch;
+  --measure: 46.875rem;
   font-size: 17px;
   line-height: 1.65;
+}
+
+/* Text keeps a 750px measure; code, playgrounds and figures take the sheet's width, and a
+   table grows to it only as its columns need. */
+.read > :not(section, .prose),
+.read section > :not(.prose),
+.prose > * {
+  max-width: var(--measure);
+}
+.prose > :is([data-code], [data-playground], [data-figure]) {
+  max-width: none;
 }
 
 .read h1 {
@@ -148,6 +159,7 @@
 
 .prose table {
   display: block;
+  width: fit-content;
   max-width: 100%;
   margin: 0 0 20px;
   overflow-x: auto;

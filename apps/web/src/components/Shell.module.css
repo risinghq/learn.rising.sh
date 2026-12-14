@@ -1,6 +1,7 @@
 /* The lesson and exercise pages: the unit's lessons, the page on a sheet of paper laid on a
-   darker desk, and a right rail from 1360px. Every page keeps the rail column, even empty, so
-   the sheet keeps its width between a lesson and its exercises. */
+   darker desk, and a right rail from 1600px. The sheet takes every pixel the columns leave,
+   so code and playgrounds can run wider than the prose. Every page keeps the rail column,
+   even empty, so the sheet keeps its width between a lesson and its exercises. */
 .desk {
   min-height: 100dvh;
   background: light-dark(var(--sunk), var(--bg));
@@ -34,7 +35,8 @@
   display: none;
 }
 
-@media (min-width: 1360px) {
+/* Below 1600px the rail would squeeze the sheet under about 1000px. */
+@media (min-width: 1600px) {
   .reading {
     grid-template-columns: 248px minmax(0, 1fr) 200px;
   }
