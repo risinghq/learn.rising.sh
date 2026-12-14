@@ -390,11 +390,15 @@
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(10px);
   translate: 0 -100%;
-  transition: translate 250ms var(--ease);
+  visibility: hidden;
+  transition:
+    translate 250ms var(--ease),
+    visibility 250ms;
 }
 
 .bar[data-away] .bar-inner {
   translate: 0 0;
+  visibility: visible;
 }
 
 .bar-inner strong {
@@ -434,4 +438,38 @@
   .pill-track {
     display: none;
   }
+}
+
+/* Two quiet layers behind the hero: a dot grid across it and rings around the art. Both stay under the text. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  --scene: rgb(255 255 255 / 0.14);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(var(--scene) 1px, transparent 1.5px) 0 0 / 28px 28px;
+  mask-image: linear-gradient(to right, transparent 35%, #000 85%);
+}
+
+.object {
+  position: relative;
+}
+
+.object::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 62px,
+    var(--scene) 62px 63px
+  );
+  mask-image: radial-gradient(circle, #000 25%, transparent 68%);
 }
