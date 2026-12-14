@@ -14,6 +14,7 @@ import {
   watch,
 } from "./commands";
 import { Fail } from "./fail";
+import { workingFolder } from "./folder";
 import { locate, openHere } from "./locate";
 import { sync } from "./progress";
 import { VERSION } from "./site";
@@ -34,10 +35,10 @@ const HELP = `rising: courses from ${HOST} on your machine.
   rising login | logout | sync            keep your progress in your account
   rising --version                        print this build's version`;
 
-async function app(): Promise<number> {
+async function app(cwd: string): Promise<number> {
   const crashed: Error[] = [];
   const handles = { redraw: () => {}, stop: () => {} };
-  const ui = learn(process.cwd(), {
+  const ui = learn(cwd, {
     redraw: () => handles.redraw(),
     stop: () => handles.stop(),
     crash: (error) => {
@@ -64,39 +65,39 @@ function runArgs(rest: string[]): [string | undefined, string[]] {
 async function dispatch(argv: string[]): Promise<number> {
   const [verb, ...rest] = argv;
   const arg = rest.find((word) => !word.startsWith("--"));
-  const cwd = process.cwd();
+  const cwd = workingFolder;
   switch (verb) {
     case "pull": {
       if (arg === undefined) throw new Fail(HELP);
-      const place = await locate(arg, cwd);
-      if (rest.includes("--force")) await reset(place);
-      else await start(place);
+      const place = await locate(arg, cwd());
+      if (rest.includes("--force")) await reset(place, cwd());
+      else await start(place, cwd());
       return 0;
     }
     case "test":
-      return check(await locate(undefined, cwd), rest.includes("--json"));
+      return check(await locate(undefined, cwd()), rest.includes("--json"));
     case "watch":
-      return watch(await locate(arg, cwd));
+      return watch(await locate(arg, cwd()));
     case "show":
-      print(await locate(arg, cwd), "task");
+      print(await locate(arg, cwd()), "task");
       return 0;
     case "hint":
-      print(await locate(arg, cwd), "hints");
+      print(await locate(arg, cwd()), "hints");
       return 0;
     case "reset":
-      await reset(await locate(arg, cwd));
+      await reset(await locate(arg, cwd()), cwd());
       return 0;
     case "list":
-      await list(arg);
+      await list(arg, cwd());
       return 0;
     case "next":
-      await next(arg);
+      await next(arg, cwd());
       return 0;
     case "update":
-      await update();
+      await update(cwd());
       return 0;
     case "run":
-      return run(...runArgs(rest));
+      return run(...runArgs(rest), cwd());
     case "login":
       await login();
       return 0;
@@ -105,10 +106,10 @@ async function dispatch(argv: string[]): Promise<number> {
       console.log("Signed out.");
       return 0;
     case "sync":
-      await sync((await openHere(arg, cwd)).course);
+      await sync((await openHere(arg, cwd())).course);
       return 0;
     case undefined:
-      if (process.stdin.isTTY && process.stdout.isTTY) return app();
+      if (process.stdin.isTTY && process.stdout.isTTY) return app(cwd());
       console.log(HELP);
       return 0;
     case "help":

@@ -110,6 +110,27 @@ test("a pack from a newer format tells the learner to update rising", () => {
   expect(listed.stderr).toContain(INSTALL_COMMAND);
 });
 
+test("a command run in a folder that was deleted and created again says to go back in", () => {
+  const folder = join(work, "reset-under-shell");
+  mkdirSync(folder);
+  const main = join(import.meta.dir, "main.ts");
+  const listed = spawnSync(
+    "sh",
+    [
+      "-c",
+      'cd "$1" && rmdir "$1" && mkdir "$1" && exec bun "$2" list',
+      "sh",
+      folder,
+      main,
+    ],
+    { encoding: "utf8" },
+  );
+  expect(listed.status).toBe(1);
+  expect(listed.stderr).toContain(
+    `deleted and created again, as \`rising reset\` does. Go into it again:\n  cd ${folder}`,
+  );
+});
+
 test("an exercise is created and graded, and graded again only once its directory changes", async () => {
   const workspace = join(work, "learner", "first");
   mkdirSync(workspace, { recursive: true });

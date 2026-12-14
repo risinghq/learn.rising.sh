@@ -23,6 +23,20 @@
       }
     },
     {
+      "files": ["apps/cli/src/**"],
+      "excludeFiles": ["apps/cli/src/folder.ts"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "process",
+            "property": "cwd",
+            "message": "A deleted folder aborts process.cwd() in the compiled binary. Take the folder from workingFolder() in main."
+          }
+        ]
+      }
+    },
+    {
       "files": ["courses/*/exercises/**"],
       "rules": {
         "no-await-in-loop": "off",

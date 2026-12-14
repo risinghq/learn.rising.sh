@@ -28,11 +28,11 @@ export function print(place: Place, sheet: Sheet): void {
   console.log(text(place, sheet));
 }
 
-export async function start(place: Place): Promise<void> {
+export async function start(place: Place, cwd: string): Promise<void> {
   const created = !existsSync(place.target);
   if (created) printed(await create(place));
   print(place, "task");
-  const where = relative(process.cwd(), place.target) || ".";
+  const where = relative(cwd, place.target) || ".";
   console.log(
     created
       ? `Ready. Go into ${place.name} and work there:\n  cd ${where}`
@@ -57,9 +57,8 @@ export async function check(place: Place, json = false): Promise<number> {
   return 0;
 }
 
-export async function reset(place: Place): Promise<void> {
+export async function reset(place: Place, cwd: string): Promise<void> {
   const { name, target } = place;
-  const cwd = process.cwd();
   const inside = cwd === target || cwd.startsWith(target + sep);
   printed(await recreate(place));
   console.log(`${name} created again in ${target}`);
@@ -81,8 +80,11 @@ export async function watch(place: Place): Promise<number> {
   }
 }
 
-export async function list(slug: string | undefined): Promise<void> {
-  if (slug === undefined && !around(process.cwd())) {
+export async function list(
+  slug: string | undefined,
+  cwd: string,
+): Promise<void> {
+  if (slug === undefined && !around(cwd)) {
     for (const card of await catalog())
       console.log(`${card.slug.padEnd(24)} ${card.title}`);
     console.log(
@@ -90,22 +92,25 @@ export async function list(slug: string | undefined): Promise<void> {
     );
     return;
   }
-  listing((await openHere(slug, process.cwd())).course);
+  listing((await openHere(slug, cwd)).course);
 }
 
-export async function next(slug: string | undefined): Promise<void> {
-  const opened = await openHere(slug, process.cwd());
+export async function next(
+  slug: string | undefined,
+  cwd: string,
+): Promise<void> {
+  const opened = await openHere(slug, cwd);
   const name = nextUnsolved(opened.course);
   if (name === undefined) console.log("You solved every exercise.");
-  else await start(placeIn(opened, name));
+  else await start(placeIn(opened, name), cwd);
 }
 
-export async function update(): Promise<void> {
+export async function update(cwd: string): Promise<void> {
   if (localCourses())
     throw new Fail(
       "RISING_COURSES points at your own courses: rising does not change them.",
     );
-  const workspace = around(process.cwd());
+  const workspace = around(cwd);
   if (!workspace) throw new Fail("Go into a course's workspace first.");
   const course = await open(workspace.course, await latest(workspace.course));
   workspace.revision = course.revision;
@@ -117,8 +122,9 @@ export async function update(): Promise<void> {
 export async function run(
   slug: string | undefined,
   args: string[],
+  cwd: string,
 ): Promise<number> {
-  const { course } = await openHere(slug, process.cwd());
+  const { course } = await openHere(slug, cwd);
   const { program } = languageOf(course);
   if (!program) throw new Fail(`${course.slug} has no program to run.`);
   const { command, flags = [], env } = await program(course);
