@@ -3,11 +3,24 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 15px;
-  height: 15px;
   border: 1.5px solid var(--line2);
   border-radius: 50%;
   color: var(--surface);
+}
+.sm {
+  width: 15px;
+  height: 15px;
+}
+.md {
+  width: 18px;
+  height: 18px;
+}
+/* The large ring is opaque so the course page's connector line stops at its edge. */
+.lg {
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
+  background: var(--surface);
 }
 .mark.done {
   border: 0;
@@ -16,7 +29,10 @@
 .mark.next {
   border: 2px solid var(--accent);
 }
-.mark.big {
-  width: 18px;
-  height: 18px;
+.lg.next::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
 }

@@ -24,6 +24,15 @@
   --bad-soft: light-dark(#fbe9e8, #3a1d1c);
   --euler: light-dark(#b83d0c, #ff922b);
   --leapfrog: light-dark(#0b7285, #3bc9db);
+  /* The course hero stays a deep indigo field in both themes. */
+  --hero: light-dark(#1c1858, #1a1744);
+  --hero-ink: #ffffff;
+  --hero-ink2: light-dark(#d4d1ff, #c9c6ff);
+  --hero-track: light-dark(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.16));
+  --hero-bar: light-dark(#ffffff, #a9a4ff);
+  --on-hero-button: light-dark(#1c1858, #1a1744);
+  --sash: light-dark(#1b7a48, #2f9e63);
+  --on-sash: light-dark(#ffffff, #06140c);
   /* One code palette for lesson blocks and the playground editor. */
   --code-keyword: var(--accent);
   --code-string: var(--ok);
@@ -42,6 +51,7 @@
   --r-xs: 4px;
   --r-sm: 8px;
   --r-md: 12px;
+  --r-lg: 16px;
   --gutter: clamp(16px, 4vw, 40px);
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }

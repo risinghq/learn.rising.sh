@@ -82,30 +82,40 @@ function CourseCard(props: { card: Card }) {
   return (
     <li>
       <a class={styles.card} href={courseHref(props.card.slug)}>
-        <Show when={props.card.art}>
-          {(art) => (
-            <img
-              class={styles.cardArt}
-              src={fileUrl(
-                props.card.slug,
-                props.card.content,
-                `art/${art()}.webp`,
-              )}
-              alt=""
-              width="1600"
-              height="900"
-              loading="lazy"
-            />
-          )}
-        </Show>
-        <div class={styles.cardTitle}>
-          <h3>{props.card.title}</h3>
-          <LanguageTag language={props.card.language} />
+        <div class={styles.stage}>
+          <CourseArt card={props.card} class={styles.stageArt} />
         </div>
-        <p>{props.card.tagline}</p>
-        <span class={styles.cardMeta}>{counts()}</span>
+        <div class={styles.cardBody}>
+          <div class={styles.cardTitle}>
+            <h3>{props.card.title}</h3>
+            <LanguageTag language={props.card.language} />
+          </div>
+          <p>{props.card.tagline}</p>
+          <span class={styles.cardMeta}>{counts()}</span>
+        </div>
       </a>
     </li>
+  );
+}
+
+function CourseArt(props: { card: Card; class: string }) {
+  return (
+    <Show when={props.card.art}>
+      {(art) => (
+        <img
+          class={props.class}
+          src={fileUrl(
+            props.card.slug,
+            props.card.content,
+            `art/${art()}.webp`,
+          )}
+          alt=""
+          width="800"
+          height="800"
+          loading="lazy"
+        />
+      )}
+    </Show>
   );
 }
 
@@ -119,17 +129,19 @@ function ProgressCard(props: Started) {
   return (
     <li>
       <a class={[styles.card, styles.progressCard]} href={href()}>
-        <div class={styles.cardTitle}>
-          <h3>{props.card.title}</h3>
+        <div class={styles.progressHead}>
+          <CourseArt card={props.card} class={styles.progressArt} />
+          <div class={styles.progressTitle}>
+            <h3>{props.card.title}</h3>
+            <span class={styles.cardMeta}>
+              {props.standing.done} of{" "}
+              {plural(props.card.exercises, "exercise")}
+            </span>
+          </div>
           <span class={styles.percent}>{props.standing.percent}%</span>
         </div>
-        <div class={styles.progressBar}>
-          <div class="track">
-            <span style={{ width: `${props.standing.percent}%` }} />
-          </div>
-          <span class={styles.cardMeta}>
-            {props.standing.done} of {plural(props.card.exercises, "exercise")}
-          </span>
+        <div class={["track", styles.progressTrack]}>
+          <span style={{ width: `${props.standing.percent}%` }} />
         </div>
         <div class={styles.progressNext}>
           <Show
