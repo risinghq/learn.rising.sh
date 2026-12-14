@@ -371,3 +371,67 @@
   gap: 16px;
   color: var(--text2);
 }
+
+/* The wrapper has no height, so it takes no room while the bar is hidden. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 0;
+}
+
+.bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 0 max(var(--gutter), calc((100% - 1120px) / 2 + var(--gutter)));
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  translate: 0 -100%;
+  transition: translate 250ms var(--ease);
+}
+
+.bar[data-away] .bar-inner {
+  translate: 0 0;
+}
+
+.bar-inner strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text2);
+}
+
+.pill-track {
+  width: 56px;
+  height: 6px;
+}
+
+.bar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+@media (max-width: 520px) {
+  .pill-track {
+    display: none;
+  }
+}
