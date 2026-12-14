@@ -1,0 +1,98 @@
+import { css } from "@codemirror/lang-css";
+import { javascript } from "@codemirror/lang-javascript";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { EditorState, type Extension } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
+import { tags } from "@lezer/highlight";
+import { basicSetup } from "codemirror";
+import type { Files } from "./protocol";
+
+export type Editor = {
+  show(name: string): void;
+  load(files: Files): void;
+  destroy(): void;
+};
+
+const theme = EditorView.theme({
+  "&": { height: "100%", background: "transparent", color: "var(--text)" },
+  "&.cm-focused": { outline: "none" },
+  ".cm-scroller": { font: "400 13.5px/1.75 var(--mono)" },
+  ".cm-gutters": {
+    background: "transparent",
+    border: "0",
+    color: "var(--text3)",
+  },
+  ".cm-activeLine, .cm-activeLineGutter": {
+    background: "color-mix(in oklab, var(--line), transparent 50%)",
+  },
+  ".cm-cursor": { borderLeftColor: "var(--text)" },
+  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection":
+    {
+      background: "var(--accent-soft)",
+    },
+});
+
+const highlight = HighlightStyle.define([
+  {
+    tag: [tags.keyword, tags.operatorKeyword, tags.modifier],
+    color: "var(--accent)",
+  },
+  { tag: [tags.string, tags.special(tags.string)], color: "var(--ok)" },
+  { tag: [tags.number, tags.bool, tags.null], color: "var(--euler)" },
+  {
+    tag: [tags.tagName, tags.typeName, tags.className],
+    color: "var(--leapfrog)",
+  },
+  { tag: [tags.attributeName, tags.propertyName], color: "var(--text2)" },
+  { tag: tags.comment, color: "var(--text3)", fontStyle: "italic" },
+]);
+
+function language(name: string): Extension {
+  return name.endsWith(".css") ? css() : javascript({ jsx: true });
+}
+
+/** One view whose state swaps per file, so each file keeps its own undo history. */
+export function createEditor(
+  parent: HTMLElement,
+  files: Files,
+  first: string,
+  change: (name: string, code: string) => void,
+): Editor {
+  let current = first;
+  let states: Record<string, EditorState> = {};
+  const listener = EditorView.updateListener.of((update) => {
+    if (update.docChanged) change(current, update.state.doc.toString());
+  });
+  const load = (next: Files) => {
+    states = Object.fromEntries(
+      Object.entries(next).map(([name, code]) => [
+        name,
+        EditorState.create({
+          doc: code,
+          extensions: [
+            basicSetup,
+            theme,
+            syntaxHighlighting(highlight),
+            language(name),
+            listener,
+          ],
+        }),
+      ]),
+    );
+  };
+  load(files);
+  const view = new EditorView({ parent, state: states[current] });
+  return {
+    show(name) {
+      if (name === current) return;
+      states[current] = view.state;
+      current = name;
+      view.setState(states[name]!);
+    },
+    load(next) {
+      load(next);
+      view.setState(states[current]!);
+    },
+    destroy: () => view.destroy(),
+  };
+}

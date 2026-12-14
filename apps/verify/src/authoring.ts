@@ -1,7 +1,13 @@
-import { copyFileSync } from "node:fs";
+import { copyFileSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { LANGUAGES, type Language } from "@learn/course/languages";
+import { PLAYGROUND } from "@learn/course/markdown";
 import { spawn, type Environment } from "./rising";
+
+const RENDER = readFileSync(
+  new URL("render-react.js", import.meta.url),
+  "utf8",
+);
 
 /** Printed after each lesson block, so one run yields each block's output. */
 export const MARK = "\u001eend of block\u001e";
@@ -76,7 +82,13 @@ const authoring: Record<Language, Authoring> = {
   react: {
     apply: copyTo(LANGUAGES.react.source),
     warmup: ["-e", ""],
-    lessons: null,
+    lessons: {
+      fence: PLAYGROUND[0].fence,
+      args: (blocks) => [
+        "-e",
+        `const BLOCKS = ${JSON.stringify(blocks)};\nconst MARK = ${JSON.stringify(MARK)};\n${RENDER}`,
+      ],
+    },
   },
 };
 

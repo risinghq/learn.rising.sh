@@ -11,10 +11,19 @@ function math(content: string, display: boolean): string {
   return display ? rendered.replace("<math", '<math tabindex="0"') : rendered;
 }
 
+/** A playground's files, by fence: the component, then an optional stylesheet that
+ * directly follows it. */
+export const PLAYGROUND = [
+  { fence: "jsx playground", file: "App.jsx" },
+  { fence: "css playground", file: "styles.css" },
+] as const;
+
 function parser(): MarkdownIt {
   const md = markdownIt("commonmark").enable("table");
   md.use(tex, { render: math, allowInlineWithSpace: true });
   const fence = md.renderer.rules.fence!;
+  const file = (content: string, name: string) =>
+    `<pre tabindex="0" data-file="${name}"><code>${md.utils.escapeHtml(content)}</code></pre>`;
   md.renderer.rules.fence = (tokens, index, options, env, self) => {
     const token = tokens[index]!;
     const kind = token.info.trim();
@@ -23,6 +32,23 @@ function parser(): MarkdownIt {
       return `<div data-figure="${name}"></div>`;
     }
     if (kind === "exercise") return "";
+    const [component, style] = PLAYGROUND;
+    if (kind === component.fence) {
+      const next = tokens[index + 1];
+      const css =
+        next?.type === "fence" && next.info.trim() === style.fence
+          ? file(next.content, style.file)
+          : "";
+      return `<div data-playground>${file(token.content, component.file)}${css}</div>\n`;
+    }
+    if (kind === style.fence) {
+      const previous = tokens[index - 1];
+      if (
+        previous?.type === "fence" &&
+        previous.info.trim() === component.fence
+      )
+        return "";
+    }
     // A wide code block scrolls sideways too.
     return fence(tokens, index, options, env, self).replace(
       "<pre",

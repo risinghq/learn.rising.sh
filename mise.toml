@@ -105,8 +105,15 @@ for pair in x86_64-linux-musl:linux-x64 aarch64-linux-musl:linux-arm64 x86_64-ma
 done
 '''
 
+[tasks."build:play"]
+description = "Bundle the React playground's preview runner into apps/web/public/play.js"
+dir = "apps/web"
+# React's development build keeps the warnings a learner needs, such as a list item without a key.
+run = "bun build src/play/runner.ts --format=iife --minify --define 'process.env.NODE_ENV=\"development\"' --outfile public/play.js"
+
 [tasks.dev]
 description = "Run the site on vite with the working tree's courses in its local bucket"
+depends = ["build:play"]
 dir = "apps/web"
 run = ["bun scripts/publish.ts --local", "bun scripts/migrate.ts --local", "vite"]
 
@@ -117,7 +124,7 @@ run = "bun scripts/publish.ts"
 
 [tasks.deploy]
 description = "Publish the courses, apply the database migrations, then build and deploy the site Worker with cf; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
-depends = ["build:dl"]
+depends = ["build:dl", "build:play"]
 dir = "apps/web"
 run = [
   "bun scripts/publish.ts",

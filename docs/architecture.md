@@ -190,6 +190,27 @@ The course API answers from the bucket:
 | `GET /api/v1/courses`                     | The cards; cached for a minute.    |
 | `GET /api/v1/courses/<slug>/<rev>/<file>` | A revision's file; cached forever. |
 
+### Playgrounds
+
+A lesson's playground ([lessons.md](lessons.md#write-a-lesson)) is a Solid
+component with a CodeMirror editor that loads on demand
+([`Playground`](../apps/web/src/play/Playground.tsx)). The learner's code runs
+in an iframe with `sandbox="allow-scripts"` and a `srcdoc`, so it has an opaque
+origin: it cannot read the site's cookies, storage or pages. A separate
+subdomain would add nothing, since it would be the same site. The frame loads
+`/play.js`, which `mise run build:play` bundles from
+[`runner`](../apps/web/src/play/runner.ts): React in its development build, for
+its warnings, and sucrase, which compiles JSX and imports in the browser.
+
+Each run, 500 ms after the last keystroke, puts a new iframe in place of the old
+one. The new iframe posts `ready`, the page answers with the files, and the
+frame posts back console output and errors
+([`protocol`](../apps/web/src/play/protocol.ts)). Replacing the element, rather
+than setting a new `srcdoc`, recovers from an endless loop: the browser ends the
+old frame's process. Edits are kept in `localStorage` under a hash of the
+playground's original code, so a revised lesson starts fresh, and Share copies a
+link whose fragment carries them ([`saved`](../apps/web/src/play/saved.ts)).
+
 ### Accounts and progress
 
 The Worker signs people in with [Better Auth](https://better-auth.com) over the

@@ -120,6 +120,12 @@ Formulas are `$…$` and `$$…$$`. Code is a fenced block.
   course's language (`python`, `julia`) in order as one program, and a `text`
   block right after one must hold what it prints. Mark a block `python no-run`
   when it needs an account or a QPU.
+- A React lesson makes a playground from consecutive `jsx playground` and
+  `css playground` blocks: an editor with one tab per block (`App.jsx`,
+  `styles.css`) and a live result beside it. `App.jsx` default-exports the
+  component to render and imports only `react` and `react-dom`; the CSS applies
+  to the result without an import. The verifier renders every `jsx playground`
+  block with the course runtime's React and fails the lesson when one throws.
 - Write in plain sentences.
 
 `mise run dev` shows the result on the local site ([The site](#the-site)).
