@@ -78,9 +78,10 @@ language module decides how a file goes in: the Python, Julia, React and design
 modules copy it over the starter, the shell module runs it inside the target.
 
 `support/` holds what a course's exercises share: `lib.sh` for the Git course,
-Python modules for the others. The Python module puts it on `PYTHONPATH`. A
-React course's `support/setup.js` is preloaded before every suite: it registers
-happy-dom as the DOM and unmounts each test's render after it.
+Python modules for the others, such as the Numba course's `speedup.py`. The
+Python module puts it on `PYTHONPATH`. A React course's `support/setup.js` is
+preloaded before every suite: it registers happy-dom as the DOM and unmounts
+each test's render after it.
 
 `.meta/` is never published, so the solutions stay in the repository, which is
 public. The learner sees the test suite: it states what the code must do.
@@ -120,6 +121,14 @@ def test_one_step():
 - An exercise that draws returns the figure or the axes, and the test reads what
   is behind it, such as `axes.patches` and the axis labels, not pixels. The
   Python module sets `MPLBACKEND=Agg`.
+- An exercise about speed times the learner's function against a plain Python
+  reference in the same test, never against a clock, so a slow machine slows
+  both. The Numba course's `support/speedup.py` does this: one untimed call
+  leaves out the compile, then the two alternate and the ratio of their best
+  runs is the grade. Set the threshold to about a third of the ratio the
+  solution measures, which leaves room for slow CI runners. Where that margin
+  allows, keep it above what vectorised NumPy reaches, so the exercise grades
+  the compiled loop.
 
 A Julia suite has no test functions and `@test` takes no message, so the
 `@testset` title is the test's title, and it names the case:
