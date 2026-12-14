@@ -222,7 +222,9 @@ function UnitCard(props: {
               class={styles.ribbon}
               role="img"
               aria-label="Every exercise in this unit is solved"
-            />
+            >
+              Done
+            </span>
           </Show>
         </header>
       </Show>

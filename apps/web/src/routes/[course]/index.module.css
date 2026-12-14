@@ -173,15 +173,20 @@
   color: var(--text3);
 }
 
-/* The bookmark ribbon of the lesson page, here marking a finished unit. */
+/* A sash across the corner in the solved colour; the indigo ribbon means a bookmark. */
 .ribbon {
   position: absolute;
-  top: 0;
-  right: clamp(12px, 2cqi, 22px);
-  width: 22px;
-  height: 34px;
-  background: var(--accent);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  top: 14px;
+  right: -34px;
+  width: 120px;
+  padding: 3px 0;
+  rotate: 45deg;
+  background: var(--ok);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
 }
 
 .row {
@@ -215,8 +220,10 @@
   line-height: 1.5;
 }
 
-.row a:hover {
-  color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .row a:hover {
+    color: var(--accent);
+  }
 }
 
 .exercises {

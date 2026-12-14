@@ -61,9 +61,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  transition:
-    border-color 0.15s var(--ease),
-    box-shadow 0.15s var(--ease);
+  transition: border-color 200ms var(--ease);
 }
 
 .card-art {
@@ -78,9 +76,10 @@
   background: #2a2580;
 }
 
-.card:hover {
-  border-color: var(--line2);
-  box-shadow: var(--shadow);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--line2);
+  }
 }
 
 .card-title {

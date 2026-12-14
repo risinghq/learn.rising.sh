@@ -37,8 +37,10 @@
   color: var(--text2);
   font: 500 13px var(--mono);
 }
-.tabs button:hover {
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .tabs button:hover {
+    color: var(--text);
+  }
 }
 .tabs button[aria-selected="true"] {
   border-bottom-color: var(--accent);
@@ -81,11 +83,17 @@
   background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
   touch-action: none;
 }
-.divider:hover,
-.divider:focus-visible {
+.divider:focus-visible,
+.divider:active {
   outline: none;
   background-image: linear-gradient(var(--accent), var(--accent));
   background-size: 3px 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .divider:hover {
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: 3px 100%;
+  }
 }
 
 .output {
