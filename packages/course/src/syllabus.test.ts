@@ -146,6 +146,39 @@ test("a Python playground renders as one and must import only what a browser loa
   );
 });
 
+const gitCourse = (body: string) => ({
+  "course.toml": manifest(["one"]),
+  "lessons/one.md": `# One\n\nText.\n\n\`\`\`git playground\n${body}\n\`\`\`\n`,
+});
+
+test("a git playground whose solution fails breaks the build at its line", () => {
+  const built = compile(
+    new Syllabus(
+      course(
+        gitCourse(
+          "start: git switch -c b; git commit\nsolution: git switch main; git merge b",
+        ),
+      ),
+    ),
+    "rev",
+  );
+  expect(built.lessons[0]!.steps[0]).toHaveProperty(
+    "html",
+    expect.stringContaining(
+      '<div data-git><pre tabindex="0" data-file="scene">',
+    ),
+  );
+  rmSync(folder, { recursive: true, force: true });
+  expect(
+    () =>
+      new Syllabus(
+        course(gitCourse("start: git commit\nsolution: git merge nowhere")),
+      ),
+  ).toThrow(
+    "lessons/one.md:5 solution: git merge nowhere: not a valid revision: nowhere",
+  );
+});
+
 test("a language rising has no module for fails the build", () => {
   const broken = course({
     "course.toml": manifest(["one"]).replace('"shell"', '"cobol"'),

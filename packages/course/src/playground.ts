@@ -10,6 +10,9 @@ export const PLAYGROUNDS = {
 
 export type PlaygroundKind = keyof typeof PLAYGROUNDS;
 
+/** The fence of a commit graph that git commands rewrite; `git.ts` reads its body. */
+export const GIT_PLAYGROUND = "git playground";
+
 /** The Pyodide release a Python playground loads from its CDN. */
 export const PYODIDE_VERSION = "314.0.8";
 

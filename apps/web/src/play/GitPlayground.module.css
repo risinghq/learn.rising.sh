@@ -1,0 +1,219 @@
+.git {
+  container-type: inline-size;
+  margin: 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+  font-size: 14px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 6px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.where {
+  color: var(--text2);
+  font: 500 13px var(--mono);
+}
+
+.reached {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: 2px;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: var(--surface);
+}
+
+.canvas {
+  min-height: 200px;
+  padding: 8px 0;
+  overflow-x: auto;
+}
+.canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.goal {
+  max-width: 320px;
+  padding: 10px 14px;
+  border-left: 1px solid var(--line);
+  background: var(--sunk);
+}
+.caption {
+  margin: 0 0 4px;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 600;
+}
+/* The goal is a reference, not the focus: drawn at two thirds. */
+.goalGraph {
+  overflow-x: auto;
+  zoom: 0.67;
+}
+
+.graph {
+  display: block;
+  overflow: visible;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--line2);
+  stroke-width: 2;
+  transition: opacity 200ms var(--ease);
+}
+
+.commit circle {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.commit text {
+  fill: var(--text);
+  font: 600 10.5px var(--mono);
+  text-anchor: middle;
+}
+.commit[data-head] circle {
+  fill: var(--accent);
+}
+.commit[data-head] text {
+  fill: var(--on-accent);
+}
+/* A commit no ref reaches stays, faded, so a rebase shows that it copied. */
+.commit[data-faded],
+.edge[data-faded] {
+  opacity: 0.3;
+}
+.commit {
+  transition: opacity 200ms var(--ease);
+}
+
+.ref rect {
+  fill: var(--surface);
+  stroke: var(--line2);
+}
+.ref text {
+  fill: var(--text2);
+  font: 500 12px var(--mono);
+  text-anchor: middle;
+}
+.ref[data-current] rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.ref[data-current] text {
+  fill: var(--text);
+  font-weight: 700;
+}
+.ref[data-kind="tag"] rect {
+  stroke-dasharray: 3 2;
+}
+
+/* Scoped under .git so the lesson's prose list rules do not reach the log. */
+.git .log {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  font: 400 12.5px/1.6 var(--mono);
+}
+.log:empty {
+  display: none;
+}
+.git .log > li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  margin: 0;
+  padding: 1px 14px;
+}
+.log li[data-failed] .reply {
+  color: var(--bad);
+}
+.typed {
+  color: var(--text2);
+}
+
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-top: 1px solid var(--line);
+  color: var(--text3);
+  font: 400 14px var(--mono);
+}
+.prompt input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+.prompt:focus-within {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+}
+.git .help > details {
+  margin: 0;
+}
+.help summary {
+  cursor: pointer;
+  color: var(--text2);
+  font-weight: 600;
+}
+.help p,
+.help code {
+  display: block;
+  margin: 6px 0 2px;
+}
+
+.commands {
+  margin: 0;
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--line);
+  color: var(--text3);
+  font-size: 12.5px;
+}
+
+@container (width < 640px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .canvas {
+    min-height: 140px;
+  }
+  .goal {
+    max-width: none;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}

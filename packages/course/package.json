@@ -7,6 +7,7 @@
     "./build": "./src/build.ts",
     "./bundle": "./src/bundle.ts",
     "./compile": "./src/compile.ts",
+    "./git": "./src/git.ts",
     "./languages": "./src/languages.ts",
     "./layout": "./src/layout.ts",
     "./markdown": "./src/markdown.ts",

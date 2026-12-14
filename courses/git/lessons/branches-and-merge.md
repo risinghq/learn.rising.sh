@@ -16,6 +16,15 @@ cat .git/refs/heads/main        # did not change
 `git commit` moves only the branch that `HEAD` points to. If a ref is missing
 from `refs/heads/`, look in `.git/packed-refs`, where git gathers old refs.
 
+Try it below. Commit twice on `tuning`, then switch to `main` and commit once.
+The goal on the right shows where you should end up.
+
+```git playground
+start: git commit
+solution: git switch -c tuning; git commit; git commit; git switch main; git commit
+hint: git switch -c tuning creates the branch and moves HEAD to it.
+```
+
 ## Detached HEAD
 
 ```sh
@@ -26,6 +35,15 @@ cat .git/HEAD                   # a hash, not "ref: ..."
 You can look around and make commits. Before you go back to a branch, create one
 for whatever you want to keep: `git switch -c name`. If you forget, "Undo and
 rescue" explains how to get it back.
+
+Detach HEAD two commits back, make a commit there, and keep it on a branch
+called `experiment`.
+
+```git playground
+start: git commit; git commit; git commit
+solution: git switch --detach main~2; git commit; git switch -c experiment
+hint: main~2 names the commit two steps before main.
+```
 
 ## Fast-forward and a real merge
 
@@ -47,6 +65,15 @@ Two options force one case or the other. `git merge --ff-only` fails unless it
 is a fast-forward, so you know no merge commit will appear. `git merge --no-ff`
 creates the merge commit even when moving the pointer would do, and records in
 the history that those commits arrived together.
+
+Here `tuning` is ahead of `main`, and `fix` branched off earlier. Bring `tuning`
+into `main` with a fast-forward, then merge `fix` as a real merge.
+
+```git playground
+start: git switch -c fix; git commit; git switch main; git switch -c tuning; git commit; git commit; git switch main
+solution: git merge tuning; git merge fix
+hint: The first merge only moves main. The second one needs a commit with two parents.
+```
 
 `git merge-base` is in `builtin/merge-base.c:147`. The real search for common
 ancestors lives in `commit-reach.c`. Look for `paint_down_to_common`: it paints
@@ -91,6 +118,14 @@ collection deletes them.
 before:  A---B---C main          after:    A---B---C main
               \                                     \
                D---E tuning                          D'---E' tuning
+```
+
+Rebase `tuning` onto `main` and watch the copies appear. The faded commits are
+the originals that no branch points to any more.
+
+```git playground
+start: git switch -c tuning; git commit; git commit; git switch main; git commit; git switch tuning
+solution: git rebase main
 ```
 
 Use rebase to tidy your branch before the pull request. With

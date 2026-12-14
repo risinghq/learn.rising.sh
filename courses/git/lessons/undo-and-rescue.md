@@ -43,6 +43,15 @@ The table comes from the code. Open `builtin/reset.c`:
 That is why `git reset --soft HEAD~3` followed by `git commit` squashes three
 commits into one: the branch steps back and the index keeps the final result.
 
+Squash the last two commits into one. The playground draws only the graph, so
+every reset mode looks the same here: the branch moves.
+
+```git playground
+start: git commit; git commit; git commit
+solution: git reset --soft HEAD~2; git commit
+hint: Step the branch back two commits, then commit once.
+```
+
 ## ORIG_HEAD
 
 Before a reset, a merge or a rebase, git saves the old tip in `.git/ORIG_HEAD`.
@@ -96,6 +105,14 @@ it, create a new commit that undoes the old one:
 
 ```sh
 git revert a1b2c3d
+```
+
+`main` is shared, and the commit before its tip was a mistake. Undo it without
+rewriting history.
+
+```git playground
+start: git commit; git commit; git commit
+solution: git revert main~1
 ```
 
 The history stays complete: the mistake and its fix.
