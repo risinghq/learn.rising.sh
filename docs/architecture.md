@@ -100,7 +100,8 @@ Each part has its own document:
   their pytest suite in the course's own environment. Julia exercises run their
   `Test` suite in the course's own project. React exercises run their `bun test`
   suite against the course's own packages. Shell exercises run `test.sh` in the
-  folder.
+  folder. Design exercises are Markdown that `rising` itself checks against the
+  exercise's rubric, with no external program.
 - The learner's progress is a file in the user's state folder. Signed in, each
   solve also goes to the account
   ([Accounts and progress](#accounts-and-progress)).

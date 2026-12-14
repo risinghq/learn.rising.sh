@@ -39,14 +39,14 @@ summary = "We start by comparing Euler with leapfrog."
 lessons = ["euler-leapfrog", "pendulum", "kepler"]
 ```
 
-`language` picks the language module: `python`, `julia`, `react` or `shell`.
-Each unit lists its lessons by slug, and that list is the course order. The
-build fails when a lesson file is in no unit, a unit names a missing lesson, an
-exercise folder is in no lesson, a lesson names a missing exercise, or a name
-appears twice ([`syllabus`](../packages/course/src/syllabus.ts)). `[requires]`
-names each program the exercises run and the oldest `x.y` version they work
-with, such as `git = "2.39"`; `rising` warns when one is missing or older, and
-reads the version from `<tool> --version`.
+`language` picks the language module: `python`, `julia`, `react`, `shell` or
+`design`. Each unit lists its lessons by slug, and that list is the course
+order. The build fails when a lesson file is in no unit, a unit names a missing
+lesson, an exercise folder is in no lesson, a lesson names a missing exercise,
+or a name appears twice ([`syllabus`](../packages/course/src/syllabus.ts)).
+`[requires]` names each program the exercises run and the oldest `x.y` version
+they work with, such as `git = "2.39"`; `rising` warns when one is missing or
+older, and reads the version from `<tool> --version`.
 
 `[verify]` holds the rules the course authors' check
 ([exercises.md](exercises.md#check-the-exercises)) needs for this course alone.
@@ -134,7 +134,7 @@ Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 
 1. Create `courses/<slug>/` with `course.toml` and `lessons/`.
 2. Add `runtime/` for a Python, Julia or React course, then the exercises, each
-   with its tests and `.meta/` solution.
+   with its tests and `.meta/` solution. A design course needs no runtime.
 3. Run `mise run build:cli`, then `bun apps/verify/src/main.ts courses/<slug>`.
 
 The site, `rising` and `mise run test:courses` pick the course up from the
