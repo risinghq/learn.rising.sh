@@ -96,6 +96,27 @@ test("an exercise named twice, missing or never named fails the build", () => {
   );
 });
 
+test("art named in course.toml ships with the site and must exist", () => {
+  const files = {
+    "course.toml":
+      'art = "cover"\n' +
+      manifest(["one"]).replace("[[units]]\n", '[[units]]\nart = "unit"\n'),
+    "lessons/one.md": lesson("One"),
+    "art/cover.webp": "",
+    "art/unit.webp": "",
+  };
+  const built = compile(new Syllabus(course(files)), "rev");
+  expect([built.art, built.units[0]!.art]).toEqual(["cover", "unit"]);
+  rmSync(folder, { recursive: true, force: true });
+  const { "art/unit.webp": _, ...missing } = files;
+  expect(
+    () => new Syllabus(course({ ...missing, "art/stray.webp": "" })),
+  ).toThrow(
+    "art unit is in course.toml but not in art/\n" +
+      "  art stray is in art/ but not in course.toml",
+  );
+});
+
 const playgroundCourse = (code: string) => ({
   "course.toml": manifest(["one"]).replace('"shell"', '"python"'),
   "runtime/pyproject.toml":

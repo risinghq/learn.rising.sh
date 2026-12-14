@@ -1,3 +1,4 @@
+import { fileUrl } from "@learn/course/layout";
 import { For, Show } from "solid-js";
 import { courseHref, exerciseHref, type Card } from "../lib/course";
 import type { Standing } from "../lib/progress";
@@ -81,6 +82,22 @@ function CourseCard(props: { card: Card }) {
   return (
     <li>
       <a class={styles.card} href={courseHref(props.card.slug)}>
+        <Show when={props.card.art}>
+          {(art) => (
+            <img
+              class={styles.cardArt}
+              src={fileUrl(
+                props.card.slug,
+                props.card.content,
+                `art/${art()}.webp`,
+              )}
+              alt=""
+              width="1600"
+              height="900"
+              loading="lazy"
+            />
+          )}
+        </Show>
         <div class={styles.cardTitle}>
           <h3>{props.card.title}</h3>
           <LanguageTag language={props.card.language} />

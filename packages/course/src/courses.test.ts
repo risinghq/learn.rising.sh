@@ -21,7 +21,7 @@ for (const name of folders) {
       expect(inside).toContain("course.json");
       expect(
         inside.filter((path) =>
-          /(^|\/)\.meta\/|^lessons\/|^figures\/|^course\.toml$|(readme|hints)\.md$/.test(
+          /(^|\/)\.meta\/|^lessons\/|^figures\/|^art\/|^course\.toml$|(readme|hints)\.md$/.test(
             path,
           ),
         ),

@@ -12,6 +12,7 @@ const SERVED: [RegExp, string][] = [
   [/^(course|content)\.json$/, "application/json"],
   [/^course\.tar\.gz$/, "application/gzip"],
   [/^figures\/[\w-]+\.js$/, "text/javascript; charset=utf-8"],
+  [/^art\/[\w-]+\.webp$/, "image/webp"],
 ];
 
 /** Undefined for a file the site does not serve. */

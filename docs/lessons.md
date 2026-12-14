@@ -14,6 +14,7 @@ courses/<slug>/
   support/
   lessons/<slug>.md
   figures/<name>.js
+  art/<name>.webp
   exercises/<slug>/
 ```
 
@@ -24,6 +25,7 @@ courses/<slug>/
 | `support/`          | Code the exercises share.                                                        |
 | `lessons/*.md`      | The pages the site shows, in the order the units list them.                      |
 | `figures/*.js`      | The interactive figures of those pages.                                          |
+| `art/*.webp`        | The cover and unit pictures of the course page ([Art](#art)).                    |
 | `exercises/<slug>/` | One exercise ([exercises.md](exercises.md#an-exercise-on-disk)).                 |
 | `teaching.md`       | The Git course's guide for whoever runs it.                                      |
 
@@ -129,6 +131,31 @@ Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 - Write in plain sentences.
 
 `mise run dev` shows the result on the local site ([The site](#the-site)).
+
+## Art
+
+`art = "cover"` at the top of `course.toml` names `art/cover.webp`, the picture
+on the course page and on its card on the home page. `art = "<name>"` on a unit
+names that unit's picture, shown beside it on the course page when the course
+has more than one unit. Both are optional. The build fails when a named picture
+is missing or a picture in `art/` is named nowhere.
+
+A cover is 1600×900 and a unit picture 800×800, WebP at quality 80, so a cover
+stays under about 50 KB. Every picture shares one style, so a new course looks
+like the others. Generate each with this style after a sentence that names the
+objects, and check it holds no text:
+
+> A polished 3D render, matte clay and soft frosted glass materials, rounded
+> bevelled edges, gentle studio lighting with a soft rim light, subtle ambient
+> occlusion. The backdrop is a smooth deep indigo gradient (#1e1a5c to #3d36d6),
+> with no floor line and no horizon. Objects use off-white, pale lavender and
+> indigo, with one warm amber accent. A calm, uncluttered composition with
+> generous empty space around the objects. No text, no letters, no numbers, no
+> logos, no people, no hands.
+
+Convert a render with
+`magick in.jpg -resize 1600x900^ -gravity center -extent 1600x900 -strip -quality 80 -define webp:method=6 art/cover.webp`,
+or `800x800` for a unit.
 
 ## Add a course
 

@@ -1,5 +1,6 @@
 title = "Git"
 language = "shell"
+art = "cover"
 tagline = "Git for people who do research, from everyday commits to Git's own source."
 summary = "A hands-on Git course for researchers. We'll learn the commands we use every day, look inside the repository to see how Git really works, and practice undoing and rescuing work without fear."
 
@@ -26,35 +27,42 @@ GIT_COMMITTER_EMAIL = "tester@example.org"
 
 [[units]]
 title = "Everyday git"
+art = "everyday"
 summary = "We start with the loop you'll repeat every day: stage, commit, read the log. Along the way we'll write good commit messages and keep junk out of the repository."
 lessons = ["setup", "everyday-git"]
 
 [[units]]
 title = "Inside git"
+art = "inside"
 summary = "Git stops being magic once you see its objects. We'll read blobs, trees and commits, then build a commit and a branch by hand."
 lessons = ["inside-git"]
 
 [[units]]
 title = "Branches and merge"
+art = "branches"
 summary = "A branch is just a pointer, and that makes it cheap. We'll merge, rebase, resolve a conflict and share work through a remote."
 lessons = ["branches-and-merge"]
 
 [[units]]
 title = "Undo and rescue"
+art = "undo"
 summary = "Almost nothing in Git is lost for good. We'll squash, move and revert commits, restore files, dig work out of the reflog and find a bug with bisect."
 lessons = ["undo-and-rescue"]
 
 [[units]]
 title = "Git in a research group"
+art = "research-group"
 summary = "Research code needs to say which version made which result. We'll tag releases, trace a result back to its commit and keep large data out of history."
 lessons = ["git-in-a-research-group"]
 
 [[units]]
 title = "Project: rescue a lab's repository"
+art = "project-rescue"
 summary = "A lab's repository had a bad week. We'll recover a cleared stash, a staged file lost to a hard reset and undo a merge everyone has pulled."
 lessons = ["rescue-project"]
 
 [[units]]
 title = "Reading the git source"
+art = "source"
 summary = "To finish, we open Git itself. We'll find where a command lives in the C source and read how it does its work."
 lessons = ["reading-git-source"]

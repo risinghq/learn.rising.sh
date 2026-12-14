@@ -1,14 +1,17 @@
 title = "Computational physics"
 language = "python"
+art = "cover"
 tagline = "Simulate motion in Python, from the pendulum to three stars in a figure eight."
 summary = "A hands-on course in computational physics. We integrate equations of motion in Python, see why one method keeps the energy and another does not, simulate a pendulum and a planet's orbit, and finish with a NumPy simulator for any number of bodies."
 
 [[units]]
 title = "Integrating motion"
+art = "integrating"
 summary = "We start by comparing Euler with leapfrog to see why the energy drifts. Then we use leapfrog to measure a pendulum's period and trace a Kepler orbit."
 lessons = ["euler-leapfrog", "pendulum", "kepler"]
 
 [[units]]
 title = "Project: three bodies"
+art = "three-bodies"
 summary = "We build a simulator for any number of bodies with NumPy, check it against the quantities gravity keeps, and close the figure-eight orbit of three equal stars."
 lessons = ["three-bodies"]
