@@ -36,3 +36,16 @@
   border-radius: 50%;
   background: var(--accent);
 }
+
+/* The current lesson's ring grows in once, with no overshoot. */
+@media (prefers-reduced-motion: no-preference) {
+  .lg.next {
+    animation: arrive 450ms linear(0, 0.4 14%, 0.78 30%, 0.94 48%, 0.99 70%, 1);
+  }
+}
+
+@keyframes arrive {
+  from {
+    scale: 0.667;
+  }
+}
