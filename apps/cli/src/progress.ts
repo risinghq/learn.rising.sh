@@ -125,7 +125,6 @@ export async function sync(course: Course): Promise<void> {
     }
   }
   write(course.slug, entries);
-  console.log(
-    `${account.length} exercises of ${course.title} in your account.`,
-  );
+  const noun = account.length === 1 ? "exercise" : "exercises";
+  console.log(`${account.length} ${noun} of ${course.title} in your account.`);
 }
