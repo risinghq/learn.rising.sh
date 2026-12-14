@@ -15,6 +15,14 @@ export type ManifestUnit = {
   lessons: string[];
 };
 
+export type ManifestAuthor = {
+  name: string;
+  /** "Written by" when unset. */
+  role?: string;
+  /** An https link to the person's page. */
+  url?: string;
+};
+
 export type Manifest = {
   title: string;
   language: Language;
@@ -22,6 +30,7 @@ export type Manifest = {
   summary?: string;
   /** The course's cover picture in `art/`. */
   art?: string;
+  authors?: ManifestAuthor[];
   requires?: Record<string, string>;
   verify?: Checking;
   units: ManifestUnit[];
@@ -71,6 +80,26 @@ function checkingFaults(value: unknown): string[] {
   )
     faults.push("verify.fingerprint in course.toml is a list of strings");
   return faults;
+}
+
+function authorFaults(value: unknown): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) return ["authors in course.toml is [[authors]]"];
+  return value.flatMap((item, at) => {
+    const { name, role, url } = item as Partial<ManifestAuthor>;
+    const where = `author ${at + 1} in course.toml`;
+    const faults: string[] = [];
+    if (typeof name !== "string" || name === "")
+      faults.push(`${where} needs a name`);
+    if (role !== undefined && typeof role !== "string")
+      faults.push(`${where} has a role that is not text`);
+    if (
+      url !== undefined &&
+      !(typeof url === "string" && url.startsWith("https://"))
+    )
+      faults.push(`${where} has a url that does not start with https://`);
+    return faults;
+  });
 }
 
 export type Step =
@@ -203,6 +232,7 @@ export class Syllabus {
     if (!artName(data.art))
       faults.push(`course.toml names art ${String(data.art)}`);
     faults.push(...checkingFaults(data.verify));
+    faults.push(...authorFaults(data.authors));
     if (faults.length > 0) this.fail(faults);
     return data as Manifest;
   }

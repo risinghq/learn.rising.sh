@@ -57,15 +57,18 @@ git config --global fetch.prune true
 Look at the result with `cat ~/.gitconfig`. It is plain text. Git keeps no
 configuration in any other hidden place.
 
-## Connect to GitHub over SSH
+## Connect to GitHub
+
+The GitHub CLI signs you in and makes git use that login for `https://` remotes,
+so you manage no keys. Install `gh` from <https://cli.github.com>, then:
 
 ```sh
-ssh-keygen -t ed25519 -C "you@example.org"
-cat ~/.ssh/id_ed25519.pub
+gh auth login
+gh auth status
 ```
 
-Paste the public key into GitHub under Settings, SSH and GPG keys. Test it with
-`ssh -T git@github.com`.
+Choose GitHub.com, HTTPS, and "Login with a web browser". If you prefer SSH keys
+later, `gh auth login` can also create and upload one.
 
 ## Install rising
 

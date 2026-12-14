@@ -12,6 +12,13 @@ export type Step =
 
 export type Lesson = { id: string; title: string; steps: Step[] };
 
+/** Someone who wrote or reviewed a course. `role` reads as "Written by" or "Reviewed by". */
+export type Author = {
+  name: string;
+  role: string;
+  url: string | null;
+};
+
 /** `art` is the stem of a picture under `art/` in the course's content folder. */
 export type Unit = {
   title: string;
@@ -45,6 +52,7 @@ export type Course = {
   summary: string;
   /** The cover picture's stem under `art/`. */
   art: string | null;
+  authors: Author[];
   units: Unit[];
   lessons: Lesson[];
   figures: string[];
@@ -70,6 +78,7 @@ export type Outline = Pick<
   | "tagline"
   | "summary"
   | "art"
+  | "authors"
   | "units"
 > & {
   lessons: LessonRef[];

@@ -48,6 +48,22 @@
   color: var(--hero-ink2);
 }
 
+.credit {
+  font-size: 15px;
+  color: var(--hero-ink2);
+}
+
+.credit a {
+  color: var(--hero-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.credit a:hover {
+  text-decoration-color: currentColor;
+}
+
 .progress {
   display: flex;
   align-items: center;
