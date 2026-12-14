@@ -31,6 +31,7 @@
   --hero-track: light-dark(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.16));
   --hero-bar: light-dark(#ffffff, #a9a4ff);
   --on-hero-button: light-dark(#1c1858, #1a1744);
+  --art-shadow: light-dark(rgb(40 30 120 / 0.28), rgb(0 0 0 / 0.55));
   --sash: light-dark(#1b7a48, #2f9e63);
   --on-sash: light-dark(#ffffff, #06140c);
   /* One code palette for lesson blocks and the playground editor. */

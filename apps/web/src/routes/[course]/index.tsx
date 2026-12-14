@@ -1,11 +1,12 @@
 import { fileUrl } from "@learn/course/layout";
-import { For, Show, createMemo } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 import { GetStarted } from "../../components/GetStarted";
 import { ArrowIcon } from "../../components/Icons";
 import { LanguageTag } from "../../components/LanguageTag";
 import { Mark, type MarkState } from "../../components/Mark";
 import { SiteHeader } from "../../components/SiteHeader";
 import { Ticks } from "../../components/Ticks";
+import { Track } from "../../components/Track";
 import { useBookmark, type Place } from "../../lib/bookmark";
 import {
   exerciseHref,
@@ -64,10 +65,23 @@ export default function CourseHome() {
     );
   });
   const sectioned = () => course.outline.units.length > 1;
+  const [hero, setHero] = createSignal<HTMLElement>();
+  const [away, setAway] = createSignal(false);
+  createEffect(hero, (el) => {
+    if (!el) return;
+    const watch = new IntersectionObserver(([entry]) => {
+      setAway(!entry.isIntersecting && entry.boundingClientRect.bottom < 0);
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  });
+  const barHref = () =>
+    resume()?.href ??
+    lessonHref(course.outline.slug, course.outline.lessons[0]?.id ?? "");
   return (
     <>
       <SiteHeader />
-      <section class={styles.hero}>
+      <section class={styles.hero} ref={setHero}>
         <div class={styles.heroInner}>
           <div class={styles.intro}>
             <h1>{course.outline.title}</h1>
@@ -83,9 +97,7 @@ export default function CourseHome() {
             </div>
             <Show when={course.progress && count().total > 0}>
               <div class={styles.progress}>
-                <div class={["track", styles.heroTrack]}>
-                  <span style={{ width: `${count().percent}%` }} />
-                </div>
+                <Track class={styles.heroTrack} percent={count().percent} />
                 <span>
                   {count().done} of {count().total} done
                 </span>
@@ -131,6 +143,27 @@ export default function CourseHome() {
           </Show>
         </div>
       </section>
+      <Show when={course.outline.lessons.length > 0}>
+        <div class={styles.bar} data-away={away()} inert={!away()}>
+          <div class={styles.barInner}>
+            <strong>{course.outline.title}</strong>
+            <Show when={course.progress && count().total > 0}>
+              <span class={styles.pill}>
+                {count().done} of {count().total}
+                <Track class={styles.pillTrack} percent={count().percent} />
+              </span>
+            </Show>
+            <a class={styles.barLink} href={barHref()}>
+              {resume()
+                ? "Continue"
+                : count().total > 0 && !next()
+                  ? "Read again"
+                  : "Start"}
+              <ArrowIcon />
+            </a>
+          </div>
+        </div>
+      </Show>
       <main class={["page", styles.home]}>
         <Show when={!course.progress && count().total > 0}>
           <GetStarted
@@ -226,17 +259,17 @@ function UnitCard(props: {
           <Show when={props.unit.summary}>
             <p>{props.unit.summary}</p>
           </Show>
-          <span class={styles.unitMeta}>{meta()}</span>
-          <Show when={course.progress && tasks().length > 0}>
-            <div class={styles.unitProgress}>
-              <div class={["track", styles.unitTrack]}>
-                <span style={{ width: `${percent()}%` }} />
+          <div class={styles.unitFoot}>
+            <span class={styles.unitMeta}>{meta()}</span>
+            <Show when={course.progress && tasks().length > 0}>
+              <div class={styles.unitProgress}>
+                <Track class={styles.unitTrack} percent={percent()} />
+                <span>
+                  {done()} of {tasks().length} done
+                </span>
               </div>
-              <span>
-                {done()} of {tasks().length} done
-              </span>
-            </div>
-          </Show>
+            </Show>
+          </div>
         </div>
       </Show>
       <ol class={styles.lessons}>
@@ -256,34 +289,50 @@ function LessonRow(props: {
   next: string | undefined;
 }) {
   const course = useCourse();
-  const done = () =>
-    props.lesson.tasks.filter((task) => props.solved.has(task.name)).length;
   const state = (): MarkState =>
     finished(props.lesson, props.solved)
       ? "done"
       : props.lesson.tasks.some((task) => task.name === props.next)
         ? "next"
         : "todo";
-  const meta = () => {
-    const total = props.lesson.tasks.length;
-    if (total === 0) return "Reading";
-    if (done() > 0 && done() < total) return `${done()} of ${total} done`;
-    return plural(total, "exercise");
-  };
+  const taskState = (name: string): MarkState =>
+    props.solved.has(name) ? "done" : name === props.next ? "next" : "todo";
   return (
-    <li class={styles.lesson}>
-      <Mark state={state()} size="lg" />
-      <div class={styles.lessonText}>
-        <a href={lessonHref(course.outline.slug, props.lesson.id)}>
-          <Ticks text={props.lesson.title} />
-        </a>
-        <span class={styles.lessonMeta}>
-          {meta()}
-          <Show when={state() === "next"}>
-            <span class="pill next">Next</span>
+    <>
+      <li class={styles.lesson}>
+        <Mark state={state()} size="lg" />
+        <div class={styles.rowText}>
+          <a href={lessonHref(course.outline.slug, props.lesson.id)}>
+            <Ticks text={props.lesson.title} />
+          </a>
+          <Show when={props.lesson.tasks.length === 0}>
+            <span class={styles.rowMeta}>Reading</span>
           </Show>
-        </span>
-      </div>
-    </li>
+        </div>
+      </li>
+      <For each={props.lesson.tasks}>
+        {(task) => (
+          <li class={styles.task}>
+            <Mark state={taskState(task.name)} size="md" />
+            <div class={styles.rowText}>
+              <a
+                href={exerciseHref(
+                  course.outline.slug,
+                  props.lesson.id,
+                  task.name,
+                )}
+              >
+                <Ticks text={task.title} />
+              </a>
+              <Show when={taskState(task.name) === "next"}>
+                <span class={styles.rowMeta}>
+                  <span class="pill next">Next</span>
+                </span>
+              </Show>
+            </div>
+          </li>
+        )}
+      </For>
+    </>
   );
 }

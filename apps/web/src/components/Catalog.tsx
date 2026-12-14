@@ -6,6 +6,7 @@ import { GetStarted } from "./GetStarted";
 import { ArrowIcon } from "./Icons";
 import { LanguageTag } from "./LanguageTag";
 import { Ticks } from "./Ticks";
+import { Track } from "./Track";
 import styles from "./Catalog.module.css";
 
 type Started = { card: Card; standing: Standing };
@@ -140,9 +141,7 @@ function ProgressCard(props: Started) {
           </div>
           <span class={styles.percent}>{props.standing.percent}%</span>
         </div>
-        <div class={["track", styles.progressTrack]}>
-          <span style={{ width: `${props.standing.percent}%` }} />
-        </div>
+        <Track class={styles.progressTrack} percent={props.standing.percent} />
         <div class={styles.progressNext}>
           <Show
             when={props.standing.next}

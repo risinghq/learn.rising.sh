@@ -118,12 +118,14 @@
 }
 /* A component recolours a track through --track and --track-fill: a module rule on the span
    ties this one in specificity and loses on load order. */
+/* The fill is full width and revealed with clip-path, so it animates without layout and keeps
+   its round end. */
 .track > span {
   display: block;
   height: 100%;
-  border-radius: inherit;
   background: var(--track-fill, var(--accent));
-  transition: width 400ms var(--ease);
+  clip-path: inset(0 calc(100% - var(--p, 0%)) 0 0 round 999px);
+  transition: clip-path 400ms var(--ease);
 }
 
 .inline-code {
