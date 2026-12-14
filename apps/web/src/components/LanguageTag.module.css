@@ -6,3 +6,9 @@
   color: var(--text2);
   font: 500 12px/1 var(--mono);
 }
+
+.tag.hero {
+  padding: 5px 8px;
+  background: rgb(255 255 255 / 0.12);
+  color: var(--hero-ink);
+}

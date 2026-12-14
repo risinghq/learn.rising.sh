@@ -136,7 +136,7 @@ function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
                   task.name,
                 )}
               >
-                <Mark state={state(task)} big />
+                <Mark state={state(task)} size="md" />
                 <span class={styles.title}>
                   <Ticks text={task.title} />
                 </span>

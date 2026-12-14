@@ -140,22 +140,34 @@ names that unit's picture, shown beside it on the course page when the course
 has more than one unit. Both are optional. The build fails when a named picture
 is missing or a picture in `art/` is named nowhere.
 
-A cover is 1600×900 and a unit picture 800×800, WebP at quality 80, so a cover
-stays under about 50 KB. Every picture shares one style, so a new course looks
-like the others. Generate each with this style after a sentence that names the
-objects, and check it holds no text:
+Each picture is one object cut out of its background: a square WebP with a
+transparent background. The cover is 800×800, since the course page shows it up
+to 400 px wide. A unit picture is 320×320, since the page shows it up to 152 px
+wide. The page draws the cover on a dark indigo field and the card draws it on
+white, so the object must read on both.
 
-> A polished 3D render, matte clay and soft frosted glass materials, rounded
-> bevelled edges, gentle studio lighting with a soft rim light, subtle ambient
-> occlusion. The backdrop is a smooth deep indigo gradient (#1e1a5c to #3d36d6),
-> with no floor line and no horizon. Objects use off-white, pale lavender and
-> indigo, with one warm amber accent. A calm, uncluttered composition with
-> generous empty space around the objects. No text, no letters, no numbers, no
-> logos, no people, no hands.
+Every picture shares one style, so a new course looks like the others. Generate
+each with a sentence that names the object, then this style, and check it holds
+no text:
 
-Convert a render with
-`magick in.jpg -resize 1600x900^ -gravity center -extent 1600x900 -strip -quality 80 -define webp:method=6 art/cover.webp`,
-or `800x800` for a unit.
+> A single object, centred, filling about 80 percent of a square frame. A
+> polished 3D render, matte clay and soft frosted glass materials, rounded
+> bevelled edges, gentle studio lighting from the top left with a soft rim
+> light, subtle ambient occlusion. Colours: indigo (#3d36d6), periwinkle
+> (#8f88ff), pale lavender, with one small warm amber accent. The background is
+> plain flat pure white (#ffffff), with no floor, no shadow on the ground, no
+> horizon and nothing else in the frame. Square 1:1 image. No text, no letters,
+> no numbers, no logos, no people, no hands.
+
+Cut out the background and convert:
+
+```sh
+uvx --python 3.12 --from 'rembg[cpu,cli]' rembg i -m birefnet-general render.jpg cut.png
+magick cut.png -trim +repage -resize 720x720 -background none -gravity center -extent 800x800 -strip -quality 85 -define webp:alpha-quality=100 -define webp:method=6 art/cover.webp
+```
+
+For a unit, use `-resize 288x288` and `-extent 320x320`. Look at the result on
+white and on #1c1858: a halo or a missing piece means the cut failed.
 
 ## Add a course
 

@@ -4,19 +4,22 @@ import styles from "./Mark.module.css";
 
 export type MarkState = "done" | "next" | "todo";
 
+const CHECK = { sm: 10, md: 12, lg: 14 } as const;
+
 export function Mark(props: {
   state: MarkState;
-  big?: boolean;
+  size?: keyof typeof CHECK;
   class?: string;
 }) {
+  const size = () => props.size ?? "sm";
   return (
     <span
       class={[
         styles.mark,
+        styles[size()],
         {
           [styles.done]: props.state === "done",
           [styles.next]: props.state === "next",
-          [styles.big]: props.big,
         },
         props.class,
       ]}
@@ -24,7 +27,7 @@ export function Mark(props: {
       aria-label={props.state === "done" ? "Solved" : undefined}
     >
       <Show when={props.state === "done"}>
-        <CheckIcon size={props.big ? 12 : 10} />
+        <CheckIcon size={CHECK[size()]} />
       </Show>
     </span>
   );

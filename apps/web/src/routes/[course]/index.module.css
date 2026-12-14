@@ -1,58 +1,42 @@
-.home {
-  --pad: clamp(16px, 2.4cqi, 24px);
-  display: flex;
-  flex-direction: column;
-  gap: clamp(36px, 3.6cqi, 48px);
-  padding-block: clamp(32px, 4cqi, 56px) 80px;
-}
-
-/* The cover sits above the text on a phone and beside it on a wide screen. */
+/* The object sits beside the text on a wide screen and wraps above it on a phone. */
 .hero {
-  display: grid;
-  gap: clamp(24px, 3cqi, 48px);
+  background:
+    radial-gradient(60% 80% at 80% 40%, rgb(143 136 255 / 0.28), transparent 70%),
+    var(--hero);
+  color: var(--hero-ink);
+}
+
+.hero-inner {
+  display: flex;
+  flex-wrap: wrap-reverse;
   align-items: center;
-}
-
-@media (min-width: 900px) {
-  .hero:has(.cover) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  }
-  .cover {
-    order: 2;
-  }
-}
-
-.cover {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 20px;
-  background: #2a2580;
-  box-shadow:
-    0 24px 48px -20px rgb(30 26 92 / 0.55),
-    0 2px 6px rgb(30 26 92 / 0.2);
+  gap: 8px 48px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(28px, 5cqi, 72px) var(--gutter) clamp(36px, 5cqi, 72px);
 }
 
 .intro {
   display: flex;
+  flex: 1 1 480px;
   flex-direction: column;
-  gap: 14px;
-  max-width: 720px;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
 }
 
 .hero h1 {
-  font-size: clamp(32px, 3cqi, 42px);
-  line-height: 1.1;
+  font-size: clamp(34px, 3.6cqi, 52px);
+  line-height: 1.05;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
 }
 
 .lede {
-  font-size: 18px;
+  max-width: 520px;
+  font-size: clamp(17px, 1.4cqi, 20px);
   line-height: 1.5;
-  color: var(--text2);
+  color: var(--hero-ink2);
 }
 
 .facts {
@@ -60,210 +44,264 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  font-size: 14px;
-  color: var(--text2);
+  font-size: 15px;
+  color: var(--hero-ink2);
 }
 
 .progress {
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: 440px;
+  width: 100%;
+  max-width: 460px;
   padding-top: 4px;
-  font-size: 14px;
-  color: var(--text2);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.progress :global(.track) {
+.hero-track {
   flex: 1;
   height: 6px;
+  --track: var(--hero-track);
+  --track-fill: var(--hero-bar);
 }
 
-.action {
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 12px 20px;
+  border-radius: var(--r-sm);
+  background: var(--hero-ink);
+  color: var(--on-hero-button);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: box-shadow 200ms var(--ease);
+}
+
+.primary > span {
+  min-width: 0;
+}
+
+.primary svg {
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.22);
+  }
+}
+
+.primary:focus-visible {
+  outline-color: var(--hero-ink);
+}
+
+.object {
   display: flex;
-  padding-top: 6px;
+  flex: 0 1 400px;
+  justify-content: center;
 }
 
-.lessons {
+.object img {
+  display: block;
+  width: clamp(220px, 28cqi, 400px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.home {
   display: flex;
   flex-direction: column;
+  gap: clamp(36px, 3.6cqi, 48px);
+  padding-block: clamp(32px, 4cqi, 56px) 80px;
+}
+
+/* A unit's object overhangs the card's top edge, so the list leaves room above each card. */
+.units {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(56px, 5cqi, 72px);
+}
+
+.units:not(:has(.unit-art)) {
   gap: 16px;
 }
 
-.lessons h2 {
-  font-size: 20px;
+.units h2 {
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
-.unit {
+.unit-list {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  overflow: hidden;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  gap: clamp(64px, 5.6cqi, 80px);
 }
 
-/* On a phone the art sits beside the title only, and the summary takes the full width. */
-.unit-head {
+.unit {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px clamp(16px, 2cqi, 24px);
-  padding: var(--pad) calc(var(--pad) + 36px) var(--pad) var(--pad);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 20px 56px;
+  padding: 32px clamp(20px, 3cqi, 40px) clamp(20px, 2.4cqi, 32px);
   background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
 }
 
-.unit-art {
-  flex: none;
-  width: clamp(72px, 9cqi, 112px);
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 14px;
-  background: #2a2580;
+.unit:not(:has(.unit-text)) {
+  padding-block: clamp(12px, 1.6cqi, 20px);
 }
 
 .unit-text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 8px;
   min-width: 0;
 }
 
-.unit-head:not(:has(.unit-art)) .unit-text {
-  grid-column: 1 / -1;
+.unit-art {
+  display: block;
+  width: clamp(120px, 10.6cqi, 152px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: clamp(-80px, -5.6cqi, -56px) 0 4px -8px;
 }
 
-@media (max-width: 599px) {
-  .unit-art {
-    width: 56px;
-    border-radius: 10px;
-  }
-  .unit-text {
-    display: contents;
-  }
-  .unit-text > :not(h3) {
-    grid-column: 1 / -1;
-  }
+.unit-n {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text3);
 }
 
 .unit-text h3 {
-  font-size: 20px;
-  line-height: 1.3;
+  font-size: clamp(22px, 1.8cqi, 26px);
+  line-height: 1.2;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .unit-text p {
-  max-width: 620px;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
   color: var(--text2);
 }
 
-.unit-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+.unit-meta {
+  padding-top: 4px;
   font-size: 14px;
   color: var(--text3);
 }
 
-/* A sash across the corner in the solved colour; the indigo ribbon means a bookmark. */
-.ribbon {
+.unit-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  padding-top: 4px;
+  font-size: 14px;
+  color: var(--text2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.unit-track {
+  flex: 1;
+  height: 6px;
+}
+
+.complete .unit-track {
+  --track-fill: var(--ok);
+}
+
+/* The clip keeps the rotated sash inside the corner. The card cannot clip it, because the
+   object overhangs the card's top edge. */
+.sash-clip {
   position: absolute;
-  top: 14px;
-  right: -34px;
-  width: 120px;
-  padding: 3px 0;
+  top: 0;
+  right: 0;
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
+  border-top-right-radius: var(--r-lg);
+  pointer-events: none;
+}
+
+.sash {
+  position: absolute;
+  top: 22px;
+  right: -38px;
+  width: 150px;
   rotate: 45deg;
-  background: var(--ok);
-  color: var(--surface);
-  font-size: 12px;
+  background: var(--sash);
+  color: var(--on-sash);
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  line-height: 26px;
   text-align: center;
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 32px;
-  padding: 18px var(--pad);
-  background: var(--surface);
+.lessons {
+  position: relative;
+  align-self: start;
+  margin: 0;
+  padding: 0 clamp(0px, 3cqi, 40px) 0 0;
+  list-style: none;
 }
 
-.row-head {
+/* The connector runs through the centres of the first and last marks. */
+.lessons:has(> li + li)::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 11px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.lesson {
+  position: relative;
   display: flex;
-  flex: 1 1 300px;
-  gap: 12px;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.lesson-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
   min-width: 0;
 }
 
-.number {
-  display: flex;
-  flex: none;
-  align-items: center;
-  width: 22px;
-  height: 26px;
-  color: var(--text3);
-  font: 500 14px/26px var(--mono);
-}
-
-.row-head a {
-  font-size: 17px;
+.lesson-text a {
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .row a:hover {
+  .lesson-text a:hover {
     color: var(--accent);
   }
 }
 
-.exercises {
-  display: flex;
-  flex: 1 1 340px;
-  flex-direction: column;
-  min-width: 0;
-  margin: 0;
-  padding: 0 0 0 34px;
-  list-style: none;
-}
-
-.exercises a {
+.lesson-meta {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.exercises :global(.pill) {
-  flex: none;
-}
-
-.reading {
-  display: flex;
-  flex: 1 1 340px;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-  padding: 7px 0 0 34px;
-  font-size: 15px;
-  line-height: 1.35;
-  color: var(--text2);
-}
-
-.reading svg {
-  flex: none;
-  margin: 1px;
+  gap: 8px;
+  font-size: 14px;
   color: var(--text3);
 }
 
