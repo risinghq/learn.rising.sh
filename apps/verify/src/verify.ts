@@ -253,6 +253,7 @@ async function units(bench: Bench, binary: string): Promise<Unit[]> {
   if (!lessons) return exercises;
   const pages = readdirSync(join(folder, "lessons"))
     .filter((file) => file.endsWith(".md"))
+    .toSorted()
     .map((file) =>
       unit(`lessons/${file}`, [
         () => lesson(bench, lessons, join(folder, "lessons", file)),
@@ -264,7 +265,8 @@ async function units(bench: Bench, binary: string): Promise<Unit[]> {
 export type Verification = { checks: Check[]; unchanged: number };
 
 /** Shard `index` of `count` takes every count-th unit of the course, so shards that
- * read different ledgers still cover every unit. */
+ * read different ledgers still cover every unit. Units come in a fixed order: runners
+ * list a directory in different orders. */
 export type Shard = { index: number; count: number };
 
 export type Pending = { pack: Pack; checking: Checking; count: number };
