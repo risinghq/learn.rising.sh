@@ -11,7 +11,7 @@ type Theme = "light" | "dark";
  */
 export const PREFERENCES_SCRIPT = `try{var s=localStorage,t=s.getItem("${THEME}"),d=document.documentElement;if(t==="light"||t==="dark")d.dataset.theme=t;if(s.getItem("${GUIDE}")&&location.hash!=="#${GUIDE_ID}")d.dataset.guide="hidden"}catch(e){}`;
 
-function read(key: string): string | null {
+export function read(key: string): string | null {
   try {
     return localStorage.getItem(key);
   } catch {
@@ -20,10 +20,22 @@ function read(key: string): string | null {
 }
 
 /** Private mode may refuse storage; the choice then lasts for this page. */
-function write(key: string, value: string): void {
+export function write(key: string, value: string | null): void {
   try {
-    localStorage.setItem(key, value);
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
   } catch {}
+}
+
+/** Stored JSON another version of the site may have written, or a hand edit broke. */
+export function readJson(key: string): unknown {
+  const text = read(key);
+  if (text === null) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 export function toggleTheme(): void {
