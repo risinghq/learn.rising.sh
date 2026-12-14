@@ -2,6 +2,7 @@ import { createEffect, createSignal, getOwner, runWithOwner } from "solid-js";
 import { render, type JSX } from "@solidjs/web";
 import { fileUrl } from "@learn/course/layout";
 import { useCourse } from "../lib/course-context";
+import { mountGit } from "../play/GitPlayground";
 import { mountPlayground } from "../play/Playground";
 import { CopyButton } from "./Copy";
 import styles from "./Reading.module.css";
@@ -27,6 +28,9 @@ export function Html(props: { html: string; lede?: boolean; class?: string }) {
         ...[...node.querySelectorAll<HTMLElement>("[data-playground]")].map(
           (root, index) =>
             runWithOwner(owner, () => mountPlayground(root, index)),
+        ),
+        ...[...node.querySelectorAll<HTMLElement>("[data-git]")].map((root) =>
+          runWithOwner(owner, () => mountGit(root)),
         ),
       ];
       for (const figure of node.querySelectorAll<HTMLElement>(

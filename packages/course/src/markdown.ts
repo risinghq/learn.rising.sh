@@ -2,7 +2,7 @@ import { tex } from "@mdit/plugin-tex";
 import markdownIt, { type MarkdownIt } from "markdown-it";
 import temml from "temml";
 import { highlight } from "./highlight";
-import { PLAYGROUNDS, type PlaygroundKind } from "./playground";
+import { GIT_PLAYGROUND, PLAYGROUNDS, type PlaygroundKind } from "./playground";
 
 function math(content: string, display: boolean): string {
   const rendered = temml.renderToString(content, {
@@ -50,6 +50,8 @@ function parser(): MarkdownIt {
       const name = md.utils.escapeHtml(token.content.trim());
       return `<div data-figure="${name}"></div>`;
     }
+    if (kind === GIT_PLAYGROUND)
+      return `<div data-git>${file(token.content, "scene")}</div>\n`;
     if (kind === "exercise" || token.meta?.joined) return "";
     return playground(tokens, index) ?? highlight(token.content, kind);
   };
@@ -96,6 +98,7 @@ export function codeFences(text: string): { info: string; line: number }[] {
   const special = new Set([
     "figure",
     "exercise",
+    GIT_PLAYGROUND,
     ...kinds.flatMap(([, files]) => files.map((part) => part.fence)),
   ]);
   return md

@@ -4,7 +4,8 @@ import { parse } from "smol-toml";
 import { isMarked, MARKS } from "./highlight";
 import { codeFences, fences, h2Lines, listItems, render } from "./markdown";
 import { NAMES, type Language } from "./languages";
-import { PLAYGROUNDS, unavailable } from "./playground";
+import { scene } from "./git";
+import { GIT_PLAYGROUND, PLAYGROUNDS, unavailable } from "./playground";
 
 export type ManifestUnit = {
   title: string;
@@ -245,6 +246,25 @@ export class Syllabus {
   }
 
   private playgroundFaults(): string[] {
+    return [...this.pythonFaults(), ...this.gitFaults()];
+  }
+
+  private gitFaults(): string[] {
+    return this.lessons.flatMap((stem) =>
+      fences(this.lessonText(stem))
+        .filter(({ info }) => info === GIT_PLAYGROUND)
+        .flatMap(({ line, code }) => {
+          try {
+            scene(code);
+            return [];
+          } catch (error) {
+            return [`lessons/${stem}.md:${line} ${(error as Error).message}`];
+          }
+        }),
+    );
+  }
+
+  private pythonFaults(): string[] {
     const [main] = PLAYGROUNDS.python;
     const blocks = this.lessons.flatMap((stem) =>
       fences(this.lessonText(stem))

@@ -13,7 +13,7 @@
 .prose > * {
   max-width: var(--measure);
 }
-.prose > :is([data-code], [data-playground], [data-figure]) {
+.prose > :is([data-code], [data-playground], [data-git], [data-figure]) {
   max-width: none;
 }
 
