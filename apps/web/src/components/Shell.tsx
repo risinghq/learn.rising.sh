@@ -24,6 +24,7 @@ import {
 import { Mark, type MarkState } from "./Mark";
 import { SiteHeader } from "./SiteHeader";
 import { Ticks } from "./Ticks";
+import { Track } from "./Track";
 import styles from "./Shell.module.css";
 
 export type Here = {
@@ -123,9 +124,7 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
           <Show when={count()}>
             {(value) => (
               <>
-                <div class="track">
-                  <span style={{ width: `${value().percent}%` }} />
-                </div>
+                <Track percent={value().percent} />
                 <span class={styles.count}>
                   {value().done} of {value().total} exercises
                 </span>
