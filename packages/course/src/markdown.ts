@@ -2,6 +2,7 @@ import { tex } from "@mdit/plugin-tex";
 import markdownIt, { type MarkdownIt } from "markdown-it";
 import temml from "temml";
 import { highlight } from "./highlight";
+import { PLAYGROUNDS, type PlaygroundKind } from "./playground";
 
 function math(content: string, display: boolean): string {
   const rendered = temml.renderToString(content, {
@@ -12,18 +13,36 @@ function math(content: string, display: boolean): string {
   return display ? rendered.replace("<math", '<math tabindex="0"') : rendered;
 }
 
-/** A playground's files, by fence: the component, then an optional stylesheet that
- * directly follows it. */
-export const PLAYGROUND = [
-  { fence: "jsx playground", file: "App.jsx" },
-  { fence: "css playground", file: "styles.css" },
-] as const;
+type Token = ReturnType<MarkdownIt["parse"]>[number];
+
+const kinds = Object.entries(PLAYGROUNDS) as [
+  PlaygroundKind,
+  (typeof PLAYGROUNDS)[PlaygroundKind],
+][];
 
 function parser(): MarkdownIt {
   const md = markdownIt("commonmark").enable("table");
   md.use(tex, { render: math, allowInlineWithSpace: true });
   const file = (content: string, name: string) =>
     `<pre tabindex="0" data-file="${name}"><code>${md.utils.escapeHtml(content)}</code></pre>`;
+  /** A playground's main fence renders the files that follow it, and marks their tokens
+   * as joined so they render nothing themselves. */
+  const playground = (tokens: Token[], index: number): string | undefined => {
+    const info = tokens[index]!.info.trim();
+    const found = kinds.find(([, files]) => files[0].fence === info);
+    if (!found) return undefined;
+    const [kind, [main, ...rest]] = found;
+    const parts = [file(tokens[index]!.content, main.file)];
+    let at = index + 1;
+    for (const part of rest) {
+      const next = tokens[at];
+      if (next?.type !== "fence" || next.info.trim() !== part.fence) break;
+      next.meta = { joined: true };
+      parts.push(file(next.content, part.file));
+      at += 1;
+    }
+    return `<div data-playground="${kind}">${parts.join("")}</div>\n`;
+  };
   md.renderer.rules.fence = (tokens, index) => {
     const token = tokens[index]!;
     const kind = token.info.trim();
@@ -31,25 +50,8 @@ function parser(): MarkdownIt {
       const name = md.utils.escapeHtml(token.content.trim());
       return `<div data-figure="${name}"></div>`;
     }
-    if (kind === "exercise") return "";
-    const [component, style] = PLAYGROUND;
-    if (kind === component.fence) {
-      const next = tokens[index + 1];
-      const css =
-        next?.type === "fence" && next.info.trim() === style.fence
-          ? file(next.content, style.file)
-          : "";
-      return `<div data-playground>${file(token.content, component.file)}${css}</div>\n`;
-    }
-    if (kind === style.fence) {
-      const previous = tokens[index - 1];
-      if (
-        previous?.type === "fence" &&
-        previous.info.trim() === component.fence
-      )
-        return "";
-    }
-    return highlight(token.content, kind);
+    if (kind === "exercise" || token.meta?.joined) return "";
+    return playground(tokens, index) ?? highlight(token.content, kind);
   };
   return md;
 }
@@ -94,7 +96,7 @@ export function codeFences(text: string): { info: string; line: number }[] {
   const special = new Set([
     "figure",
     "exercise",
-    ...PLAYGROUND.map((p) => p.fence),
+    ...kinds.flatMap(([, files]) => files.map((part) => part.fence)),
   ]);
   return md
     .parse(text, {})

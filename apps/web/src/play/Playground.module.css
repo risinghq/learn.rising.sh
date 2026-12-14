@@ -58,6 +58,7 @@
 .body {
   display: grid;
   grid-template-columns: var(--split) auto 1fr;
+  grid-template-rows: minmax(0, 1fr);
   height: 380px;
 }
 
@@ -154,10 +155,48 @@
   color: var(--text3);
 }
 
+.label {
+  padding: 0 8px;
+  color: var(--text2);
+  font: 500 13px var(--mono);
+}
+
+.terminal {
+  height: 100%;
+  overflow: auto;
+  padding: 10px 12px;
+  font: 400 12.5px/1.6 var(--mono);
+}
+.terminal pre {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.terminal pre[data-stream="stderr"] {
+  color: var(--text2);
+}
+.terminal pre[data-stream="error"] {
+  padding: 8px 10px;
+  border-radius: var(--r-xs);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.terminal img {
+  display: block;
+  max-width: 100%;
+  margin: 0 0 8px;
+  border-radius: var(--r-xs);
+  background: #fff;
+}
+.terminal .empty {
+  margin: 0;
+  color: var(--text3);
+}
+
 @container (width < 640px) {
   .body {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     height: 560px;
   }
   .divider {

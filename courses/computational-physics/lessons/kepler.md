@@ -42,7 +42,7 @@ a focus of the ellipse, not at its centre.
 
 ## The leapfrog loop
 
-```python
+```python playground
 import math
 
 

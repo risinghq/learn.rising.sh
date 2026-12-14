@@ -8,7 +8,7 @@ import {
 import { availableParallelism, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { install } from "@learn/course/build";
-import { fences } from "@learn/course/markdown";
+import { fences, type Fence } from "@learn/course/markdown";
 import { Syllabus, type Checking } from "@learn/course/syllabus";
 import { LANGUAGES } from "@learn/course/languages";
 import type { Pack } from "@learn/course/types";
@@ -182,39 +182,49 @@ async function lesson(
     subject: basename(file),
     label: "outputs",
   };
+  const playground = `${lessons.fence} playground`;
   const runnable = fences(readFileSync(file, "utf8")).filter(
-    (block) => block.info === lessons.fence,
+    (block) => block.info === lessons.fence || block.info === playground,
   );
   if (runnable.length === 0)
     return { ...check, good: true, detail: `no ${lessons.fence}` };
+  const faults = await runInOrder(bench, lessons, runnable);
+  // A browser playground runs its block with nothing before it.
+  for (const alone of runnable.filter((block) => block.info === playground))
+    faults.push(...(await runInOrder(bench, lessons, [alone])));
+  return { ...check, good: faults.length === 0, detail: faults.join("\n") };
+}
+
+/** Runs the blocks as one program, and returns how it failed or each output that differs
+ * from the one its block shows. */
+async function runInOrder(
+  bench: Bench,
+  lessons: NonNullable<Authoring["lessons"]>,
+  blocks: Fence[],
+): Promise<string[]> {
   const home = bench.scratch();
   const done = await bench.rising.run(
     bench.pack.slug,
-    lessons.args(runnable.map((block) => block.code)),
+    lessons.args(blocks.map((block) => block.code)),
     home,
     bench.rising.env(home),
     LESSON_TIMEOUT,
   );
   const outputs = done.stdout.split(`${MARK}\n`);
   if (done.code !== 0) {
-    const failed = runnable[outputs.length - 1] ?? runnable.at(-1)!;
-    return {
-      ...check,
-      good: false,
-      detail: `line ${failed.line}\n${done.stderr}`,
-    };
+    const failed = blocks[outputs.length - 1] ?? blocks.at(-1)!;
+    const alone = blocks.length === 1 ? " on its own" : "";
+    return [`line ${failed.line} fails${alone}\n${done.stderr}`];
   }
-  const wrong: string[] = [];
-  runnable.forEach((block, at) => {
-    if (block.shows === undefined) return;
+  return blocks.flatMap((block, at) => {
     const output = outputs[at] ?? "";
-    if (withoutTrailingSpace(output) !== withoutTrailingSpace(block.shows)) {
-      wrong.push(
-        `line ${block.line} prints\n${output}but the lesson shows\n${block.shows}`,
-      );
-    }
+    return block.shows === undefined ||
+      withoutTrailingSpace(output) === withoutTrailingSpace(block.shows)
+      ? []
+      : [
+          `line ${block.line} prints\n${output}but the lesson shows\n${block.shows}`,
+        ];
   });
-  return { ...check, good: wrong.length === 0, detail: wrong.join("\n") };
 }
 
 /** An exercise or a lesson: its checks and the key of everything they read. */

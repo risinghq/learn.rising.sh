@@ -20,7 +20,7 @@ expression. Keep the positions in an array of shape `(N, 2)`, one row per body.
 Indexing with `None` adds an axis, and NumPy broadcasts the subtraction over
 every pair:
 
-```python
+```python playground
 import numpy as np
 
 positions = np.array([[0.0, 0.0], [2.0, 0.0], [0.0, 1.0]])
