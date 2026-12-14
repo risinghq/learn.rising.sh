@@ -1,4 +1,5 @@
 import type { Language } from "./languages";
+import type { Level } from "./syllabus";
 
 export type Exercise = {
   name: string;
@@ -48,6 +49,9 @@ export type Course = {
   revision: string;
   title: string;
   language: Language;
+  level: Level;
+  /** The author's `hours` when set, else an estimate from the lessons and exercises. */
+  minutes: number;
   tagline: string;
   summary: string;
   /** The cover picture's stem under `art/`. */
@@ -75,6 +79,8 @@ export type Outline = Pick<
   | "revision"
   | "title"
   | "language"
+  | "level"
+  | "minutes"
   | "tagline"
   | "summary"
   | "art"

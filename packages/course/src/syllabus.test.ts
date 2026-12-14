@@ -19,7 +19,7 @@ function course(files: Record<string, string>): string {
 afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
 const manifest = (lessons: string[]) =>
-  `title = "T"\nlanguage = "shell"\n[[units]]\ntitle = "U"\nlessons = ${JSON.stringify(lessons)}\n`;
+  `title = "T"\nlanguage = "shell"\nlevel = "beginner"\n[[units]]\ntitle = "U"\nlessons = ${JSON.stringify(lessons)}\n`;
 
 const lesson = (title: string, ...exercises: string[]) =>
   `# ${title}\n\nText.\n\n\`\`\`exercise\n${exercises.join("\n")}\n\`\`\`\n`;

@@ -18,16 +18,16 @@ courses/<slug>/
   exercises/<slug>/
 ```
 
-| Path                | Contents                                                                         |
-| ------------------- | -------------------------------------------------------------------------------- |
-| `course.toml`       | `title`, `language`, `tagline`, `summary`, the tools it requires, and the units. |
-| `runtime/`          | A Python course's uv project: `pyproject.toml` and `uv.lock`.                    |
-| `support/`          | Code the exercises share.                                                        |
-| `lessons/*.md`      | The pages the site shows, in the order the units list them.                      |
-| `figures/*.js`      | The interactive figures of those pages.                                          |
-| `art/*.webp`        | The cover and unit pictures of the course page ([Art](#art)).                    |
-| `exercises/<slug>/` | One exercise ([exercises.md](exercises.md#an-exercise-on-disk)).                 |
-| `teaching.md`       | The Git course's guide for whoever runs it.                                      |
+| Path                | Contents                                                                                                                                                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `course.toml`       | `title`, `language`, `level` (beginner, intermediate or advanced), `hours` (optional; replaces the estimate of 5 minutes per lesson and 10 per exercise), `tagline`, `summary`, the tools it requires, and the units. |
+| `runtime/`          | A Python course's uv project: `pyproject.toml` and `uv.lock`.                                                                                                                                                         |
+| `support/`          | Code the exercises share.                                                                                                                                                                                             |
+| `lessons/*.md`      | The pages the site shows, in the order the units list them.                                                                                                                                                           |
+| `figures/*.js`      | The interactive figures of those pages.                                                                                                                                                                               |
+| `art/*.webp`        | The cover and unit pictures of the course page ([Art](#art)).                                                                                                                                                         |
+| `exercises/<slug>/` | One exercise ([exercises.md](exercises.md#an-exercise-on-disk)).                                                                                                                                                      |
+| `teaching.md`       | The Git course's guide for whoever runs it.                                                                                                                                                                           |
 
 ```toml
 title = "Computational physics"

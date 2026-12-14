@@ -1,5 +1,6 @@
 title = "Qiskit"
 language = "python"
+level = "intermediate"
 art = "cover"
 tagline = "Program quantum computers with Qiskit, from your first circuit to IBM hardware."
 summary = "A hands-on course in quantum computing. We build circuits, simulate them on your computer, understand noise and, at the end, run them on real quantum processors."

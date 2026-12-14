@@ -1,5 +1,6 @@
 title = "First course"
 language = "shell"
+level = "beginner"
 tagline = "A course for the app's tests."
 summary = "One lesson with one exercise."
 

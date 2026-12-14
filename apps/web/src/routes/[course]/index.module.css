@@ -48,6 +48,10 @@
   color: var(--hero-ink2);
 }
 
+.level {
+  text-transform: capitalize;
+}
+
 .credit {
   font-size: 15px;
   color: var(--hero-ink2);

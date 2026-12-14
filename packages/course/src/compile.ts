@@ -18,6 +18,19 @@ function step(course: Syllabus, item: Source): Step {
   };
 }
 
+const MINUTES_PER_LESSON = 5;
+const MINUTES_PER_EXERCISE = 10;
+
+/** Reading time per lesson plus working time per exercise, unless the author gave hours. */
+function minutesOf(found: Syllabus): number {
+  if (found.manifest.hours !== undefined) return found.manifest.hours * 60;
+  const steps = [...found.plan.values()].flat();
+  const exercises = steps.filter((item) => "exercise" in item).length;
+  return (
+    found.plan.size * MINUTES_PER_LESSON + exercises * MINUTES_PER_EXERCISE
+  );
+}
+
 export function compile(found: Syllabus, revision: string): Course {
   const { manifest } = found;
   return {
@@ -25,6 +38,8 @@ export function compile(found: Syllabus, revision: string): Course {
     revision,
     title: manifest.title,
     language: manifest.language,
+    level: manifest.level,
+    minutes: minutesOf(found),
     tagline: manifest.tagline ?? "",
     summary: manifest.summary ?? "",
     art: manifest.art ?? null,
