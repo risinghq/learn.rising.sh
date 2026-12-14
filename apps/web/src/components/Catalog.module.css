@@ -138,3 +138,14 @@
   flex: none;
   color: var(--accent);
 }
+
+.sister {
+  font-size: 15px;
+  color: var(--text2);
+}
+
+.sister a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

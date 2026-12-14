@@ -50,6 +50,10 @@ export function Catalog(props: {
           <CourseGrid title="More courses" cards={rest()} />
         </Show>
       </Show>
+      <p class={styles.sister}>
+        Preparing for a system design interview? Practise at{" "}
+        <a href="https://lab.rising.sh/">lab.rising.sh</a>.
+      </p>
     </main>
   );
 }
