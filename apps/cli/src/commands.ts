@@ -121,8 +121,8 @@ export async function run(
   const { course } = await openHere(slug, process.cwd());
   const { program } = languageOf(course);
   if (!program) throw new Fail(`${course.slug} has no program to run.`);
-  const { command, env } = await program(course);
-  const done = spawnSync(command, args, {
+  const { command, flags = [], env } = await program(course);
+  const done = spawnSync(command, [...flags, ...args], {
     stdio: "inherit",
     env: environment(env),
   });

@@ -3,9 +3,15 @@ import type { Course } from "../course";
 import type { Result } from "../result";
 import { julia } from "./julia";
 import { python } from "./python";
+import { react } from "./react";
 import { shell } from "./shell";
 
-type Program = { command: string; env: Record<string, string> };
+/** `flags` go before the learner's arguments. */
+type Program = {
+  command: string;
+  flags?: string[];
+  env: Record<string, string>;
+};
 
 export type Language = {
   /** Returns what the exercise's setup printed. */
@@ -15,7 +21,7 @@ export type Language = {
   program: ((course: Course) => Promise<Program>) | null;
 };
 
-const languages: Record<Name, Language> = { python, shell, julia };
+const languages: Record<Name, Language> = { python, shell, julia, react };
 
 export function languageOf(course: Course): Language {
   return languages[course.language];

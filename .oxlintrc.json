@@ -21,6 +21,13 @@
       "rules": {
         "no-await-in-loop": "off"
       }
+    },
+    {
+      "files": ["courses/*/exercises/**"],
+      "rules": {
+        "no-await-in-loop": "off",
+        "no-unused-vars": "off"
+      }
     }
   ]
 }

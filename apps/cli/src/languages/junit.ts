@@ -1,5 +1,3 @@
-import type { Test } from "../result";
-
 const TESTCASE = /<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g;
 const PROBLEM =
   /<(failure|error)\b([^>]*)>([\s\S]*?)<\/\1>|<(failure|error)\b([^>]*)\/>/;
@@ -30,40 +28,22 @@ function attributes(text: string): Record<string, string> {
   return found;
 }
 
-/** "test_one_radian_is_slower" reads "one radian is slower". */
-function title(name: string): string {
-  return name.replace(/^test_/, "").replaceAll("_", " ");
-}
+export type Problem = { type: string; message: string; body: string };
 
-function sentence(message: string): string {
-  return message.split("\n", 1)[0]!.replace(/^AssertionError: /, "");
-}
+export type Case = {
+  classname: string;
+  name: string;
+  problem: Problem | null;
+};
 
-/** pytest reports an import error as a testcase with no classname, the exception on its "E" lines. */
-function raised(body: string): string {
-  return unescape(body)
-    .split("\n")
-    .filter((line) => line.startsWith("E "))
-    .map((line) => line.slice(2))
-    .join("\n");
-}
-
-export type Report = { tests: Test[]; error: string | null };
-
-export function report(xml: string): Report {
-  const tests: Test[] = [];
-  const errors: string[] = [];
-  for (const [, head, body = ""] of xml.matchAll(TESTCASE)) {
-    const { classname, name = "" } = attributes(head!);
-    const problem = PROBLEM.exec(body);
-    if (classname === "" && problem) {
-      errors.push(raised(problem[3] ?? "") || name);
-      continue;
-    }
-    const message = problem
-      ? sentence(attributes(problem[2] ?? problem[5] ?? "").message ?? "")
-      : null;
-    tests.push({ name: title(name), passed: !problem, message });
-  }
-  return { tests, error: errors.length > 0 ? errors.join("\n") : null };
+/** Each `<testcase>` of a JUnit report, with its first failure or error. */
+export function cases(xml: string): Case[] {
+  return [...xml.matchAll(TESTCASE)].map(([, head, body = ""]) => {
+    const { classname = "", name = "" } = attributes(head!);
+    const found = PROBLEM.exec(body);
+    if (!found) return { classname, name, problem: null };
+    const { type = "", message = "" } = attributes(found[2] ?? found[5] ?? "");
+    const problem = { type, message, body: unescape(found[3] ?? "") };
+    return { classname, name, problem };
+  });
 }

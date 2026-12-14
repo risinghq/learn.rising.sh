@@ -32,6 +32,17 @@ A Julia exercise:
 | `.meta/solution.jl`       | The reference. It replaces `<module>.jl` and passes the suite.          |
 | `.meta/mutants/<name>.jl` | Wrong programs the suite must fail. At least one.                       |
 
+A React exercise:
+
+| File                       | Contents                                                             |
+| -------------------------- | -------------------------------------------------------------------- |
+| `readme.md`                | A `#` title, then the statement.                                     |
+| `hints.md`                 | The hints, one top-level list item each.                             |
+| `<slug>.jsx`               | The starter the learner edits. It exports the component.             |
+| `<slug>.test.jsx`          | `bun:test` tests with Testing Library, imported from `./<slug>.jsx`. |
+| `.meta/solution.jsx`       | The reference. It replaces `<slug>.jsx` and passes the suite.        |
+| `.meta/mutants/<name>.jsx` | Wrong programs the suite must fail. At least one.                    |
+
 A shell exercise of the Git course:
 
 | File                | Contents                                                                   |
@@ -46,11 +57,13 @@ Every language follows one contract: `.meta/solution.<ext>` solves the exercise
 and each `.meta/mutants/<name>.<ext>` must fail, where `<ext>` is the language's
 extension. Every exercise has at least one mutant: name each after the mistake
 it makes, so a mutant that passes says which mistake the suite misses. The
-language module decides how a file goes in: the Python and Julia modules copy it
-over the starter, the shell module runs it inside the target.
+language module decides how a file goes in: the Python, Julia and React modules
+copy it over the starter, the shell module runs it inside the target.
 
 `support/` holds what a course's exercises share: `lib.sh` for the Git course,
-Python modules for the others. The Python module puts it on `PYTHONPATH`.
+Python modules for the others. The Python module puts it on `PYTHONPATH`. A
+React course's `support/setup.js` is preloaded before every suite: it registers
+happy-dom as the DOM and unmounts each test's render after it.
 
 `.meta/` is never published, so the solutions stay in the repository, which is
 public. The learner sees the test suite: it states what the code must do.
@@ -99,6 +112,27 @@ the values it got, such as
 comparison with the call on the left, so that line names the input. `@inferred`
 and `@allocated` test that code is fast without timing it.
 
+A React suite renders the component and acts as a user, through roles, labels
+and text, never through the component's internals:
+
+```jsx
+test("one click adds 3", async () => {
+  const user = userEvent.setup();
+  render(<Score />);
+  await user.click(screen.getByRole("button", { name: "+3" }));
+  expect(score()).toBe("3");
+});
+```
+
+- The test's name is its title. Use top-level `test` with no `describe`.
+- A failed `expect(...).toBe(...)` shows as `expected "3", received "1"`, so
+  compare text or values, which read well in that line. Another error shows as
+  its type and first line.
+- A file that does not parse stops the run with Bun's own error.
+- A key warning is a `console.error` that React prints once per component, so a
+  test that checks for it spies on `console.error` for the whole file and never
+  clears the spy.
+
 ## Content rules
 
 1. **Hints go in this order: idea, place, shape.** First they say which idea to
@@ -122,9 +156,9 @@ stopped it.
   `python -m pytest <module>_test.py --junitxml=FILE` in the course's
   environment, with the learner's directory as the working directory and on
   `PYTHONPATH`. [`junit`](../apps/cli/src/languages/junit.ts) reads the report.
-  It reads only pytest's own output, so it parses the attributes and the few
-  entities pytest escapes without an XML library. A run passes when pytest exits
-  0 and ran at least one test.
+  It reads only the reports pytest and Bun write, so it parses the attributes
+  and the few entities they escape without an XML library. A run passes when
+  pytest exits 0 and ran at least one test.
 - [`julia`](../apps/cli/src/languages/julia.ts) loads the learner's file into a
   fresh module and runs the suite inside one `@testset` of its own type, which
   writes TAP to a report file: one line per top-level testset or bare `@test`,
@@ -132,14 +166,22 @@ stopped it.
   because they go to `stdout`, not the report. A file that does not load stops
   the run with Julia's own error. A run passes when Julia exits 0 and ran at
   least one test.
+- [`react`](../apps/cli/src/languages/react.ts) copies the learner's files and
+  the suite into a scratch folder and runs
+  `bun --no-install test --reporter=junit` there, with `NODE_ENV=test` so React
+  loads the build that has `act`. `bun test` ignores `NODE_PATH`, so the folder
+  gets a `node_modules` link to the course's installed runtime, and so does the
+  learner's directory, for the editor. A file that does not parse writes no
+  report; its error comes from Bun's "Unhandled error between tests" block. A
+  run passes when Bun exits 0 and ran at least one test.
 - [`shell`](../apps/cli/src/languages/shell.ts) runs `test.sh` and reads its TAP
   lines. Other lines become `stdout`, and the exit code gives `passed`.
 
 [`tap`](../apps/cli/src/languages/tap.ts) reads TAP for both: a `#` line after a
 failed test is its message, and one after `Bail out!` belongs to the error. A
-module for a new language, such as JavaScript, runs that language's standard
-test framework and reads its JUnit or TAP output into the same result. The
-course's `language` in `course.toml` picks the module.
+module for a new language runs that language's standard test framework and reads
+its JUnit or TAP output into the same result. The course's `language` in
+`course.toml` picks the module.
 
 Grading does not isolate the exercise from the machine. It runs the learner's
 own code on the learner's own machine, so it needs no sandbox.
@@ -177,11 +219,11 @@ and `support` folders, the `rising` binary, the modules `verify` loads with
 their dependencies, the course's `[verify]` rules, the versions of the programs
 the grade runs, and the platform. Those programs are the ones the language's
 descriptor in [`languages`](../packages/course/src/languages.ts) names, pinned
-or not (python and uv for Python, julia for Julia, bash for shell), and each one
-the course's `[requires]` names (git for the Git course). A change to
-`mise.toml` or `bun.lock` that moves none of these leaves the ledger valid.
-`verify` skips a unit whose hash is in the ledger and records a unit when all
-its checks pass, so a second run checks only what changed.
+or not (python and uv for Python, julia for Julia, bun for React, bash for
+shell), and each one the course's `[requires]` names (git for the Git course). A
+change to `mise.toml` or `bun.lock` that moves none of these leaves the ledger
+valid. `verify` skips a unit whose hash is in the ledger and records a unit when
+all its checks pass, so a second run checks only what changed.
 
 | Flag            | Effect                                                                                                                      |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------- |
