@@ -1,4 +1,5 @@
-import "./styles/index.css";
+import "./styles/tokens.css";
+import "./styles/controls.css";
 import { Title } from "@solidjs/meta";
 import { Errored, Loading } from "solid-js";
 import { Router } from "./router";
@@ -9,9 +10,7 @@ export default function App() {
       {(props) => (
         <>
           <Title>rising.sh / Learn</Title>
-          <Errored
-            fallback={<p class="failed">The page could not be loaded.</p>}
-          >
+          <Errored fallback={<p>The page could not be loaded.</p>}>
             <Loading>{props.children}</Loading>
           </Errored>
         </>

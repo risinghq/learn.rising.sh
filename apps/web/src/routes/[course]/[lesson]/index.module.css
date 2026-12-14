@@ -1,0 +1,36 @@
+/* The exercises at the end of a lesson. */
+.practice > p {
+  color: var(--text2);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 20px 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--line);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 16px;
+  background: var(--surface);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.row:hover {
+  background: var(--sunk);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+}

@@ -1,0 +1,12 @@
+.providers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.provider {
+  gap: 10px;
+}
+.provider svg {
+  width: 18px;
+  height: 18px;
+}

@@ -68,6 +68,7 @@ export type Card = {
   content: string;
   title: string;
   tagline: string;
+  language: Language;
   /** Null for a course with no lessons. */
   first: { id: string; title: string } | null;
   lessons: number;

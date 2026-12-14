@@ -1,0 +1,55 @@
+.command {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+}
+.command code {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px 0;
+  overflow-x: auto;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.8;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.command code span::before {
+  content: "$ ";
+  color: var(--text3);
+  user-select: none;
+}
+.command.single {
+  align-items: center;
+  padding-left: 14px;
+}
+.command.single code {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.copy {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text3);
+}
+.copy:hover {
+  background: var(--line);
+  color: var(--text);
+}
+.copy[data-copied] {
+  color: var(--ok);
+}

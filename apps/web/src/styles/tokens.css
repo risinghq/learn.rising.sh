@@ -1,98 +1,51 @@
-/* Tokens and the parts every screen shares. The frame (bar, sidebar, dashboard, course hero)
-   stays dark in both themes; the reading card and course cards follow the theme. `color-scheme`
-   picks each light-dark() pair: the system's by default, or the one the theme button stored in
-   data-theme. */
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/figtree/wght-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
 
+/* color-scheme picks each light-dark() pair: the system's by default, or the one the theme
+   button stored in data-theme. */
 :root {
   color-scheme: light dark;
-  --frame: #0d0f12;
-  --f-raise: #171a20;
-  --f-line: #262a33;
-  --f-line2: #3a3f4b;
-  --f-ink: #eceef3;
-  --f-muted: #9097a6;
-  --f-accent: #a9a4ff;
-  --card: light-dark(#f2f2f4, #1b1d24);
-  --raise: light-dark(#e7e7ec, #242731);
-  --code: light-dark(#e8e8ee, #14161c);
-  --line: light-dark(#d9d9e0, #2c2f3a);
-  --line2: light-dark(#bdbdc8, #3d4150);
-  --ink: light-dark(#23232b, #e6e7ee);
-  --muted: light-dark(#5d5e6b, #9ea2b1);
+
+  --bg: light-dark(#fbfbfc, #0f1014);
+  --surface: light-dark(#ffffff, #17181e);
+  --sunk: light-dark(#f3f3f6, #1d1e25);
+  --line: light-dark(#e3e3e9, #2a2b34);
+  --line2: light-dark(#cfcfd8, #3c3d49);
+  --text: light-dark(#16161d, #ececf2);
+  --text2: light-dark(#53536a, #aaabb9);
+  --text3: light-dark(#6c6c7e, #8c8d9b);
   --accent: light-dark(#3d36d6, #a9a4ff);
-  --heading: light-dark(hsl(255 85% 30%), hsl(255 100% 84%));
-  --code-tint: light-dark(rgb(0 85 204 / 0.1), rgb(120 160 255 / 0.14));
-  --paper-selection: light-dark(hsl(50 100% 78%), rgb(91 80 255 / 0.85));
-  --go: #4b4bf5;
-  --go-hover: #5c5cff;
-  --pink: #ff1a8c;
-  --ok: light-dark(#1c7a43, #5fcf8c);
-  --ok-soft: light-dark(#e1f2e7, #15291d);
-  --ok-line: light-dark(#acd8bb, #285a3c);
-  --term: #0b0c10;
-  --term-ink: #e3e5ec;
-  --term-muted: #7d8394;
+  --accent-soft: light-dark(#ecebfc, #26244c);
+  --on-accent: light-dark(#ffffff, #14123a);
+  --ok: light-dark(#1b7a48, #63d39c);
+  --ok-soft: light-dark(#e3f3ea, #14301f);
+  --bad: light-dark(#b3261e, #ff8f86);
+  --bad-soft: light-dark(#fbe9e8, #3a1d1c);
   --euler: light-dark(#b83d0c, #ff922b);
   --leapfrog: light-dark(#0b7285, #3bc9db);
-  --sans: "Figtree Variable", system-ui, sans-serif;
-  --mono: "JetBrains Mono Variable", ui-monospace, Menlo, Consolas, monospace;
-  --r-sm: 8px;
-  --r-lg: 8px;
-  /* Motion. --ease settles fast and has no overshoot; --spring overshoots a little, for presses
-     and pops; --glide is the long, soft one for drawers and bars. */
-  --ease: cubic-bezier(0, 0.7, 0.6, 1);
-  --spring: cubic-bezier(0, 0.67, 0.6, 1.24);
-  --glide: cubic-bezier(0.17, 0.67, 0.36, 1.04);
-  --pop: linear(
-    0,
-    0.012 0.9%,
-    0.049 2%,
-    0.409 9.3%,
-    0.606 14.7%,
-    0.762 21.3%,
-    0.868 29.1%,
-    0.937 38.7%,
-    0.976 51.3%,
-    0.994 68.8%,
-    1
-  );
-  --theme-fade:
-    background-color 300ms var(--ease), border-color 300ms var(--ease),
-    color 300ms var(--ease);
-  /* Layered shadows read as one soft lift; each layer is a step further from the surface. */
-  --shadow-color: 225deg 30% 4%;
-  --shadow-low:
-    0 0.3px 0.4px hsl(var(--shadow-color) / 0.1),
-    0 0.8px 1px -0.6px hsl(var(--shadow-color) / 0.16),
-    0 1.6px 2px -1.2px hsl(var(--shadow-color) / 0.22);
-  --shadow-high:
-    0 0.3px 0.4px hsl(var(--shadow-color) / 0.1),
-    0 2.3px 3px -0.2px hsl(var(--shadow-color) / 0.12),
-    0 4.3px 5.6px -0.4px hsl(var(--shadow-color) / 0.14),
-    0 6.6px 8.7px -0.5px hsl(var(--shadow-color) / 0.16),
-    0 9.8px 12.9px -0.7px hsl(var(--shadow-color) / 0.18),
-    0 14.3px 18.8px -0.9px hsl(var(--shadow-color) / 0.2),
-    0 20.8px 27.3px -1.1px hsl(var(--shadow-color) / 0.22);
-}
+  --shadow: 0 10px 30px rgb(22 22 40 / 0.1), 0 1px 3px rgb(22 22 40 / 0.08);
 
-html {
-  scrollbar-gutter: stable;
-  interpolate-size: allow-keywords;
-  scrollbar-color: var(--f-line2) var(--frame);
-}
-::selection {
-  background: rgb(91 80 255 / 0.85);
-  color: #fff;
-}
-.card ::selection {
-  background: var(--paper-selection);
-  color: inherit;
+  --sans: "Figtree Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 :root[data-theme="light"] {
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --shadow: 0 12px 32px rgb(0 0 0 / 0.55), 0 0 0 1px #2a2b34;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --shadow: 0 12px 32px rgb(0 0 0 / 0.55), 0 0 0 1px #2a2b34;
+  }
 }
 
 *,
@@ -103,294 +56,54 @@ html {
 
 body {
   margin: 0;
-  background: var(--frame);
-  color: var(--f-ink);
+  background: var(--bg);
+  color: var(--text);
   font: 16px/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 
 a {
   color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
 :focus-visible {
-  outline: 2px solid var(--f-accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.grow {
-  flex: 1;
+::selection {
+  background: var(--accent-soft);
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  padding: 4px;
-  font: 500 17px/1 var(--sans);
-  letter-spacing: -0.025em;
-  color: var(--f-ink);
-  text-decoration: none;
-}
-.brand-mark {
-  flex: none;
-  width: 1.1em;
-  height: 1.1em;
-  margin-top: -0.1em;
-}
-.brand-word span {
-  color: var(--f-muted);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .brand {
-    transition: transform 200ms var(--spring);
-  }
-  .brand:hover {
-    transform: scale(1.02);
-  }
+h1,
+h2,
+h3 {
+  margin: 0;
+  text-wrap: balance;
 }
 
-.icon-btn {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--f-muted);
-  cursor: pointer;
-  transition:
-    background-color 200ms,
-    color 200ms;
-}
-.icon-btn:hover,
-.icon-btn[aria-expanded="true"] {
-  background: var(--f-raise);
-  color: var(--f-ink);
-}
-.icon-btn svg {
-  display: block;
+p {
+  margin: 0;
+  text-wrap: pretty;
 }
 
-/* The one strong action on a screen: a label over a title, and an arrow. */
-.go {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  max-width: 100%;
-  padding: 10px 18px 10px 20px;
-  border-radius: var(--r-sm);
-  background: var(--go);
-  color: #fff;
-  text-decoration: none;
-  box-shadow: var(--shadow-low);
-  transition:
-    filter 200ms,
-    box-shadow 200ms;
-}
-.go:hover {
-  filter: brightness(115%) hue-rotate(2deg);
-  box-shadow: 0 2px 16px rgb(68 51 255 / 0.5);
-}
-.go svg {
-  flex: none;
+code {
+  font-family: var(--mono);
 }
 
-/* Presses sink at once and spring back with a small overshoot on release. Hover boops an
-   icon once. */
-@media (prefers-reduced-motion: no-preference) {
-  .icon-btn,
-  .copy,
-  .go,
-  .hints-bar button {
-    transition-property: background-color, color, filter, box-shadow, transform;
-    transition-duration: 200ms;
-    transition-timing-function: var(--spring);
-  }
-  .icon-btn:active,
-  .copy:active {
-    transform: scale(0.82);
-    transition-duration: 0ms;
-  }
-  .go:active,
-  .hints-bar button:active {
-    transform: scale(0.97);
-    transition-duration: 0ms;
-  }
-  .icon-btn:hover svg {
-    animation: boop 360ms var(--spring);
-  }
-  .go svg {
-    transition: transform 300ms var(--spring);
-  }
-  .go:hover svg {
-    transform: translateX(4px);
-  }
-}
-@keyframes boop {
-  40% {
-    transform: rotate(12deg) scale(1.08);
-  }
-}
-@keyframes pop-in {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-}
-@keyframes rise-in {
-  from {
-    transform: translateY(8px);
-    opacity: 0;
-  }
-}
-.go-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.go-label {
-  font-size: 13px;
-}
-.go-title {
-  font-size: 16px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The copy action: a corner button on code blocks, a quiet one inside .cmd. */
-.copy {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--card);
-  color: var(--muted);
-  cursor: pointer;
-  transition: var(--theme-fade);
-}
-.copy:hover {
-  color: var(--ink);
-}
-.copy[data-copied] {
-  color: var(--ok);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .copy[data-copied] svg {
-    animation: pop-in 300ms var(--spring);
-  }
-}
-
-/* A terminal command, one line per span, each prefixed by the prompt. */
-.cmd {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  background: var(--term);
-  border-radius: var(--r-sm);
-  padding: 12px 8px 12px 18px;
-}
-.cmd code {
-  flex: 1;
-  min-width: 0;
-  padding-top: 4px;
-  font: 14px/1.7 var(--mono);
-  color: var(--term-ink);
-  overflow-wrap: anywhere;
-}
-.cmd code > span {
-  display: block;
-}
-.cmd code > span::before {
-  content: "$ ";
-  color: var(--term-muted);
-}
-.cmd .copy {
-  border: 0;
-  background: transparent;
-  color: var(--term-muted);
-}
-.cmd .copy:hover {
-  color: var(--term-ink);
-  background: rgb(255 255 255 / 0.06);
-}
-.cmd .copy[data-copied] {
-  color: var(--f-accent);
-}
-
-/* Progress: a pink bar and the share done. */
-.meter {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 14px;
-  color: var(--f-muted);
-}
-.meter b {
-  color: var(--f-ink);
-}
-.meter-track {
-  width: min(240px, 40vw);
-  height: 6px;
-  border-radius: 3px;
-  background: var(--f-line);
-  overflow: hidden;
-}
-.meter-fill {
-  width: var(--pct);
-  height: 100%;
-  border-radius: inherit;
-  background: var(--pink);
-}
-.meter[data-layout="stack"] {
-  flex-direction: column-reverse;
-  align-items: stretch;
-  gap: 10px;
-}
-.meter[data-layout="stack"] .meter-track {
+.page {
   width: 100%;
-  height: 8px;
-  border-radius: 4px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-inline: var(--gutter);
 }
-.meter[data-full] .meter-fill {
-  background: linear-gradient(
-    90deg,
-    rgb(250 218 56),
-    rgb(51 255 119),
-    rgb(51 187 255)
-  );
-}
-@media (prefers-reduced-motion: no-preference) {
-  .meter-fill {
-    animation: meter-fill 800ms var(--glide) 150ms backwards;
-    transition: width 800ms var(--glide);
-  }
-}
-@keyframes meter-fill {
-  from {
-    width: 0;
-  }
-}
-
-.get-rising {
-  margin: 16px 0 0;
-  font-size: 15px;
-  color: var(--muted);
-}
-.get-rising a {
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: 0 1.5px 0 currentColor;
-  transition: box-shadow 200ms;
-}
-.get-rising a:hover {
-  box-shadow: 0 1.5px 0 transparent;
+.page.wide {
+  max-width: 1240px;
 }

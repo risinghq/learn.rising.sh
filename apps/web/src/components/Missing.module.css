@@ -1,0 +1,25 @@
+.missing {
+  padding-block: clamp(56px, 8cqi, 120px) 80px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 520px;
+}
+.text h1 {
+  font-size: clamp(28px, 2.6cqi, 36px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.text p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text2);
+}
+.text :global(.button) {
+  margin-top: 6px;
+}

@@ -4,222 +4,135 @@ import {
   courseHref,
   exerciseHref,
   lessonHref,
-  units,
+  previous,
   upNext,
   type LessonRef,
+  type TaskRef,
 } from "../lib/course";
 import { useCourse } from "../lib/course-context";
-import { tally } from "../lib/progress";
-import { ArrowIcon, CheckIcon, HomeIcon, MenuIcon, UpIcon } from "./Icons";
-import { Meter, ThemeButton, Ticks } from "./Parts";
+import { nextUnsolved, tally } from "../lib/progress";
+import { ArrowIcon, ChevronIcon } from "./Icons";
+import { Mark, type MarkState } from "./Mark";
+import { SiteHeader } from "./SiteHeader";
+import { Ticks } from "./Ticks";
+import styles from "./Shell.module.css";
 
 export type Here = {
   lesson: LessonRef;
   exercise?: string;
 };
 
-export function Shell(props: { here?: Here; children: JSX.Element }) {
-  const course = useCourse();
-  const [open, setOpen] = createSignal(false);
-  const closeOnLink = (event: MouseEvent) => {
-    if ((event.target as Element).closest("a")) setOpen(false);
-  };
-  const closeOnEscape = (event: KeyboardEvent) => {
-    if (event.key === "Escape") setOpen(false);
-  };
+export function Shell(props: { here: Here; children: JSX.Element }) {
   return (
     <>
-      <header class="topbar">
-        <Show when={props.here}>
-          <button
-            type="button"
-            class="icon-btn narrow"
-            aria-expanded={open() ? "true" : "false"}
-            aria-controls="sidebar"
-            aria-label={open() ? "Close the contents" : "Open the contents"}
-            onClick={() => setOpen((value) => !value)}
-          >
-            <MenuIcon open={open()} />
-          </button>
-        </Show>
-        <a
-          class="icon-btn"
-          href={courseHref(course.outline.slug)}
-          aria-label="Back to the course"
-          title="Back to the course"
-        >
-          <UpIcon />
-        </a>
-        <a
-          class="icon-btn"
-          href="/"
-          aria-label="All courses"
-          title="All courses"
-        >
-          <HomeIcon />
-        </a>
-        <span class="grow" />
-        <ThemeButton />
-      </header>
-      <div
-        class={{ app: true, single: !props.here }}
-        data-open={open() ? "" : undefined}
-      >
-        <Show when={props.here}>
-          {(here) => (
-            <nav
-              id="sidebar"
-              class="sidebar"
-              onClick={closeOnLink}
-              onKeyDown={closeOnEscape}
-            >
-              <Sidebar here={here()} />
-            </nav>
-          )}
-        </Show>
-        <Show when={props.here}>
-          <div
-            class="scrim narrow"
-            aria-hidden="true"
-            onClick={() => setOpen(false)}
-          />
-        </Show>
-        <div class="stage">
-          <main class="card">{props.children}</main>
-          <Show when={props.here}>{(here) => <NextUp here={here()} />}</Show>
-        </div>
+      <SiteHeader wide />
+      <div class={["page wide", styles.reading]}>
+        <Contents here={props.here} />
+        <main class={styles.main}>
+          {props.children}
+          <Pager here={props.here} />
+        </main>
       </div>
     </>
   );
 }
 
-function NextUp(props: { here: Here }) {
+function Contents(props: { here: Here }) {
   const course = useCourse();
-  const slug = () => course.outline.slug;
-  const target = createMemo(() => {
-    const found = upNext(
-      course.outline,
-      props.here.lesson.id,
-      props.here.exercise,
-    );
-    if (!found)
-      return {
-        label: "Back to",
-        href: courseHref(slug()),
-        title: course.outline.title,
-      };
-    if ("task" in found)
-      return {
-        label: "Next up",
-        href: exerciseHref(slug(), props.here.lesson.id, found.task.name),
-        title: found.task.title,
-      };
-    return {
-      label: "Next up",
-      href: lessonHref(slug(), found.lesson.id),
-      title: found.lesson.title,
-    };
-  });
-  return (
-    <a class="next-up" rel="next" href={target().href}>
-      <span class="next-up-label">
-        {target().label}
-        <ArrowIcon />
-      </span>
-      <span class="next-up-title">
-        <Ticks text={target().title} />
-      </span>
-    </a>
+  const [open, setOpen] = createSignal(false);
+  const count = createMemo(() =>
+    course.progress
+      ? tally(course.outline, course.progress.solved())
+      : undefined,
   );
-}
-
-function Sidebar(props: { here: Here }) {
-  const course = useCourse();
-  const unit = createMemo(() =>
-    units(course.outline).find((item) =>
-      item.lessons.some((entry) => entry.id === props.here.lesson.id),
-    ),
+  const next = createMemo(() =>
+    course.progress
+      ? nextUnsolved(course.outline, course.progress.solved())?.task.name
+      : undefined,
   );
   return (
-    <Show when={unit()}>
-      {(current) => (
-        <>
-          <a class="side-unit" href={courseHref(course.outline.slug)}>
-            <span class="side-unit-label">Unit {current().n}</span>
-            <span class="side-unit-name">{current().title}</span>
-          </a>
-          <ul class="tree">
-            <For each={current().lessons}>
-              {(item) => (
-                <LessonNode
-                  lesson={item}
-                  here={
-                    item.id === props.here.lesson.id ? props.here : undefined
-                  }
-                />
-              )}
-            </For>
-          </ul>
-          <Show when={course.progress}>
-            {(progress) => (
-              <div class="side-progress">
-                <Meter
-                  percent={tally(course.outline, progress().solved()).percent}
-                  layout="stack"
-                />
-              </div>
+    <aside class={styles.contents} data-open={open() ? "" : undefined}>
+      <button
+        type="button"
+        class={styles.toggle}
+        aria-expanded={open() ? "true" : "false"}
+        aria-controls="contents-list"
+        onClick={() => setOpen((value) => !value)}
+      >
+        Lessons
+        <ChevronIcon />
+      </button>
+      <div id="contents-list" class={styles.body}>
+        <a class={styles.course} href={courseHref(course.outline.slug)}>
+          <span class={styles.title}>{course.outline.title}</span>
+          <Show when={count()}>
+            {(value) => (
+              <>
+                <div class="track">
+                  <span style={{ width: `${value().percent}%` }} />
+                </div>
+                <span class={styles.count}>
+                  {value().done} of {value().total} exercises
+                </span>
+              </>
             )}
           </Show>
-        </>
-      )}
-    </Show>
+        </a>
+        <ol class={styles.lessons}>
+          <For each={course.outline.lessons}>
+            {(item, i) => (
+              <ContentsLesson
+                lesson={item}
+                n={i() + 1}
+                here={item.id === props.here.lesson.id ? props.here : undefined}
+                next={next()}
+              />
+            )}
+          </For>
+        </ol>
+      </div>
+    </aside>
   );
 }
 
-export function Dot(props: { done: boolean }) {
-  return (
-    <span class="tree-dot" aria-hidden="true">
-      <Show when={props.done}>
-        <CheckIcon />
-      </Show>
-    </span>
-  );
-}
-
-function LessonNode(props: { lesson: LessonRef; here?: Here }) {
+function ContentsLesson(props: {
+  lesson: LessonRef;
+  n: number;
+  here?: Here;
+  next?: string;
+}) {
   const course = useCourse();
-  const slug = () => course.outline.slug;
-  const solved = (name: string) => !!course.progress?.solved().has(name);
-  const done = () =>
-    props.lesson.tasks.length > 0 &&
-    props.lesson.tasks.every((task) => solved(task.name));
-  const id = () => props.lesson.id;
+  const state = (task: TaskRef): MarkState => {
+    if (course.progress?.solved().has(task.name)) return "done";
+    return task.name === props.next ? "next" : "todo";
+  };
   return (
     <li>
       <a
-        class="tree-node"
-        href={lessonHref(slug(), id())}
-        data-state={done() ? "done" : undefined}
-        data-current={props.here ? "" : undefined}
+        class={[styles.lesson, { [styles.open]: !!props.here }]}
+        href={lessonHref(course.outline.slug, props.lesson.id)}
         aria-current={props.here && !props.here.exercise ? "page" : undefined}
       >
-        <Dot done={done()} />
-        <span>{props.lesson.title}</span>
+        <span class={styles.n}>{props.n}</span>
+        {props.lesson.title}
       </a>
       <Show when={props.here && props.lesson.tasks.length > 0}>
-        <ul class="tree-sub">
+        <ul class={styles.exercises}>
           <For each={props.lesson.tasks}>
             {(task) => (
               <li>
                 <a
-                  class="tree-node"
-                  href={exerciseHref(slug(), id(), task.name)}
-                  data-state={solved(task.name) ? "done" : undefined}
+                  class={styles.exercise}
+                  href={exerciseHref(
+                    course.outline.slug,
+                    props.lesson.id,
+                    task.name,
+                  )}
                   aria-current={
                     props.here?.exercise === task.name ? "page" : undefined
                   }
                 >
-                  <Dot done={solved(task.name)} />
+                  <Mark state={state(task)} class={styles.exerciseMark} />
                   <span>
                     <Ticks text={task.title} />
                   </span>
@@ -230,5 +143,83 @@ function LessonNode(props: { lesson: LessonRef; here?: Here }) {
         </ul>
       </Show>
     </li>
+  );
+}
+
+type Stop = { label: string; href: string; title: string };
+
+function stop(
+  slug: string,
+  lessonId: string,
+  found: { task: TaskRef } | { lesson: LessonRef },
+  label: (kind: "exercise" | "lesson") => string,
+): Stop {
+  if ("task" in found)
+    return {
+      label: label("exercise"),
+      href: exerciseHref(slug, lessonId, found.task.name),
+      title: found.task.title,
+    };
+  return {
+    label: label("lesson"),
+    href: lessonHref(slug, found.lesson.id),
+    title: found.lesson.title,
+  };
+}
+
+function Pager(props: { here: Here }) {
+  const course = useCourse();
+  const slug = () => course.outline.slug;
+  const back = createMemo(() => {
+    const found = previous(
+      course.outline,
+      props.here.lesson.id,
+      props.here.exercise,
+    );
+    return found && stop(slug(), props.here.lesson.id, found, () => "Previous");
+  });
+  const ahead = createMemo((): Stop => {
+    const found = upNext(
+      course.outline,
+      props.here.lesson.id,
+      props.here.exercise,
+    );
+    if (!found)
+      return {
+        label: "Back to the course",
+        href: courseHref(slug()),
+        title: course.outline.title,
+      };
+    return stop(slug(), props.here.lesson.id, found, (kind) => `Next ${kind}`);
+  });
+  return (
+    <nav class={styles.pager} aria-label="Pages">
+      <Show when={back()} fallback={<span />}>
+        {(item) => (
+          <a class={styles.pagerLink} rel="prev" href={item().href}>
+            <span class={styles.pagerLabel}>
+              <ArrowIcon back />
+              {item().label}
+            </span>
+            <span class={styles.pagerTitle}>
+              <Ticks text={item().title} />
+            </span>
+          </a>
+        )}
+      </Show>
+      <a
+        class={[styles.pagerLink, styles.forward]}
+        rel="next"
+        href={ahead().href}
+      >
+        <span class={styles.pagerLabel}>
+          {ahead().label}
+          <ArrowIcon />
+        </span>
+        <span class={styles.pagerTitle}>
+          <Ticks text={ahead().title} />
+        </span>
+      </a>
+    </nav>
   );
 }

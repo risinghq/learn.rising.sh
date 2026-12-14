@@ -1,0 +1,102 @@
+.link a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.guide {
+  --pad: clamp(16px, 2.4cqi, 24px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+:root[data-guide="hidden"] .guide {
+  display: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+
+.head h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: flex;
+  gap: 14px;
+  padding: 18px var(--pad);
+  border-bottom: 1px solid var(--line);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.step {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  min-width: 0;
+}
+
+.text {
+  flex: 1 1 240px;
+}
+
+.text h3 {
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.text p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text2);
+}
+
+.command {
+  flex: 999 1 380px;
+  min-width: 0;
+}
+
+.foot {
+  padding: 14px var(--pad);
+  background: var(--sunk);
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text2);
+}
+
+.foot :global(.inline-code) {
+  background: var(--surface);
+}
