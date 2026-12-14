@@ -96,6 +96,35 @@ test("an exercise named twice, missing or never named fails the build", () => {
   );
 });
 
+const playgroundCourse = (code: string) => ({
+  "course.toml": manifest(["one"]).replace('"shell"', '"python"'),
+  "runtime/pyproject.toml":
+    '[project]\nname = "r"\ndependencies = ["numba>=0.60", "numpy"]\n',
+  "lessons/one.md": `# One\n\nText.\n\n\`\`\`python playground\n${code}\n\`\`\`\n`,
+});
+
+test("a Python playground renders as one and must import only what a browser loads", () => {
+  const built = compile(
+    new Syllabus(course(playgroundCourse("import numpy"))),
+    "rev",
+  );
+  expect(built.lessons[0]!.steps[0]).toHaveProperty(
+    "html",
+    expect.stringContaining(
+      '<div data-playground="python"><pre tabindex="0" data-file="main.py"><code>import numpy',
+    ),
+  );
+  rmSync(folder, { recursive: true, force: true });
+  expect(
+    () =>
+      new Syllabus(
+        course(playgroundCourse("import numpy\nfrom numba import njit")),
+      ),
+  ).toThrow(
+    "lessons/one.md:5 imports numba, which a browser playground cannot load; mark it `python`",
+  );
+});
+
 test("a language rising has no module for fails the build", () => {
   const broken = course({
     "course.toml": manifest(["one"]).replace('"shell"', '"cobol"'),

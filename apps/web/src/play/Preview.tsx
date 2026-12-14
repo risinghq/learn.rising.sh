@@ -1,0 +1,120 @@
+import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
+import {
+  RUNNER,
+  type Files,
+  type Level,
+  type Report,
+  type Request,
+} from "./protocol";
+import { Tabs, type Tab } from "./Tabs";
+import styles from "./Playground.module.css";
+
+const RUN_DELAY_MS = 500;
+
+const FRAME = `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:16px;font:16px/1.5 system-ui,sans-serif}</style><script src="${RUNNER}"></script></head><body><div id="root"></div></body></html>`;
+
+const OUTPUTS: Tab[] = [
+  { name: "result", label: "Result" },
+  { name: "console", label: "Console" },
+];
+
+type Entry = { level: Level; text: string };
+type Output = "result" | "console";
+
+/** A React playground's output: it renders the files in a sandboxed frame shortly after each
+ * edit, and on each `runs` tick. */
+export function Preview(props: { files: Files; runs: number }) {
+  const [output, setOutput] = createSignal<Output>("result");
+  const [entries, setEntries] = createSignal<Entry[]>([]);
+  const [slot, setSlot] = createSignal<HTMLElement>();
+  let frame: HTMLIFrameElement | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Each run gets a new iframe: a frame stuck in an endless loop never loads a new srcdoc, and removing it lets the browser end its process. */
+  const run = () => {
+    clearTimeout(timer);
+    setEntries([]);
+    const parent = slot();
+    if (!parent) return;
+    const next = document.createElement("iframe");
+    next.className = styles.frame!;
+    next.title = "Result";
+    next.setAttribute("sandbox", "allow-scripts");
+    next.srcdoc = FRAME;
+    frame?.remove();
+    parent.appendChild(next);
+    frame = next;
+  };
+
+  const listen = (event: MessageEvent<Report>) => {
+    if (event.source !== frame?.contentWindow) return;
+    const report = event.data;
+    if (report.type === "ready") {
+      const request: Request = { type: "run", files: props.files };
+      frame.contentWindow?.postMessage(request, "*");
+    } else if (report.type === "log") {
+      setEntries((all) => [...all, { level: report.level, text: report.text }]);
+    } else {
+      setEntries((all) => [...all, { level: "error", text: report.text }]);
+    }
+  };
+
+  onSettled(() => {
+    addEventListener("message", listen);
+    run();
+    return () => {
+      removeEventListener("message", listen);
+      clearTimeout(timer);
+    };
+  });
+
+  createEffect(
+    () => props.files,
+    () => {
+      clearTimeout(timer);
+      timer = setTimeout(run, RUN_DELAY_MS);
+    },
+    { defer: true },
+  );
+
+  createEffect(() => props.runs, run, { defer: true });
+
+  const errors = () => entries().filter((entry) => entry.level === "error");
+
+  return (
+    <>
+      <div class={styles.bar}>
+        <Tabs
+          label="Output"
+          items={OUTPUTS}
+          selected={output()}
+          select={(name) => setOutput(name as Output)}
+          badge={(name) =>
+            name === "console" && entries().length
+              ? entries().length
+              : undefined
+          }
+        />
+        <button type="button" class="button ghost" onClick={run}>
+          Run again
+        </button>
+      </div>
+      <div class={styles.panes}>
+        <div ref={setSlot} class={styles.slot} hidden={output() !== "result"} />
+        <Show when={output() === "result" && errors().length}>
+          <p class={styles.error} role="alert">
+            {errors().at(-1)?.text.split("\n")[0]}
+          </p>
+        </Show>
+        <ol class={styles.console} hidden={output() !== "console"}>
+          <For
+            each={entries()}
+            fallback={<li class={styles.empty}>Nothing logged yet.</li>}
+          >
+            {(entry) => <li data-level={entry.level}>{entry.text}</li>}
+          </For>
+        </ol>
+      </div>
+    </>
+  );
+}

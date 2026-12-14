@@ -1,8 +1,9 @@
 import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
+import { python } from "@codemirror/lang-python";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
-import { EditorState, type Extension } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { EditorState, Prec, type Extension } from "@codemirror/state";
+import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import type { Files } from "./protocol";
@@ -51,7 +52,9 @@ const highlight = HighlightStyle.define([
 ]);
 
 function language(name: string): Extension {
-  return name.endsWith(".css") ? css() : javascript({ jsx: true });
+  if (name.endsWith(".css")) return css();
+  if (name.endsWith(".py")) return python();
+  return javascript({ jsx: true });
 }
 
 /** One view whose state swaps per file, so each file keeps its own undo history. */
@@ -60,12 +63,24 @@ export function createEditor(
   files: Files,
   first: string,
   change: (name: string, code: string) => void,
+  run: () => void,
 ): Editor {
   let current = first;
   let states: Record<string, EditorState> = {};
   const listener = EditorView.updateListener.of((update) => {
     if (update.docChanged) change(current, update.state.doc.toString());
   });
+  const runKey = Prec.highest(
+    keymap.of([
+      {
+        key: "Mod-Enter",
+        run: () => {
+          run();
+          return true;
+        },
+      },
+    ]),
+  );
   const load = (next: Files) => {
     states = Object.fromEntries(
       Object.entries(next).map(([name, code]) => [
@@ -78,6 +93,7 @@ export function createEditor(
             syntaxHighlighting(highlight),
             language(name),
             listener,
+            runKey,
           ],
         }),
       ]),

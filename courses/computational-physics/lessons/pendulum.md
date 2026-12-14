@@ -49,7 +49,7 @@ Release the pendulum and note when it crosses the vertical. That moment is a
 quarter of the period. The step almost never lands exactly on the crossing, so
 you interpolate between the two points around it.
 
-```python
+```python playground
 import math
 
 

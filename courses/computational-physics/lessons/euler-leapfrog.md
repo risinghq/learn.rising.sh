@@ -29,7 +29,7 @@ current velocity and the velocity changes with the current acceleration:
 
 $$x_{n+1} = x_n + v_n\,\Delta t \qquad v_{n+1} = v_n - x_n\,\Delta t$$
 
-```python
+```python playground
 dt = 0.1
 x, v = 1.0, 0.0
 for step in range(200):
@@ -128,7 +128,7 @@ Leapfrog costs almost the same and splits each step in three:
 The acceleration of the third point is the one the next step starts with, so in
 a real problem it is computed once per step, as in Euler.
 
-```python
+```python playground
 dt = 0.1
 x, v = 1.0, 0.0
 energies = []

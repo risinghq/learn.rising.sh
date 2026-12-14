@@ -14,3 +14,15 @@ export type Report =
   | { type: "ready" }
   | { type: "log"; level: Level; text: string }
   | { type: "error"; text: string };
+
+/** What the page sends the Python worker. The worker runs one program at a time, in order. */
+export type PythonRequest = { id: number; code: string };
+
+/** What the Python worker sends back for run `id`. `done` comes last, with the trimmed
+ * traceback when the program raised. */
+export type PythonReport = { id: number } & (
+  | { type: "status"; text: string }
+  | { type: "out"; stream: "stdout" | "stderr"; text: string }
+  | { type: "figure"; src: string }
+  | { type: "done"; error?: string }
+);

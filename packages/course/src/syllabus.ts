@@ -4,6 +4,7 @@ import { parse } from "smol-toml";
 import { isMarked, MARKS } from "./highlight";
 import { codeFences, fences, h2Lines, listItems, render } from "./markdown";
 import { NAMES, type Language } from "./languages";
+import { PLAYGROUNDS, unavailable } from "./playground";
 
 export type ManifestUnit = {
   title: string;
@@ -206,6 +207,8 @@ export class Syllabus {
         ),
     );
     if (markFaults.length > 0) this.fail(markFaults);
+    const playgroundFaults = this.playgroundFaults();
+    if (playgroundFaults.length > 0) this.fail(playgroundFaults);
     const exerciseFaults = mismatch(
       "exercise",
       {
@@ -218,6 +221,43 @@ export class Syllabus {
       },
     );
     if (exerciseFaults.length > 0) this.fail(exerciseFaults);
+  }
+
+  private playgroundFaults(): string[] {
+    const [main] = PLAYGROUNDS.python;
+    const blocks = this.lessons.flatMap((stem) =>
+      fences(this.lessonText(stem))
+        .filter(({ info }) => info === main.fence)
+        .map(({ line, code }) => ({ line, code, where: `lessons/${stem}.md` })),
+    );
+    if (blocks.length === 0) return [];
+    if (this.manifest.language !== "python")
+      return blocks.map(
+        ({ where, line }) =>
+          `${where}:${line} is a Python playground in a ${this.manifest.language} course`,
+      );
+    const dependencies = this.pythonDependencies();
+    return blocks.flatMap(({ where, line, code }) =>
+      unavailable(code, dependencies).map(
+        (name) =>
+          `${where}:${line} imports ${name}, which a browser playground cannot load; mark it \`python\``,
+      ),
+    );
+  }
+
+  /** The import names of runtime/pyproject.toml's dependencies, version limits removed. */
+  private pythonDependencies(): string[] {
+    const path = join(this.folder, "runtime", "pyproject.toml");
+    if (!existsSync(path)) return [];
+    const project = parse(read(path)).project as
+      | { dependencies?: string[] }
+      | undefined;
+    return (project?.dependencies ?? []).map((spec) =>
+      spec
+        .split(/[\s<>=!~;[]/)[0]!
+        .toLowerCase()
+        .replaceAll("-", "_"),
+    );
   }
 
   private fail(faults: string[]): never {
