@@ -12,6 +12,7 @@ import {
   objectKey,
   PACK_MANIFEST,
 } from "@learn/course/layout";
+import { searchEntries, type Hit } from "@learn/course/search";
 import type { Pack } from "@learn/course/types";
 
 export async function cards(): Promise<Card[]> {
@@ -50,6 +51,13 @@ const content = lastRevision(CONTENT, async (object): Promise<Parsed> => {
 const exercises = lastRevision(PACK_MANIFEST, async (object) =>
   (await object.json<Pack>()).exercises.map((item) => item.name),
 );
+
+export async function searchIndex(): Promise<Hit[]> {
+  const found = await Promise.all(
+    (await cards()).map((item) => liveOutline(item.slug)),
+  );
+  return searchEntries(found.filter((item) => item !== undefined));
+}
 
 /** Undefined when no course has that slug. */
 export async function liveOutline(slug: string): Promise<Outline | undefined> {

@@ -12,6 +12,7 @@
     "./layout": "./src/layout.ts",
     "./markdown": "./src/markdown.ts",
     "./playground": "./src/playground.ts",
+    "./search": "./src/search.ts",
     "./site": "./src/site.ts",
     "./syllabus": "./src/syllabus.ts",
     "./tar": "./src/tar.ts",

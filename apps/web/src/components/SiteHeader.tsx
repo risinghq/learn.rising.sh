@@ -8,6 +8,7 @@ import {
   type Learner,
 } from "../lib/account";
 import { toggleTheme } from "../lib/preferences";
+import { Search } from "./Search";
 import { BrandMark, ChevronIcon, MoonIcon, SunIcon } from "./Icons";
 import styles from "./SiteHeader.module.css";
 
@@ -20,6 +21,7 @@ export function SiteHeader(props: { wide?: boolean; account?: boolean }) {
           rising.sh <span>/ Learn</span>
         </a>
         <div class={styles.tools}>
+          <Search />
           <ThemeButton />
           <Show when={props.account ?? true}>
             <Loading fallback={<span class={styles.accountSlot} />}>
