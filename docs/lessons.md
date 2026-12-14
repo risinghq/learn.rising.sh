@@ -39,13 +39,13 @@ summary = "We start by comparing Euler with leapfrog."
 lessons = ["euler-leapfrog", "pendulum", "kepler"]
 ```
 
-`language` picks the language module: `python` or `shell`. Each unit lists its
-lessons by slug, and that list is the course order. The build fails when a
-lesson file is in no unit, a unit names a missing lesson, an exercise folder is
-in no lesson, a lesson names a missing exercise, or a name appears twice
-([`syllabus`](../packages/course/src/syllabus.ts)). `[requires]` names each
-program the exercises run and the oldest `x.y` version they work with, such as
-`git = "2.39"`; `rising` warns when one is missing or older, and reads the
+`language` picks the language module: `python`, `julia` or `shell`. Each unit
+lists its lessons by slug, and that list is the course order. The build fails
+when a lesson file is in no unit, a unit names a missing lesson, an exercise
+folder is in no lesson, a lesson names a missing exercise, or a name appears
+twice ([`syllabus`](../packages/course/src/syllabus.ts)). `[requires]` names
+each program the exercises run and the oldest `x.y` version they work with, such
+as `git = "2.39"`; `rising` warns when one is missing or older, and reads the
 version from `<tool> --version`.
 
 `[verify]` holds the rules the course authors' check
@@ -70,10 +70,19 @@ a release of `rising`. `rising run` runs that environment's interpreter with
 `support/` on the module path, as the exercises see it. The environment's name
 is a hash of every file in `runtime/`.
 
+A Julia course's `runtime/` is a Julia project: `Project.toml` names the
+packages and `Manifest.toml` pins them. The first `rising test` instantiates it
+in the user's cache, and grading runs with it as `JULIA_PROJECT`
+([`julia`](../apps/cli/src/languages/julia.ts)). The Julia version comes from
+the learner's own install, so `[requires]` names the Julia the manifest was
+resolved on, and `rising` warns on an older one.
+
 Each course locks on its own, so two courses may pin versions that conflict. The
-files are the language's own: a Julia course would hold `Project.toml` and
-`Manifest.toml`, a JavaScript one `package.json` and `bun.lock`. After a change
-to `runtime/pyproject.toml`, run `uv lock --project courses/<slug>/runtime`.
+files are the language's own: a JavaScript course would hold `package.json` and
+`bun.lock`. After a change to `runtime/pyproject.toml`, run
+`uv lock --project courses/<slug>/runtime`. After a change to
+`runtime/Project.toml`, run
+`julia --project=courses/<slug>/runtime -e 'using Pkg; Pkg.resolve()'`.
 
 A course is published as two artifacts. The exercise pack is one archive of
 `runtime/`, `support/`, `exercises/` and the compiled `course.json`, without any
@@ -100,9 +109,10 @@ Formulas are `$…$` and `$$…$$`. Code is a fenced block.
   named. The exercise step shows the task (`readme.md`), the `rising pull` and
   `rising test` commands, the hints (`hints.md`) and, to a signed-in learner,
   whether it is solved.
-- In a course with a runtime, the verifier runs a lesson's `python` blocks in
-  order as one program, and a `text` block right after one must hold what it
-  prints. Mark a block `python no-run` when it needs an account or a QPU.
+- In a course with a runtime, the verifier runs a lesson's code blocks in the
+  course's language (`python`, `julia`) in order as one program, and a `text`
+  block right after one must hold what it prints. Mark a block `python no-run`
+  when it needs an account or a QPU.
 - Write in plain sentences.
 
 `mise run dev` shows the result on the local site ([The site](#the-site)).
@@ -110,8 +120,8 @@ Formulas are `$…$` and `$$…$$`. Code is a fenced block.
 ## Add a course
 
 1. Create `courses/<slug>/` with `course.toml` and `lessons/`.
-2. Add `runtime/` for a Python course, then the exercises, each with its tests
-   and `.meta/` solution.
+2. Add `runtime/` for a Python or Julia course, then the exercises, each with
+   its tests and `.meta/` solution.
 3. Run `mise run build:cli`, then `bun apps/verify/src/main.ts courses/<slug>`.
 
 The site, `rising` and `mise run test:courses` pick the course up from the

@@ -57,6 +57,22 @@ const authoring: Record<Language, Authoring> = {
     },
   },
   shell: { apply: runScript, warmup: null, lessons: null },
+  julia: {
+    apply: copyTo(LANGUAGES.julia.source),
+    warmup: ["-e", ""],
+    lessons: {
+      fence: "julia",
+      args: (blocks) => [
+        "-e",
+        blocks
+          .map(
+            (code) =>
+              `${code}\nprintln(${JSON.stringify(MARK)}); flush(stdout)\n`,
+          )
+          .join(""),
+      ],
+    },
+  },
 };
 
 export function authoringOf(language: Language): Authoring {

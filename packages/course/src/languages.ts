@@ -51,7 +51,22 @@ const shell = {
   caches: [],
 } satisfies Descriptor;
 
-export const LANGUAGES = { python, shell } satisfies Record<string, Descriptor>;
+const julia = {
+  label: "Julia",
+  extension: ".jl",
+  source: (exercise) => `${exercise.replaceAll("-", "_")}.jl`,
+  generated: [],
+  pinned: ["julia"],
+  system: [],
+  grading: {},
+  isolation: { JULIA_NUM_THREADS: "1", OPENBLAS_NUM_THREADS: "1" },
+  caches: ["~/.julia", "~/.cache/rising/runtimes"],
+} satisfies Descriptor;
+
+export const LANGUAGES = { python, shell, julia } satisfies Record<
+  string,
+  Descriptor
+>;
 
 export type Language = keyof typeof LANGUAGES;
 

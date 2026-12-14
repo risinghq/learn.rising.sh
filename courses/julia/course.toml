@@ -1,0 +1,13 @@
+title = "Julia"
+language = "julia"
+tagline = "Write numerical Julia that reads like the math and runs like C."
+summary = "A hands-on start in Julia for people who already write Python or MATLAB. We write functions and broadcast them over arrays, build a number type that differentiates any function through multiple dispatch, and learn what makes the compiler produce fast code."
+
+# runtime/Manifest.toml was resolved on Julia 1.13.
+[requires]
+julia = "1.13"
+
+[[units]]
+title = "Thinking in Julia"
+summary = "We integrate with the trapezoid rule using ranges and broadcasting, build dual numbers that take exact derivatives through multiple dispatch, and write in-place, type-stable loops that allocate nothing."
+lessons = ["broadcasting", "dispatch", "fast-code"]
