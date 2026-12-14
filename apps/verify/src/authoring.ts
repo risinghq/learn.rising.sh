@@ -90,6 +90,11 @@ const authoring: Record<Language, Authoring> = {
       ],
     },
   },
+  design: {
+    apply: copyTo(LANGUAGES.design.source),
+    warmup: null,
+    lessons: null,
+  },
 };
 
 export function authoringOf(language: Language): Authoring {

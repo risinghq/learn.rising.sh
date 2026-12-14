@@ -80,7 +80,20 @@ const react: Descriptor = {
   caches: ["~/.bun/install/cache", "~/.cache/rising/runtimes"],
 };
 
-export const LANGUAGES = { python, shell, julia, react };
+/** A written design that `rising` checks itself, so it needs no toolchain. */
+const design: Descriptor = {
+  label: "System design",
+  extension: ".md",
+  source: () => "design.md",
+  generated: [],
+  pinned: [],
+  system: [],
+  grading: {},
+  isolation: {},
+  caches: [],
+};
+
+export const LANGUAGES = { python, shell, julia, react, design };
 
 export type Language = keyof typeof LANGUAGES;
 

@@ -53,12 +53,29 @@ A shell exercise of the Git course:
 | `test.sh`           | Runs inside the target and prints TAP: one `ok` or `not ok` line per test. |
 | `.meta/solution.sh` | Runs inside the target and solves it.                                      |
 
+A system design exercise:
+
+| File                      | Contents                                                                   |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `readme.md`               | A `#` title, then the brief.                                               |
+| `hints.md`                | The hints, one top-level list item each.                                   |
+| `design.md`               | The starter: `##` sections that each hold a `>` prompt, then `## Check`.   |
+| `reference.md`            | A worked answer. The learner gets it after passing.                        |
+| `.meta/solution.md`       | A filled design with every rubric item ticked.                             |
+| `.meta/mutants/<name>.md` | A design with a section left empty or an item left unticked. At least one. |
+
+`## Check` is the rubric: a list of `- [ ] item` lines, each a point a good
+design covers, written so the learner can judge their own design against it. Put
+the numbers the estimates should reach in the items, such as "My average write
+rate is about 40 per second". The check cannot judge prose, so the rubric and
+`reference.md` carry the teaching.
+
 Every language follows one contract: `.meta/solution.<ext>` solves the exercise
 and each `.meta/mutants/<name>.<ext>` must fail, where `<ext>` is the language's
 extension. Every exercise has at least one mutant: name each after the mistake
 it makes, so a mutant that passes says which mistake the suite misses. The
-language module decides how a file goes in: the Python, Julia and React modules
-copy it over the starter, the shell module runs it inside the target.
+language module decides how a file goes in: the Python, Julia, React and design
+modules copy it over the starter, the shell module runs it inside the target.
 
 `support/` holds what a course's exercises share: `lib.sh` for the Git course,
 Python modules for the others. The Python module puts it on `PYTHONPATH`. A
@@ -176,6 +193,13 @@ stopped it.
   run passes when Bun exits 0 and ran at least one test.
 - [`shell`](../apps/cli/src/languages/shell.ts) runs `test.sh` and reads its TAP
   lines. Other lines become `stdout`, and the exit code gives `passed`.
+- [`design`](../apps/cli/src/languages/design.ts) reads the learner's
+  `design.md` against the exercise's starter, with no external program. Each
+  starter section is one test, which passes when the learner's section holds a
+  line that is neither blank nor a `>` prompt. Each `## Check` item is one test,
+  which passes when the learner ticked it. `pull` leaves `reference.md` out; a
+  run that passes copies it into the folder, once, so `watch` does not see a
+  change and run again.
 
 [`tap`](../apps/cli/src/languages/tap.ts) reads TAP for both: a `#` line after a
 failed test is its message, and one after `Bail out!` belongs to the error. A
