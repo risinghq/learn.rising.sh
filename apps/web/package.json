@@ -7,21 +7,33 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
     "@fontsource-variable/figtree": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@learn/course": "workspace:*",
+    "@lezer/highlight": "^1.2.5",
     "@solidjs/meta": "2.0.0",
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.4",
     "better-auth": "1.7.30",
+    "codemirror": "^6.0.2",
     "solid-js": "^2.0.4"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.0.3",
     "@solidjs/vite-plugin": "^3.0.1",
     "@types/node": "26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "cf": "1.1.0",
     "filesystem-routing": "0.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sucrase": "^3.35.1",
     "vite": "^8.4.1"
   }
 }

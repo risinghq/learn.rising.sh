@@ -60,6 +60,26 @@ setCount((c) => c + 1);
 
 That adds two.
 
+Try it. Click the button and open the Console: the count goes up by one, and the
+log shows the count before the click. Change both calls to
+`setCount((c) => c + 1)` and click again.
+
+```jsx playground
+import { useState } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  function handleClick() {
+    setCount(count + 1);
+    setCount(count + 1);
+    console.log(count);
+  }
+
+  return <button onClick={handleClick}>Clicked {count} times</button>;
+}
+```
+
 ```exercise
 counter
 fix-add-three

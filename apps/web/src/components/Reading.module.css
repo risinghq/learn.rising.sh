@@ -84,6 +84,16 @@
   font: 400 13.5px/1.75 var(--mono);
   scrollbar-width: thin;
 }
+/* A playground's files read as code blocks until the editor mounts over them. */
+.prose [data-playground] > pre {
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+  font: 400 13.5px/1.75 var(--mono);
+}
 .prose .copy-slot {
   position: absolute;
   top: 8px;

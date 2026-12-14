@@ -30,6 +30,59 @@ Use a stable id from the data. An array index is not stable: when you remove or
 filter an item, the indexes of the items after it shift, and React reuses the
 wrong item's state, such as the text in its input.
 
+Try it. Type a note next to Grace, then remove Ada. Grace moves up, but the note
+stays in the second row, now next to Linus. Change `key={index}` to
+`key={person.id}` and try again.
+
+```jsx playground
+import { useState } from "react";
+
+const PEOPLE = [
+  { id: 1, name: "Ada" },
+  { id: 2, name: "Grace" },
+  { id: 3, name: "Linus" },
+];
+
+export default function App() {
+  const [people, setPeople] = useState(PEOPLE);
+
+  function remove(id) {
+    setPeople(people.filter((person) => person.id !== id));
+  }
+
+  return (
+    <ul>
+      {people.map((person, index) => (
+        <li key={index}>
+          <span>{person.name}</span>
+          <input aria-label={`Note for ${person.name}`} />
+          <button onClick={() => remove(person.id)}>Remove</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+```css playground
+ul {
+  list-style: none;
+  padding: 0;
+  font-family: system-ui, sans-serif;
+}
+
+li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block: 0.5rem;
+}
+
+span {
+  width: 4rem;
+}
+```
+
 ## Controlled inputs
 
 An input whose value lives in state is controlled. Its `value` comes from state,

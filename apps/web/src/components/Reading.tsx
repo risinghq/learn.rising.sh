@@ -2,6 +2,7 @@ import { createEffect, createSignal, getOwner, runWithOwner } from "solid-js";
 import { render, type JSX } from "@solidjs/web";
 import { fileUrl } from "@learn/course/layout";
 import { useCourse } from "../lib/course-context";
+import { mountPlayground } from "../play/Playground";
 import { CopyButton } from "./Copy";
 import styles from "./Reading.module.css";
 
@@ -19,9 +20,15 @@ export function Html(props: { html: string; lede?: boolean; class?: string }) {
       [el(), props.html, course.outline.slug, course.outline.revision] as const,
     ([node, , slug, revision]) => {
       if (!node) return;
-      const disposers = [...node.querySelectorAll("pre")].map((pre) =>
-        runWithOwner(owner, () => enhance(pre)),
-      );
+      const disposers = [
+        ...[...node.querySelectorAll("pre:not([data-file])")].map((pre) =>
+          runWithOwner(owner, () => enhance(pre as HTMLPreElement)),
+        ),
+        ...[...node.querySelectorAll<HTMLElement>("[data-playground]")].map(
+          (root, index) =>
+            runWithOwner(owner, () => mountPlayground(root, index)),
+        ),
+      ];
       for (const figure of node.querySelectorAll<HTMLElement>(
         "[data-figure]",
       )) {
