@@ -118,6 +118,21 @@
   outline-color: var(--hero-ink);
 }
 
+.certificate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  color: var(--hero-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.certificate:focus-visible {
+  outline-color: var(--hero-ink);
+}
+
 .object {
   display: flex;
   flex: 0 1 400px;
@@ -223,9 +238,76 @@
 }
 
 @media (min-width: 880px) {
-  .unit:has(.unit-text) .lessons {
+  .unit:has(.unit-text) .fold {
     padding-left: 40px;
     border-left: 1px solid var(--line);
+  }
+}
+
+/* Folded, the list shows a fixed peek and the fade hides the cut. interpolate-size lets the
+   height animate to auto where supported; elsewhere it snaps. */
+.fold {
+  position: relative;
+  align-self: start;
+  interpolate-size: allow-keywords;
+}
+
+.fold > .lessons {
+  height: auto;
+  overflow: clip;
+  transition: height 0.5s var(--ease);
+}
+
+.fold[data-folded] > .lessons {
+  height: 26rem;
+}
+
+.fold[data-folded]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 52px;
+  height: 9rem;
+  background: linear-gradient(to bottom, transparent, var(--surface));
+  pointer-events: none;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease);
+}
+
+.more svg {
+  transition: transform 0.3s var(--ease);
+}
+
+.more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .more:hover {
+    border-color: var(--text3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold > .lessons,
+  .more svg {
+    transition: none;
   }
 }
 

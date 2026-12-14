@@ -1,0 +1,126 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding-block: clamp(32px, 5vw, 64px) 80px;
+}
+
+/* The sheet keeps A4 landscape proportions so the printed page matches the screen. */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 880px;
+  aspect-ratio: 297 / 210;
+  padding: clamp(20px, 5vw, 56px);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  outline: 2px solid var(--accent);
+  outline-offset: -14px;
+}
+
+.sheet h1 {
+  font-size: clamp(26px, 5.4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.sheet h2 {
+  font-size: clamp(20px, 3.6vw, 34px);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.sheet svg {
+  width: 40px;
+  height: 40px;
+  color: var(--accent);
+}
+
+.lead,
+.date,
+.issuer {
+  margin: 0;
+  color: var(--text2);
+}
+
+.lead {
+  font-size: clamp(13px, 1.8vw, 17px);
+}
+
+.date {
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.issuer {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  max-width: 480px;
+  padding-top: 24px;
+}
+
+.note p {
+  margin: 0;
+  color: var(--text2);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text2);
+  font-size: 14px;
+}
+
+.track {
+  width: 160px;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  :global(header),
+  .actions {
+    display: none;
+  }
+
+  .page {
+    padding: 0;
+    max-width: none;
+  }
+
+  .sheet {
+    max-width: none;
+    height: 100vh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

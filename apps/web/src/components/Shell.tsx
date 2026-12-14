@@ -126,7 +126,7 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
               <>
                 <Track percent={value().percent} />
                 <span class={styles.count}>
-                  {value().done} of {value().total} exercises
+                  {value().done} of {value().total} complete
                 </span>
               </>
             )}

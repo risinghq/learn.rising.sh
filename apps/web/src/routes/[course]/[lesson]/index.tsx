@@ -11,6 +11,7 @@ import {
 } from "../../../lib/course";
 import { useCourse } from "../../../lib/course-context";
 import { nextUnsolved } from "../../../lib/progress";
+import { Complete } from "../../../components/Complete";
 import { GetStartedLink } from "../../../components/GetStarted";
 import { Mark, type MarkState } from "../../../components/Mark";
 import { Missing, MissingText } from "../../../components/Missing";
@@ -97,6 +98,9 @@ function LessonView(props: { lesson: Lesson }) {
       </For>
       <Show when={page().tasks.length > 0}>
         <Practice lesson={props.lesson} tasks={page().tasks} />
+      </Show>
+      <Show when={page().tasks.length === 0}>
+        <Complete lessonId={props.lesson.id} />
       </Show>
     </Article>
   );
