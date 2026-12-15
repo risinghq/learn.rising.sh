@@ -1,10 +1,18 @@
 import { Title } from "@solidjs/meta";
 import { type RouteDefinition, type RouteProps } from "@solidjs/router";
-import { Loading, Match, Switch, createMemo } from "solid-js";
-import { ArrowIcon, BrandMark } from "../../components/Icons";
+import { Loading, Match, Show, Switch, createMemo } from "solid-js";
+import { CertificateSheet } from "../../components/CertificateSheet";
+import { Command } from "../../components/Copy";
+import { ArrowIcon } from "../../components/Icons";
 import { SiteHeader } from "../../components/SiteHeader";
 import { Track } from "../../components/Track";
-import { getCertificate } from "../../lib/certificate";
+import {
+  getCertificate,
+  linkedinHref,
+  rename,
+  share,
+  verificationUrl,
+} from "../../lib/certificate";
 import { courseHref, lessonHref } from "../../lib/course";
 import { useCourse } from "../../lib/course-context";
 import styles from "./certificate.module.css";
@@ -38,17 +46,7 @@ export default function CertificateRoute(
             <Match when={earned()}>
               {(found) => (
                 <>
-                  <div class={styles.sheet}>
-                    <BrandMark />
-                    <p class={styles.lead}>This certifies that</p>
-                    <h1>{found().name}</h1>
-                    <p class={styles.lead}>
-                      has completed every lesson and exercise of
-                    </p>
-                    <h2>{course.outline.title}</h2>
-                    <p class={styles.date}>{found().finished}</p>
-                    <p class={styles.issuer}>rising.sh / Learn</p>
-                  </div>
+                  <CertificateSheet credential={found().credential} />
                   <div class={styles.actions}>
                     <button
                       type="button"
@@ -57,10 +55,67 @@ export default function CertificateRoute(
                     >
                       Print or save as PDF
                     </button>
+                    <a
+                      class="button"
+                      href={linkedinHref(found().credential)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Add to LinkedIn
+                    </a>
                     <a class="button" href={courseHref(course.outline.slug)}>
                       Back to the course
                     </a>
                   </div>
+                  <section class={styles.panel} aria-labelledby="share-title">
+                    <h2 id="share-title">Share and verify</h2>
+                    <label class={styles.check}>
+                      <input
+                        type="checkbox"
+                        checked={found().credential.shared}
+                        onChange={(event) =>
+                          share(
+                            course.outline.slug,
+                            event.currentTarget.checked,
+                          )
+                        }
+                      />
+                      Anyone with the link can verify this certificate
+                    </label>
+                    <Show when={found().credential.shared}>
+                      <Command
+                        lines={[verificationUrl(found().credential.id)]}
+                      />
+                    </Show>
+                    <form
+                      class={styles.form}
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const data = new FormData(event.currentTarget);
+                        void rename(
+                          course.outline.slug,
+                          String(data.get("name") ?? ""),
+                        );
+                      }}
+                    >
+                      <label for="credential-name">
+                        Name on the certificate
+                      </label>
+                      <div class={styles.row}>
+                        <input
+                          id="credential-name"
+                          name="name"
+                          class={styles.field}
+                          maxlength="80"
+                          autocomplete="name"
+                          value={found().credential.name}
+                        />
+                        <button type="submit" class="button">
+                          Save
+                        </button>
+                      </div>
+                    </form>
+                  </section>
                 </>
               )}
             </Match>
