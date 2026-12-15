@@ -184,9 +184,9 @@
 .unit {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  gap: 20px 56px;
-  padding: 32px clamp(20px, 3cqi, 40px) clamp(20px, 2.4cqi, 32px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 40px;
+  padding: 32px clamp(20px, 3cqi, 40px) 36px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
@@ -241,7 +241,11 @@
   padding-top: 8px;
 }
 
-@media (min-width: 880px) {
+@media (min-width: 768px) {
+  .unit:has(.unit-text) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .unit:has(.unit-text) .fold {
     padding-left: 40px;
     border-left: 1px solid var(--line);
@@ -280,7 +284,6 @@
 }
 
 .fold {
-  position: relative;
   align-self: start;
   interpolate-size: allow-keywords;
 }
@@ -309,11 +312,15 @@
 }
 
 .more {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 50%;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -425,8 +432,8 @@
 }
 
 .lesson {
-  --c: 24px;
-  padding: 12px 0;
+  --c: 22px;
+  padding: 10px 0;
 }
 
 /* A lesson's exercises run on a second trunk 28px right of the lessons'. An elbow in the first
@@ -501,7 +508,7 @@
 }
 
 .task-last {
-  padding-bottom: 32px;
+  padding-bottom: 28px;
 }
 
 .lessons > .task-last:last-child {
