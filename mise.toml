@@ -117,6 +117,11 @@ depends = ["build:play"]
 dir = "apps/web"
 run = ["bun scripts/publish.ts --local", "bun scripts/migrate.ts --local", "vite"]
 
+[tasks."dev:fixtures"]
+description = "Seed the local database with learners in every certificate state and print a session cookie for each"
+dir = "apps/web"
+run = "bun scripts/fixtures.ts --local"
+
 [tasks.publish]
 description = "Upload the course revisions the live bucket lacks, then the index that makes them live; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
 dir = "apps/web"

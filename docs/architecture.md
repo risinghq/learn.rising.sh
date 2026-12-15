@@ -273,6 +273,13 @@ unsent solve again on its next sync. Local secrets go in the ignored
 `apps/web/.dev.vars` (`BETTER_AUTH_SECRET` and the `GITHUB_*` and `GOOGLE_*`
 client values); the deployed ones are Worker secrets.
 
+Signed-in pages need a GitHub or Google login, so `mise run dev:fixtures` seeds
+the local database with learners in each certificate state (`fx-new`, `fx-half`,
+`fx-ready`, `fx-earned`, `fx-private`, `fx-revoked`, `fx-long`) and prints a
+signed session cookie for each. It writes the miniflare sqlite file directly,
+refuses to run without `--local`, and adds no route or login path to the Worker.
+Set a printed cookie in the browser to open the page as that learner.
+
 `mise run deploy` publishes the courses, then deploys the Worker. After a deploy
 on master, CI checks that `/api/v1/courses` lists the commit's revisions and
 that the pages, a pack, a content file, the install script and a binary answer.

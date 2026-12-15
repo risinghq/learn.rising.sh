@@ -69,23 +69,33 @@ export default function CertificateRoute(
                   </div>
                   <section class={styles.panel} aria-labelledby="share-title">
                     <h2 id="share-title">Share and verify</h2>
-                    <label class={styles.check}>
-                      <input
-                        type="checkbox"
-                        checked={found().credential.shared}
-                        onChange={(event) =>
-                          share(
-                            course.outline.slug,
-                            event.currentTarget.checked,
-                          )
-                        }
-                      />
-                      Anyone with the link can verify this certificate
-                    </label>
-                    <Show when={found().credential.shared}>
-                      <Command
-                        lines={[verificationUrl(found().credential.id)]}
-                      />
+                    <Show
+                      when={found().credential.revokedAt === null}
+                      fallback={
+                        <p class={styles.revoked}>
+                          This certificate was revoked. Its link shows it as
+                          revoked, so it no longer proves anything.
+                        </p>
+                      }
+                    >
+                      <label class={styles.check}>
+                        <input
+                          type="checkbox"
+                          checked={found().credential.shared}
+                          onChange={(event) =>
+                            share(
+                              course.outline.slug,
+                              event.currentTarget.checked,
+                            )
+                          }
+                        />
+                        Anyone with the link can verify this certificate
+                      </label>
+                      <Show when={found().credential.shared}>
+                        <Command
+                          lines={[verificationUrl(found().credential.id)]}
+                        />
+                      </Show>
                     </Show>
                     <form
                       class={styles.form}
