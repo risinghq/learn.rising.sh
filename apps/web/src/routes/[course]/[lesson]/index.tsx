@@ -81,7 +81,13 @@ function LessonText(props: { lesson: LessonRef }) {
 }
 
 function LessonView(props: { lesson: Lesson }) {
+  const course = useCourse();
   const page = createMemo(() => lessonPage(props.lesson));
+  const endedUnit = () =>
+    course.outline.units.find(
+      (unit) =>
+        unit.lessons.length > 1 && unit.lessons.at(-1) === props.lesson.id,
+    );
   return (
     <Article>
       <h1>{props.lesson.title}</h1>
@@ -102,6 +108,7 @@ function LessonView(props: { lesson: Lesson }) {
       <Show when={page().tasks.length === 0}>
         <Complete lessonId={props.lesson.id} />
       </Show>
+      <Show when={endedUnit()}>{(unit) => <Recap unit={unit()} />}</Show>
     </Article>
   );
 }
@@ -153,5 +160,50 @@ function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
         </For>
       </ul>
     </section>
+  );
+}
+
+type OutlineUnit = ReturnType<typeof useCourse>["outline"]["units"][number];
+
+/** The end of a unit: its summary and every exercise the unit asked for. */
+function Recap(props: { unit: OutlineUnit }) {
+  const course = useCourse();
+  const rows = createMemo(() =>
+    props.unit.lessons.flatMap((id) =>
+      (course.outline.lessons.find((item) => item.id === id)?.tasks ?? []).map(
+        (task) => ({ task, lesson: id }),
+      ),
+    ),
+  );
+  const state = (name: string): MarkState =>
+    course.progress?.solved().has(name) ? "done" : "todo";
+  return (
+    <Show when={rows().length > 0}>
+      <section class={styles.recap}>
+        <h2>Recap: {props.unit.title}</h2>
+        <p>{props.unit.summary}</p>
+        <ul class={styles.list}>
+          <For each={rows()}>
+            {(row) => (
+              <li>
+                <a
+                  class={styles.row}
+                  href={exerciseHref(
+                    course.outline.slug,
+                    row.lesson,
+                    row.task.name,
+                  )}
+                >
+                  <Mark state={state(row.task.name)} size="md" />
+                  <span class={styles.title}>
+                    <Ticks text={row.task.title} />
+                  </span>
+                </a>
+              </li>
+            )}
+          </For>
+        </ul>
+      </section>
+    </Show>
   );
 }

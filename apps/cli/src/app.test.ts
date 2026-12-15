@@ -131,6 +131,26 @@ test("a command run in a folder that was deleted and created again says to go ba
   );
 });
 
+test("the solution waits for a solve or a give-up", () => {
+  const workspace = join(work, "learner", "first");
+  mkdirSync(workspace, { recursive: true });
+  writeFileSync(
+    join(workspace, ".rising.json"),
+    JSON.stringify({ course: "first", revision: "" }),
+  );
+  const rising = (...args: string[]) =>
+    spawnSync("bun", [join(import.meta.dir, "main.ts"), ...args], {
+      cwd: workspace,
+      encoding: "utf8",
+    });
+  const refused = rising("solution", "first/make-a-file");
+  expect(refused.status).toBe(1);
+  expect(refused.stderr).toContain("Solve make-a-file first");
+  const given = rising("solution", "first/make-a-file", "--give-up");
+  expect(given.status).toBe(0);
+  expect(given.stdout).toContain("echo hello > answer.txt");
+});
+
 test("an exercise is created and graded, and graded again only once its directory changes", async () => {
   const workspace = join(work, "learner", "first");
   mkdirSync(workspace, { recursive: true });

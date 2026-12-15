@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { File } from "./tar";
-import { GENERATED } from "./languages";
+import { GENERATED, LANGUAGES, type Language } from "./languages";
 
 /** The folders `rising` reads; lessons, figures and art are the site's alone. */
 export const PACK_PARTS = ["runtime", "support", "exercises"];
@@ -26,6 +26,25 @@ export function members(folder: string, parts: string[], skip = SKIP): File[] {
   return found.toSorted((a, b) =>
     a.path < b.path ? -1 : a.path > b.path ? 1 : 0,
   );
+}
+
+/**
+ * Each exercise's solution, as `solutions/<exercise>/<file>`. The file has the
+ * name of the one the learner edits, so `rising solution` can compare the two;
+ * a script exercise has no such file and keeps `solution<extension>`.
+ */
+export function solutions(folder: string, language: Language): File[] {
+  const { extension, source } = LANGUAGES[language];
+  const root = join(folder, "exercises");
+  if (!existsSync(root)) return [];
+  return readdirSync(root)
+    .toSorted()
+    .flatMap((name) => {
+      const path = join(root, name, ".meta", `solution${extension}`);
+      if (!existsSync(path)) return [];
+      const file = source ? source(name) : `solution${extension}`;
+      return [{ path: `solutions/${name}/${file}`, body: readFileSync(path) }];
+    });
 }
 
 /** Null for a course without a runtime project. */

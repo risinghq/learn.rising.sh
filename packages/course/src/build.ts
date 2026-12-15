@@ -6,7 +6,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { members, PACK_PARTS, revision } from "./bundle";
+import { members, PACK_PARTS, revision, solutions } from "./bundle";
 import { pack, type File } from "./tar";
 import { card, compile, compilePack } from "./compile";
 import {
@@ -51,11 +51,12 @@ const SHEET = /^exercises\/[^/]+\/(readme|hints)\.md$/;
 
 /** What `rising` downloads: the exercises, their runtime and support code. */
 export function exercisePack(found: Syllabus): { pack: Pack; files: File[] } {
-  const built = revised(
-    compilePack(found, ""),
-    PACK_MANIFEST,
-    members(found.folder, PACK_PARTS).filter((file) => !SHEET.test(file.path)),
-  );
+  const built = revised(compilePack(found, ""), PACK_MANIFEST, [
+    ...members(found.folder, PACK_PARTS).filter(
+      (file) => !SHEET.test(file.path),
+    ),
+    ...solutions(found.folder, found.manifest.language),
+  ]);
   return { pack: built.value, files: built.files };
 }
 

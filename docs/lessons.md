@@ -101,10 +101,11 @@ change to `runtime/package.json`, run `bun install --lockfile-only` in
 
 A course is published as two artifacts. The exercise pack is one archive of
 `runtime/`, `support/`, `exercises/` and the compiled `course.json`, without any
-`.meta/` folder and with each task and its hints in `course.json` instead of
-`readme.md` and `hints.md`; `rising` installs it ([cli.md](cli.md#courses)). The
-site content is `content.json` with the lessons and the `figures/` scripts
-([`build`](../packages/course/src/build.ts),
+`.meta/` folder (only each solution is copied to `solutions/<exercise>/`, which
+`rising solution` reads) and with each task and its hints in `course.json`
+instead of `readme.md` and `hints.md`; `rising` installs it
+([cli.md](cli.md#courses)). The site content is `content.json` with the lessons
+and the `figures/` scripts ([`build`](../packages/course/src/build.ts),
 [`bundle`](../packages/course/src/bundle.ts)).
 
 ## Write a lesson
@@ -186,6 +187,11 @@ The site, `rising` and `mise run test:courses` pick the course up from the
 folder.
 
 ## The site
+
+The last lesson of a unit with more than one lesson ends with a recap: the
+unit's summary and every exercise of the unit, solved or not. `/llms.txt` lists
+the courses, units and lessons in the llmstxt.org format
+([`llms`](../packages/course/src/llms.ts)).
 
 `mise run dev` compiles every course into the local bucket and runs the site on
 `vite`. A lesson is at `/<course>/<lesson>` and an exercise at
