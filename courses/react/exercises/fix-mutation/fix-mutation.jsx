@@ -2,7 +2,7 @@ import { useReducer } from "react";
 
 export function cartReducer(cart, action) {
   if (action.type !== "add") return cart;
-  const line = cart.find((line) => line.name === action.name);
+  const line = cart.find((item) => item.name === action.name);
   if (line) {
     line.qty += 1;
   } else {
