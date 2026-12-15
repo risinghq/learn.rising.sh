@@ -111,7 +111,7 @@ function CourseCard(props: { card: Card }) {
   );
 }
 
-function CourseArt(props: { card: Card; class: string }) {
+export function CourseArt(props: { card: Card; class: string }) {
   return (
     <Show when={props.card.art}>
       {(art) => (

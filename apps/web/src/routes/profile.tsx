@@ -2,7 +2,7 @@ import { Title } from "@solidjs/meta";
 import type { RouteDefinition } from "@solidjs/router";
 import { For, Show, createMemo } from "solid-js";
 import { Avatar, SiteHeader } from "../components/SiteHeader";
-import { ProgressGrid, startedOf } from "../components/Catalog";
+import { CourseArt, ProgressGrid, startedOf } from "../components/Catalog";
 import { issuedOn } from "../components/CertificateSheet";
 import { PROVIDER_NAMES, signOut } from "../lib/account";
 import { certificateHref } from "../lib/certificate";
@@ -65,6 +65,7 @@ function Signed(props: { profile: Profile }) {
   const cards = createMemo(() => getCards());
   const standings = createMemo(() => getStandings());
   const started = () => startedOf(cards(), standings());
+  const cardOf = (slug: string) => cards()?.find((card) => card.slug === slug);
   const finished = () =>
     started().filter((item) => item.standing.percent === 100).length;
   const meta = () =>
@@ -103,7 +104,46 @@ function Signed(props: { profile: Profile }) {
         </div>
       </dl>
       <section class={styles.section}>
-        <h2>Your courses</h2>
+        <h2>Certificates</h2>
+        <Show
+          when={props.profile.credentials.length > 0}
+          fallback={
+            <p class={styles.quiet}>
+              Finish every exercise in a course to earn its certificate.
+            </p>
+          }
+        >
+          <ul class={styles.wallet}>
+            <For each={props.profile.credentials}>
+              {(credential) => (
+                <li>
+                  <a
+                    class={styles.badge}
+                    href={certificateHref(credential.course)}
+                  >
+                    <span class={styles.badgeArt}>
+                      <Show when={cardOf(credential.course)}>
+                        {(card) => (
+                          <CourseArt card={card()} class={styles.badgeImg} />
+                        )}
+                      </Show>
+                    </span>
+                    <span class={styles.badgeTitle}>{credential.title}</span>
+                    <span class={styles.badgeMeta}>
+                      Issued {issuedOn(credential)}
+                    </span>
+                    <span class={styles.badgeMeta}>
+                      {plural(credential.exercises, "exercise")}
+                    </span>
+                  </a>
+                </li>
+              )}
+            </For>
+          </ul>
+        </Show>
+      </section>
+      <section class={styles.section}>
+        <h2>Courses in progress</h2>
         <Show
           when={started().length > 0}
           fallback={
@@ -114,33 +154,6 @@ function Signed(props: { profile: Profile }) {
           }
         >
           <ProgressGrid items={started()} />
-        </Show>
-      </section>
-      <section class={styles.section}>
-        <h2>Certificates</h2>
-        <Show
-          when={props.profile.credentials.length > 0}
-          fallback={
-            <p class={styles.quiet}>
-              Finish every exercise in a course to earn its certificate.
-            </p>
-          }
-        >
-          <ul class={styles.certificates}>
-            <For each={props.profile.credentials}>
-              {(credential) => (
-                <li>
-                  <a href={certificateHref(credential.course)}>
-                    <span class={styles.certTitle}>{credential.title}</span>
-                    <span class={styles.certMeta}>
-                      {plural(credential.exercises, "exercise")} ·{" "}
-                      {issuedOn(credential)}
-                    </span>
-                  </a>
-                </li>
-              )}
-            </For>
-          </ul>
         </Show>
       </section>
     </>
