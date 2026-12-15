@@ -58,19 +58,20 @@ what it returns, and the app draws it.
 
 ## Commands
 
-| Command                          | What it does                                               |
-| -------------------------------- | ---------------------------------------------------------- |
-| `rising list`                    | Prints the courses.                                        |
-| `rising list <course>`           | Prints every exercise and which are solved.                |
-| `rising pull <course>/<slug>`    | Creates the exercise in the current folder.                |
-| `rising next [<course>]`         | Creates the first unsolved exercise.                       |
-| `rising show`, `rising hint`     | Print the statement or the hints.                          |
-| `rising test`                    | Checks the exercise and records it as solved.              |
-| `rising watch`                   | Checks again after every change, until it passes.          |
-| `rising reset [<course>/<slug>]` | Creates the exercise again, discarding the learner's work. |
-| `rising update`                  | Moves the workspace to the course's latest revision.       |
-| `rising run [--course <c>]`      | Runs the course's own program, such as its Python.         |
-| `rising login`, `logout`, `sync` | Keep the progress in the learner's account.                |
+| Command                          | What it does                                                |
+| -------------------------------- | ----------------------------------------------------------- |
+| `rising list`                    | Prints the courses.                                         |
+| `rising list <course>`           | Prints every exercise and which are solved.                 |
+| `rising pull <course>/<slug>`    | Creates the exercise in the current folder.                 |
+| `rising next [<course>]`         | Creates the first unsolved exercise.                        |
+| `rising show`, `rising hint`     | Print the statement or the hints.                           |
+| `rising test`                    | Checks the exercise and records it as solved.               |
+| `rising watch`                   | Checks again after every change, until it passes.           |
+| `rising reset [<course>/<slug>]` | Creates the exercise again, discarding the learner's work.  |
+| `rising solution [--give-up]`    | Compares the learner's file with the solution, once solved. |
+| `rising update`                  | Moves the workspace to the course's latest revision.        |
+| `rising run [--course <c>]`      | Runs the course's own program, such as its Python.          |
+| `rising login`, `logout`, `sync` | Keep the progress in the learner's account.                 |
 
 `<course>` may be left out inside a workspace.
 

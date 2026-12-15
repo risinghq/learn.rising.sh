@@ -134,9 +134,11 @@ downloads the course's live exercise pack into the user's data folder. A
 workspace stays on the pack it was made from until `rising update` moves it
 ([cli.md](cli.md#exercises)). The pack holds `exercises/`, `support/`,
 `runtime/` and its manifest `course.json`, with the tests but no `.meta/`
-folder, so no solution. The manifest carries each exercise's title, task and
-hints in Markdown, which the terminal renders, so the pack holds no `readme.md`
-or `hints.md`. Lessons and figures stay on the site.
+folder. Each solution sits apart in `solutions/<exercise>/`, and
+`rising solution` shows it only after a solve or `--give-up`. The manifest
+carries each exercise's title, task and hints in Markdown, which the terminal
+renders, so the pack holds no `readme.md` or `hints.md`. Lessons and figures
+stay on the site.
 
 The manifest's `format` is `PACK_FORMAT` in `packages/course/src/layout.ts`.
 Raise it with any change an older `rising` cannot read. `rising` opens only a

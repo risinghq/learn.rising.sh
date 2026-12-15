@@ -1,5 +1,6 @@
-/* The exercises at the end of a lesson. */
-.practice > p {
+/* The exercises at the end of a lesson, and the recap that closes a unit. */
+.practice > p,
+.recap > p {
   color: var(--text2);
 }
 
@@ -36,4 +37,8 @@
 .title {
   flex: 1;
   min-width: 0;
+}
+
+.recap {
+  margin-top: 48px;
 }
