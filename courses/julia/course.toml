@@ -3,7 +3,7 @@ language = "julia"
 level = "beginner"
 art = "cover"
 tagline = "Write numerical Julia that reads like the math and runs like C."
-summary = "A hands-on start in Julia for people who already write Python or MATLAB. We write functions and broadcast them over arrays, build a number type that differentiates any function through multiple dispatch, and learn what makes the compiler produce fast code."
+summary = "A hands-on start in Julia for people who already write Python or MATLAB. We write functions and broadcast them over arrays, build a number type that differentiates any function through multiple dispatch, learn what makes the compiler produce fast code, then use it on a vibrating chain, a differential equation and a Monte Carlo estimate."
 
 # runtime/Manifest.toml was resolved on Julia 1.13.
 [requires]
@@ -13,3 +13,9 @@ julia = "1.13"
 title = "Thinking in Julia"
 summary = "We integrate with the trapezoid rule using ranges and broadcasting, build dual numbers that take exact derivatives through multiple dispatch, and write in-place, type-stable loops that allocate nothing."
 lessons = ["broadcasting", "dispatch", "fast-code"]
+
+[[units]]
+title = "Numerics in practice"
+art = "numerics"
+summary = "We find the vibration modes of a chain of masses and solve a Poisson equation with structured matrices, step differential equations with Runge–Kutta and avoid the aliasing bug in their history, and estimate π and an integral by Monte Carlo with a seed and an error bar."
+lessons = ["linear-algebra", "ode", "monte-carlo"]
