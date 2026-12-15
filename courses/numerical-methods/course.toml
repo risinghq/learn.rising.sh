@@ -1,6 +1,7 @@
 title = "Numerical Methods"
 language = "python"
 level = "intermediate"
+art = "cover"
 tagline = "Find roots, slopes, areas and curves with a few lines of Python."
 summary = "A hands-on course in the methods a computer uses when algebra stops. We find where a function crosses zero, estimate its slope and its area, and draw a curve through measured points. Each method is a short function you write, test and measure against the exact answer."
 
@@ -11,15 +12,18 @@ url = "https://github.com/caefisica/course-numerical-methods"
 
 [[units]]
 title = "Roots"
+art = "roots"
 summary = "We solve f(x) = 0 by halving an interval, then by following tangent lines, and compare how fast each one closes in."
 lessons = ["bisection", "newton"]
 
 [[units]]
 title = "Slopes and areas"
+art = "slopes"
 summary = "We estimate a derivative from nearby values and an integral from slices of the area, and watch the error shrink as the step does."
 lessons = ["derivatives", "trapezoid", "simpson"]
 
 [[units]]
 title = "Curves through points"
+art = "curves"
 summary = "We build the one polynomial that passes through a set of measured points, and see why more points do not always help."
 lessons = ["interpolation"]
