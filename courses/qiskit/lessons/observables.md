@@ -13,7 +13,7 @@ To measure an observable on $n$ qubits you have to write it as a sum of tensor
 products of the four Pauli matrices: identity, $X$, $Y$ and $Z$. Because an
 observable is Hermitian, the coefficients are real.
 
-A classic example: spins on a line, with a $ZZ$ interaction between neighbors
+A classic example: spins on a line, with a $Z Z$ interaction between neighbors
 and a transverse field in $X$. It is the Ising model of your project:
 
 ```python
@@ -46,15 +46,15 @@ SparsePauliOp(['IIZZ', 'IZZI', 'ZZII', 'IIIX', 'IIXI', 'IXII', 'XIII'],
               coeffs=[ 1.+0.j,  1.+0.j,  1.+0.j, -1.+0.j, -1.+0.j, -1.+0.j, -1.+0.j])
 ```
 
-The interactions are `ZZ` triples on qubits $i$ and $i+1$ with coefficient 1,
-and the field is `X` on each qubit with coefficient $-1$.
+The interactions are `ZZ` triples on qubits $i$ and $i + 1$ with coefficient 1,
+and the field is `X` on each qubit with coefficient $- 1$.
 
 ## The mean magnetization
 
 If instead of the energy you want the mean magnetization, the observable is the
 sum of the $Z$ operators divided by $n$. It is a sum of single-qubit terms: one
 triple per spin with the Pauli letter, the spin it acts on and the coefficient
-$1/n$:
+$1 / n$:
 
 ```python
 m = 3
@@ -75,9 +75,9 @@ anything else.
 ## From a matrix to Pauli strings
 
 If your observable comes as a matrix, it can always be decomposed: Pauli strings
-form a basis of the Hermitian matrices. Each coefficient is the trace of $O
-\cdot P$ divided by $2^n$: the trace acts as an inner product. `from_operator`
-does that computation:
+form a basis of the Hermitian matrices. Each coefficient is the trace of $O dot
+P$ divided by $2^n$: the trace acts as an inner product. `from_operator` does
+that computation:
 
 ```python
 import numpy as np
@@ -92,18 +92,18 @@ SparsePauliOp(['IZ', 'XI', 'YY'],
               coeffs=[-1. +0.j,  0.5+0.j,  1. -0.j])
 ```
 
-This $4 \times 4$ matrix turns out to be $-Z$ on qubit 0, plus $\tfrac12 X$ on
-qubit 1, plus $YY$.
+This $4 times 4$ matrix turns out to be $- Z$ on qubit 0, plus $inline(12/X)$ on
+qubit 1, plus $Y Y$.
 
-**Compute.** How do you write the projector onto $|0\rangle$ in the Pauli basis?
-Its matrix has a 1 in the top left corner and zeros everywhere else.
+**Compute.** How do you write the projector onto $| 0 chevron.r$ in the Pauli
+basis? Its matrix has a 1 in the top left corner and zeros everywhere else.
 
 <details>
 <summary>Answer</summary>
 
-$\tfrac12(I + Z)$. The coefficients of $X$ and $Y$ are zero, and those of $I$
-and $Z$ are $\tfrac12 \mathrm{Tr}(O I) = \tfrac12$ and $\tfrac12 \mathrm{Tr}(O
-Z) = \tfrac12$.
+$inline(12/(()) I + Z )$. The coefficients of $X$ and $Y$ are zero, and those of
+$I$ and $Z$ are $inline(12/"Tr") ( O I ) = inline(12/())$ and $inline(12/"Tr") (
+O Z ) = inline(12/())$.
 
 </details>
 
@@ -111,7 +111,7 @@ Z) = \tfrac12$.
 
 Measuring projects onto the computational basis, so directly you can only
 measure observables that are diagonal in it: those with only $I$ and $Z$. To
-measure $X$ you first change basis with a Hadamard, because $HXH = Z$. To
+measure $X$ you first change basis with a Hadamard, because $H X H = Z$. To
 measure $Y$, apply `sdg` and then `h`.
 
 In this circuit qubit 0 is measured in the $X$ basis, qubit 1 in the $Y$ basis
@@ -145,8 +145,8 @@ meas: 3/════════════════════════
                                                    0  1  2
 ```
 
-Let us check the change of basis for $Y$: $|{+i}\rangle$ is the eigenstate of
-$Y$ with value $+1$, so measured in $Y$ it must always give the bit `0`:
+Let us check the change of basis for $Y$: $| (+ i) chevron.r$ is the eigenstate
+of $Y$ with value $+ 1$, so measured in $Y$ it must always give the bit `0`:
 
 ```python
 from qiskit.primitives import StatevectorSampler
@@ -245,7 +245,7 @@ magnetization
 To go further on your own:
 
 - Build the 12-qubit Ising model from the original guide and compute its
-  expectation value on $|0\rangle^{\otimes 12}$ with
+  expectation value on $| 0 chevron.r^(times.o 12)$ with
   `Statevector(...).expectation_value(H)`.
 - Take a random 2-qubit circuit with `random_circuit(2, 10)` and re-synthesize
   it. How many CX gates are left at most? The general answer is 3.

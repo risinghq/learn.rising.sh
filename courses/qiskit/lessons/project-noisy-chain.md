@@ -65,7 +65,7 @@ expect after 10 steps?
 <details>
 <summary>Answer</summary>
 
-About 0.54, because $0.94^{10} \approx 0.54$. Half the signal is gone.
+About 0.54, because $0.94^10 approx 0.54$. Half the signal is gone.
 
 </details>
 
@@ -84,12 +84,12 @@ are worth asking of a QPU.
 
 **TREX** flips random qubits with `X` before the readout and undoes each flip in
 the result. A readout bias towards `0` then averages to a uniform shrink of
-every $\langle Z_i \rangle$. An empty calibration circuit, measured with the
+every $chevron.l Z_i chevron.r$. An empty calibration circuit, measured with the
 same flips, measures that shrink, and you divide by it.
 
 **ZNE** runs the circuit at amplified noise and extrapolates back to zero noise.
-Folding amplifies it: $U$ becomes $U (U^\dagger U)^k$, which does the same
-evolution with $2k + 1$ times the gates. The damping you just measured is
+Folding amplifies it: $U$ becomes $U ( U^(dagger) U )^k$, which does the same
+evolution with $2 k + 1$ times the gates. The damping you just measured is
 exponential, so you fit a line to the logarithm of the values at factors 1, 3
 and 5 and read the intercept.
 
@@ -99,8 +99,8 @@ three factors measure?
 <details>
 <summary>Answer</summary>
 
-The same thing. The transpiler cancels each $U^\dagger U$ against itself, so all
-three circuits end up with the original gates and the fit has nothing to
+The same thing. The transpiler cancels each $U^(dagger) U$ against itself, so
+all three circuits end up with the original gates and the fit has nothing to
 extrapolate.
 
 </details>

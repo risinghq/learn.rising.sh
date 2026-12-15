@@ -49,8 +49,8 @@ longer does a measurement last than a CZ?
 <details>
 <summary>Result</summary>
 
-About 20 times: a measurement lasts $1.56\,\mu s$ and the CZ $84\,ns$; the ratio
-is $18.5$.
+About 20 times: a measurement lasts $1.56 thin mu s$ and the CZ $84 thin n s$;
+the ratio is $18.5$.
 
 </details>
 
@@ -78,8 +78,8 @@ InstructionProperties(duration=1.56e-06, error=0.011474609375)
 ```
 
 156 qubits, Heron family, revision 2. And the last two lines are the answer to
-your bet: measuring lasts $1.56\,\mu s$ and the CZ $84\,ns$, about $18.5$ times
-less.
+your bet: measuring lasts $1.56 thin mu s$ and the CZ $84 thin n s$, about
+$18.5$ times less.
 
 The processor **version** has the form major.minor.revision. A circuit compiled
 for one version always runs on it; if only the revision changes, it still runs;
@@ -106,8 +106,8 @@ Other properties change with each calibration:
 - **Readout error**: the mean of two probabilities, measuring 0 after preparing
   1, and measuring 1 after preparing 0.
 - **Errors and durations of each instruction**: they are in the `Target`.
-  Measuring qubit 0 lasts $1.56\,\mu s$ with a $1.1$% error; a CZ lasts $84\,ns$
-  with $1$%.
+  Measuring qubit 0 lasts $1.56 thin mu s$ with a $1.1$% error; a CZ lasts $84
+  thin n s$ with $1$%.
 - **Global metrics**: the error per layered gate (EPLG) on a chain of 100
   qubits, the circuits per second and CLOPS, layers per second.
 
@@ -177,8 +177,8 @@ price do you pay?
 <summary>Answer</summary>
 
 More preparation error of the initial state: with less waiting, the reset has
-less time to leave the qubit in $|0\rangle$. It affects the preparation, not the
-gates.
+less time to leave the qubit in $| 0 chevron.r$. It affects the preparation, not
+the gates.
 
 </details>
 

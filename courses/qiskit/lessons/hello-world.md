@@ -50,7 +50,7 @@ mapped = [obs.apply_layout(isa_circuit.layout) for obs in observables]
 ```
 
 `IZ`, `ZI` and their cousins with `X` measure a single qubit. `ZZ` is short for
-the tensor product $Z \otimes Z$: it measures $Z$ on both qubits at once and
+the tensor product $Z times.o Z$: it measures $Z$ on both qubits at once and
 reports the correlation between them. `apply_layout` rewrites each observable
 over the physical qubits that the transpiler chose.
 
@@ -69,9 +69,9 @@ so you can fetch the result later, because the job waits in a queue.
 
 ### Before you read the result, bet
 
-For the Bell state, what is $\langle ZZ \rangle$? And $\langle IZ \rangle$,
-which measures a single qubit? Remember that $Z$ is $+1$ if the bit comes out 0
-and $-1$ if it comes out 1.
+For the Bell state, what is $chevron.l Z Z chevron.r$? And $chevron.l I Z
+chevron.r$, which measures a single qubit? Remember that $Z$ is $+ 1$ if the bit
+comes out 0 and $- 1$ if it comes out 1.
 
 <details>
 <summary>Result</summary>
@@ -97,20 +97,22 @@ print(dict(zip(labels, values.round(2).tolist())))
 If the state is entangled, the expected value of the product is not the product
 of the expected values:
 
-$$\langle Z_1 Z_0 \rangle \neq \langle Z_1 \rangle \langle Z_0 \rangle$$
+$$
+chevron.l Z_1 Z_0 chevron.r != chevron.l Z_1 chevron.r chevron.l Z_0 chevron.r
+$$
 
-Here the left side is almost 1 and the right side is $0 \cdot 0 = 0$. Two rigged
+Here the left side is almost 1 and the right side is $0 dot 0 = 0$. Two rigged
 coins that always land the same way cannot give this in both bases at once.
 
-**Think.** A two-qubit state gives $\langle Z_0 \rangle = 0$, $\langle Z_1
-\rangle = 0$ and $\langle Z_1 Z_0 \rangle = 0$. Is it entangled?
+**Think.** A two-qubit state gives $chevron.l Z_0 chevron.r = 0$, $chevron.l Z_1
+chevron.r = 0$ and $chevron.l Z_1 Z_0 chevron.r = 0$. Is it entangled?
 
 <details>
 <summary>Answer</summary>
 
-It does not have to be: $|{+}{+}\rangle$ gives exactly that, because each qubit
-is $+1$ or $-1$ with equal probability and independently. With zero correlation,
-the two results share no information.
+It does not have to be: $| + + chevron.r$ gives exactly that, because each qubit
+is $+ 1$ or $- 1$ with equal probability and independently. With zero
+correlation, the two results share no information.
 
 </details>
 
@@ -118,8 +120,8 @@ the two results share no information.
 
 Real research uses circuits with more than a hundred qubits and thousands of
 gates. The original guide repeats the experiment with a 100-qubit GHZ state and
-measures $\langle Z_0 Z_i \rangle$ for $i = 1, \dots, 99$: the correlation of
-qubit 0 with each of the others, farther and farther away. On a five-qubit
+measures $chevron.l Z_0 Z_i chevron.r$ for $i = 1 , ... , 99$: the correlation
+of qubit 0 with each of the others, farther and farther away. On a five-qubit
 processor you can see the small version:
 
 ```python
@@ -144,8 +146,8 @@ Qubit 0 is the rightmost letter. Ideally all the correlations are 1. Here you
 can already see them decay with distance.
 
 On hardware, at 100 qubits, they decay with distance: noise builds up along the
-chain of CNOTs, and $\langle Z_0 Z_{99} \rangle$ comes out much lower than
-$\langle Z_0 Z_1 \rangle$. The guide runs it with
+chain of CNOTs, and $chevron.l Z_0 Z_99 chevron.r$ comes out much lower than
+$chevron.l Z_0 Z_1 chevron.r$. The guide runs it with
 `dynamical_decoupling.enable = True` and `sequence_type = "XY4"`, which protects
 the qubits while they wait.
 
@@ -159,7 +161,7 @@ ghz-correlations
 
 - A number without its uncertainty is only half the result. What does `stds` add
   to the expected value that the counts of a `Sampler` do not give you?
-- The correlations $\langle Z_0 Z_i \rangle$ decay with distance in the GHZ
+- The correlations $chevron.l Z_0 Z_i chevron.r$ decay with distance in the GHZ
   state. Which is worse for your project: more qubits or more Trotter steps?
 
 ## Summary
@@ -169,13 +171,14 @@ ghz-correlations
 - The program follows four steps: map, optimize, execute, post-process.
 - `Estimator` with `resilience_level` and `default_shots` runs the job.
   `data.evs` holds the expected values.
-- Bell: $\langle X \rangle = \langle Z \rangle = 0$ per qubit, but $\langle XX
-  \rangle = \langle ZZ \rangle \approx 1$.
-- At large scale, noise makes $\langle Z_0 Z_i \rangle$ decay with distance.
+- Bell: $chevron.l X chevron.r = chevron.l Z chevron.r = 0$ per qubit, but
+  $chevron.l X X chevron.r = chevron.l Z Z chevron.r approx 1$.
+- At large scale, noise makes $chevron.l Z_0 Z_i chevron.r$ decay with distance.
 
 To go further on your own:
 
-- Repeat the 5-qubit GHZ state and plot $\langle Z_0 Z_i \rangle$ against $i$.
+- Repeat the 5-qubit GHZ state and plot $chevron.l Z_0 Z_i chevron.r$ against
+  $i$.
 - With an account, change the backend to `service.least_busy(...)` and send the
   job to a real QPU.
 - The

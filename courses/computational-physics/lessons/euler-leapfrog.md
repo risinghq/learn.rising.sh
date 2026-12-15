@@ -12,22 +12,29 @@ spring is.
 A mass hangs from a spring, with the mass and the spring constant both equal to
 1:
 
-$$\ddot x = -x$$
+$$
+dot.double(x) = - x
+$$
 
-If you release it at rest from $x = 1$, the exact solution is $x(t) = \cos(t)$,
-$v(t) = -\sin(t)$. What matters here is what does not change, the energy:
+If you release it at rest from $x = 1$, the exact solution is $x ( t ) = cos ( t
+)$, $v ( t ) = - sin ( t )$. What matters here is what does not change, the
+energy:
 
-$$E = \tfrac12 v^2 + \tfrac12 x^2 = \tfrac12$$
+$$
+E = inline(12/v)^2 + inline(12/x)^2 = inline(12/())
+$$
 
 Any simulation of this system should keep $E$ at 0.5.
 
 ## Euler's method
 
-A computer does not solve the equation: it moves forward in steps of size
-$\Delta t$. Euler's method is the most direct. The position moves with the
-current velocity and the velocity changes with the current acceleration:
+A computer does not solve the equation: it moves forward in steps of size $Delta
+t$. Euler's method is the most direct. The position moves with the current
+velocity and the velocity changes with the current acceleration:
 
-$$x_{n+1} = x_n + v_n\,\Delta t \qquad v_{n+1} = v_n - x_n\,\Delta t$$
+$$
+x_(n + 1) = x_n + v_n thin Delta t wide v_(n + 1) = v_n - x_n thin Delta t
+$$
 
 ```python playground
 dt = 0.1
@@ -43,7 +50,7 @@ of `x` and `v`.
 
 ### Before you run it, guess
 
-With $\Delta t = 0.1$ and 200 steps, the clock reaches $t = 20$, about three
+With $Delta t = 0.1$ and 200 steps, the clock reaches $t = 20$, about three
 oscillations. The energy started at 0.5. What is it at the end?
 
 1. 0.5: a method that moves forward in time does not create energy.
@@ -63,7 +70,7 @@ mass: the method makes that energy.
 
 ## Move it
 
-The slider changes $\Delta t$. The final time stays at 20. Watch two things: the
+The slider changes $Delta t$. The final time stays at 20. Watch two things: the
 path in the position and velocity plane, where the exact motion is a circle, and
 the energy over time.
 
@@ -78,38 +85,47 @@ but it still opens.
 
 Put one Euler step into the energy:
 
-$$E_{n+1} = \tfrac12\left[(x + v\,\Delta t)^2 + (v - x\,\Delta t)^2\right]$$
+$$
+E_(n + 1) = inline(12/(lr([( x + v thin Delta t )^2 + ( v - x thin Delta t )^2])))
+$$
 
-When you expand the squares, the cross terms $\pm 2xv\,\Delta t$ cancel:
+When you expand the squares, the cross terms $plus.minus 2 x v thin Delta t$
+cancel:
 
-$$E_{n+1} = \tfrac12 (x^2 + v^2)(1 + \Delta t^2) = E_n\,(1 + \Delta t^2)$$
+$$
+E_(n + 1) = inline(12/(()) x^2 + v^2 ) ( 1 + Delta t^2 ) = E_n thin ( 1 + Delta t^2 )
+$$
 
 At every step the energy is multiplied by the same number, greater than 1. So:
 
-$$E_n = E_0\,(1 + \Delta t^2)^n$$
+$$
+E_n = E_0 thin ( 1 + Delta t^2 )^n
+$$
 
 It is not a rounding error or a badly chosen step. It is the method.
 
-**Calculate.** With $\Delta t = 0.1$, by what number is the energy multiplied
+**Calculate.** With $Delta t = 0.1$, by what number is the energy multiplied
 after 100 steps?
 
 <details>
 <summary>Answer</summary>
 
-$(1 + 0.1^2)^{100} = 1.01^{100} \approx 2.70$. After 200 steps the factor is
-7.32, and $0.5 \cdot 7.32 = 3.66$, what the code printed.
+$( 1 + 0.1^2 )^100 = 1.01^100 approx 2.70$. After 200 steps the factor is 7.32,
+and $0.5 dot 7.32 = 3.66$, what the code printed.
 
 </details>
 
-**Think.** You halve $\Delta t$ and simulate to the same final time. Does
-Euler's energy stop growing, grow more slowly, or grow the same?
+**Think.** You halve $Delta t$ and simulate to the same final time. Does Euler's
+energy stop growing, grow more slowly, or grow the same?
 
 <details>
 <summary>Answer</summary>
 
-It grows more slowly, but it does not stop. With $n = t/\Delta t$ steps,
+It grows more slowly, but it does not stop. With $n = t / Delta t$ steps,
 
-$$(1 + \Delta t^2)^{t/\Delta t} \approx e^{\,t\,\Delta t}$$
+$$
+( 1 + Delta t^2 )^(t / Delta t) approx e^(thin t thin Delta t)
+$$
 
 Half the step halves the exponent: at $t = 20$ the energy drops from 3.7 to 1.4.
 It costs twice the steps and the problem is still there.
@@ -120,8 +136,9 @@ It costs twice the steps and the problem is still there.
 
 Leapfrog costs almost the same and splits each step in three:
 
-1. **kick**: half a velocity step, $v \leftarrow v + \tfrac12\,a(x)\,\Delta t$
-2. **drift**: a whole position step, $x \leftarrow x + v\,\Delta t$
+1. **kick**: half a velocity step, $v <- v + inline(12/(thin)) a ( x ) thin
+   Delta t$
+2. **drift**: a whole position step, $x <- x + v thin Delta t$
 3. **kick**: another half velocity step, with the acceleration at the new
    position
 
@@ -152,10 +169,12 @@ after lap.
 
 The reason is that leapfrog keeps a quantity very close to the energy exactly:
 
-$$\tilde E = \tfrac12 v^2 + \tfrac12\left(1 - \tfrac{\Delta t^2}{4}\right) x^2$$
+$$
+tilde(E) = inline(12/v)^2 + inline(12/(lr((1 - inline((Delta t^2)/4))))) x^2
+$$
 
 Its points lie on a barely flattened ellipse that closes on itself. That is why
-$E$ cannot escape. You can check it by adding $\tilde E$ to the loop above.
+$E$ cannot escape. You can check it by adding $tilde(E)$ to the loop above.
 
 ```exercise
 leapfrog
@@ -173,7 +192,7 @@ A method is not only wrong: it is wrong in one direction.
 
 ## Summary
 
-- Euler multiplies the oscillator's energy by $1 + \Delta t^2$ at every step: it
+- Euler multiplies the oscillator's energy by $1 + Delta t^2$ at every step: it
   grows without end.
 - Leapfrog alternates half a velocity step, a position step and half a velocity
   step.
@@ -182,6 +201,6 @@ A method is not only wrong: it is wrong in one direction.
 
 To go further on your own:
 
-- Repeat the Euler experiment with $\Delta t = 0.01$ and check that the energy
-  at $t = 20$ matches $0.5\,e^{0.01 \cdot 20}$.
-- Change the oscillator to $a = -4x$ and find the energy that is kept.
+- Repeat the Euler experiment with $Delta t = 0.01$ and check that the energy at
+  $t = 20$ matches $0.5 thin e^(0.01 dot 20)$.
+- Change the oscillator to $a = - 4 x$ and find the energy that is kept.

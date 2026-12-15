@@ -13,13 +13,15 @@ lessons.
 
 The Pauli-Lindblad model describes errors with Pauli generators and their rates:
 
-$$\Lambda(\rho) = \exp\!\left(\sum_j r_j\,(P_j\,\rho\,P_j - \rho)\right)$$
+$$
+Lambda ( rho ) = exp lr((sum_j r_j thin ( P_j thin rho thin P_j - rho )))
+$$
 
-| Symbol    | Meaning                           |
-| --------- | --------------------------------- |
-| $P_j$     | Pauli generator                   |
-| $r_j$     | learned rate                      |
-| $\Lambda$ | approximate channel for the layer |
+| Symbol   | Meaning                           |
+| -------- | --------------------------------- |
+| $P_j$    | Pauli generator                   |
+| $r_j$    | learned rate                      |
+| $Lambda$ | approximate channel for the layer |
 
 It is learned per layer of two-qubit gates that the circuit will actually run,
 after transpiling it to the device's instruction set. A higher rate means that
@@ -31,9 +33,9 @@ it does not stay fixed forever.
 
 How do you learn a rate? By repeating the layer and watching how an expectation
 value decays. Here the layer is two CNOTs in a row, which without noise would be
-the identity, with a 3% depolarizing error on each. We start from $|00\rangle$
-and measure $\langle ZZ\rangle$ after 1, 2, 4 and 8 layers. How does the value
-drop?
+the identity, with a 3% depolarizing error on each. We start from $| 00
+chevron.r$ and measure $chevron.l Z Z chevron.r$ after 1, 2, 4 and 8 layers. How
+does the value drop?
 
 1. It drops by the same amount each layer (a line).
 2. It is multiplied by the same factor each layer (an exponential).
@@ -74,10 +76,10 @@ ratio 2 layers / 1 layer: 0.9409
 <summary>Result</summary>
 
 It was option 2: the ratio between consecutive layers is constant, 0.9409, which
-is $(1-0.03)^2$: each layer multiplies the value by the same Pauli fidelity. It
-is an exponential, $\langle ZZ\rangle(d) = f^d$. That is why you fit a line to
-the logarithm: the slope gives the fidelity, and the fidelity gives the model's
-rate, $f = e^{-2r}$.
+is $( 1 - 0.03 )^2$: each layer multiplies the value by the same Pauli fidelity.
+It is an exponential, $chevron.l Z Z chevron.r ( d ) = f^d$. That is why you fit
+a line to the logarithm: the slope gives the fidelity, and the fidelity gives
+the model's rate, $f = e^(- 2 r)$.
 
 </details>
 
@@ -162,7 +164,7 @@ learn-layer-fidelity
 
 ## To think about
 
-- In the exercise a single term reproduced the fidelity of $ZZ$. What other
+- In the exercise a single term reproduced the fidelity of $Z Z$. What other
   measurements would you need to tell apart the many terms of the real noise of
   a layer?
 - How often do you think you would have to learn the model again if you run your

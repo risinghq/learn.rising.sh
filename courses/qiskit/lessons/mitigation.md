@@ -17,7 +17,9 @@ diagonalizes the readout error.
 The service learns scale factors with calibration circuits and uses them to
 reduce the bias:
 
-$$\text{calibration measurements} \to \text{scale factors} \to \text{corrected expectation value}$$
+$$
+"calibration measurements" -> "scale factors" -> "corrected expectation value"
+$$
 
 The calibration is an extra run: mitigation improves the estimator if the model
 still describes the device well, but it uses time and shots.
@@ -26,8 +28,8 @@ still describes the device well, but it uses time and shots.
 
 Zero-noise extrapolation runs the circuit at several noise levels. In the
 service, one way to amplify the noise is **digital folding**: replace a
-two-qubit gate $U$ with the sequence $U\,U^\dagger\,U$, which has the same ideal
-operation and more physical gates.
+two-qubit gate $U$ with the sequence $U thin U^(dagger) thin U$, which has the
+same ideal operation and more physical gates.
 
 You measure expectation values at noise factors, for example 1, 3 and 5, fit a
 curve and estimate where the result would be at factor 0. That curve depends on
@@ -40,12 +42,12 @@ A concrete case: a four-qubit GHZ state, with a 2% depolarizing error on each
 CNOT, and the observable $Z_0 Z_3$, whose ideal value is 1. We measure with
 noise factors 1, 3 and 5 and the value drops:
 
-| Noise factor | Measured $\langle Z_0 Z_3 \rangle$ |
-| ------------ | ---------------------------------- |
-| 1            | 0.9412                             |
-| 3            | 0.8337                             |
-| 5            | 0.7386                             |
-| 0            | ?                                  |
+| Noise factor | Measured $chevron.l Z_0 Z_3 chevron.r$ |
+| ------------ | -------------------------------------- |
+| 1            | 0.9412                                 |
+| 3            | 0.8337                                 |
+| 5            | 0.7386                                 |
+| 0            | ?                                      |
 
 The line through those points: what value does it give at factor 0?
 
@@ -76,9 +78,9 @@ exponential: 1.0000
 
 It was option 2: the line gives 0.9898, better than the unmitigated 0.94 but
 short of 1. With depolarizing noise each gate multiplies the value by a fixed
-factor, so the points follow an exponential, $E(c) = E_0\,e^{-\gamma c}$. And an
-exponential is a line in the logarithm: we fit `np.log` of the values and undo
-it with `np.exp`. It comes out exactly 1 because this noise is exactly
+factor, so the points follow an exponential, $E ( c ) = E_0 thin e^(- gamma c)$.
+And an exponential is a line in the logarithm: we fit `np.log` of the values and
+undo it with `np.exp`. It comes out exactly 1 because this noise is exactly
 depolarizing; on a real QPU the curve is only an approximation. That is why you
 should choose the extrapolation model with care.
 
@@ -107,15 +109,17 @@ with the size of the weights; for deep circuits it can become prohibitive. That
 is why PEC needs a noise model of the layers, and limiting the overhead can
 leave more uncertainty than you asked for.
 
-A worked example. A one-qubit depolarizing channel multiplies each Pauli by
-$1-\lambda$ and leaves $I$ unchanged. To invert it, PEC writes the inverse as a
+A worked example. A one-qubit depolarizing channel multiplies each Pauli by $1 -
+lambda$ and leaves $I$ unchanged. To invert it, PEC writes the inverse as a
 combination of inserting $I$ with weight $a$ or a Pauli with weight $b$:
 
-$$a + 3b = 1, \qquad a - b = \frac{1}{1-\lambda}$$
+$$
+a + 3 b = 1 , wide a - b = 1/(1 - lambda)
+$$
 
 One weight comes out negative: that is why you have to sample circuits. With
-$\lambda = 0.05$, the overhead per gate $\gamma = |a| + 3|b|$ is already 1.0789,
-and it grows multiplicatively with each gate.
+$lambda = 0.05$, the overhead per gate $gamma = | a | + 3 | b |$ is already
+1.0789, and it grows multiplicatively with each gate.
 
 ## PNA lives in the addons
 

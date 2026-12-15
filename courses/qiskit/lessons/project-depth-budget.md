@@ -80,7 +80,7 @@ two-qubit gate. How many `cx` gates do they add?
 <details>
 <summary>Answer</summary>
 
-15. Each SWAP is translated to 3 `cx`, so $5 \times 3 = 15$.
+15. Each SWAP is translated to 3 `cx`, so $5 times 3 = 15$.
 
 </details>
 
@@ -107,7 +107,7 @@ steps fit?
 <details>
 <summary>Answer</summary>
 
-10. Seven steps take 139 layers. Three more take $139 + 3 \times 16 = 187$, and
+10. Seven steps take 139 layers. Three more take $139 + 3 times 16 = 187$, and
     an eleventh would reach 203.
 
 </details>

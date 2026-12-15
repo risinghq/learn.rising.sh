@@ -112,7 +112,12 @@ and the `figures/` scripts ([`build`](../packages/course/src/build.ts),
 
 A lesson is one Markdown file, `lessons/<slug>.md`. The slug is its URL, so it
 carries no number. It opens with a title and says what the learner needs.
-Formulas are `$…$` and `$$…$$`. Code is a fenced block.
+Formulas are Typst math: `$x^2 + y^2$` inline, and `$$` on its own lines for a
+display formula. The build runs the pinned `typst` binary to make MathML, and a
+formula Typst rejects fails the build. The exercise pack gets the same formulas
+as Unicode text, so the terminal and `readme.md` show no markup. Spell
+multi-letter names as strings (`"error"`) and spaced letters. Code is a fenced
+block.
 
 - A figure is a `figure` block that holds a name. `figures/<name>.js` is an ES
   module whose default export takes the figure's element and draws into it. Use

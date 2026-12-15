@@ -122,9 +122,9 @@ Besides the mean value, `Estimator` estimates its error. Without extrapolation
 to zero noise, each shot is a point estimate, and `stds` is its standard
 deviation over the square root of the number of shots:
 
-$$ \text{stds} = \frac{\sigma_{\mathcal{O}}}{\sqrt{N_{\text{shots}}}}
-\qquad
-\text{ensemble\_standard\_error} = \frac{\sigma_{\text{twirls}}}{\sqrt{N_{\text{twirls}}}}$$
+$$
+"stds" = (sigma_(cal(O)))/(sqrt(N_"shots")) wide "ensemble_standard_error" = (sigma_"twirls")/(sqrt(N_"twirls"))
+$$
 
 With gate twirling, the estimates are grouped by randomization, and the second
 number divides the deviation between groups by the square root of the number of
@@ -136,13 +136,13 @@ huge.
 
 You can give the precision in several places, and the first in this list wins:
 
-| Priority | Where |
-| --- | --- |
-| 1 | precision inside the PUB |
-| 2 | `run(..., precision=)` |
-| 3 | twirling: `num_randomizations` × `shots_per_randomization` |
-| 4 | `options.default_shots` |
-| 5 | `options.default_precision` ($0.015625 = 1/\sqrt{4096}$) |
+| Priority | Where                                                      |
+| -------- | ---------------------------------------------------------- |
+| 1        | precision inside the PUB                                   |
+| 2        | `run(..., precision=)`                                     |
+| 3        | twirling: `num_randomizations` × `shots_per_randomization` |
+| 4        | `options.default_shots`                                    |
+| 5        | `options.default_precision` ($0.015625 = 1 / sqrt(4096)$)  |
 
 If you ask for a precision that needs more shots than the twirling configuration
 allows, the job fails. Since 0.50, all the PUBs of one job must have the same
@@ -155,33 +155,33 @@ time.
 <details>
 <summary>Answer</summary>
 
-0.02, for both PUBs. The `run` argument takes priority over the options, and
-the 0.50 rule requires both to match.
+0.02, for both PUBs. The `run` argument takes priority over the options, and the
+0.50 rule requires both to match.
 
 </details>
 
 ## The Estimator options
 
-| Option | Values |
-| --- | --- |
-| `resilience_level` | 0 · **1** · 2 |
-| `dynamical_decoupling` | `enable` · `sequence_type`: XX, XpXm, XY4 |
-| `twirling` | `enable_gates` · `enable_measure` · `num_randomizations` · `strategy` |
-| `resilience` | `measure_mitigation` · `zne_mitigation` (`noise_factors`, `extrapolator`) · `pec_mitigation` |
-| `execution` · `environment` | `init_qubits`, `rep_delay` · `log_level`, `job_tags` |
-| `max_execution_time` | 1 – 10,800 s |
+| Option                      | Values                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| `resilience_level`          | 0 · **1** · 2                                                                                |
+| `dynamical_decoupling`      | `enable` · `sequence_type`: XX, XpXm, XY4                                                    |
+| `twirling`                  | `enable_gates` · `enable_measure` · `num_randomizations` · `strategy`                        |
+| `resilience`                | `measure_mitigation` · `zne_mitigation` (`noise_factors`, `extrapolator`) · `pec_mitigation` |
+| `execution` · `environment` | `init_qubits`, `rep_delay` · `log_level`, `job_tags`                                         |
+| `max_execution_time`        | 1 – 10,800 s                                                                                 |
 
 `resilience_level` 0 turns off all mitigation and suppression. That is useful if
 you research your own techniques. 1 is the default.
 
 ## Incompatible techniques
 
-| Technique | Incompatible with |
-| --- | --- |
-| Dynamical decoupling | fractional gates · stretch |
-| Twirling | non-Clifford entanglers · measurement only at the end |
-| PEA | fractional · folding ZNE · PEC |
-| PEC | fractional · folding ZNE · PEA |
+| Technique            | Incompatible with                                     |
+| -------------------- | ----------------------------------------------------- |
+| Dynamical decoupling | fractional gates · stretch                            |
+| Twirling             | non-Clifford entanglers · measurement only at the end |
+| PEA                  | fractional · folding ZNE · PEC                        |
+| PEC                  | fractional · folding ZNE · PEA                        |
 
 **Think.** You are testing your own mitigation technique and you want the data
 with no IBM correction at all. Which option do you change?
@@ -224,21 +224,21 @@ print(chsh_evs.shape, round(float(np.max(np.abs(S))), 2))
 ```
 
 The four curves oscillate between −1 and 1, out of phase. Combined into $S =
-\langle ZZ \rangle - \langle ZX \rangle + \langle XZ \rangle + \langle XX
-\rangle$, the maximum of $|S|$ goes past 2: the bound that no hidden-variable
-theory can exceed. It is the violation of the Bell inequality, measured even
-with the noise of the simulated backend.
+chevron.l Z Z chevron.r - chevron.l Z X chevron.r + chevron.l X Z chevron.r +
+chevron.l X X chevron.r$, the maximum of $| S |$ goes past 2: the bound that no
+hidden-variable theory can exceed. It is the violation of the Bell inequality,
+measured even with the noise of the simulated backend.
 
 ## Move it
 
-The slider sweeps θ. The curve is $S(\theta) = 2\cos\theta - 2\sin\theta$. The
-dashed lines mark the classical bound $|S| = 2$.
+The slider sweeps θ. The curve is $S ( theta ) = 2 cos theta - 2 sin theta$. The
+dashed lines mark the classical bound $| S | = 2$.
 
 ```figure
 chsh
 ```
 
-Near $\theta = 3\pi/4$ the value drops below $-2$. That is where the violation
+Near $theta = 3 pi / 4$ the value drops below $- 2$. That is where the violation
 lives.
 
 ```exercise
@@ -256,8 +256,8 @@ s-value
 
 ## Summary
 
-- `Estimator(mode=backend | batch | session)` and PUB `(circuit, observables,
-  parameters, precision)`.
+- `Estimator(mode=backend | batch | session)` and PUB
+  `(circuit, observables, parameters, precision)`.
 - `data` holds `evs`, `stds` and `ensemble_standard_error`. The metadata records
   the options used.
 - Observables and parameters combine by broadcasting inside each PUB.
@@ -268,9 +268,13 @@ s-value
 
 To go further on your own:
 
-- Run the CHSH example locally and plot the four curves and $|S|$.
-- Original guides: [get-started-with-estimator](https://quantum.cloud.ibm.com/docs/en/guides/get-started-with-estimator),
+- Run the CHSH example locally and plot the four curves and $| S |$.
+- Original guides:
+  [get-started-with-estimator](https://quantum.cloud.ibm.com/docs/en/guides/get-started-with-estimator),
   [estimator-input-output](https://quantum.cloud.ibm.com/docs/en/guides/estimator-input-output),
   [estimator-options](https://quantum.cloud.ibm.com/docs/en/guides/estimator-options)
-  and [estimator-examples](https://quantum.cloud.ibm.com/docs/en/guides/estimator-examples).
+  and
+  [estimator-examples](https://quantum.cloud.ibm.com/docs/en/guides/estimator-examples).
+
+$$
 $$

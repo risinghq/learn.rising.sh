@@ -32,9 +32,9 @@ Clifford circuits.
 
 ## StatevectorEstimator
 
-The circuit has one parameter $\theta$ and no measurements. The observable is
-$II + XX - YY + ZZ$. It is evaluated at three values of $\theta$: $0$, $\pi/6$
-and $\pi/2$:
+The circuit has one parameter $theta$ and no measurements. The observable is $I
+I + X X - Y Y + Z Z$. It is evaluated at three values of $theta$: $0$, $pi / 6$
+and $pi / 2$:
 
 ```python
 import numpy as np
@@ -65,14 +65,14 @@ The three expectation values come out in `data.evs`. The reference primitives
 accept abstract circuits: transpiling is optional, although it can help to
 optimize.
 
-**Calculate.** Check the first value. With $\theta = 0$ the circuit prepares the
-Bell state and the observable is $II + XX - YY + ZZ$.
+**Calculate.** Check the first value. With $theta = 0$ the circuit prepares the
+Bell state and the observable is $I I + X X - Y Y + Z Z$.
 
 <details>
 <summary>Answer</summary>
 
-For the Bell state, $\langle XX\rangle = 1$, $\langle YY\rangle = -1$ and
-$\langle ZZ\rangle = 1$: $1 + 1 - (-1) + 1 = 4$.
+For the Bell state, $chevron.l X X chevron.r = 1$, $chevron.l Y Y chevron.r = -
+1$ and $chevron.l Z Z chevron.r = 1$: $1 + 1 - ( - 1 ) + 1 = 4$.
 
 </details>
 
@@ -85,7 +85,7 @@ we ask for `precision=0.05` in `run`, what will the three values look like?
 1. Identical to the exact ones: 4, 3.73 and 2.
 2. Close to the exact ones but different: the error will be of the order of
    0.05.
-3. Much further off the larger $\theta$ is.
+3. Much further off the larger $theta$ is.
 4. All zero.
 
 ```python
@@ -171,8 +171,8 @@ four-pubs
 
 To go further on your own:
 
-- Sweep `theta` from 0 to $2\pi$ with 50 values in a single PUB and plot
-  $\langle O\rangle$.
+- Sweep `theta` from 0 to $2 pi$ with 50 values in a single PUB and plot
+  $chevron.l O chevron.r$.
 - Compare the time of `StatevectorSampler` for a GHZ of 10, 15 and 20 qubits.
 - Original guides:
   [simulate-with-qiskit-sdk-primitives](https://quantum.cloud.ibm.com/docs/en/guides/simulate-with-qiskit-sdk-primitives),

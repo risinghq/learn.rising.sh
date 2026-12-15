@@ -159,9 +159,9 @@ coin.measure(q0, c0)
 <summary>Answer</summary>
 
 1 comes out more often. If the first bit was 0, the second Hadamard leaves the
-qubit in $|+\rangle$ and the measurement is random. If it was 1, the `z` only
-changes the phase and the second measurement gives 1 for sure. In total, 1 comes
-out about three times in four.
+qubit in $| + chevron.r$ and the measurement is random. If it was 1, the `z`
+only changes the phase and the second measurement gives 1 for sure. In total, 1
+comes out about three times in four.
 
 </details>
 
@@ -221,14 +221,16 @@ padding.barrier()
 A numeric example: qubit 0 waits 100 time units. On qubit 1 there are three
 delays `a` and three X gates of 8 units each. The equation is
 
-$$3a + 3 \cdot 8 = 100 \;\Rightarrow\; a = 25,\ \text{remainder } 1$$
+$$
+3 a + 3 dot 8 = 100 thick => thick a = 25 , "remainder " 1
+$$
 
 In the IBM service, the remainder is added to the first delay that uses the
 stretch: 26, 25, 25.
 
 Hardware support is experimental, with limits: one stretch per set of qubits
 between barriers, each stretch in a single region between barriers, expressions
-of the form $X \cdot \text{stretch} + Y$ and never negative delays.
+of the form $X dot "stretch" + Y$ and never negative delays.
 
 **Calculate.** Qubit 0 waits `delay(60)` and qubit 1 carries
 `a, X, a, X, a, X, a`, with each X of 8 units. What is `a`?
@@ -236,7 +238,7 @@ of the form $X \cdot \text{stretch} + Y$ and never negative delays.
 <details>
 <summary>Answer</summary>
 
-$4a + 3 \cdot 8 = 60$, so $a = 9$.
+$4 a + 3 dot 8 = 60$, so $a = 9$.
 
 </details>
 

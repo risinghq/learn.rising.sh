@@ -87,7 +87,7 @@ To learn or to debug it helps to see the state of the computer, although this is
 only possible for small systems. A state can be a state vector or a density
 matrix, which is more general and also describes mixtures.
 
-Take a two-qubit state: a Hadamard and a controlled RX of $\pi/2$:
+Take a two-qubit state: a Hadamard and a controlled RX of $pi / 2$:
 
 ```python
 from math import pi
@@ -202,7 +202,7 @@ print(res.data.evs.flatten().round(2))
 [ 0.46  0.    0.5   0.   -0.68  0.    0.73]
 ```
 
-The array of observables has shape $(7, 1)$ to request them in a single call.
+The array of observables has shape $( 7 , 1 )$ to request them in a single call.
 The bars are the expectation values, and with `yerr` you add the error bars, the
 standard error that Estimator returns in `stds`.
 

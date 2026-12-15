@@ -16,7 +16,7 @@ You need the earlier lessons of this unit.
 The guide adds the check at the end of the circuit:
 
 1. The active qubits are measured, as usual.
-2. A slow X pulse, an $RX(\pi)$ rotation, is applied to each one.
+2. A slow X pulse, an $R X ( pi )$ rotation, is applied to each one.
 3. They are measured again.
 4. If everything went well, the second measurement is the first one inverted. If
    it does not match, that shot probably suffered a slow or correlated error and

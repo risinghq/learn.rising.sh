@@ -29,7 +29,7 @@ SparsePauliOp(['XIIZI', 'IYIIY'],
 ```
 
 Here `ZX` acts on qubits 1 and 4 with coefficient 1, and `YY` on qubits 0 and 3
-with coefficient $-1 + i$. In the output each string has five letters, with
+with coefficient $- 1 + i$. In the output each string has five letters, with
 qubit 0 on the right: the `Z` landed on qubit 1 and the `X` on qubit 4.
 
 `SparsePauliOp` objects can be added, multiplied by scalars, composed and
@@ -61,8 +61,8 @@ algebra. And `tensor` forms the tensor product: the result lives on ten qubits.
 
 ## Pauli
 
-`Pauli` represents a single string, with a phase that can be $1$, $i$, $-1$ or
-$-i$. It is written as text, with an optional prefix for the phase:
+`Pauli` represents a single string, with a phase that can be $1$, $i$, $- 1$ or
+$- i$. It is written as text, with an optional prefix for the phase:
 
 ```python
 from qiskit.quantum_info import Pauli
@@ -79,10 +79,10 @@ True
 True
 ```
 
-Internally the phase is stored as an integer, the power of $-i$: for `iXX` it is
-3 because $(-i)^3 = i$. `Pauli` also has useful methods: the adjoint, whether it
-commutes or anticommutes with another string, the product with another string
-and its matrix.
+Internally the phase is stored as an integer, the power of $- i$: for `iXX` it
+is 3 because $( - i )^3 = i$. `Pauli` also has useful methods: the adjoint,
+whether it commutes or anticommutes with another string, the product with
+another string and its matrix.
 
 ## Operator
 
@@ -108,7 +108,7 @@ print(U.input_dims(), U.output_dims())
 `Operator` of a circuit computes its unitary matrix without a simulator, but it
 fails if there are measurements, resets or conditional operations.
 
-It also stores the dimensions of the subsystems: a $2^N \times 2^M$ matrix is
+It also stores the dimensions of the subsystems: a $2^N times 2^M$ matrix is
 read as an operator with $M$ input qubits and $N$ output qubits. If the
 dimension is not a power of two, such as 6, it is taken as a single subsystem,
 although you can give it in parts, for example one qubit and one qutrit with
@@ -118,11 +118,11 @@ although you can give it in parts, for example one qubit and one qutrit with
 
 `Operator` objects combine in several ways, and the order matters:
 
-- `A.tensor(B)` is $A \otimes B$: `B` sits on subsystem 0 and `A` on
+- `A.tensor(B)` is $A times.o B$: `B` sits on subsystem 0 and `A` on
   subsystem 1.
-- `A.expand(B)` is $B \otimes A$: the same the other way around.
+- `A.expand(B)` is $B times.o A$: the same the other way around.
 - `A.compose(B)` is matrix multiplication, with `B` applied after `A`: the
-  product $B \cdot A$. With `front=True` it flips.
+  product $B dot A$. With `front=True` it flips.
 - With `qargs` you compose a small operator onto some qubits of a large one.
 
 **Compute.** If `A` is the operator $Y$ and `B` is $X$, which Pauli string
@@ -131,7 +131,7 @@ equals `A.compose(B)`?
 <details>
 <summary>Answer</summary>
 
-`A.compose(B)` is $X \cdot Y = iZ$: the string `iZ`. Think of a circuit: what is
+`A.compose(B)` is $X dot Y = i Z$: the string `iZ`. Think of a circuit: what is
 applied first sits on the right of the product.
 
 </details>
@@ -179,7 +179,7 @@ matrix.
 
 ### Before you compare, place a bet
 
-Multiplying a gate by $e^{i/2}$ only adds a global phase: physically it is the
+Multiplying a gate by $e^(i / 2)$ only adds a global phase: physically it is the
 same operation. What does `==` answer?
 
 <details>
@@ -236,7 +236,7 @@ To go further on your own:
 - Check that the `Operator` of an H, CX, H circuit matches the matrix you
   compute by hand.
 - Build `SparsePauliOp(["XX", "YY", "ZZ"])` and check with `.to_matrix()` that
-  its eigenvalues are $1, 1, 1, -3$.
+  its eigenvalues are $1 , 1 , 1 , - 3$.
 - The original IBM guides:
   [operators-overview](https://quantum.cloud.ibm.com/docs/en/guides/operators-overview)
   and

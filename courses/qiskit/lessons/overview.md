@@ -121,7 +121,9 @@ service's tools and when to use them.
 This unit compares every technique by the total variation distance between the
 measured distribution and the ideal one:
 
-$$\mathrm{TV}(a, b) = \tfrac{1}{2} \sum_x \left| p_a(x) - p_b(x) \right|$$
+$$
+"TV" ( a , b ) = inline(1/2) sum_x lr(|p_a ( x ) - p_b ( x )|)
+$$
 
 ```exercise
 noisy-bell

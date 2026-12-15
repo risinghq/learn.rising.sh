@@ -28,14 +28,14 @@ def distance(re, im):
 print(distance(np.array([0.0, 3.0]), np.array([0.0, 4.0])))
 ```
 
-It prints a 2 by 2 grid whose last entry is `5.0`, the distance of $3 + 4i$ from
-the origin. Numba compiles complex numbers as well as real ones.
+It prints a 2 by 2 grid whose last entry is `5.0`, the distance of $3 + 4 i$
+from the origin. Numba compiles complex numbers as well as real ones.
 
 ## Each point stops on its own
 
-The Mandelbrot iteration starts from $z = 0$ and repeats $z \leftarrow z^2 + c$.
-Some points run away past $|z| = 2$ in a step or two; others never do. A loop
-stops each point as soon as it escapes:
+The Mandelbrot iteration starts from $z = 0$ and repeats $z <- z^2 + c$. Some
+points run away past $| z | = 2$ in a step or two; others never do. A loop stops
+each point as soon as it escapes:
 
 ```python
 @njit
@@ -52,7 +52,7 @@ print(steps(1.0 + 0j, 50), steps(-1.0 + 0j, 50))
 ```
 
 It prints `3 50`. From $c = 1$, $z$ goes 1, 2, 5 and escapes at the third step.
-From $c = -1$ it swings between $-1$ and $0$ forever, so it reaches the limit.
+From $c = - 1$ it swings between $- 1$ and $0$ forever, so it reaches the limit.
 
 NumPy cannot stop one element of an array early. Its version keeps a mask of the
 points still running and updates only those, every step:

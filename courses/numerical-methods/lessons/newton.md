@@ -11,9 +11,11 @@ You need the previous lesson.
 At a guess $x$, the tangent line to $f$ is a good stand-in for $f$ nearby. The
 tangent crosses zero at
 
-$$x_{\text{new}} = x - \frac{f(x)}{f'(x)}.$$
+$$
+x_"new" = x - (f ( x ))/(f ' ( x )) .
+$$
 
-Use that point as the next guess. For $f(x) = x^2 - 2$ the slope is $2x$:
+Use that point as the next guess. For $f ( x ) = x^2 - 2$ the slope is $2 x$:
 
 ```python
 from math import sqrt
@@ -31,14 +33,15 @@ for step in range(1, 5):
 4 True 2e-12
 ```
 
-The error goes from $10^{-2}$ to $10^{-3}$ to $10^{-6}$ to $10^{-12}$. Each step
-squares the error. Bisection needs about 40 steps for the same result.
+The error goes from $10^(- 2)$ to $10^(- 3)$ to $10^(- 6)$ to $10^(- 12)$. Each
+step squares the error. Bisection needs about 40 steps for the same result.
 
 ## When it fails
 
-The method divides by $f'(x)$. A guess where the slope is zero cannot move. A
-guess far from the root can jump somewhere worse. So a good implementation takes
-a step limit, stops when the step is tiny, and raises an error when it runs out.
+The method divides by $f ' ( x )$. A guess where the slope is zero cannot move.
+A guess far from the root can jump somewhere worse. So a good implementation
+takes a step limit, stops when the step is tiny, and raises an error when it
+runs out.
 
 ```python
 def newton(f, df, x, tol=1e-12, limit=50):

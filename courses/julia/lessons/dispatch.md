@@ -97,17 +97,21 @@ values of that type.
 
 ## Dual numbers
 
-A dual number is a pair $(v, s)$: a value and a slope. Take the rules of
+A dual number is a pair $( v , s )$: a value and a slope. Take the rules of
 calculus as its arithmetic:
 
-$$(a, a') + (b, b') = (a + b,\ a' + b') \qquad (a, a')(b, b') = (ab,\ a'b + ab')$$
+$$
+( a , a ' ) + ( b , b ' ) = ( a + b , a ' + b ' ) wide ( a , a ' ) ( b , b ' ) = ( a b , a ' b + a b ' )
+$$
 
-$$\sin(a, a') = (\sin a,\ a'\cos a)$$
+$$
+sin ( a , a ' ) = ( sin a , a ' cos a )
+$$
 
-Start from $(x, 1)$, the variable with slope 1, and run any function built from
-these operations. The slope of the result is the exact derivative at $x$, with
-no step size and no rounding beyond the usual. This is forward-mode automatic
-differentiation, and ForwardDiff.jl works this way.
+Start from $( x , 1 )$, the variable with slope 1, and run any function built
+from these operations. The slope of the result is the exact derivative at $x$,
+with no step size and no rounding beyond the usual. This is forward-mode
+automatic differentiation, and ForwardDiff.jl works this way.
 
 In Julia it is a struct and one method per rule. Every function written with
 `+`, `*` and `sin`, including ones written before your type, then

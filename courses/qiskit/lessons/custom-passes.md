@@ -133,15 +133,15 @@ print(all(Operator(t).equiv(qc) for t in twirled))
 True
 ```
 
-**Calculate.** The validity condition is $P_L \cdot \mathrm{CX} = \mathrm{CX}
-\cdot P_R$. There are 16 two-qubit Paulis for $P_L$. How many valid pairs $(P_L,
-P_R)$ does the CX have?
+**Calculate.** The validity condition is $P_L dot "CX" = "CX" dot P_R$. There
+are 16 two-qubit Paulis for $P_L$. How many valid pairs $( P_L , P_R )$ does the
+CX have?
 
 <details>
 <summary>Answer</summary>
 
-16. For each $P_L$ there is exactly one $P_R = \mathrm{CX}^\dagger P_L
-    \mathrm{CX}$, which is another Pauli because the CX is a Clifford gate.
+16. For each $P_L$ there is exactly one $P_R = "CX"^(dagger) P_L "CX"$, which is
+    another Pauli because the CX is a Clifford gate.
 
 </details>
 

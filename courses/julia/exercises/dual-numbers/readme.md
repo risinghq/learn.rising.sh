@@ -8,5 +8,5 @@ three methods and one function:
 - `sin` and `exp` for a `Dual`, by the chain rule.
 - `derivative(f, x)`, which returns the derivative of `f` at `x`.
 
-Then `derivative(x -> x * sin(x), 1.0)` returns $\sin 1 + \cos 1$ with no step
+Then `derivative(x -> x * sin(x), 1.0)` returns $sin 1 + cos 1$ with no step
 size and no formula for the derivative.

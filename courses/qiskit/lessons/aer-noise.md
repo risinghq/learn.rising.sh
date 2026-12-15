@@ -79,12 +79,16 @@ Why so much? The depolarizing channel with probability $p$ leaves the state
 intact with probability $1 - p$ and, with probability $p$, replaces it with the
 fully mixed state:
 
-$$\mathcal{E}(\rho) = (1-p)\,\rho + p\,\frac{\mathbb{1}}{2^n}$$
+$$
+cal(E) ( rho ) = ( 1 - p ) thin rho + p thin (bb(1))/(2^n)
+$$
 
-After $m$ applications, the probability that the state survives is roughly
-$(1-p)^m$:
+After $m$ applications, the probability that the state survives is roughly $(
+1 - p )^m$:
 
-$$P_{\text{survives}} \approx (1-p)^m = 0.98^{21} \approx 0.65$$
+$$
+P_"survives" approx ( 1 - p )^m = 0.98^21 approx 0.65
+$$
 
 This is a pessimistic bound on the damage: the real expectation value came out
 at 0.72 because part of the mixed state also contributes to the observable.
@@ -95,7 +99,7 @@ What survival probability do you expect, approximately?
 <details>
 <summary>Answer</summary>
 
-$0.99^{50} \approx 0.605$. With 100 CX gates it would drop to $\approx 0.37$.
+$0.99^50 approx 0.605$. With 100 CX gates it would drop to $approx 0.37$.
 
 </details>
 
@@ -107,8 +111,7 @@ For custom models, `qiskit_aer.noise` has three classes:
 - `QuantumError` describes quantum channel errors, applied after gates or
   resets, or before measurements.
 - `ReadoutError` describes classical readout errors: the probability of
-  recording a given value given the true one, $P(\text{recorded} \mid
-  \text{true})$.
+  recording a given value given the true one, $P ( "recorded" | "true" )$.
 
 The shortcut: `NoiseModel.from_backend(...)` builds an approximate model from a
 device's calibration data.
@@ -124,10 +127,10 @@ There are functions for the most common errors:
 | Function                                                                            | Parameters                                 |
 | ----------------------------------------------------------------------------------- | ------------------------------------------ |
 | `kraus_error` · `mixed_unitary_error` · `coherent_unitary_error`                    | Kraus / unitary matrices and probabilities |
-| `pauli_error` · `depolarizing_error`                                                | $[(P, p)]$ · $p$                           |
+| `pauli_error` · `depolarizing_error`                                                | $[ ( P , p ) ]$ · $p$                      |
 | `reset_error`                                                                       | $p_0$, $p_1$                               |
 | `thermal_relaxation_error`                                                          | $T_1$, $T_2$, time, $p_1$                  |
-| `amplitude_damping_error` · `phase_damping_error` · `phase_amplitude_damping_error` | $\lambda$, $\gamma$, $p_1$                 |
+| `amplitude_damping_error` · `phase_damping_error` · `phase_amplitude_damping_error` | $lambda$, $gamma$, $p_1$                   |
 
 ## Combining errors
 
@@ -211,7 +214,7 @@ entries. To cover every case use `add_all_qubit_quantum_error` or add both.
 
 A more realistic model is based on thermal relaxation. Each qubit has two time
 constants: $T_1$, for relaxation, and $T_2$, for dephasing, with the condition
-$T_2 \le 2\,T_1$.
+$T_2 <= 2 thin T_1$.
 
 The error of each instruction depends on its duration: a virtual gate such as
 `u1` costs nothing; a measurement, which lasts a microsecond, costs much more.
@@ -260,7 +263,7 @@ readout-error
 
 ## To think about
 
-- In the half-the-shots exercise, the estimate $(1-p)^m$ came out more
+- In the half-the-shots exercise, the estimate $( 1 - p )^m$ came out more
   pessimistic than the simulation. Why do you think it underestimates the
   fraction of correct shots?
 - In your Ising project, each Trotter step adds CX gates. How do you expect the
@@ -270,7 +273,7 @@ readout-error
 
 - The Aer primitives share the interface of the reference ones and accept a
   noise model in `backend_options`.
-- With depolarizing error, $(1-p)^m$ estimates the survival of the state.
+- With depolarizing error, $( 1 - p )^m$ estimates the survival of the state.
 - `NoiseModel`, `QuantumError` (`pauli_error`, `depolarizing_error`,
   `thermal_relaxation_error`, ...) and `ReadoutError` build custom models.
 - `add_all_qubit_quantum_error` registers an error on all qubits;
@@ -280,7 +283,7 @@ readout-error
 To go further on your own:
 
 - Vary the depolarizing probability from 0 to 5% and plot the noisy expectation
-  value against $(1-p)^{21}$ times the exact value.
+  value against $( 1 - p )^21$ times the exact value.
 - Build the full thermal model from the original guide and compare its GHZ
   counts with those of the bit-flip model.
 - Original guides:

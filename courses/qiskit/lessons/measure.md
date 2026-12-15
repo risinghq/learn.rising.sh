@@ -9,9 +9,9 @@ You need to know how to build circuits: gates, `append` and `compose`.
 ## What a measurement returns
 
 In Qiskit you measure in the computational basis, the one of the Pauli matrix
-$Z$. The result is `0` with probability $|\langle q|0\rangle|^2$ or `1` with
-probability $|\langle q|1\rangle|^2$. The eigenvalues of $Z$ are $+1$ and $-1$:
-the bit `0` corresponds to $+1$ and the bit `1` to $-1$.
+$Z$. The result is `0` with probability $| chevron.l q | 0 chevron.r |^2$ or `1`
+with probability $| chevron.l q | 1 chevron.r |^2$. The eigenvalues of $Z$ are
+$+ 1$ and $- 1$: the bit `0` corresponds to $+ 1$ and the bit `1` to $- 1$.
 
 ## Measure with `measure`
 
@@ -196,8 +196,8 @@ bell-on-1-and-3
 
 ## Summary
 
-- You measure in the $Z$ basis: `0` with $|\langle q|0\rangle|^2$, `1` with
-  $|\langle q|1\rangle|^2$.
+- You measure in the $Z$ basis: `0` with $| chevron.l q | 0 chevron.r |^2$, `1`
+  with $| chevron.l q | 1 chevron.r |^2$.
 - `measure(qubits, bits)` gives full control; `Measure()` is the same operation
   for `append`.
 - `measure_all()` creates the `meas` register and a barrier; `measure_active()`

@@ -8,32 +8,34 @@ You need the leapfrog method and to know how to write a function in Python.
 
 ## The system
 
-With the length and gravity both equal to 1, the pendulum's angle $\theta$ obeys
+With the length and gravity both equal to 1, the pendulum's angle $theta$ obeys
 
-$$\ddot\theta = -\sin\theta$$
+$$
+dot.double(theta) = - sin theta
+$$
 
-When $\theta$ is small, $\sin\theta \approx \theta$ and you are left with the
-oscillator of the last lesson, with period $T = 2\pi$ for any amplitude. The
+When $theta$ is small, $sin theta approx theta$ and you are left with the
+oscillator of the last lesson, with period $T = 2 pi$ for any amplitude. The
 full equation has no solution in elementary functions. You have to integrate.
 
 ### Before you measure, guess
 
-You release the pendulum at rest from 90°. Compared with $2\pi$, is its period
+You release the pendulum at rest from 90°. Compared with $2 pi$, is its period
 the same, shorter or longer? By how much?
 
 <details>
 <summary>Result</summary>
 
-It is longer: 18% more than $2\pi$. Far from the vertical, $\sin\theta$ is
-smaller than $\theta$: the force that pulls the mass back is weaker than the
+It is longer: 18% more than $2 pi$. Far from the vertical, $sin theta$ is
+smaller than $theta$: the force that pulls the mass back is weaker than the
 spring's, and the trip takes longer.
 
 </details>
 
 ## Move it
 
-The slider changes the starting angle $\theta_0$. The dashed curve is the
-small-angle solution, $\cos(t)$.
+The slider changes the starting angle $theta_0$. The dashed curve is the
+small-angle solution, $cos ( t )$.
 
 ```figure
 pendulum
@@ -86,7 +88,7 @@ approach a finite value?
 <summary>Answer</summary>
 
 It grows without bound. At 180° the pendulum is in unstable equilibrium: the
-force is $-\sin\pi = 0$. The closer to the top you release it, the longer it
+force is $- sin pi = 0$. The closer to the top you release it, the longer it
 takes to get going. The period grows like a logarithm and diverges.
 
 </details>
@@ -95,14 +97,16 @@ takes to get going. The period grows like a logarithm and diverges.
 
 For moderate amplitudes, a series expansion gives
 
-$$T \approx 2\pi\left(1 + \frac{\theta_0^2}{16}\right)$$
+$$
+T approx 2 pi lr((1 + (theta_0^2)/16))
+$$
 
-**Calculate.** By this formula, what is $T/2\pi$ for $\theta_0 = 1$ rad?
+**Calculate.** By this formula, what is $T / 2 pi$ for $theta_0 = 1$ rad?
 
 <details>
 <summary>Answer</summary>
 
-$1 + 1/16 = 1.0625$. The integration gives 1.0663: the correction is off by
+$1 + 1 / 16 = 1.0625$. The integration gives 1.0663: the correction is off by
 0.4%.
 
 </details>
@@ -123,7 +127,7 @@ An approximation that is good at one point can be bad far from it.
 
 ## Summary
 
-- For small angles the period is $2\pi$, whatever the amplitude.
+- For small angles the period is $2 pi$, whatever the amplitude.
 - Outside that limit it grows with the amplitude: 18% more at 90°.
 - Near 180° it shoots up.
 - You measure it up to the first crossing of the vertical, interpolating between
@@ -131,7 +135,7 @@ An approximation that is good at one point can be bad far from it.
 
 To go further on your own:
 
-- Measure the period with $\Delta t = 0.01$ and with $\Delta t = 0.0001$ and
-  check how many digits match.
-- Compare the integration with the exact formula $T = 2\pi / \mathrm{AGM}(1,
-  \cos(\theta_0/2))$, where AGM is the arithmetic-geometric mean.
+- Measure the period with $Delta t = 0.01$ and with $Delta t = 0.0001$ and check
+  how many digits match.
+- Compare the integration with the exact formula $T = 2 pi / "AGM" ( 1 , cos (
+  theta_0 / 2 ) )$, where AGM is the arithmetic-geometric mean.

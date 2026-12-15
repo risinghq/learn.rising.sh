@@ -131,7 +131,9 @@ is the identity in total, for example X, Y, X, Y, we flip it on the Bloch sphere
 and the effect of the noise cancels, like the refocusing pulses in nuclear
 magnetic resonance.
 
-$$XYXY = \mathbb{1} \quad (\text{up to phase})$$
+$$
+X Y X Y = bb(1) quad ( "up to phase" )
+$$
 
 It works best when there is a lot of idle time: qubits waiting while others
 work.

@@ -1,14 +1,19 @@
 import { tex } from "@mdit/plugin-tex";
 import markdownIt, { type MarkdownIt } from "markdown-it";
-import temml from "temml";
 import { highlight } from "./highlight";
+import { flatten, typst, type Formula } from "./math";
 import { GIT_PLAYGROUND, PLAYGROUNDS, type PlaygroundKind } from "./playground";
 
+/** Typst MathML by formula, so a build runs `typst` once for all the text it renders. */
+const cache = new Map<string, string>();
+
+const key = ({ display, source }: Formula) =>
+  `${display ? "$$" : "$"}${source.trim()}`;
+
 function math(content: string, display: boolean): string {
-  const rendered = temml.renderToString(content, {
-    displayMode: display,
-    throwOnError: true,
-  });
+  const formula = { display, source: content };
+  if (!cache.has(key(formula))) cache.set(key(formula), typst([formula])[0]!);
+  const rendered = cache.get(key(formula))!;
   // A wide equation scrolls sideways, which a keyboard can only do with focus.
   return display ? rendered.replace("<math", '<math tabindex="0"') : rendered;
 }
@@ -62,6 +67,93 @@ const md = parser();
 
 export function render(text: string): string {
   return md.render(text);
+}
+
+/** True when the text renders nothing: it is empty or holds only `exercise` blocks. */
+export function isBlank(text: string): boolean {
+  return md
+    .parse(text, {})
+    .every(
+      (token) => token.type === "fence" && token.info.trim() === "exercise",
+    );
+}
+
+/** Where the delimited formula sits in the source. A line break inside it may carry list indentation. */
+function locate(
+  text: string,
+  delimited: string,
+  from: number,
+): [number, number] {
+  const lines = delimited
+    .split("\n")
+    .map((line) => line.replace(/[$()*+.?[\\\]^{|}]/g, "\\$&"));
+  const pattern = new RegExp(lines.join("[ \\t>]*\\n[ \\t>]*"), "g");
+  pattern.lastIndex = from;
+  const found = pattern.exec(text);
+  if (!found) throw new Error(`formula not found in its source: ${delimited}`);
+  return [found.index, found.index + found[0].length];
+}
+
+type Found = Formula & { start: number; end: number; block: boolean };
+
+/** Every formula of the text in order, with the span of source it occupies. */
+function formulas(text: string): Found[] {
+  const starts = [0];
+  for (const [at, char] of [...text].entries())
+    if (char === "\n") starts.push(at + 1);
+  const offset = (line: number) => starts[line] ?? text.length;
+  const found: Found[] = [];
+  let cursor = 0;
+  for (const token of md.parse(text, {})) {
+    if (token.type === "math_block" && token.map) {
+      const [from, to] = token.map;
+      found.push({
+        display: true,
+        source: token.content,
+        start: offset(from),
+        end: offset(to),
+        block: true,
+      });
+      cursor = offset(to);
+    }
+    if (token.map) cursor = Math.max(cursor, offset(token.map[0]));
+    for (const child of token.children ?? []) {
+      if (child.type !== "math_inline") continue;
+      const [start, end] = locate(text, `$${child.content}$`, cursor);
+      cursor = end;
+      found.push({
+        display: false,
+        source: child.content,
+        start,
+        end,
+        block: false,
+      });
+    }
+  }
+  return found;
+}
+
+/** Compiles the formulas of all the texts in one `typst` run, so each `render` finds its own cached. */
+export function prime(texts: string[]): void {
+  const fresh = new Map<string, Formula>();
+  for (const text of texts)
+    for (const formula of formulas(text))
+      if (!cache.has(key(formula))) fresh.set(key(formula), formula);
+  const list = [...fresh.entries()];
+  const compiled = typst(list.map(([, formula]) => formula));
+  for (const [at, [name]] of list.entries()) cache.set(name, compiled[at]!);
+}
+
+/** The Markdown with each formula replaced by its plain-text form, for a terminal. */
+export function plain(text: string): string {
+  prime([text]);
+  let out = text;
+  for (const found of formulas(text).toReversed()) {
+    const flat = flatten(cache.get(key(found))!);
+    const tail = found.block ? "\n" : "";
+    out = out.slice(0, found.start) + flat + tail + out.slice(found.end);
+  }
+  return out;
 }
 
 /** `shows` is the body of a `text` block that directly follows, the output a lesson claims. */

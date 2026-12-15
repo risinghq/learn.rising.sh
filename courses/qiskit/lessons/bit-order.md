@@ -1,6 +1,6 @@
 # Bit order
 
-With $n$ qubits, they are numbered from 0 to $n-1$. The question is in what
+With $n$ qubits, they are numbered from 0 to $n - 1$. The question is in what
 order they are written, in memory and on screen. Each program picks a
 convention, and Qiskit uses little endian: qubit 0 is the least significant bit.
 Here you will see how to read that convention in diagrams, strings, integers,
@@ -48,10 +48,12 @@ print(sampler.run([qc], shots=1024).result()[0].data.meas.get_counts())
 
 When you read the bits as a number, bit $k$ is worth $2^k$: bit 0 is the least
 significant. The X on qubit 1 gives the number 2. When you write the string, bit
-$n-1$ goes on the left and bit 0 on the right, as we write numbers: the most
+$n - 1$ goes on the left and bit 0 on the right, as we write numbers: the most
 significant digit first.
 
-$$\underbrace{1}_{q_1}\ \underbrace{0}_{q_0}\ =\ 1\cdot2^1 + 0\cdot2^0 = 2$$
+$$
+underbrace(1, q_1) thin underbrace(0, q_0) quad = 1 dot 2^1 + 0 dot 2^0 = 2
+$$
 
 `get_counts` returns strings; `get_int_counts` returns the same results as
 integers:
@@ -80,12 +82,12 @@ bit-order
 ## From the index to the state
 
 The same rule works to create states from a string.
-`Statevector.from_label("0+")` puts qubit 0 in $|+\rangle$ and qubit 1 in
-$|0\rangle$: the label on the right is the one for qubit 0.
+`Statevector.from_label("0+")` puts qubit 0 in $| + chevron.r$ and qubit 1 in $|
+0 chevron.r$: the label on the right is the one for qubit 0.
 
 And in the statevector, the amplitude at index $x$ corresponds to the basis
-state $x$ written in binary: index 1 is $|01\rangle$ and index 2 is
-$|10\rangle$.
+state $x$ written in binary: index 1 is $| 01 chevron.r$ and index 2 is $| 10
+chevron.r$.
 
 ```python
 from qiskit.quantum_info import Statevector
@@ -102,8 +104,8 @@ print(sv[2])
 0j
 ```
 
-The probabilities split half to $|00\rangle$ and half to $|01\rangle$: qubit 0
-is in superposition and qubit 1 is 0.
+The probabilities split half to $| 00 chevron.r$ and half to $| 01 chevron.r$:
+qubit 0 is in superposition and qubit 1 is 0.
 
 **Think.** A three-qubit vector has its only nonzero amplitude at index 6. Which
 qubits are 1?
@@ -118,21 +120,18 @@ $q_2$ and $q_1$: $6 = 110_2$, so $q_2 = 1$, $q_1 = 1$ and $q_0 = 0$.
 ## The matrix of a controlled gate
 
 Controlled gates follow the order control, target: `cx(0, 1)` puts the control
-on qubit 0 and the target on qubit 1. With Qiskit's convention, this CX swaps
-$|01\rangle$ with $|11\rangle$: when qubit 0, the one on the right, is 1, it
-flips the one on the left.
+on qubit 0 and the target on qubit 1. With Qiskit's convention, this CX swaps $|
+01 chevron.r$ with $| 11 chevron.r$: when qubit 0, the one on the right, is 1,
+it flips the one on the left.
 
-$$ \mathrm{CX}_{0\to1} = \begin{pmatrix}
-1&0&0&0\\
-0&0&0&1\\
-0&0&1&0\\
-0&1&0&0
-\end{pmatrix}$$
+$$
+"CX"_(0 -> 1) = mat(1 , 0 , 0 , 0; 0 , 0 , 0 , 1; 0 , 0 , 1 , 0; 0 , 1 , 0 , 0)
+$$
 
-Rows and columns follow the order
-$|00\rangle, |01\rangle, |10\rangle, |11\rangle$. It is not the matrix that
-appears in many books, where the control is usually the qubit on the left.
-Qiskit gives you its own directly:
+Rows and columns follow the order $| 00 chevron.r , | 01 chevron.r , | 10
+chevron.r , | 11 chevron.r$. It is not the matrix that appears in many books,
+where the control is usually the qubit on the left. Qiskit gives you its own
+directly:
 
 ```python
 from qiskit.circuit.library import CXGate
@@ -197,15 +196,17 @@ prepare-index-fix
 - Diagrams: qubit 0 at the top.
 - Integers: bit $k$ is worth $2^k$ (bit 0 is the least significant).
 - Strings: bit 0 on the right.
-- Statevector: index $x$ is $|x\rangle$.
+- Statevector: index $x$ is $| x chevron.r$.
 - `draw(reverse_bits=True)` only changes the drawing.
 
 To go further on your own:
 
 - Work out `Operator(CXGate())` by hand and compare it with Qiskit's output; do
   the same with `qc.cx(1, 0)`.
-- Prepare $|q_2q_1q_0\rangle = |110\rangle$ with X gates and check it with
-  `Statevector(qc).probabilities_dict()`.
+- Prepare $| q_2 q_1 q_0 chevron.r = | 110 chevron.r$ with X gates and check it
+  with `Statevector(qc).probabilities_dict()`.
 - The
   [original IBM guide](https://quantum.cloud.ibm.com/docs/en/guides/bit-ordering).
+
+$$
 $$
