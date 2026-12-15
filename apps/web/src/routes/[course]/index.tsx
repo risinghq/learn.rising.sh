@@ -390,8 +390,16 @@ function LessonRow(props: {
         </div>
       </li>
       <For each={props.lesson.tasks}>
-        {(task) => (
-          <li class={styles.task}>
+        {(task, i) => (
+          <li
+            class={[
+              styles.task,
+              {
+                [styles.taskFirst]: i() === 0,
+                [styles.taskLast]: i() === props.lesson.tasks.length - 1,
+              },
+            ]}
+          >
             <Mark state={taskState(task.name)} size="md" />
             <div class={styles.rowText}>
               <a
