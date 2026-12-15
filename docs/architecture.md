@@ -254,6 +254,15 @@ Better Auth paces per code. Result posts are counted per learner, 60 a minute.
 Past a limit the answer is 429 with `Retry-After: 60`. A binding counts per
 Cloudflare location, so it is no exact quota.
 
+A credential is the one record a learner keeps apart from progress
+([`credentials`](../apps/web/src/server/credentials.ts), table `credential`). It
+is issued the first time every step of a course is done, dated by the last
+solve, and kept after that, so a course that grows does not take it back. Its id
+is the public address `/credentials/<id>`, which any visitor can open while the
+owner shares it. The owner edits the printed name and the sharing flag on
+`/<course>/certificate`. The public page lists the course's unit titles as
+skills.
+
 `apps/web/migrations/` holds the schema. `node scripts/auth-migration.ts` prints
 the next migration when the Better Auth config changes. `mise run dev` applies
 migrations to the local database and `mise run deploy` to `learn` before the
