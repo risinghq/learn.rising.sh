@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -42,7 +42,7 @@ jobs:
         with:
           persist-credentials: false
       # Every course's pinned tools, so the plan computes each course job's keys.
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/verified
@@ -104,7 +104,7 @@ jobs:
           mkdir "$RUNNER_TEMP/bin"
           ln -s /bin/bash "$RUNNER_TEMP/bin/bash"
           echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
         with:
           install_args: bun typst ${{ matrix.tools }}
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -185,7 +185,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
       - name: Check the deploy secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
