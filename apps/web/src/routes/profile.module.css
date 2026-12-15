@@ -84,43 +84,56 @@
   color: var(--accent);
 }
 
-.certificates {
-  display: flex;
-  flex-direction: column;
+.wallet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.badge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 16px 16px 18px;
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
-  overflow: hidden;
+  transition: border-color 200ms var(--ease);
 }
 
-.certificates li + li {
-  border-top: 1px solid var(--line);
-}
-
-.certificates a {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 16px 20px;
-  transition: background-color 150ms var(--ease);
-}
-
-@media (hover: hover) {
-  .certificates a:hover {
-    background: var(--sunk);
+@media (hover: hover) and (pointer: fine) {
+  .badge:hover {
+    border-color: var(--line2);
   }
 }
 
-.cert-title {
-  font-weight: 600;
+.badge-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin-bottom: 12px;
+  border-radius: var(--r-md);
+  background: var(--sunk);
+  overflow: hidden;
 }
 
-.cert-meta {
+.badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.badge-title {
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.badge-meta {
   font-size: 14px;
   color: var(--text2);
 }
