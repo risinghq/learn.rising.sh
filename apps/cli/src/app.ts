@@ -15,7 +15,7 @@ import {
 } from "tui";
 import { names, type Course } from "./course";
 import { text as read } from "./exercise";
-import { solved } from "./progress";
+import { solved, solvedCount } from "./progress";
 import { summary } from "./result";
 import { createSession, type Host, type Session } from "./session";
 
@@ -58,6 +58,11 @@ function footer(
   lines.forEach((line, i) => text(frame, 1, y + i, line, style));
 }
 
+function progress(slug: string, total: number): string {
+  const done = solvedCount(slug);
+  return done > 0 ? `${done} of ${total} solved` : `${total} exercises`;
+}
+
 function coursesView(frame: Frame, session: Session): void {
   const lines = statusLines(session, frame.rect.columns);
   const [top, body, bottom] = split(frame.rect, "rows", [
@@ -68,7 +73,7 @@ function coursesView(frame: Frame, session: Session): void {
   header(frame, top.y, "Courses", HOST);
   const items = (session.state.cards ?? []).map((card) => ({
     value: card.slug,
-    label: `${card.title}  ·  ${card.exercises} exercises`,
+    label: `${card.title}  ·  ${progress(card.slug, card.exercises)}`,
   }));
   Listbox.Root(
     frame,
@@ -131,11 +136,21 @@ export function learn(from: string, host: Host) {
     const done = solved(course);
     const count = `${done.size} of ${names(course).length} solved.`;
     header(frame, top.y, course.title, count);
-    const width = Math.min(44, Math.floor(body.columns * 0.4));
-    const [left, right] = split(body, "columns", [width, -1], 2);
+    const narrow = body.columns < 60;
+    const width = narrow
+      ? body.columns
+      : Math.min(44, Math.floor(body.columns * 0.4));
+    const [left, right] = split(
+      body,
+      "columns",
+      [width, narrow ? 0 : -1],
+      narrow ? 0 : 2,
+    );
+    const mark = (name: string) =>
+      done.has(name) ? "✓" : session.state.active?.name === name ? "›" : " ";
     const items = course.exercises.map((exercise) => ({
       value: exercise.name,
-      label: `${done.has(exercise.name) ? "✓" : " "} ${exercise.title}`,
+      label: `${mark(exercise.name)} ${exercise.title}`,
     }));
     Listbox.Root(
       frame,
@@ -146,6 +161,7 @@ export function learn(from: string, host: Host) {
         autoFocus: true,
         typeahead: false,
         spaceSelects: false,
+        value: "",
         highlighted,
         onHighlight: (name) => session.highlight(name),
         onValueChange: (name) => void session.begin(name),
@@ -158,19 +174,20 @@ export function learn(from: string, host: Host) {
         }),
     );
     const room = { ...right, columns: Math.min(80, right.columns - 1) };
-    const lines = taskLines(frame, course, room.columns - 2);
-    ScrollArea.Root(
-      frame,
-      {
-        id: `task-${highlighted}-${hints}`,
-        label: highlighted,
-        total: lines.length,
-      },
-      (root) =>
-        ScrollArea.Viewport(root, room, (viewport) =>
-          drawLines(frame, viewport.rect, lines, viewport.api.offset()),
-        ),
-    );
+    const lines = narrow ? [] : taskLines(frame, course, room.columns - 2);
+    if (!narrow)
+      ScrollArea.Root(
+        frame,
+        {
+          id: `task-${highlighted}-${hints}`,
+          label: highlighted,
+          total: lines.length,
+        },
+        (root) =>
+          ScrollArea.Viewport(root, room, (viewport) =>
+            drawLines(frame, viewport.rect, lines, viewport.api.offset()),
+          ),
+      );
     footer(
       frame,
       session,

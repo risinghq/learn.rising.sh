@@ -37,6 +37,10 @@ export function solved(course: Course): Set<string> {
   );
 }
 
+export function solvedCount(slug: string): number {
+  return new Set(read(slug).map((entry) => entry.exercise)).size;
+}
+
 export function nextUnsolved(course: Course): string | undefined {
   const done = solved(course);
   return names(course).find((name) => !done.has(name));
