@@ -213,7 +213,7 @@
 .exercises::after {
   content: "";
   position: absolute;
-  left: 17px;
+  left: 18px;
   width: 22px;
   background: var(--line);
   mask-repeat: no-repeat;
@@ -221,12 +221,12 @@
 .exercises::before {
   top: 0;
   height: 18px;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 18'%3E%3Cpath d='M1 0V8A8 8 0 0 0 9 16H21' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 18'%3E%3Cpath d='M1 0V8A8 8 0 0 0 9 16H20' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
 }
 .exercises::after {
   bottom: 0;
   height: 20px;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M21 0V4C21 12 1 8 1 16V20' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M20 0V4C20 12 1 8 1 16V20' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
 }
 .lessons > li:last-child .exercises {
   padding-bottom: 0;

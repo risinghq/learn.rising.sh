@@ -396,10 +396,13 @@
   padding: 12px 0;
 }
 
+/* A lesson's exercises run on a second trunk 28px right of the lessons'. An elbow in the first
+   exercise's row carries the lesson trunk across; an S-curve in the last row's foot carries it
+   back. The curves are masks, so they take --line. */
 .task {
   --c: 17px;
-  gap: 17px;
-  padding: 8px 0 8px 3px;
+  gap: 14px;
+  padding: 8px 0 8px 31px;
 }
 
 .lesson::before,
@@ -413,12 +416,69 @@
   background: var(--line);
 }
 
-.lessons > :first-child::before {
+.task::before {
+  left: 39px;
+}
+
+.lessons > :first-child::before,
+.task-first::before {
   top: var(--c);
 }
 
 .lessons > :last-child::before {
   bottom: calc(100% - var(--c));
+}
+
+.task-first::after,
+.task-last::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 11px;
+  width: 30px;
+  background: var(--line);
+  mask-repeat: no-repeat;
+  mask-size: 30px 18px;
+}
+
+.task-first::after {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 18'%3E%3Cpath d='M1 0V9A8 8 0 0 0 9 17H21' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  mask-position: 0 0;
+}
+
+.task-last::after {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'%3E%3Cpath d='M29 0V6C29 15 1 9 1 18V24' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  mask-position: 0 100%;
+  mask-size: 30px 24px;
+}
+
+.task-first.task-last::after {
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 18'%3E%3Cpath d='M1 0V9A8 8 0 0 0 9 17H21' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'%3E%3Cpath d='M29 0V6C29 15 1 9 1 18V24' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  mask-position:
+    0 0,
+    0 100%;
+  mask-size:
+    30px 18px,
+    30px 24px;
+}
+
+.task-last {
+  padding-bottom: 32px;
+}
+
+.lessons > .task-last:last-child {
+  padding-bottom: 8px;
+}
+
+.task-last::before {
+  bottom: 24px;
+}
+
+.lessons > .task-last:last-child::after {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 18'%3E%3Cpath d='M1 0V9A8 8 0 0 0 9 17H21' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  mask-position: 0 0;
+  mask-size: 30px 18px;
 }
 
 .row-text {
