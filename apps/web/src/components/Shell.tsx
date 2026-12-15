@@ -14,13 +14,7 @@ import {
 import { useCourse } from "../lib/course-context";
 import { finished, nextUnsolved, tally } from "../lib/progress";
 import { useSeen, type Addition } from "../lib/seen";
-import {
-  ArrowIcon,
-  BookmarkIcon,
-  CheckIcon,
-  ChevronIcon,
-  CloseIcon,
-} from "./Icons";
+import { ArrowIcon, BookmarkIcon, ChevronIcon, CloseIcon } from "./Icons";
 import { Mark, type MarkState } from "./Mark";
 import { SiteHeader } from "./SiteHeader";
 import { Ticks } from "./Ticks";
@@ -88,8 +82,6 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
         item.lessons.some((entry) => entry.id === props.here.lesson.id),
       ) ?? all()[0]!,
   );
-  const number = (item: LessonRef) =>
-    course.outline.lessons.findIndex((entry) => entry.id === item.id) + 1;
   const count = createMemo(() =>
     course.progress
       ? tally(course.outline, course.progress.solved())
@@ -116,21 +108,9 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
         <ChevronIcon />
       </button>
       <div id="contents-list" class={styles.body}>
-        <a class={styles.course} href={courseHref(course.outline.slug)}>
-          <span class={styles.back}>
-            <ArrowIcon back />
-            {course.outline.title}
-          </span>
-          <Show when={count()}>
-            {(value) => (
-              <>
-                <Track percent={value().percent} />
-                <span class={styles.count}>
-                  {value().done} of {value().total} complete
-                </span>
-              </>
-            )}
-          </Show>
+        <a class={styles.back} href={courseHref(course.outline.slug)}>
+          <ArrowIcon back />
+          {course.outline.title}
         </a>
         <div class={styles.unit}>
           <Show when={all().length > 1}>
@@ -145,7 +125,6 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
             {(item) => (
               <ContentsLesson
                 lesson={item}
-                n={number(item)}
                 here={item.id === props.here.lesson.id ? props.here : undefined}
                 next={next()}
                 marked={props.bookmark?.lesson === item.id}
@@ -156,6 +135,16 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
             )}
           </For>
         </ol>
+        <Show when={count()}>
+          {(value) => (
+            <div class={styles.progress}>
+              <Track percent={value().percent} />
+              <span class={styles.count}>
+                {value().done} of {value().total} complete
+              </span>
+            </div>
+          )}
+        </Show>
       </div>
     </aside>
   );
@@ -163,7 +152,6 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
 
 function ContentsLesson(props: {
   lesson: LessonRef;
-  n: number;
   here?: Here;
   next?: string;
   marked: boolean;
@@ -183,15 +171,11 @@ function ContentsLesson(props: {
         href={lessonHref(course.outline.slug, props.lesson.id)}
         aria-current={props.here && !props.here.exercise ? "page" : undefined}
       >
-        <span class={styles.n}>
-          {props.n}
-          <Show when={done()}>
-            <span class={styles.corner}>
-              <CheckIcon size={9} />
-              <span class="visually-hidden">finished</span>
-            </span>
-          </Show>
-        </span>
+        <Mark
+          state={done() ? "done" : props.here ? "next" : "todo"}
+          size="md"
+          class={styles.lessonMark}
+        />
         <span class={styles.lessonTitle}>{props.lesson.title}</span>
         <Show when={props.added}>
           <span class="pill next">New</span>

@@ -9,17 +9,31 @@ import { Ticks } from "./Ticks";
 import { Track } from "./Track";
 import styles from "./Catalog.module.css";
 
-type Started = { card: Card; standing: Standing };
+export type Started = { card: Card; standing: Standing };
+
+export function startedOf(
+  cards: Card[],
+  standings: Record<string, Standing> | null | undefined,
+): Started[] {
+  return cards.flatMap((card) => {
+    const standing = standings?.[card.slug];
+    return standing && standing.done > 0 ? [{ card, standing }] : [];
+  });
+}
+
+export function ProgressGrid(props: { items: Started[] }) {
+  return (
+    <ul class={styles.progressGrid}>
+      <For each={props.items}>{(item) => <ProgressCard {...item} />}</For>
+    </ul>
+  );
+}
 
 export function Catalog(props: {
   cards: Card[];
   standings: Record<string, Standing> | null | undefined;
 }) {
-  const started = (): Started[] =>
-    props.cards.flatMap((card) => {
-      const standing = props.standings?.[card.slug];
-      return standing && standing.done > 0 ? [{ card, standing }] : [];
-    });
+  const started = () => startedOf(props.cards, props.standings);
   const rest = () =>
     props.cards.filter((card) => !props.standings?.[card.slug]?.done);
   return (
@@ -44,9 +58,7 @@ export function Catalog(props: {
       >
         <section class={styles.section}>
           <h1>Your courses</h1>
-          <ul class={styles.progressGrid}>
-            <For each={started()}>{(item) => <ProgressCard {...item} />}</For>
-          </ul>
+          <ProgressGrid items={started()} />
         </section>
         <Show when={rest().length > 0}>
           <CourseGrid title="More courses" cards={rest()} />

@@ -54,6 +54,26 @@ export async function solvedByCourse(
   return byCourse;
 }
 
+export type Activity = {
+  /** Exercises only: a lesson marked read does not count. */
+  exercises: number;
+  /** Distinct UTC days with a solve. */
+  days: number;
+  /** The first solve, or null before any. */
+  since: string | null;
+};
+
+export async function activityOf(userId: string): Promise<Activity> {
+  const row = await env.DB.prepare(
+    `select count(*) as exercises, count(distinct substr("solvedAt", 1, 10)) as days,
+            min("solvedAt") as since
+     from progress where "userId" = ? and exercise not like 'read:%'`,
+  )
+    .bind(userId)
+    .first<Activity>();
+  return row ?? { exercises: 0, days: 0, since: null };
+}
+
 /** The exercises the learner solved in one course, oldest first. */
 export async function solvedIn(
   userId: string,

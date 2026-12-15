@@ -85,6 +85,16 @@ export async function credentialOf(
   return read(row);
 }
 
+/** Every credential the learner earned, newest first. */
+export async function credentialsOf(userId: string): Promise<Credential[]> {
+  const { results } = await env.DB.prepare(
+    `select ${COLUMNS} from credential where "userId" = ? order by "issuedAt" desc`,
+  )
+    .bind(userId)
+    .all<Row>();
+  return results.map((row) => read(row)!);
+}
+
 /** Null when no credential has this id or its owner stopped sharing it. */
 export async function sharedCredential(id: string): Promise<Credential | null> {
   const row = await env.DB.prepare(
