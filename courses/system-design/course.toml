@@ -3,9 +3,15 @@ language = "design"
 level = "intermediate"
 art = "cover"
 tagline = "Design services that hold up under load, one decision at a time."
-summary = "A hands-on start in system design for people who already build web applications. We turn a brief into requirements and numbers, shape an API and its data, and put a cache in front of the database, writing each design down and checking it against a rubric before we compare it with a worked answer."
+summary = "A hands-on start in system design for people who already build web applications. We turn a brief into requirements and numbers, shape an API and its data, put a cache in front of the database, then limit, queue and shard it as it grows, writing each design down and checking it against a rubric before we compare it with a worked answer."
 
 [[units]]
 title = "Design a URL shortener"
 summary = "We size a URL shortener from its brief, design its API, storage and short codes, then cache its reads and plan for the cache failing."
 lessons = ["requirements", "api-and-data", "caching"]
+
+[[units]]
+title = "Protect and scale the shortener"
+art = "protect"
+summary = "We limit how fast one client can create links, count clicks through a queue without slowing redirects, and split the link store across nodes."
+lessons = ["rate-limiting", "queues", "replicas-and-shards"]

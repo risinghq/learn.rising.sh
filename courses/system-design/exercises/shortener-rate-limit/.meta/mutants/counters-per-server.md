@@ -1,0 +1,30 @@
+# URL shortener: rate limiting
+
+## Who and how many
+
+Count by API key. 60 links a minute per key, since the database takes 120 writes
+a second at peak.
+
+## How it counts
+
+Each server keeps a counter in its own memory.
+
+## Memory
+
+1,000,000 clients × 100 B = 100 MB.
+
+## What the client sees
+
+A 429 with Retry-After. When the limiter fails it fails open, because creating
+links is the job.
+
+## Check
+
+- [x] I named the key I count: an API key, an IP address or both.
+- [x] I gave a number for the allowance and the reason it is that number.
+- [ ] My counters live in one store that all 10 servers share, and the update is
+      atomic.
+- [x] I worked out the counters' memory for 1 million clients.
+- [x] A refused client gets a 429 and is told when to retry.
+- [x] I said whether the limiter fails open or closed when its store is down,
+      and why.
