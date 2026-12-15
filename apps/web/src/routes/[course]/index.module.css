@@ -398,7 +398,8 @@
 
 .task {
   --c: 17px;
-  padding: 8px 0 8px 28px;
+  gap: 17px;
+  padding: 8px 0 8px 3px;
 }
 
 .lesson::before,
@@ -418,16 +419,6 @@
 
 .lessons > :last-child::before {
   bottom: calc(100% - var(--c));
-}
-
-.task::after {
-  content: "";
-  position: absolute;
-  top: calc(var(--c) - 1px);
-  left: 11px;
-  width: 19px;
-  height: 2px;
-  background: var(--line);
 }
 
 .row-text {

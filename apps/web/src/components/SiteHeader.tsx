@@ -132,8 +132,8 @@ function AccountMenu(props: { learner: Learner }) {
               </Show>
             </div>
           </div>
-          <a class={styles.menuItem} role="menuitem" href="/">
-            Progress
+          <a class={styles.menuItem} role="menuitem" href="/profile">
+            Profile
           </a>
           <button
             type="button"
