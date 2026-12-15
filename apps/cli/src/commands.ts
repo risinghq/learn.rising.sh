@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { relative, sep } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { names, type Course } from "./course";
 import {
   create,
@@ -66,6 +66,33 @@ export async function reset(place: Place, cwd: string): Promise<void> {
     console.log(
       `Your shell is still in the deleted directory. Go in again:\n  cd ${target}`,
     );
+}
+
+/** The learner's file against the solution; a file the learner has not got is printed whole. */
+export function solution(place: Place, giveUp: boolean): void {
+  const { course, name, target } = place;
+  if (!giveUp && !solved(course).has(name))
+    throw new Fail(
+      `Solve ${name} first. To see the solution without solving it, run \`rising solution --give-up\`.`,
+    );
+  const folder = join(course.folder, "solutions", name);
+  const files = existsSync(folder) ? readdirSync(folder).toSorted() : [];
+  if (files.length === 0)
+    throw new Fail(`${name} has no solution in this revision.`);
+  for (const file of files) {
+    const mine = join(target, file);
+    const theirs = join(folder, file);
+    if (!existsSync(mine)) {
+      console.log(`${file}:\n${readFileSync(theirs, "utf8")}`);
+      continue;
+    }
+    const labels = ["-L", `yours/${file}`, "-L", `solution/${file}`];
+    const done = spawnSync("diff", ["-u", ...labels, mine, theirs], {
+      encoding: "utf8",
+    });
+    if (done.status === 0) console.log(`${file}: your file is the solution.`);
+    else process.stdout.write(done.stdout);
+  }
 }
 
 export async function watch(place: Place): Promise<number> {

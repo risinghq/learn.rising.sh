@@ -9,6 +9,7 @@ import {
   print,
   reset,
   run,
+  solution,
   start,
   update,
   watch,
@@ -28,6 +29,7 @@ const HELP = `rising: courses from ${HOST} on your machine.
   rising watch [COURSE/EXERCISE]          check again after each change
   rising show [COURSE/EXERCISE]           print the task
   rising hint [COURSE/EXERCISE]           print the hints
+  rising solution [--give-up]             compare your file with the solution, once solved
   rising reset [COURSE/EXERCISE]          delete your work and create it again
   rising list [COURSE]                    list the courses, or one course's exercises
   rising update                           move this course to its latest revision
@@ -83,6 +85,9 @@ async function dispatch(argv: string[]): Promise<number> {
       return 0;
     case "hint":
       print(await locate(arg, cwd()), "hints");
+      return 0;
+    case "solution":
+      solution(await locate(arg, cwd()), rest.includes("--give-up"));
       return 0;
     case "reset":
       await reset(await locate(arg, cwd()), cwd());
