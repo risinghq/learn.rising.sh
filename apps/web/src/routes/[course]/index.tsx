@@ -29,7 +29,7 @@ import {
 import styles from "./index.module.css";
 
 /** A unit with more rows than this shows its first rows and a button for the rest. */
-const FOLD_ROWS = 14;
+const FOLD_ROWS = 8;
 
 function plural(n: number, noun: string): string {
   return `${n} ${noun}${n === 1 ? "" : "s"}`;
@@ -268,9 +268,7 @@ function UnitCard(props: {
   );
   const complete = () =>
     !!course.progress && steps().total > 0 && steps().done === steps().total;
-  const rows = () =>
-    props.unit.lessons.reduce((sum, item) => sum + 1 + item.tasks.length, 0);
-  const long = () => rows() > FOLD_ROWS;
+  const long = () => props.unit.lessons.length > FOLD_ROWS;
   const holdsNext = () =>
     props.unit.lessons.some((item) =>
       item.tasks.some((task) => task.name === props.next),
@@ -374,8 +372,6 @@ function LessonRow(props: {
       : props.lesson.tasks.some((task) => task.name === props.next)
         ? "next"
         : "todo";
-  const taskState = (name: string): MarkState =>
-    props.solved.has(name) ? "done" : name === props.next ? "next" : "todo";
   return (
     <>
       <li class={styles.lesson}>
@@ -384,42 +380,15 @@ function LessonRow(props: {
           <a href={lessonHref(course.outline.slug, props.lesson.id)}>
             <Ticks text={props.lesson.title} />
           </a>
-          <Show when={props.lesson.tasks.length === 0}>
-            <span class={styles.rowMeta}>Reading</span>
+          <Show when={state() === "next" || props.lesson.tasks.length === 0}>
+            <span class={styles.rowMeta}>
+              <Show when={state() === "next"} fallback="Reading">
+                <span class="pill next">Next</span>
+              </Show>
+            </span>
           </Show>
         </div>
       </li>
-      <For each={props.lesson.tasks}>
-        {(task, i) => (
-          <li
-            class={[
-              styles.task,
-              {
-                [styles.taskFirst]: i() === 0,
-                [styles.taskLast]: i() === props.lesson.tasks.length - 1,
-              },
-            ]}
-          >
-            <Mark state={taskState(task.name)} size="md" />
-            <div class={styles.rowText}>
-              <a
-                href={exerciseHref(
-                  course.outline.slug,
-                  props.lesson.id,
-                  task.name,
-                )}
-              >
-                <Ticks text={task.title} />
-              </a>
-              <Show when={taskState(task.name) === "next"}>
-                <span class={styles.rowMeta}>
-                  <span class="pill next">Next</span>
-                </span>
-              </Show>
-            </div>
-          </li>
-        )}
-      </For>
     </>
   );
 }
