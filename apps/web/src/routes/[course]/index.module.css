@@ -426,6 +426,7 @@
 
 .lesson,
 .task {
+  --g: 13px;
   position: relative;
   display: flex;
   gap: 14px;
@@ -436,13 +437,18 @@
   padding: 10px 0;
 }
 
-/* A lesson's exercises run on a second trunk 28px right of the lessons'. An elbow in the first
+.lesson > :first-child {
+  margin-top: 3px;
+}
+
+/* A lesson's exercises run on a second trunk 31px right of the lessons'. An elbow in the first
    exercise's row carries the lesson trunk across; an S-curve in the last row's foot carries it
-   back. The curves are masks, so they take --line. */
+   back. The curves are masks, so they take --line. Every slice is cut open for --g either side
+   of its mark's centre, so the line stops short of the mark. --t0 and --b0 trim a slice where
+   the trunk starts or ends. */
 .task {
-  --c: 19px;
-  gap: 14px;
-  padding: 8px 0 8px 31px;
+  --c: 20px;
+  padding: 9px 0 9px 31px;
 }
 
 .task > :first-child {
@@ -451,13 +457,20 @@
 
 .lesson::before,
 .task::before {
+  --t0: 0px;
+  --b0: 100%;
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 11px;
+  inset: 0 auto 0 8px;
   width: 2px;
   background: var(--line2);
+  mask-image: linear-gradient(
+    transparent 0 var(--t0),
+    #000 var(--t0) calc(var(--c) - var(--g)),
+    transparent 0 calc(var(--c) + var(--g)),
+    #000 0 var(--b0),
+    transparent 0
+  );
 }
 
 .task::before {
@@ -466,63 +479,60 @@
 
 .lessons > :first-child::before,
 .task-first::before {
-  top: var(--c);
+  --t0: var(--c);
 }
 
-.lessons > :last-child::before {
-  bottom: calc(100% - var(--c));
+.lessons > :last-child::before,
+.task-last::before {
+  --b0: calc(var(--c) - var(--g));
 }
 
 .task-first::after,
 .task-last::after {
   content: "";
   position: absolute;
-  inset: 0 auto 0 11px;
-  width: 30px;
+  inset: 0 auto 0 8px;
+  width: 33px;
   background: var(--line2);
   mask-repeat: no-repeat;
-  mask-size: 30px 20px;
+  mask-size: 20px 21px;
 }
 
 .task-first::after {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M1 0V11A8 8 0 0 0 9 19H21' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 21'%3E%3Cpath d='M1 0V12A8 8 0 0 0 9 20H19' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
   mask-position: 0 0;
 }
 
 .task-last::after {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'%3E%3Cpath d='M29 0V6C29 15 1 9 1 18V24' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 33 24'%3E%3Cpath d='M32 0V6C32 15 1 9 1 18V24' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
   mask-position: 0 100%;
-  mask-size: 30px 24px;
+  mask-size: 33px 24px;
 }
 
 .task-first.task-last::after {
   mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M1 0V11A8 8 0 0 0 9 19H21' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'%3E%3Cpath d='M29 0V6C29 15 1 9 1 18V24' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 21'%3E%3Cpath d='M1 0V12A8 8 0 0 0 9 20H19' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 33 24'%3E%3Cpath d='M32 0V6C32 15 1 9 1 18V24' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
   mask-position:
     0 0,
     0 100%;
   mask-size:
-    30px 20px,
-    30px 24px;
+    20px 21px,
+    33px 24px;
 }
 
 .task-last {
-  padding-bottom: 28px;
+  padding-bottom: 29px;
 }
 
 .lessons > .task-last:last-child {
-  padding-bottom: 8px;
-}
-
-.task-last::before {
-  bottom: 24px;
+  padding-bottom: 9px;
 }
 
 .lessons > .task-last:last-child::after {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M1 0V11A8 8 0 0 0 9 19H21' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 21'%3E%3Cpath d='M1 0V12A8 8 0 0 0 9 20H19' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
   mask-position: 0 0;
-  mask-size: 30px 20px;
+  mask-size: 20px 21px;
 }
 
 .row-text {

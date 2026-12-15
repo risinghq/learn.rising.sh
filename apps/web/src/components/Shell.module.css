@@ -136,8 +136,8 @@
 }
 
 /* One trunk runs down the list through the centre of every mark (--c is a mark's centre from its
-   row's top). Each row draws its own slice behind its opaque ring, so lessons and exercises share
-   the line; the first and last marks end it. */
+   row's top). Each row draws its own slice, cut open --g either side of the mark, so lessons and
+   exercises share the line and it stops short of every mark; the first and last marks end it. */
 .lesson,
 .exercise {
   position: relative;
@@ -151,13 +151,21 @@
 }
 .lesson::before,
 .exercises > li::before {
+  --t0: 0px;
+  --b0: 100%;
+  --g: 13px;
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 18px;
+  inset: 0 auto 0 18px;
   width: 2px;
   background: var(--line2);
+  mask-image: linear-gradient(
+    transparent 0 var(--t0),
+    #000 var(--t0) calc(var(--c) - var(--g)),
+    transparent 0 calc(var(--c) + var(--g)),
+    #000 0 var(--b0),
+    transparent 0
+  );
 }
 
 /* Row heights and mark centres are whole pixels, so the slices and the curves meet without a seam. */
@@ -178,10 +186,10 @@
 }
 
 .lessons > li:first-child > .lesson::before {
-  top: var(--c);
+  --t0: var(--c);
 }
 .lessons > li:last-child > .lesson:last-child::before {
-  bottom: calc(100% - var(--c));
+  --b0: calc(var(--c) - var(--g));
 }
 
 .lesson-title {
@@ -203,7 +211,7 @@
   fill: currentColor;
 }
 
-/* The open lesson's exercises run on their own trunk, 20px right of the lessons'. An elbow carries
+/* The open lesson's exercises run on their own trunk, 26px right of the lessons'. An elbow carries
    the lesson trunk into it above the first exercise, and an S-curve carries it back below the
    last. The curves are masks, so they take --line. */
 .exercises {
@@ -215,19 +223,20 @@
   content: "";
   position: absolute;
   left: 18px;
-  width: 22px;
+  width: 28px;
   background: var(--line2);
   mask-repeat: no-repeat;
 }
 .exercises::before {
   top: 0;
-  height: 18px;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 18'%3E%3Cpath d='M1 0V8A8 8 0 0 0 9 16H20' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  height: 17px;
+  mask-size: 15px 17px;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 17'%3E%3Cpath d='M1 0V8A8 8 0 0 0 9 16H14' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
 }
 .exercises::after {
   bottom: 0;
   height: 20px;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M20 0C20 10 1 10 1 20' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Cpath d='M27 0C27 10 1 10 1 20' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
 }
 .lessons > li:last-child .exercises {
   padding-bottom: 0;
@@ -241,19 +250,19 @@
   position: relative;
 }
 .exercises > li::before {
-  left: 37px;
+  left: 44px;
 }
 .exercises > li:first-child::before {
-  top: var(--c);
+  --t0: var(--c);
 }
 .lessons > li:last-child .exercises > li:last-child::before {
-  bottom: calc(100% - var(--c));
+  --b0: calc(var(--c) - var(--g));
 }
 
 .exercise {
   --c: 16px;
   gap: 13px;
-  padding: 6px 10px 6px 30px;
+  padding: 6px 10px 6px 36px;
   font-size: 14px;
   line-height: 20px;
 }
@@ -262,7 +271,7 @@
   font-weight: 600;
 }
 .exercise-mark {
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 /* A ribbon hanging from the sheet's top edge; it drops lower when the page holds the bookmark.

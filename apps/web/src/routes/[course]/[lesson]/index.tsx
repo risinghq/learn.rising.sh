@@ -147,7 +147,7 @@ function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
                   task.name,
                 )}
               >
-                <Mark state={state(task)} size="md" />
+                <Mark state={state(task)} />
                 <span class={styles.title}>
                   <Ticks text={task.title} />
                 </span>
@@ -194,7 +194,7 @@ function Recap(props: { unit: OutlineUnit }) {
                     row.task.name,
                   )}
                 >
-                  <Mark state={state(row.task.name)} size="md" />
+                  <Mark state={state(row.task.name)} />
                   <span class={styles.title}>
                     <Ticks text={row.task.title} />
                   </span>

@@ -392,7 +392,7 @@ function LessonRow(props: {
         class={styles.lesson}
         data-current={state() === "next" ? "" : undefined}
       >
-        <Mark state={state()} size="lg" />
+        <Mark state={state()} />
         <div class={styles.rowText}>
           <a href={lessonHref(course.outline.slug, props.lesson.id)}>
             <Ticks text={props.lesson.title} />
@@ -413,7 +413,7 @@ function LessonRow(props: {
               },
             ]}
           >
-            <Mark state={taskState(task.name)} size="md" />
+            <Mark state={taskState(task.name)} />
             <div class={styles.rowText}>
               <a
                 href={exerciseHref(
