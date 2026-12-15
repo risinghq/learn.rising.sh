@@ -32,23 +32,43 @@ function header(frame: Frame, y: number, left: string, right: string): void {
   );
 }
 
+const STATUS_ROWS = 6;
+
+/** The status cut at newlines and at the width: a checker failure runs over several lines. */
+function statusLines({ state }: Session, columns: number): string[] {
+  const width = Math.max(1, columns - 2);
+  const lines = (state.busy || state.status).split("\n").flatMap((line) => {
+    const rows = Math.ceil(line.length / width) || 1;
+    return Array.from({ length: rows }, (_, i) =>
+      line.slice(i * width, (i + 1) * width),
+    );
+  });
+  return lines.slice(0, STATUS_ROWS);
+}
+
 function footer(
   frame: Frame,
   { state }: Session,
+  lines: string[],
   y: number,
   help: string,
 ): void {
-  const line = state.busy || state.status;
   const style = state.busy ? frame.theme.info : frame.theme.warning;
-  text(frame, 1, y, line || help, line ? style : frame.theme.muted);
+  if (lines.length === 0) text(frame, 1, y, help, frame.theme.muted);
+  lines.forEach((line, i) => text(frame, 1, y + i, line, style));
 }
 
 function coursesView(frame: Frame, session: Session): void {
-  const [top, body, bottom] = split(frame.rect, "rows", [1, -1, 1]);
+  const lines = statusLines(session, frame.rect.columns);
+  const [top, body, bottom] = split(frame.rect, "rows", [
+    1,
+    -1,
+    Math.max(1, lines.length),
+  ]);
   header(frame, top.y, "Courses", HOST);
   const items = (session.state.cards ?? []).map((card) => ({
     value: card.slug,
-    label: `${card.title}  ·  ${card.exercises}`,
+    label: `${card.title}  ·  ${card.exercises} exercises`,
   }));
   Listbox.Root(
     frame,
@@ -64,7 +84,7 @@ function coursesView(frame: Frame, session: Session): void {
     (root) =>
       Listbox.Content(root, { ...body, x: 1, columns: body.columns - 2 }),
   );
-  footer(frame, session, bottom.y, "enter opens · q quits");
+  footer(frame, session, lines, bottom.y, "enter opens · q quits");
 }
 
 export function learn(from: string, host: Host) {
@@ -102,11 +122,16 @@ export function learn(from: string, host: Host) {
 
   function courseView(frame: Frame, course: Course): void {
     const { highlighted, hints } = session.state;
-    const [top, body, bottom] = split(frame.rect, "rows", [1, -1, 1]);
+    const status = statusLines(session, frame.rect.columns);
+    const [top, body, bottom] = split(frame.rect, "rows", [
+      1,
+      -1,
+      Math.max(1, status.length),
+    ]);
     const done = solved(course);
     const count = `${done.size} of ${names(course).length} solved.`;
     header(frame, top.y, course.title, count);
-    const width = Math.min(40, Math.floor(body.columns / 3));
+    const width = Math.min(44, Math.floor(body.columns * 0.4));
     const [left, right] = split(body, "columns", [width, -1], 2);
     const items = course.exercises.map((exercise) => ({
       value: exercise.name,
@@ -149,6 +174,7 @@ export function learn(from: string, host: Host) {
     footer(
       frame,
       session,
+      status,
       bottom.y,
       "enter starts · h hints · tab moves · esc courses · q quits",
     );
