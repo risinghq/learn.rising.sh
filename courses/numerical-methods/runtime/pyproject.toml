@@ -1,0 +1,8 @@
+[project]
+name = "numerical-methods-course"
+version = "0"
+requires-python = "==3.15.*"
+dependencies = ["pytest"]
+
+[tool.uv]
+package = false
