@@ -3,9 +3,15 @@ language = "react"
 level = "beginner"
 art = "cover"
 tagline = "Build interfaces from components that own their state."
-summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, and render lists that filter as you type, each checked by tests that click and type like a user."
+summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, and render lists that filter as you type. Then we run effects that clean up, move state into reducers, and share it through hooks and context, each checked by tests that click and type like a user."
 
 [[units]]
 title = "Components and state"
 summary = "We write a component that greets the reader from its props, a counter that keeps state between renders, a fix for a button that reads stale state, and a list that filters as you type."
 lessons = ["components", "state", "lists"]
+
+[[units]]
+title = "Effects and shared state"
+art = "effects"
+summary = "We run a timer and a request inside effects that clean up after themselves, write the reducer of a todo list, fix a cart that never updates, and share state through our own hook and a context."
+lessons = ["effects", "reducers", "hooks-and-context"]
