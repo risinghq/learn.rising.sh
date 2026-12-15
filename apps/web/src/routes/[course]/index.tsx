@@ -1,5 +1,12 @@
 import { fileUrl } from "@learn/course/layout";
-import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
+import {
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+} from "solid-js";
 import { GetStarted } from "../../components/GetStarted";
 import { ArrowIcon, ChevronIcon } from "../../components/Icons";
 import { LanguageTag } from "../../components/LanguageTag";
@@ -28,8 +35,8 @@ import {
 } from "../../lib/progress";
 import styles from "./index.module.css";
 
-/** A unit with more rows than this shows its first rows and a button for the rest. */
-const FOLD_ROWS = 8;
+/** A unit with more rows than fit its 500px window scrolls inside the card until expanded. */
+const FOLD_ROWS = 11;
 
 function plural(n: number, noun: string): string {
   return `${n} ${noun}${n === 1 ? "" : "s"}`;
@@ -268,13 +275,22 @@ function UnitCard(props: {
   );
   const complete = () =>
     !!course.progress && steps().total > 0 && steps().done === steps().total;
-  const long = () => props.unit.lessons.length > FOLD_ROWS;
-  const holdsNext = () =>
-    props.unit.lessons.some((item) =>
-      item.tasks.some((task) => task.name === props.next),
-    );
-  const [open, setOpen] = createSignal(() => holdsNext());
+  const rows = () =>
+    props.unit.lessons.reduce((sum, item) => sum + 1 + item.tasks.length, 0);
+  const long = () => rows() > FOLD_ROWS;
+  const [open, setOpen] = createSignal(false);
   const folded = () => long() && !open();
+  const [list, setList] = createSignal<HTMLOListElement>();
+  onSettled(() => {
+    const ol = list();
+    const row = ol?.querySelector<HTMLElement>("[data-current]");
+    if (!ol || !row || !folded()) return;
+    ol.scrollTop =
+      row.getBoundingClientRect().top -
+      ol.getBoundingClientRect().top +
+      ol.scrollTop -
+      48;
+  });
   const meta = () =>
     [
       plural(props.unit.lessons.length, "lesson"),
@@ -325,12 +341,8 @@ function UnitCard(props: {
           </div>
         </div>
       </Show>
-      <div
-        class={styles.fold}
-        data-folded={folded() ? "" : undefined}
-        onFocusIn={() => setOpen(true)}
-      >
-        <ol class={styles.lessons} id={listId}>
+      <div class={styles.fold} data-folded={folded() ? "" : undefined}>
+        <ol class={styles.lessons} id={listId} ref={setList}>
           <For each={props.unit.lessons}>
             {(item) => (
               <LessonRow
@@ -372,23 +384,55 @@ function LessonRow(props: {
       : props.lesson.tasks.some((task) => task.name === props.next)
         ? "next"
         : "todo";
+  const taskState = (name: string): MarkState =>
+    props.solved.has(name) ? "done" : name === props.next ? "next" : "todo";
   return (
     <>
-      <li class={styles.lesson}>
+      <li
+        class={styles.lesson}
+        data-current={state() === "next" ? "" : undefined}
+      >
         <Mark state={state()} size="lg" />
         <div class={styles.rowText}>
           <a href={lessonHref(course.outline.slug, props.lesson.id)}>
             <Ticks text={props.lesson.title} />
           </a>
-          <Show when={state() === "next" || props.lesson.tasks.length === 0}>
-            <span class={styles.rowMeta}>
-              <Show when={state() === "next"} fallback="Reading">
-                <span class="pill next">Next</span>
-              </Show>
-            </span>
+          <Show when={props.lesson.tasks.length === 0}>
+            <span class={styles.rowMeta}>Reading</span>
           </Show>
         </div>
       </li>
+      <For each={props.lesson.tasks}>
+        {(task, i) => (
+          <li
+            class={[
+              styles.task,
+              {
+                [styles.taskFirst]: i() === 0,
+                [styles.taskLast]: i() === props.lesson.tasks.length - 1,
+              },
+            ]}
+          >
+            <Mark state={taskState(task.name)} size="md" />
+            <div class={styles.rowText}>
+              <a
+                href={exerciseHref(
+                  course.outline.slug,
+                  props.lesson.id,
+                  task.name,
+                )}
+              >
+                <Ticks text={task.title} />
+              </a>
+              <Show when={taskState(task.name) === "next"}>
+                <span class={styles.rowMeta}>
+                  <span class="pill next">Next</span>
+                </span>
+              </Show>
+            </div>
+          </li>
+        )}
+      </For>
     </>
   );
 }
