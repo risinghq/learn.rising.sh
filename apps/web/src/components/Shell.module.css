@@ -205,7 +205,7 @@
 
 /* The open lesson's exercises run on their own trunk, 20px right of the lessons'. An elbow carries
    the lesson trunk into it above the first exercise, and an S-curve carries it back below the
-   last, as Josh Comeau's course sidebar does. The curves are masks, so they take --line. */
+   last. The curves are masks, so they take --line. */
 .exercises {
   position: relative;
   padding-bottom: 20px;
