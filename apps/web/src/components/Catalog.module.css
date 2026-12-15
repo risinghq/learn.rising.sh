@@ -119,7 +119,8 @@
 
 .progress-card {
   gap: 16px;
-  padding: 20px;
+  padding: 20px 20px 0;
+  overflow: hidden;
 }
 
 .progress-head {
@@ -159,10 +160,22 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 14px;
+  margin: 0 -20px;
+  padding: 14px 20px;
   border-top: 1px solid var(--line);
+  background: var(--sunk);
   font-size: 15px;
   color: var(--text2);
+  transition: background-color 200ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .progress-card:hover .progress-next {
+    background: var(--accent-soft);
+  }
+  .progress-card:hover .progress-next svg {
+    translate: 3px 0;
+  }
 }
 
 .progress-next strong {
@@ -173,6 +186,7 @@
 .progress-next svg {
   flex: none;
   color: var(--accent);
+  transition: translate 200ms var(--ease);
 }
 
 .sister {
