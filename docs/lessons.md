@@ -189,9 +189,7 @@ folder.
 ## The site
 
 The last lesson of a unit with more than one lesson ends with a recap: the
-unit's summary and every exercise of the unit, solved or not. `/llms.txt` lists
-the courses, units and lessons in the llmstxt.org format
-([`llms`](../packages/course/src/llms.ts)).
+unit's summary and every exercise of the unit, solved or not.
 
 `mise run dev` compiles every course into the local bucket and runs the site on
 `vite`. A lesson is at `/<course>/<lesson>` and an exercise at
