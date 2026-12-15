@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "smol-toml";
 import { isMarked, MARKS } from "./highlight";
-import { codeFences, fences, h2Lines, listItems, render } from "./markdown";
+import { codeFences, fences, h2Lines, isBlank, listItems } from "./markdown";
 import { NAMES, type Language } from "./languages";
 import { scene } from "./git";
 import { GIT_PLAYGROUND, PLAYGROUNDS, unavailable } from "./playground";
@@ -133,7 +133,7 @@ export function sections(text: string): { title: string; body: string }[] {
   for (const [i, begin] of begins.entries()) {
     const chunk = all.slice(begin, ends[i]);
     const body = chunk.slice(1).join("\n");
-    if (chunk.length === 0 || !render(body).trim()) continue;
+    if (chunk.length === 0 || isBlank(body)) continue;
     found.push({ title: heading(chunk[0]!), body });
   }
   return found;

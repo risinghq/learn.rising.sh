@@ -44,7 +44,7 @@ in the order you pass them.
 Each gate you add stays in the circuit's `data` list. Each element is a
 `CircuitInstruction`: an operation and the qubits it acts on. Operations can
 carry a definition in terms of more basic gates. X, for example, is the special
-case $U(\pi, 0, \pi)$:
+case $U ( pi , 0 , pi )$:
 
 ```python
 qc = QuantumCircuit(2)
@@ -286,7 +286,7 @@ To go further on your own:
 - Build a 5-qubit GHZ, convert it with `to_gate()` and use it twice in a
   10-qubit circuit with `append`. Compare `depth()` before and after
   `decompose()`.
-- Create a circuit with two parameters $\theta$ and $\phi$ and generate a $10
-  \times 10$ grid of variants with `assign_parameters`.
+- Create a circuit with two parameters $theta$ and $phi$ and generate a $10
+  times 10$ grid of variants with `assign_parameters`.
 - The
   [original IBM guide](https://quantum.cloud.ibm.com/docs/en/guides/construct-circuits).

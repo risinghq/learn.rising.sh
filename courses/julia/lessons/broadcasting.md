@@ -10,7 +10,7 @@ MATLAB.
 ## Functions
 
 A function whose body is one expression fits on one line. A number written right
-before a variable multiplies it, so `3x^2` means $3x^2$:
+before a variable multiplies it, so `3x^2` means $3 x^2$:
 
 ```julia
 f(x) = 3x^2 + 1
@@ -85,11 +85,13 @@ which operation you meant.
 ## The trapezoid rule
 
 The trapezoid rule replaces a curve by straight segments between $n + 1$ points
-$x_0, \dots, x_n$, a step $h$ apart. Each segment adds a trapezoid of area
-$h\,(f(x_{i}) + f(x_{i+1}))/2$. Inner points belong to two trapezoids and the
-two ends to one, so
+$x_0 , ... , x_n$, a step $h$ apart. Each segment adds a trapezoid of area $h
+thin ( f ( x_i ) + f ( x_(i + 1) ) ) / 2$. Inner points belong to two trapezoids
+and the two ends to one, so
 
-$$\int_a^b f(x)\,dx \approx h\left(\tfrac12 f(x_0) + f(x_1) + \dots + f(x_{n-1}) + \tfrac12 f(x_n)\right)$$
+$$
+integral_a^b f ( x ) thin d x approx h lr((inline(12/f) ( x_0 ) + f ( x_1 ) + ... + f ( x_(n - 1) ) + inline(12/f) ( x_n )))
+$$
 
 Its error falls with $h^2$: twice the points, a quarter of the error. With a
 range and a dot, the rule is three lines of Julia.

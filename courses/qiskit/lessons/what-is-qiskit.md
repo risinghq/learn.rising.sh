@@ -88,7 +88,7 @@ print(round(state.expectation_value(z0).real, 4))
 0.0
 ```
 
-The Bell state gives 1 for $ZZ$ and for $XX$: the two qubits agree in both
+The Bell state gives 1 for $Z Z$ and for $X X$: the two qubits agree in both
 bases, something two loaded coins cannot imitate. Each qubit on its own, in
 contrast, gives 0 for $Z$: its result is random.
 

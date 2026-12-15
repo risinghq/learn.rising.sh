@@ -6,8 +6,8 @@ This lesson shows two changes that make a compiled loop faster by doing less.
 
 ## Skip the square root
 
-The escape-time loop stops a point when $|z| > 2$. In Numba, `abs(z)` of a
-complex number computes $\sqrt{x^2 + y^2}$:
+The escape-time loop stops a point when $| z | > 2$. In Numba, `abs(z)` of a
+complex number computes $sqrt(x^2 + y^2)$:
 
 ```python no-run
 if abs(z) > 2.0:
@@ -16,8 +16,8 @@ if abs(z) > 2.0:
 ```
 
 Squaring both sides gives a test that needs no root. For a non-negative number
-the comparison does not change: $|z| > 2$ exactly when $|z|^2 > 4$, and $|z|^2$
-is the sum of the squares of the real and imaginary parts.
+the comparison does not change: $| z | > 2$ exactly when $| z |^2 > 4$, and $|
+z |^2$ is the sum of the squares of the real and imaginary parts.
 
 On a 400 by 600 grid with a limit of 100, the loop with `abs(z)` takes about
 `0.083 s`, and the loop that compares the squares takes about `0.039 s`, a bit

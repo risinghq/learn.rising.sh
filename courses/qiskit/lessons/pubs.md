@@ -220,8 +220,8 @@ print(BitArray.concatenate_bits([data.alpha, data.beta]).num_bits)
 
 The first line postselects the shots where `alpha` was 1: only `111111111`
 remains. Then `slice_bits` trims `beta` to three bits, `slice_shots` keeps five
-shots, `expectation_values` computes $\langle Z^{\otimes 9}\rangle$ over the
-samples and `concatenate_bits` joins the two registers into a ten-bit
+shots, `expectation_values` computes $chevron.l Z^(times.o 9) chevron.r$ over
+the samples and `concatenate_bits` joins the two registers into a ten-bit
 `BitArray`.
 
 ```exercise

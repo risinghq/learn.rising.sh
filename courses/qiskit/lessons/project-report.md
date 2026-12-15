@@ -11,7 +11,9 @@ You need the addons lesson, the executor lesson and the earlier projects.
 Your chain is the circuit OBP was made for: a deep Trotter evolution and one
 observable, the magnetization
 
-$$M(t) = \frac{1}{N}\sum_i \langle Z_i \rangle$$
+$$
+M ( t ) = 1/N sum_i chevron.l Z_i chevron.r
+$$
 
 Each absorbed layer leaves the circuit shallower and the observable longer, so
 you absorb only while both stay in bounds. Here the bounds are at most 100 Pauli
@@ -39,8 +41,8 @@ functions of one module. The report, the tests and a QPU run then share one
 implementation.
 
 The `Sampler` returns counts, not expectation values. Each bit gives one spin
-its $\pm 1$: `0` counts $+1$ and `1` counts $-1$, and qubit 0 is the rightmost
-bit of each string.
+its $plus.minus 1$: `0` counts $+ 1$ and `1` counts $- 1$, and qubit 0 is the
+rightmost bit of each string.
 
 ## The report
 

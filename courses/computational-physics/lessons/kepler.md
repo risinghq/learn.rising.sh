@@ -7,18 +7,22 @@ You need the leapfrog method and to know what position and velocity vectors are.
 
 ## The gravity of a Sun
 
-A planet of negligible mass goes around the Sun. In units where $GM = 1$, the
+A planet of negligible mass goes around the Sun. In units where $G M = 1$, the
 acceleration points at the Sun and equals one over the distance squared:
 
-$$\vec a = -\frac{\vec r}{r^3}$$
+$$
+arrow(a) = - (arrow(r))/(r^3)
+$$
 
 The energy adds the kinetic and the potential parts. The angular momentum mixes
 position and velocity:
 
-$$E = \tfrac12 v^2 - \frac1r \qquad L = x\,v_y - y\,v_x$$
+$$
+E = inline(12/v)^2 - 1/r wide L = x thin v_y - y thin v_x
+$$
 
 Neither changes during the motion. At distance 1, the circular orbit has speed 1
-and period $2\pi$.
+and period $2 pi$.
 
 ### Before you integrate, guess
 
@@ -115,11 +119,11 @@ Why? Look at what changes in each sub-step.
 <details>
 <summary>Answer</summary>
 
-The angular momentum is $\vec r \times \vec v$. The kick adds to $\vec v$ a
-vector parallel to $\vec r$, so $\vec r \times \Delta\vec v = 0$. The drift adds
-to $\vec r$ a vector parallel to $\vec v$, so $\Delta\vec r \times \vec v = 0$.
-Euler changes both at once with old values and leaves a term $\Delta t^2\,\vec v
-\times \vec a \neq 0$.
+The angular momentum is $arrow(r) times arrow(v)$. The kick adds to $arrow(v)$ a
+vector parallel to $arrow(r)$, so $arrow(r) times Delta arrow(v) = 0$. The drift
+adds to $arrow(r)$ a vector parallel to $arrow(v)$, so $Delta arrow(r) times
+arrow(v) = 0$. Euler changes both at once with old values and leaves a term
+$Delta t^2 thin arrow(v) times arrow(a) != 0$.
 
 </details>
 
@@ -127,15 +131,17 @@ Euler changes both at once with old values and leaves a term $\Delta t^2\,\vec v
 
 The period depends only on the ellipse's semi-major axis $a$:
 
-$$T = 2\pi\,a^{3/2} \qquad a = \frac{1}{2 - v_0^2}$$
+$$
+T = 2 pi thin a^(3 / 2) wide a = 1/(2 - v_0^2)
+$$
 
 **Calculate.** With $v_0 = 0.8$, how long does one lap take?
 
 <details>
 <summary>Answer</summary>
 
-$a = 1/(2 - 0.64) = 0.7353$ and $T = 2\pi\,a^{3/2} = 3.96$. With $\Delta t =
-0.01$ that is 396 steps.
+$a = 1 / ( 2 - 0.64 ) = 0.7353$ and $T = 2 pi thin a^(3 / 2) = 3.96$. With
+$Delta t = 0.01$ that is 396 steps.
 
 </details>
 
@@ -159,11 +165,11 @@ method.
 - Leapfrog keeps the angular momentum exactly and the energy within a bounded
   error.
 - Euler makes both grow, and the orbit spirals open.
-- The period comes from the third law: $T = 2\pi\,a^{3/2}$.
+- The period comes from the third law: $T = 2 pi thin a^(3 / 2)$.
 
 To go further on your own:
 
 - Launch the planet with speed 1.2 and draw the orbit. Where is the starting
   point now relative to the Sun?
-- Try speed $\sqrt2$, the escape speed. What happens to the energy and to the
+- Try speed $sqrt(2)$, the escape speed. What happens to the energy and to the
   shape of the orbit?

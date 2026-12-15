@@ -62,8 +62,8 @@ many seconds of QPU do you use?
 <details>
 <summary>Answer</summary>
 
-32. Each job costs $\lceil 2 + 4000 \times 252\,\mu s \rceil = 4$ seconds, and
-    $8 \times 4 = 32$.
+32. Each job costs $ceil.l 2 + 4000 times 252 thin mu s ceil.r = 4$ seconds, and
+    $8 times 4 = 32$.
 
 </details>
 

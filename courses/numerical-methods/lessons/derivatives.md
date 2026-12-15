@@ -10,13 +10,17 @@ You need the previous unit.
 
 The forward difference looks one step ahead:
 
-$$f'(x) \approx \frac{f(x + h) - f(x)}{h}.$$
+$$
+f ' ( x ) approx (f ( x + h ) - f ( x ))/h .
+$$
 
 The central difference looks one step each way:
 
-$$f'(x) \approx \frac{f(x + h) - f(x - h)}{2h}.$$
+$$
+f ' ( x ) approx (f ( x + h ) - f ( x - h ))/(2 h) .
+$$
 
-Compare them on $\sin$ at $x = 1$, where the exact slope is $\cos 1$:
+Compare them on $sin$ at $x = 1$, where the exact slope is $cos 1$:
 
 ```python
 from math import cos, sin
@@ -35,8 +39,8 @@ for h in (0.1, 0.01, 0.001):
 
 A tenth of the step gives a tenth of the forward error, but a hundredth of the
 central error. The forward difference is first order, the central difference is
-second order. Taylor's expansion shows why: the first error term of $f(x + h) -
-f(x - h)$ cancels.
+second order. Taylor's expansion shows why: the first error term of $f ( x + h
+) - f ( x - h )$ cancels.
 
 ## Do not shrink h forever
 
@@ -56,7 +60,7 @@ for h in (1e-5, 1e-9, 1e-13):
 1e-13 2e-04
 ```
 
-For central differences in double precision, $h$ near $10^{-5}$ is a good
+For central differences in double precision, $h$ near $10^(- 5)$ is a good
 choice.
 
 ## Exercise

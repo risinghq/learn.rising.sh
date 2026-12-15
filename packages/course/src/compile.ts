@@ -1,6 +1,6 @@
 import { runtimeRevision } from "./bundle";
 import { PACK_FORMAT } from "./layout";
-import { render } from "./markdown";
+import { plain, prime, render } from "./markdown";
 import { Syllabus, type Step as Source } from "./syllabus";
 import type { Card, Course, Pack, Step } from "./types";
 
@@ -31,8 +31,19 @@ function minutesOf(found: Syllabus): number {
   );
 }
 
+function sourceTexts(found: Syllabus): string[] {
+  return [...found.plan.values()]
+    .flat()
+    .flatMap((item) =>
+      "exercise" in item
+        ? [found.task(item.exercise)].concat(found.hints(item.exercise))
+        : [item.text],
+    );
+}
+
 export function compile(found: Syllabus, revision: string): Course {
   const { manifest } = found;
+  prime(sourceTexts(found));
   return {
     slug: found.slug,
     revision,
@@ -65,6 +76,7 @@ export function compile(found: Syllabus, revision: string): Course {
 
 export function compilePack(found: Syllabus, revision: string): Pack {
   const { manifest } = found;
+  prime(sourceTexts(found));
   return {
     format: PACK_FORMAT,
     slug: found.slug,
@@ -78,8 +90,8 @@ export function compilePack(found: Syllabus, revision: string): Pack {
           name,
           title: found.exerciseTitle(name),
           unit: unit.title,
-          task: found.task(name),
-          hints: found.hints(name),
+          task: plain(found.task(name)),
+          hints: found.hints(name).map(plain),
         })),
     ),
     requires: manifest.requires ?? {},

@@ -13,8 +13,8 @@ and read counts with `get_counts`, as in the first lesson.
 The two most common tasks of a quantum computer are estimating expectation
 values and sampling states:
 
-- `Estimator` computes $\langle\psi|\,O\,|\psi\rangle$. It takes the circuit
-  **without** measurements and the observables.
+- `Estimator` computes $chevron.l psi | thin O thin | psi chevron.r$. It takes
+  the circuit **without** measurements and the observables.
 - `Sampler` samples the output register. It takes the circuit **with**
   measurements and returns the bits of each shot.
 
@@ -63,14 +63,14 @@ agreement also holds in the X basis.
 `Estimator` returns numbers. `Sampler` returns measured strings. It is the same
 state seen in two ways: the primitive you pick decides which question you ask.
 
-**Calculate.** Estimate $\langle ZZ\rangle$ from the counts: each shot adds $+1$
-if the two bits agree and $-1$ if they differ.
+**Calculate.** Estimate $chevron.l Z Z chevron.r$ from the counts: each shot
+adds $+ 1$ if the two bits agree and $- 1$ if they differ.
 
 <details>
 <summary>Answer</summary>
 
 Exactly 1. All 1024 shots are `00` or `11`, where the bits agree, so the average
-is $(515+509)/1024 = 1$.
+is $( 515 + 509 ) / 1024 = 1$.
 
 </details>
 

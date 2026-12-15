@@ -8,9 +8,9 @@ You need to know how to write Python and to have installed `rising` with its
 
 ## Build the circuit
 
-A `QuantumCircuit(2)` has two qubits, and both start in $|0\rangle$. You apply a
-Hadamard gate to qubit 0, then a CNOT with qubit 0 as control and qubit 1 as
-target, and then you measure both.
+A `QuantumCircuit(2)` has two qubits, and both start in $| 0 chevron.r$. You
+apply a Hadamard gate to qubit 0, then a CNOT with qubit 0 as control and qubit
+1 as target, and then you measure both.
 
 ```python
 from qiskit import QuantumCircuit
@@ -73,14 +73,14 @@ run, because they are random samples.
 
 ## Why only `00` and `11`
 
-The state starts as $|00\rangle$. The Hadamard puts qubit 0 in superposition,
-and the CNOT flips qubit 1 only in the term where qubit 0 is 1:
+The state starts as $| 00 chevron.r$. The Hadamard puts qubit 0 in
+superposition, and the CNOT flips qubit 1 only in the term where qubit 0 is 1:
 
-$$ |00\rangle
-\;\xrightarrow{H_0}\; \tfrac{1}{\sqrt2}\big(|00\rangle + |01\rangle\big)
-\;\xrightarrow{CX}\; \tfrac{1}{\sqrt2}\big(|00\rangle + |11\rangle\big)$$
+$$
+| 00 chevron.r thick limits(->)^(H_0) thick inline(1/(sqrt(2))) ( | 00 chevron.r + | 01 chevron.r ) thick limits(->)^(C X) thick inline(1/(sqrt(2))) ( | 00 chevron.r + | 11 chevron.r )
+$$
 
-Qiskit writes qubit 0 on the right: $|q_1 q_0\rangle$.
+Qiskit writes qubit 0 on the right: $| q_1 q_0 chevron.r$.
 
 The result is the Bell state. Each qubit on its own is a perfect coin, half 0
 and half 1. Together they always agree.
@@ -91,7 +91,8 @@ and half 1. Together they always agree.
 <details>
 <summary>Answer</summary>
 
-1/2. Qubit 0 is 1 only in $|11\rangle$, with probability $|1/\sqrt2|^2 = 1/2$.
+1/2. Qubit 0 is 1 only in $| 11 chevron.r$, with probability $| 1 /
+sqrt(2) |^2 = 1 / 2$.
 
 </details>
 
@@ -161,5 +162,8 @@ bell-broken
 To go further on your own:
 
 - Repeat the GHZ with 10 qubits and a loop. Does the run time change?
-- The [original IBM guide](https://quantum.cloud.ibm.com/docs/en/guides/quick-start).
+- The
+  [original IBM guide](https://quantum.cloud.ibm.com/docs/en/guides/quick-start).
+
+$$
 $$

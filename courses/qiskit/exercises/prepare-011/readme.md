@@ -1,3 +1,3 @@
 # Prepare the state 011
 
-Change the X gates to prepare $|q_2q_1q_0\rangle=|011\rangle$.
+Change the X gates to prepare $| q_2 q_1 q_0 chevron.r = | 011 chevron.r$.

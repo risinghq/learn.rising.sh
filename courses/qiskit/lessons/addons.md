@@ -61,7 +61,7 @@ print(circuit.decompose().count_ops())
 OrderedDict({'cx': 20, 'r': 12, 'rz': 10})
 ```
 
-Eleven terms: five $ZZ$ interactions between neighbors and six $X$ fields, one
+Eleven terms: five $Z Z$ interactions between neighbors and six $X$ fields, one
 per spin. The two-step circuit already adds up to 20 `cx`.
 
 ## Backpropagate the observable
@@ -80,9 +80,9 @@ rebuilds the short circuit.
 ### Before you absorb, bet
 
 The six-spin chain with four steps has twelve layers. The magnetization
-observable $M = (1/n)\sum_i Z_i$ has 6 terms. If you absorb the last four layers
-into the observable, how many terms will it have: fewer than 10, about 60 or
-about 700?
+observable $M = ( 1 / n ) sum_i Z_i$ has 6 terms. If you absorb the last four
+layers into the observable, how many terms will it have: fewer than 10, about 60
+or about 700?
 
 <details>
 <summary>Result</summary>

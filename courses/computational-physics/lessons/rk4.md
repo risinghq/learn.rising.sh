@@ -9,24 +9,30 @@ You need the order of a method from the last lesson.
 
 ## Four slopes in one step
 
-Write the system as $\dot{\vec y} = f(\vec y)$. For the oscillator, $\vec y =
-(x, v)$ and $f(\vec y) = (v, -x)$. Euler follows the slope at the start of the
-step. RK4 measures the slope four times:
+Write the system as $dot(arrow(y)) = f ( arrow(y) )$. For the oscillator,
+$arrow(y) = ( x , v )$ and $f ( arrow(y) ) = ( v , - x )$. Euler follows the
+slope at the start of the step. RK4 measures the slope four times:
 
-$$k_1 = f(y) \qquad k_2 = f\!\left(y + \tfrac{\Delta t}{2}k_1\right)$$
+$$
+k_1 = f ( y ) wide k_2 = f lr((y + inline((Delta t)/2) k_1))
+$$
 
-$$k_3 = f\!\left(y + \tfrac{\Delta t}{2}k_2\right) \qquad k_4 = f(y + \Delta t\,k_3)$$
+$$
+k_3 = f lr((y + inline((Delta t)/2) k_2)) wide k_4 = f ( y + Delta t thin k_3 )
+$$
 
 and takes a weighted average, with the two midpoint slopes counting double:
 
-$$y_{n+1} = y_n + \frac{\Delta t}{6}\,(k_1 + 2k_2 + 2k_3 + k_4)$$
+$$
+y_(n + 1) = y_n + (Delta t)/6 thin ( k_1 + 2 k_2 + 2 k_3 + k_4 )
+$$
 
 The weights are the Simpson rule. They are chosen so that the Taylor series of
-the step matches the exact one up to $\Delta t^4$.
+the step matches the exact one up to $Delta t^4$.
 
 ### Before you run it, guess
 
-You integrate the oscillator with RK4 and $\Delta t = 0.1$, as in the first
+You integrate the oscillator with RK4 and $Delta t = 0.1$, as in the first
 lesson. Leapfrog kept the energy within 1% for ever. After 1000 steps, $t =
 100$, what do you expect from RK4?
 
@@ -105,9 +111,9 @@ not drift. RK4 has no such property.
 | A very long run of a conservative system  | Leapfrog |
 | Forces that depend on velocity (friction) | RK4      |
 
-Leapfrog needs forces that depend on position only. RK4 takes any $\dot{\vec
-y} = f(\vec y)$, which is why you wrote it for a list: you can reuse it for the
-chaotic system in the next lesson.
+Leapfrog needs forces that depend on position only. RK4 takes any
+$dot(arrow(y)) = f ( arrow(y) )$, which is why you wrote it for a list: you can
+reuse it for the chaotic system in the next lesson.
 
 ```exercise
 rk4-step
@@ -123,8 +129,8 @@ fix-rk4
 ## Summary
 
 - RK4 measures four slopes per step and averages them with weights 1, 2, 2, 1.
-- Its error falls like $\Delta t^4$.
-- It takes any system $\dot{\vec y} = f(\vec y)$.
+- Its error falls like $Delta t^4$.
+- It takes any system $dot(arrow(y)) = f ( arrow(y) )$.
 - It does not conserve energy exactly: the error is small and it accumulates.
 - Pick leapfrog for long runs that conserve energy and RK4 for short precise
   ones.
@@ -132,5 +138,5 @@ fix-rk4
 To go further on your own:
 
 - Use `observed_order` with an RK4 version of `final_error`. Do you get 4?
-- Add friction, $\ddot x = -x - 0.1\,v$, and check that the energy decays at the
-  rate the exact solution has.
+- Add friction, $dot.double(x) = - x - 0.1 thin v$, and check that the energy
+  decays at the rate the exact solution has.

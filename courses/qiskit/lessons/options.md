@@ -64,7 +64,9 @@ print(estimator.options.resilience_level, estimator.options.default_shots)
 
 With the shots empty, the default precision applies:
 
-$$\text{default\_precision} = 0.015625 = \frac{1}{\sqrt{4096}}$$
+$$
+"default_precision" = 0.015625 = 1/(sqrt(4096))
+$$
 
 ## The structure of the options
 

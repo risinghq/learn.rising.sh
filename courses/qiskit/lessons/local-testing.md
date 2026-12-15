@@ -90,7 +90,7 @@ computer. With the old server-side primitives, those options had no effect in
 local mode.
 
 Let us try readout error mitigation with `Estimator` on `FakeManila`. The ideal
-Bell state would give $\langle ZZ\rangle = 1$. What values do you expect?
+Bell state would give $chevron.l Z Z chevron.r = 1$. What values do you expect?
 
 1. 1.0 in both cases: the simulator is exact.
 2. Unmitigated, close to 0.87; mitigated, closer to 1.
@@ -194,7 +194,7 @@ noise-mitigation
 To go further on your own:
 
 - Repeat the mitigation test with `FakeBelemV2` and a 5-qubit GHZ, measuring
-  $\langle Z_0 Z_4 \rangle$.
+  $chevron.l Z_0 Z_4 chevron.r$.
 - Try `AerSimulator(method="matrix_product_state")` with a 60-qubit GHZ.
 - Original guides:
   [local-testing-mode](https://quantum.cloud.ibm.com/docs/en/guides/local-testing-mode),

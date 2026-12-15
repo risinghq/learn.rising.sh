@@ -12,7 +12,9 @@ is.
 
 With $G = 1$, body $i$ feels the pull of each other body $j$:
 
-$$\vec a_i = \sum_{j \neq i} m_j \frac{\vec r_j - \vec r_i}{|\vec r_j - \vec r_i|^3}$$
+$$
+arrow(a)_i = sum_(j != i) m_j (arrow(r)_j - arrow(r)_i)/(| arrow(r)_j - arrow(r)_i |^3)
+$$
 
 A Python loop over pairs works, but its cost grows with the square of the number
 of bodies, and each step runs it again. NumPy computes every pair in one
@@ -68,25 +70,27 @@ pairwise-gravity
 Three quantities stay fixed for any number of bodies, and each one checks the
 simulation.
 
-- **Momentum**, $\sum_i m_i \vec v_i$. Body $i$ pulls on $j$ as hard as $j$
+- **Momentum**, $sum_i m_i arrow(v)_i$. Body $i$ pulls on $j$ as hard as $j$
   pulls on $i$, in the opposite direction, so the forces cancel in the sum.
   Leapfrog keeps it up to rounding.
 - **Energy**, the kinetic energy of each body plus the potential energy of each
   pair:
 
-  $$E = \sum_i \tfrac12 m_i v_i^2 - \sum_{i < j} \frac{m_i m_j}{r_{ij}}$$
+  $$
+  E = sum_i inline(12/m)_i v_i^2 - sum_(i < j) (m_i m_j)/(r_(i j))
+  $$
 
   Leapfrog keeps it within a small error that does not grow.
 
 - **Angular momentum**, the same as for one planet, summed over the bodies.
 
 **Think.** The potential sum runs over $i < j$. What goes wrong if you sum every
-entry of the matrix $m_i m_j / r_{ij}$?
+entry of the matrix $m_i m_j / r_(i j)$?
 
 <details>
 <summary>Answer</summary>
 
-Each pair appears twice, as $(i, j)$ and $(j, i)$, so the potential energy
+Each pair appears twice, as $( i , j )$ and $( j , i )$, so the potential energy
 doubles. The diagonal adds $m_i^2 / 0$ as well. Sum the upper triangle, or sum
 everything without the diagonal and halve it.
 
@@ -102,11 +106,11 @@ In 2000, Alain Chenciner and Richard Montgomery proved that three equal masses
 can share one figure-eight path. Carles Simó had found it numerically a few
 years before. With $G = m = 1$ the orbit starts here:
 
-| Body | Position                    | Velocity                     |
-| ---- | --------------------------- | ---------------------------- |
-| 1    | $(-0.97000436, 0.24308753)$ | $(0.46620369, 0.43236573)$   |
-| 2    | $(0.97000436, -0.24308753)$ | $(0.46620369, 0.43236573)$   |
-| 3    | $(0, 0)$                    | $(-0.93240737, -0.86473146)$ |
+| Body | Position                        | Velocity                          |
+| ---- | ------------------------------- | --------------------------------- |
+| 1    | $( - 0.97000436 , 0.24308753 )$ | $( 0.46620369 , 0.43236573 )$     |
+| 2    | $( 0.97000436 , - 0.24308753 )$ | $( 0.46620369 , 0.43236573 )$     |
+| 3    | $( 0 , 0 )$                     | $( - 0.93240737 , - 0.86473146 )$ |
 
 The middle body moves at twice the speed of the others, in the opposite
 direction, so the total momentum is zero. After a period $T = 6.32591398$ each
@@ -114,8 +118,8 @@ body is back where it started.
 
 ### Before you simulate, guess
 
-You integrate one period with 633 steps. Leapfrog lands within $2 \times
-10^{-4}$ of the start. How far off does Euler land with the same steps?
+You integrate one period with 633 steps. Leapfrog lands within $2 times 10^(-
+4)$ of the start. How far off does Euler land with the same steps?
 
 1. About the same.
 2. Ten times farther.

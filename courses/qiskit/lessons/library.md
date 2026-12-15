@@ -96,7 +96,7 @@ n-local
 <summary>Answer</summary>
 
 15: with `reps=2` there are three rotation layers, one more than the
-repetitions, of five angles each: $3 \cdot 5 = 15$.
+repetitions, of five angles each: $3 dot 5 = 15$.
 
 </details>
 
@@ -107,7 +107,7 @@ learning. There are three strategies:
 
 - **Amplitude**: each number goes into the amplitude of a basis state. It stores
   $2^n$ numbers in $n$ qubits, but preparing it can cost a very deep circuit.
-- **Basis**: the integer $k$ is encoded by preparing the state $|k\rangle$.
+- **Basis**: the integer $k$ is encoded by preparing the state $| k chevron.r$.
 - **Angle**: each number is the angle of a rotation. On current computers it is
   widely used, for example with `zz_feature_map`.
 
@@ -131,7 +131,7 @@ OrderedDict({'p': 12, 'cx': 12, 'h': 6})
 Time evolution circuits simulate how a state changes under a Hamiltonian. They
 serve to study heat transport or phase transitions, and they are the basis of
 chemistry states and of the QAOA algorithm. `PauliEvolutionGate` builds the gate
-$e^{-iHt}$:
+$e^(- i H t)$:
 
 ```python
 from qiskit.circuit.library import PauliEvolutionGate
@@ -214,8 +214,8 @@ print(result[0].data.res.get_int_counts())
 ```
 
 The adder expects the qubits in the order `cin`, `a`, `b`, `cout`.
-`initialize(6, a)` prepares the state $|6\rangle$ of register `a`, and measuring
-`[*b, *cout]` joins the three bits of `b` with the carry.
+`initialize(6, a)` prepares the state $| 6 chevron.r$ of register `a`, and
+measuring `[*b, *cout]` joins the three bits of `b` with the carry.
 
 ```exercise
 nlocal-parameters

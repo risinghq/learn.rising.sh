@@ -19,7 +19,9 @@ Dynamical decoupling inserts a pulse sequence in that gap. The sequence is built
 so that, in the ideal case, the whole equals the identity; physically, it helps
 cancel part of the unwanted interaction:
 
-$$\text{gate} \;\to\; \text{wait} \;\to\; \underbrace{X \cdot X}_{=\,\mathbb{1}} \;\to\; \text{gate}$$
+$$
+"gate" thick -> thick "wait" thick -> thick underbrace(X dot X, = thin bb(1)) thick -> thick "gate"
+$$
 
 ### Place a bet before filling the gaps
 
@@ -110,7 +112,9 @@ Twirling adds randomly chosen Pauli gates before and after certain gates,
 usually two-qubit ones. The Paulis are chosen in pairs so that the total ideal
 operation is preserved:
 
-$$P_L \, G \, P_R = G$$
+$$
+P_L thin G thin P_R = G
+$$
 
 What changes is the representation of the noise: when you average the variants,
 a hard coherent error can behave like a Pauli channel. The output gathers
@@ -168,8 +172,8 @@ distinct Paulis before: 15
 
 It was option 1: all 40 variants are equivalent to the CNOT, and they use 15
 distinct Paulis before it. `Pauli.evolve` computes the Pauli to put after,
-$P_R = \mathrm{CX}\,P_L\,\mathrm{CX}^\dagger$. The circuits are different, but
-the operation is the same: what changes is how the gate's noise is spread.
+$P_R = "CX" thin P_L thin "CX"^(dagger)$. The circuits are different, but the
+operation is the same: what changes is how the gate's noise is spread.
 
 </details>
 

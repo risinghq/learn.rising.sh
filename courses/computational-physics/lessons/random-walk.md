@@ -8,12 +8,14 @@ You need NumPy arrays and `cumsum`.
 
 ## One coin per step
 
-A walker starts at 0. Each step it moves $+1$ or $-1$ with equal chance. After
+A walker starts at 0. Each step it moves $+ 1$ or $- 1$ with equal chance. After
 $n$ steps it is at $x_n$, the sum of $n$ coin results. The mean position
 stays 0. What grows is the spread, measured by the mean squared displacement
 over many walkers:
 
-$$\text{MSD}(n) = \langle (x_n - x_0)^2 \rangle$$
+$$
+"MSD" ( n ) = chevron.l ( x_n - x_0 )^2 chevron.r
+$$
 
 ### Before you run it, guess
 
@@ -29,7 +31,7 @@ in the typical case?
 <summary>Result</summary>
 
 The third. The steps cancel one another. The simulation below says why: the mean
-squared distance is $n$, so the typical distance is $\sqrt{n}$.
+squared distance is $n$, so the typical distance is $sqrt(n)$.
 
 </details>
 
@@ -66,9 +68,9 @@ n = 400  msd = 394.60  msd/n = 0.987
 mean position after 400 steps: 0.165
 ```
 
-The ratio $\text{MSD}/n$ stays at 1, within the noise of 20000 walkers. The mean
+The ratio $"MSD" / n$ stays at 1, within the noise of 20000 walkers. The mean
 position is 0.165, close to 0 for a spread of 20. Each result carries a
-statistical error of about $\sqrt{2/\text{walkers}}$, here 1%.
+statistical error of about $sqrt(2 / "walkers")$, here 1%.
 
 **Calculate.** The ratio at $n = 400$ is 0.987, 1.3% from the exact 1. Is that
 consistent with the noise?
@@ -77,18 +79,18 @@ consistent with the noise?
 <summary>Answer</summary>
 
 The walkers' squared distances are spread by about the same size as their mean,
-so the error of the mean is about $\sqrt{2/20000} \approx 1\%$. A 1.3%
+so the error of the mean is about $sqrt(2 / 20000) approx 1 %$. A 1.3%
 difference is about 1.3 standard errors, which happens often. It is not a bug.
 
 </details>
 
 ## Diffusion
 
-$\text{MSD}(n) = n$ is the signature of diffusion: the squared distance grows in
+$"MSD" ( n ) = n$ is the signature of diffusion: the squared distance grows in
 proportion to time, not as time squared. A particle that moves in a straight
-line has $\text{MSD} \propto n^2$. A particle that diffuses has $\text{MSD}
-\propto n$. Physicists read the slope of the MSD to tell the two apart. A slope
-between 1 and 2 means something in between.
+line has $"MSD" prop n^2$. A particle that diffuses has $"MSD" prop n$.
+Physicists read the slope of the MSD to tell the two apart. A slope between 1
+and 2 means something in between.
 
 The same walk is behind the spread of heat, of a drop of ink and of a molecule
 in a cell.
@@ -100,18 +102,18 @@ msd
 
 ## To think about
 
-- Change the walk to move $-1$ with chance 0.4 and $+1$ with chance 0.6. How do
-  the mean position and the MSD change with $n$?
+- Change the walk to move $- 1$ with chance 0.4 and $+ 1$ with chance 0.6. How
+  do the mean position and the MSD change with $n$?
 - A walker that cannot go back to the site it just left is called self-avoiding.
   Would its MSD be larger or smaller than $n$?
 
 ## Summary
 
-- A random walk of $n$ unit steps has $\text{MSD} = n$, so the typical distance
-  is $\sqrt{n}$.
+- A random walk of $n$ unit steps has $"MSD" = n$, so the typical distance is
+  $sqrt(n)$.
 - Averaging over many walkers gives a predictable result from unpredictable
   parts.
-- A statistic from $N$ walkers has an error of about $1/\sqrt{N}$.
+- A statistic from $N$ walkers has an error of about $1 / sqrt(N)$.
 - Reading the slope of the MSD tells diffusion ($n$) from straight motion
   ($n^2$).
 

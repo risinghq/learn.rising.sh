@@ -11,17 +11,19 @@ You need RK4 from the last lesson.
 In 1963 Edward Lorenz reduced the motion of a layer of air heated from below to
 three equations:
 
-$$\dot x = \sigma(y - x) \qquad \dot y = x(\rho - z) - y \qquad \dot z = xy - \beta z$$
+$$
+dot(x) = sigma ( y - x ) wide dot(y) = x ( rho - z ) - y wide dot(z) = x y - beta z
+$$
 
-With $\sigma = 10$, $\rho = 28$ and $\beta = 8/3$ the solution never settles to
-a point and never repeats. The state $(x, y, z)$ wanders around two lobes, and
+With $sigma = 10$, $rho = 28$ and $beta = 8 / 3$ the solution never settles to a
+point and never repeats. The state $( x , y , z )$ wanders around two lobes, and
 which lobe it is in at a given time looks random.
 
 ### Before you run it, guess
 
-You start two copies at $(1, 1, 1)$ and $(1.000001, 1, 1)$. A million times
-closer than the size of the lobes. You integrate both with RK4. When are they as
-far apart as the lobes themselves?
+You start two copies at $( 1 , 1 , 1 )$ and $( 1.000001 , 1 , 1 )$. A million
+times closer than the size of the lobes. You integrate both with RK4. When are
+they as far apart as the lobes themselves?
 
 1. Never. A tiny difference stays tiny.
 2. After about 5 time units.
@@ -84,18 +86,17 @@ by 45 and by 300 in the next two steps of five time units, until it reaches the
 size of the attractor, about 30. After that the two runs have nothing to do with
 each other.
 
-This is exponential growth, $\text{gap} \approx \text{gap}_0\, e^{\lambda t}$.
-The rate $\lambda$ is the Lyapunov exponent. For these parameters it is about
-0.9.
+This is exponential growth, $"gap" approx "gap"_0 thin e^(lambda t)$. The rate
+$lambda$ is the Lyapunov exponent. For these parameters it is about 0.9.
 
-**Calculate.** With $\lambda = 0.9$, how much longer does the horizon get when
+**Calculate.** With $lambda = 0.9$, how much longer does the horizon get when
 you make the start gap a thousand times smaller?
 
 <details>
 <summary>Answer</summary>
 
-The gap needs to grow by a thousand times more, which takes $\ln(1000)/0.9
-\approx 7.7$ time units. The table below measures 6 to 9.
+The gap needs to grow by a thousand times more, which takes $ln ( 1000 ) / 0.9
+approx 7.7$ time units. The table below measures 6 to 9.
 
 </details>
 
@@ -103,19 +104,19 @@ The gap needs to grow by a thousand times more, which takes $\ln(1000)/0.9
 
 The time at which two nearby starts part is the prediction horizon. It grows
 only as the logarithm of the precision. For the Lorenz system, with a gap limit
-of 1 and a start gap $\varepsilon$ and RK4 at $\Delta t = 0.01$:
+of 1 and a start gap $epsilon.alt$ and RK4 at $Delta t = 0.01$:
 
-| $\varepsilon$ | divergence time |
+| $epsilon.alt$ | divergence time |
 | ------------- | --------------- |
-| $10^{-3}$     | 18.3            |
-| $10^{-6}$     | 24.6            |
-| $10^{-9}$     | 33.5            |
+| $10^(- 3)$    | 18.3            |
+| $10^(- 6)$    | 24.6            |
+| $10^(- 9)$    | 33.5            |
 
 Each factor of 1000 buys 6 to 9 time units. A weather model is in the same
 position: a ten times better measurement does not give ten times more days.
 
-One more fact: the exact numbers depend on the step. With $\Delta t = 0.005$ the
-case $\varepsilon = 10^{-6}$ gives 25.2, not 24.6. The simulation is also
+One more fact: the exact numbers depend on the step. With $Delta t = 0.005$ the
+case $epsilon.alt = 10^(- 6)$ gives 25.2, not 24.6. The simulation is also
 chaotic, so its own rounding error is amplified in the same way. A single
 trajectory is not a result. The horizon, and the shape of the attractor, are.
 
@@ -126,7 +127,7 @@ divergence
 
 ## To think about
 
-- Why does the gap stay near $10^{-6}$ for the first 10 time units instead of
+- Why does the gap stay near $10^(- 6)$ for the first 10 time units instead of
   growing from the start?
 - A forecast says it will rain on day 12. Which of the numbers above would you
   want before you trust it?
@@ -143,4 +144,4 @@ divergence
 To go further on your own:
 
 - Plot $z$ against $x$ for a long run and look at the two lobes.
-- Change $\rho$ to 14 and to 100. When does the motion stop being chaotic?
+- Change $rho$ to 14 and to 100. When does the motion stop being chaotic?

@@ -9,12 +9,16 @@ You need the trapezoid rule.
 
 A parabola through three points $a$, $m$ and $b$ has area
 
-$$\frac{b - a}{6}\bigl(f(a) + 4 f(m) + f(b)\bigr).$$
+$$
+(b - a)/6 ( f ( a ) + 4 f ( m ) + f ( b ) ) .
+$$
 
 Join $n$ slices, where $n$ is even, and every odd point gets weight 4, every
 even inner point gets weight 2, and the ends get weight 1:
 
-$$\int_a^b f \approx \frac{h}{3}\bigl(f_0 + 4f_1 + 2f_2 + 4f_3 + \dots + 4f_{n-1} + f_n\bigr).$$
+$$
+integral_a^b f approx h/3 ( f_0 + 4 f_1 + 2 f_2 + 4 f_3 + ... + 4 f_(n - 1) + f_n ) .
+$$
 
 ```python
 from math import pi, sin

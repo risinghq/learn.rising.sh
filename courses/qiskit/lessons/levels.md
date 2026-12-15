@@ -202,8 +202,8 @@ the backend's durations and errors are lost.
 ## Comparing configurations
 
 How do you know which configuration is better? By running and comparing with the
-ideal result. The example is Grover's algorithm with an oracle that marks
-$|111\rangle$, which ideally comes out with probability $0.78$.
+ideal result. The example is Grover's algorithm with an oracle that marks $| 111
+chevron.r$, which ideally comes out with probability $0.78$.
 
 Transpiled for `FakeTorino`, level 0 needs about twenty CZs and level 3 about a
 dozen. The third version adds dynamical decoupling on top of level 3.

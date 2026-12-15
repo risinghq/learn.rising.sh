@@ -9,8 +9,9 @@ You need the primitives, PUBs and exact simulation lessons of this unit.
 ## The exact curve
 
 Four spins have $2^4 = 16$ amplitudes, so the matrix of $H$ fits in memory and
-`scipy.linalg.expm` exponentiates it. One matrix $U = e^{-iH\,dt}$ advances the
-state by one time step, and applying it $k$ times reaches $t = k \cdot dt$:
+`scipy.linalg.expm` exponentiates it. One matrix $U = e^(- i H thin d t)$
+advances the state by one time step, and applying it $k$ times reaches $t = k
+dot d t$:
 
 ```python
 import numpy as np
@@ -40,9 +41,9 @@ print(np.round(exact, 4))
 [1.     0.9705 0.8997 0.8241 0.7671]
 ```
 
-This only works while the matrix fits: 30 spins would need $2^{30} \times
-2^{30}$ entries. The exact curve is a check for small chains, and the reason the
-project needs a quantum computer for large ones.
+This only works while the matrix fits: 30 spins would need $2^30 times 2^30$
+entries. The exact curve is a check for small chains, and the reason the project
+needs a quantum computer for large ones.
 
 ## The Trotter curve as PUBs
 
@@ -71,7 +72,7 @@ print(np.round(np.abs(np.array(curve) - exact), 4))
 [0.     0.0016 0.0048 0.0068 0.0067]
 ```
 
-The error grows with time. Halve $dt$ and it shrinks, at the cost of twice the
+The error grows with time. Halve $d t$ and it shrinks, at the cost of twice the
 steps.
 
 ## How long to trust a curve
@@ -87,7 +88,7 @@ probability $p = 0.02$. What is the probability that no error happens?
 <details>
 <summary>Answer</summary>
 
-$(1 - 0.02)^{20} = 0.98^{20} \approx 0.668$. Each noisy gate multiplies the
+$( 1 - 0.02 )^20 = 0.98^20 approx 0.668$. Each noisy gate multiplies the
 survival by $1 - p$, so a deeper Trotter circuit loses the exact curve sooner on
 hardware than on a simulator.
 
@@ -110,5 +111,5 @@ validity-time
 - `expm(-1j * H.to_matrix() * dt)` gives the exact one-step evolution of a small
   chain.
 - The Estimator runs one PUB per time step in a single call.
-- The Trotter error grows with time and shrinks with $dt$.
+- The Trotter error grows with time and shrinks with $d t$.
 - The validity time marks up to when a curve follows its reference.

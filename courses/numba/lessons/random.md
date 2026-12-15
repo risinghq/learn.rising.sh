@@ -2,7 +2,7 @@
 
 Simulations draw random numbers in a loop, one per step, and a loop is what
 Numba compiles. This lesson covers the generator inside compiled code, the seed
-that makes a run repeatable, and a Monte Carlo estimate of $\pi$.
+that makes a run repeatable, and a Monte Carlo estimate of $pi$.
 
 ## The generator inside @njit
 
@@ -35,10 +35,10 @@ Numba's.
 ## Estimate pi
 
 Throw `n` points into the unit square. A point lands in the quarter circle when
-$x^2 + y^2 < 1$, and that happens with probability $\pi/4$. So four times the
-share of points inside estimates $\pi$. A loop that draws two numbers per point
-and counts the hits does it. The error of such an estimate shrinks as
-$1/\sqrt{n}$: a million points give about two correct digits after the decimal
+$x^2 + y^2 < 1$, and that happens with probability $pi / 4$. So four times the
+share of points inside estimates $pi$. A loop that draws two numbers per point
+and counts the hits does it. The error of such an estimate shrinks as $1 /
+sqrt(n)$: a million points give about two correct digits after the decimal
 point, and a hundred times more would add one.
 
 ## How much faster
@@ -50,7 +50,7 @@ exercises ask for 3. The gain comes from the loop around the draws, which the
 interpreter runs one instruction at a time.
 
 Two exercises. In `estimate-pi` you write the estimate. In `random-walk` many
-walkers take random steps, and their spread grows as $\sqrt{n}$.
+walkers take random steps, and their spread grows as $sqrt(n)$.
 
 ```exercise
 estimate-pi

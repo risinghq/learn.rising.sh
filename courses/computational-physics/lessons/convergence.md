@@ -8,20 +8,24 @@ You need Euler's method and leapfrog from the first lesson.
 
 ## The order of a method
 
-Run the oscillator $\ddot x = -x$ from $x = 1$ at rest up to $t = 1$, where the
-exact answer is $\cos(1)$. The error at the end depends on the step:
+Run the oscillator $dot.double(x) = - x$ from $x = 1$ at rest up to $t = 1$,
+where the exact answer is $cos ( 1 )$. The error at the end depends on the step:
 
-$$\text{error} \approx C\,\Delta t^{\,p}$$
+$$
+"error" approx C thin Delta t^(thin p)
+$$
 
 $C$ depends on the problem. The exponent $p$ depends on the method. If you halve
 the step, the error divides by $2^p$. So you can measure $p$ without knowing
 $C$:
 
-$$p = \log_2\frac{\text{error}(\Delta t)}{\text{error}(\Delta t/2)}$$
+$$
+p = log_2 ("error" ( Delta t ))/("error" ( Delta t / 2 ))
+$$
 
 ### Before you measure, guess
 
-Euler and leapfrog cost almost the same per step. You halve $\Delta t$ for each.
+Euler and leapfrog cost almost the same per step. You halve $Delta t$ for each.
 By what factor does each error fall?
 
 1. Euler by 2, leapfrog by 2.
@@ -79,19 +83,19 @@ dt = 0.0125   euler 3.43e-03 (p = 1.02)  leapfrog 5.48e-06 (p = 2.00)
 ```
 
 Euler's $p$ settles toward 1 and leapfrog's sits at 2. The order only shows up
-for steps small enough: with a large $\Delta t$ the higher terms of the error
+for steps small enough: with a large $Delta t$ the higher terms of the error
 still matter, and $p$ is off.
 
-**Calculate.** Euler's error with $\Delta t = 0.1$ is $3.05\times10^{-2}$. How
-small must the step be for Euler to reach leapfrog's error with $\Delta t =
-0.1$, $3.51\times10^{-4}$?
+**Calculate.** Euler's error with $Delta t = 0.1$ is $3.05 times 10^(- 2)$. How
+small must the step be for Euler to reach leapfrog's error with $Delta t = 0.1$,
+$3.51 times 10^(- 4)$?
 
 <details>
 <summary>Answer</summary>
 
-The error is proportional to $\Delta t$, so you need a step $3.05\times10^{-2} /
-3.51\times10^{-4} \approx 87$ times smaller: $\Delta t \approx 0.001$, with 87
-times the steps. Leapfrog reaches that error with $\Delta t = 0.1$, ten steps.
+The error is proportional to $Delta t$, so you need a step $3.05 times 10^(- 2)
+/ 3.51 times 10^(- 4) approx 87$ times smaller: $Delta t approx 0.001$, with 87
+times the steps. Leapfrog reaches that error with $Delta t = 0.1$, ten steps.
 
 </details>
 
@@ -113,20 +117,20 @@ A higher order is not always better.
 
 - A second-order method with a large constant $C$ can lose to a first-order one
   with a small $C$ at a coarse step. When does the higher order win?
-- Your measured $p$ for leapfrog comes out near 1.5 for $\Delta t = 0.5$. What
+- Your measured $p$ for leapfrog comes out near 1.5 for $Delta t = 0.5$. What
   does that tell you about that step?
 
 ## Summary
 
-- The error of a method shrinks like $\Delta t^{\,p}$. $p$ is its order.
+- The error of a method shrinks like $Delta t^(thin p)$. $p$ is its order.
 - Euler has $p = 1$, leapfrog $p = 2$.
-- You measure $p$ from two runs: $\log_2$ of the ratio of the errors at $\Delta
-  t$ and $\Delta t/2$.
+- You measure $p$ from two runs: $log_2$ of the ratio of the errors at $Delta t$
+  and $Delta t / 2$.
 - A wrong order is a sign of a bug, even when the output looks right.
 
 To go further on your own:
 
 - Measure the order of the pendulum period from the last lesson, against the
-  value for $\Delta t = 0.0001$ as the reference.
-- Try $\Delta t = 0.5$ and $\Delta t = 1$. Where does the order measure stop
+  value for $Delta t = 0.0001$ as the reference.
+- Try $Delta t = 0.5$ and $Delta t = 1$. Where does the order measure stop
   meaning anything?

@@ -11,10 +11,12 @@ with `rising`.
 ## What is Clifford
 
 One definition: circuits that only use `cx`, `h`, `s` and measurements. With `h`
-and `s` you build the Pauli rotations with angles that are multiples of $\pi/2$,
-up to a global phase, so these count too:
+and `s` you build the Pauli rotations with angles that are multiples of $pi /
+2$, up to a global phase, so these count too:
 
-$$R_{x,y,z}(\theta), \quad \theta \in \left\{0,\; \tfrac{\pi}{2},\; \pi,\; \tfrac{3\pi}{2}\right\}$$
+$$
+R_(x , y , z) ( theta ) , quad theta in lr({0 , thick inline((pi)/2) , thick pi , thick inline((3 pi)/2)})
+$$
 
 They are central circuits in quantum error correction.
 
@@ -24,7 +26,7 @@ it with the `stabilizer` method?
 <details>
 <summary>Answer</summary>
 
-No: $\pi/4$ is not a multiple of $\pi/2$, so `rz(π/4)`, like the `t` gate, is
+No: $pi / 4$ is not a multiple of $pi / 2$, so `rz(π/4)`, like the `t` gate, is
 not Clifford and the simulator rejects it. For a few `t` gates there is the
 `extended_stabilizer` method, which is approximate.
 
@@ -41,7 +43,7 @@ experiment.
 ## Five hundred qubits
 
 An `efficient_su2` of 500 qubits is impossible to simulate in general. But it
-has parameters: if all the angles are multiples of $\pi/2$, the circuit is
+has parameters: if all the angles are multiples of $pi / 2$, the circuit is
 Clifford.
 
 ### Before you simulate, bet
@@ -82,7 +84,7 @@ print(len(counts), len(next(iter(counts))))
 
 It was option 3: all 1024 strings are distinct, each of 500 bits, in a few
 seconds. A Clifford state can have an enormous distribution, not just two
-strings like a GHZ. The state vector would have asked for $2^{500}$ amplitudes.
+strings like a GHZ. The state vector would have asked for $2^500$ amplitudes.
 
 </details>
 
@@ -140,9 +142,11 @@ ones appear, but the two perfect ones still win.
 
 `Estimator` works the same way. We compute the expectation value of $Z$ on each
 of the 500 qubits of the previous circuit. Because of the structure of
-stabilizer states, each expectation value of a Pauli is $-1$, $0$ or $+1$:
+stabilizer states, each expectation value of a Pauli is $- 1$, $0$ or $+ 1$:
 
-$$\langle P\rangle \in \{-1,\, 0,\, +1\}$$
+$$
+chevron.l P chevron.r in { - 1 , thin 0 , thin + 1 }
+$$
 
 ```python
 from qiskit.quantum_info import SparsePauliOp
@@ -165,15 +169,15 @@ to-clifford
 
 ## To think about
 
-- Why can a rotation of $\pi/2$ be simulated with five hundred qubits and one of
-  $\pi/4$ cannot, with the same method?
+- Why can a rotation of $pi / 2$ be simulated with five hundred qubits and one
+  of $pi / 4$ cannot, with the same method?
 - Your QPU reproduces the Clifford version of a 100-qubit circuit well. What do
   you know about the original circuit from that, and what do you not know?
 
 ## Summary
 
 - A Clifford circuit uses `h`, `s`, `cx` and measurements. Rotations with angles
-  that are multiples of $\pi/2$ count too.
+  that are multiples of $pi / 2$ count too.
 - It is simulated efficiently: hundreds or thousands of qubits.
 - In Aer you ask for it with `method="stabilizer"` and it only supports Pauli
   noise.

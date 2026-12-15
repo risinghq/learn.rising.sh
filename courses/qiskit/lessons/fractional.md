@@ -15,8 +15,8 @@ several single-qubit gates.
 
 Fractional gates run those rotations directly:
 
-- $R_X(\theta)$ with any angle.
-- $R_{ZZ}(\theta)$ with $0 < \theta \leq \pi/2$.
+- $R_X ( theta )$ with any angle.
+- $R_(Z Z) ( theta )$ with $0 < theta <= pi / 2$.
 
 Running them directly cuts by up to half the duration and the error of
 single-qubit rotations, and avoids decomposing the `rzz` into `cz`.
@@ -96,9 +96,9 @@ fractional 0 12 1.24 µs
 
 ## Angle restriction
 
-The `rzz` accepts only angles in $(0, \pi/2]$. If your circuit has one outside
-that range, the transpiler normally fixes it with an equivalent transformation,
-through the `FoldRzzAngle` pass.
+The `rzz` accepts only angles in $( 0 , pi / 2 ]$. If your circuit has one
+outside that range, the transpiler normally fixes it with an equivalent
+transformation, through the `FoldRzzAngle` pass.
 
 Where do they pay off? In circuits with many one- or two-qubit rotations that
 are not multiples of π/2: variational ansätze and time-evolution simulation.
@@ -154,8 +154,8 @@ ising-chain
 
 ## Summary
 
-- Heron runs $R_X(\theta)$ with any angle and $R_{ZZ}(\theta)$ with $0 < \theta
-  \leq \pi/2$.
+- Heron runs $R_X ( theta )$ with any angle and $R_(Z Z) ( theta )$ with $0 <
+  theta <= pi / 2$.
 - You turn them on by requesting the backend with `use_fractional_gates=True`.
 - Fewer gates and shorter duration in circuits with many arbitrary rotations.
 - Experimental: no gate twirling, PEC or PEA; the transpiler still optimizes
@@ -165,8 +165,8 @@ To go further on your own:
 
 - Repeat the Ising chain with 10 qubits and 6 steps and compare the depth on
   both backends.
-- Transpile an `rzz` with angle $3\pi/4$ for the fractional backend and see how
-  `FoldRzzAngle` rewrites it.
+- Transpile an `rzz` with angle $3 pi / 4$ for the fractional backend and see
+  how `FoldRzzAngle` rewrites it.
 - Original guides:
   [fractional-gates](https://quantum.cloud.ibm.com/docs/en/guides/fractional-gates)
   and

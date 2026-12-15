@@ -5,7 +5,7 @@ In `random_walk.py`, write `final_positions(walkers, steps, seed)`. Each of
 chance. Return an integer array with the final position of every walker.
 
 The same `seed` must give the same result. After `steps` steps the positions
-spread out with a standard deviation of $\sqrt{\text{steps}}$.
+spread out with a standard deviation of $sqrt("steps")$.
 
 The grade asks for 3 times the speed of a plain Python loop and checks that
 `final_positions` stays compiled.

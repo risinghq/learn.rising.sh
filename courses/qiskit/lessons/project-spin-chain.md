@@ -10,17 +10,19 @@ You need the operators, observables and visualization lessons of this unit.
 
 For an open chain of $n$ spins the Hamiltonian is
 
-$$H = J \sum_{i=0}^{n-2} Z_i Z_{i+1} + h \sum_{i=0}^{n-1} X_i$$
+$$
+H = J sum_(i = 0)^(n - 2) Z_i Z_(i + 1) + h sum_(i = 0)^(n - 1) X_i
+$$
 
 `SparsePauliOp.from_sparse_list` builds it from triples that follow the formula:
 one `("ZZ", [i, i + 1], J)` for each pair of neighbors and one `("X", [i], h)`
-for each spin. The magnetization is an observable of the same kind, $M_Z =
-\frac1n \sum_i Z_i$, with $1/n$ on each term.
+for each spin. The magnetization is an observable of the same kind, $M_Z = 1/n
+sum_i Z_i$, with $1 / n$ on each term.
 
 ## Many Trotter steps
 
 One step puts an `rzz` on each bond and an `rx` on each spin. Evolving to time
-$k \cdot dt$ composes the step $k$ times, and `Statevector` gives the
+$k dot d t$ composes the step $k$ times, and `Statevector` gives the
 magnetization of the result:
 
 ```python
@@ -61,10 +63,10 @@ transpile unit counts depth.
 
 ## The curve
 
-The project curve is $M_Z$ after 0, 1, ..., $K$ steps from $|0\dots0\rangle$:
-$K + 1$ numbers, and the first is always 1. The Trotter step is an approximation
-that improves when $dt$ is small. Move the slider to see the Trotter curve
-separate from the exact one as $dt$ grows:
+The project curve is $M_Z$ after 0, 1, ..., $K$ steps from $| 0 ... 0
+chevron.r$: $K + 1$ numbers, and the first is always 1. The Trotter step is an
+approximation that improves when $d t$ is small. Move the slider to see the
+Trotter curve separate from the exact one as $d t$ grows:
 
 ```figure
 trotter-error
@@ -106,12 +108,12 @@ trotter-curve
 ## Summary
 
 - The chain Hamiltonian has one `ZZ` term per bond and one `X` term per spin.
-- The magnetization carries $1/n$ on each `Z` term.
+- The magnetization carries $1 / n$ on each `Z` term.
 - The Trotter circuit composes one step per time increment; it grows linearly
   with the steps.
 - `qpy.dump` and `qpy.load` save a circuit, also in memory.
 
 To go further on your own:
 
-- Plot your curve next to the exact one for $n = 6$ and $dt = 0.3$. From which
+- Plot your curve next to the exact one for $n = 6$ and $d t = 0.3$. From which
   step do they separate?

@@ -10,15 +10,19 @@ You need the previous lesson.
 Between $a$ and $b$, join the two ends of the curve with a straight line. The
 area under that line is a trapezoid:
 
-$$\int_a^b f \approx (b - a)\,\frac{f(a) + f(b)}{2}.$$
+$$
+integral_a^b f approx ( b - a ) thin (f ( a ) + f ( b ))/2 .
+$$
 
 ## Many slices
 
-Cut $[a, b]$ into $n$ equal slices of width $h = (b - a) / n$, and add the
+Cut $[ a , b ]$ into $n$ equal slices of width $h = ( b - a ) / n$, and add the
 trapezoids. Each inner point belongs to two slices and counts fully. The two end
 points count half:
 
-$$\int_a^b f \approx h\left(\tfrac12 f(a) + f(a + h) + \dots + f(b - h) + \tfrac12 f(b)\right).$$
+$$
+integral_a^b f approx h lr((inline(12/f) ( a ) + f ( a + h ) + ... + f ( b - h ) + inline(12/f) ( b ))) .
+$$
 
 ```python
 from math import pi, sin
@@ -40,8 +44,8 @@ for n in (4, 8, 16):
 16 6.4e-03
 ```
 
-The exact area under $\sin$ from 0 to $\pi$ is 2. Doubling $n$ cuts the error to
-a quarter: the rule is second order, like the central difference.
+The exact area under $sin$ from 0 to $pi$ is 2. Doubling $n$ cuts the error to a
+quarter: the rule is second order, like the central difference.
 
 ## Exercise
 
