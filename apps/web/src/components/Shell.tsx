@@ -173,7 +173,6 @@ function ContentsLesson(props: {
       >
         <Mark
           state={done() ? "done" : props.here ? "next" : "todo"}
-          size="md"
           class={styles.lessonMark}
         />
         <span class={styles.lessonTitle}>{props.lesson.title}</span>

@@ -1,45 +1,40 @@
-/* An exercise's state: a filled check when solved, an accent ring when next, a faint ring. */
+/* One 18px box for every row, whatever its kind. A pending row is a 12px dot, the next row an
+   accent ring around a dot, a solved row a filled circle with a check. */
 .mark {
   display: grid;
   place-items: center;
   flex: none;
-  position: relative;
-  border: 2px solid var(--line2);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--surface);
-}
-.sm {
-  width: 16px;
-  height: 16px;
-}
-.md {
+  box-sizing: border-box;
   width: 18px;
   height: 18px;
+  border-radius: 50%;
+  color: var(--surface);
 }
-/* Every ring is opaque and positioned, so the course page's connector line passes behind it and stops at its edge. */
-.lg {
-  width: 24px;
-  height: 24px;
-}
-.mark.done {
-  border: 0;
-  background: var(--ok);
+.mark::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line2);
 }
 .mark.next {
   border: 2px solid var(--accent);
 }
-.lg.next::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.mark.next::after {
+  width: 6px;
+  height: 6px;
   background: var(--accent);
 }
+.mark.done {
+  background: var(--ok);
+}
+.mark.done::after {
+  display: none;
+}
 
-/* The current lesson's ring grows in once, with no overshoot. */
+/* The next row's ring grows in once, with no overshoot. */
 @media (prefers-reduced-motion: no-preference) {
-  .lg.next {
+  .mark.next {
     animation: arrive 450ms linear(0, 0.4 14%, 0.78 30%, 0.94 48%, 0.99 70%, 1);
   }
 }
