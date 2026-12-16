@@ -186,7 +186,7 @@ function ContentsLesson(props: {
           </span>
         </Show>
       </a>
-      <Show when={props.here && props.lesson.tasks.length > 0}>
+      <Show when={props.lesson.tasks.length > 0}>
         <ul class={styles.exercises}>
           <For each={props.lesson.tasks}>
             {(task) => (
