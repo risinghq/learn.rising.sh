@@ -12,7 +12,7 @@ import {
   type TaskRef,
 } from "../lib/course";
 import { useCourse } from "../lib/course-context";
-import { finished, nextUnsolved, tally } from "../lib/progress";
+import { finished, tally } from "../lib/progress";
 import { useSeen, type Addition } from "../lib/seen";
 import { ArrowIcon, BookmarkIcon, ChevronIcon, CloseIcon } from "./Icons";
 import { Mark, type MarkState } from "./Mark";
@@ -87,11 +87,6 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
       ? tally(course.outline, course.progress.solved())
       : undefined,
   );
-  const next = createMemo(() =>
-    course.progress
-      ? nextUnsolved(course.outline, course.progress.solved())?.task.name
-      : undefined,
-  );
   return (
     <aside class={styles.contents} data-open={open() ? "" : undefined}>
       <button
@@ -126,7 +121,6 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
               <ContentsLesson
                 lesson={item}
                 here={item.id === props.here.lesson.id ? props.here : undefined}
-                next={next()}
                 marked={props.bookmark?.lesson === item.id}
                 added={props.added.some(
                   (entry) => entry.lesson.id === item.id && !entry.task,
@@ -153,7 +147,6 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
 function ContentsLesson(props: {
   lesson: LessonRef;
   here?: Here;
-  next?: string;
   marked: boolean;
   added: boolean;
 }) {
@@ -161,8 +154,7 @@ function ContentsLesson(props: {
   const done = () =>
     !!course.progress && finished(props.lesson, course.progress.solved());
   const state = (task: TaskRef): MarkState => {
-    if (course.progress?.solved().has(task.name)) return "done";
-    return task.name === props.next ? "next" : "todo";
+    return course.progress?.solved().has(task.name) ? "done" : "todo";
   };
   return (
     <li>
@@ -172,7 +164,8 @@ function ContentsLesson(props: {
         aria-current={props.here && !props.here.exercise ? "page" : undefined}
       >
         <Mark
-          state={done() ? "done" : props.here ? "next" : "todo"}
+          state={done() ? "done" : "todo"}
+          current={!!props.here && !props.here.exercise}
           class={styles.lessonMark}
         />
         <span class={styles.lessonTitle}>{props.lesson.title}</span>
@@ -202,7 +195,11 @@ function ContentsLesson(props: {
                     props.here?.exercise === task.name ? "page" : undefined
                   }
                 >
-                  <Mark state={state(task)} class={styles.exerciseMark} />
+                  <Mark
+                    state={state(task)}
+                    current={props.here?.exercise === task.name}
+                    class={styles.exerciseMark}
+                  />
                   <span>
                     <Ticks text={task.title} />
                   </span>

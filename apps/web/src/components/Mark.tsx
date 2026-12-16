@@ -4,14 +4,22 @@ import styles from "./Mark.module.css";
 
 export type MarkState = "done" | "next" | "todo";
 
-export function Mark(props: { state: MarkState; class?: string }) {
+/** `current` marks the row the learner is on; it adds the ring and keeps the solved state visible. */
+export function Mark(props: {
+  state: MarkState;
+  current?: boolean;
+  class?: string;
+}) {
   return (
     <span
       class={[
         styles.mark,
         {
           [styles.done]: props.state === "done",
-          [styles.next]: props.state === "next",
+          [styles.next]:
+            props.state === "next" ||
+            (!!props.current && props.state === "todo"),
+          [styles.here]: !!props.current && props.state === "done",
         },
         props.class,
       ]}
