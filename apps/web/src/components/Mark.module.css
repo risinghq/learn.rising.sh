@@ -31,6 +31,10 @@
 .mark.done::after {
   display: none;
 }
+.mark.here {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 
 /* The next row's ring grows in once, with no overshoot. */
 @media (prefers-reduced-motion: no-preference) {
