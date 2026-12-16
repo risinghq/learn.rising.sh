@@ -530,6 +530,11 @@
 }
 
 .lessons > .task-last:last-child::after {
+  content: none;
+}
+
+.lessons > .task-first.task-last:last-child::after {
+  content: "";
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 21'%3E%3Cpath d='M1 0V12A8 8 0 0 0 9 20H19' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
   mask-position: 0 0;
   mask-size: 20px 21px;

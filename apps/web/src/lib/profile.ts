@@ -2,14 +2,14 @@ import { query } from "@solidjs/router";
 import { getRequestEvent } from "@solidjs/web";
 import { auth, sessionOf } from "../server/auth";
 import { credentialsOf, type Credential } from "../server/credentials";
-import { activityOf, type Activity } from "../server/progress";
 import { PROVIDER_NAMES, type Provider } from "./account";
 
 export type Profile = {
   name: string;
   image: string | null;
   provider: Provider | null;
-  activity: Activity;
+  /** When the account was created, as an ISO date. */
+  joined: string;
   credentials: Credential[];
 };
 
@@ -19,9 +19,8 @@ export const getProfile = query(async (): Promise<Profile | null> => {
   const headers = getRequestEvent()?.request.headers ?? new Headers();
   const session = await sessionOf(headers);
   if (!session) return null;
-  const [accounts, activity, credentials] = await Promise.all([
+  const [accounts, credentials] = await Promise.all([
     auth.api.listUserAccounts({ headers }),
-    activityOf(session.user.id),
     credentialsOf(session.user.id),
   ]);
   const linked = accounts
@@ -31,7 +30,7 @@ export const getProfile = query(async (): Promise<Profile | null> => {
     name: session.user.name || session.user.email,
     image: session.user.image ?? null,
     provider: linked ?? null,
-    activity,
+    joined: new Date(session.user.createdAt).toISOString(),
     credentials: credentials.filter((item) => item.revokedAt === null),
   };
 }, "profile");
