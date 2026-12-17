@@ -187,6 +187,7 @@
 }
 
 .prose math {
+  font-family: var(--math);
   font-size: 1.08em;
 }
 /* A wide equation scrolls sideways. An integral's ink reaches past the line box, and

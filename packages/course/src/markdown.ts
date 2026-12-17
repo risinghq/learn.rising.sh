@@ -13,9 +13,9 @@ const key = ({ display, source }: Formula) =>
 function math(content: string, display: boolean): string {
   const formula = { display, source: content };
   if (!cache.has(key(formula))) cache.set(key(formula), typst([formula])[0]!);
-  const rendered = cache.get(key(formula))!;
-  // A wide equation scrolls sideways, which a keyboard can only do with focus.
-  return display ? rendered.replace("<math", '<math tabindex="0"') : rendered;
+  // No tabindex: a browser makes an equation focusable itself once it overflows, and a
+  // forced one gave every equation a focus ring on select and copy.
+  return cache.get(key(formula))!;
 }
 
 type Token = ReturnType<MarkdownIt["parse"]>[number];
