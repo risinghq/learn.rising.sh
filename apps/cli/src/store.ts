@@ -12,7 +12,7 @@ import type { Card } from "@learn/course/types";
 import { load, type Course } from "./course";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
-import { call, json, refused } from "./site";
+import { call, json, refused, site } from "./site";
 import { unpack } from "@learn/course/tar";
 
 export function localCourses(): string | undefined {
@@ -81,7 +81,10 @@ async function download(
   into: string,
 ): Promise<void> {
   const response = await call(fileUrl(slug, revision, PACK_ARCHIVE));
-  if (response.status === 404) throw missing(slug);
+  if (response.status === 404)
+    throw new Fail(
+      `${slug} has no revision ${revision} on ${site()}. \`rising update\` moves this workspace to the latest one.`,
+    );
   if (!response.ok) throw refused(response.status);
   const staging = `${into}.${process.pid}`;
   rmSync(staging, { recursive: true, force: true });

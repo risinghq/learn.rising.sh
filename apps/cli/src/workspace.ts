@@ -1,5 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
+import { isName } from "@learn/course/layout";
+import { Fail } from "./fail";
 
 const MARKER = ".rising.json";
 
@@ -8,11 +10,21 @@ export type Workspace = { root: string; course: string; revision: string };
 function read(root: string): Workspace | undefined {
   const path = join(root, MARKER);
   if (!existsSync(path)) return undefined;
-  const data = JSON.parse(readFileSync(path, "utf8")) as {
-    course: string;
-    revision: string;
-  };
-  return { root, course: data.course, revision: data.revision };
+  const { course, revision } = parse(readFileSync(path, "utf8"));
+  if (!isName(course) || !(revision === "" || isName(revision)))
+    throw new Fail(`${path} is damaged. Delete it and pull an exercise again.`);
+  return { root, course, revision };
+}
+
+type Marker = { course: string; revision: string };
+
+/** isName rejects what JSON.parse gave that is not a string. */
+function parse(text: string): Marker {
+  try {
+    return (JSON.parse(text) as Marker | null) ?? { course: "", revision: "" };
+  } catch {
+    return { course: "", revision: "" };
+  }
 }
 
 export function around(from: string): Workspace | undefined {

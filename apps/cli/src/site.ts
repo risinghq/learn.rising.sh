@@ -40,8 +40,13 @@ export async function call(path: string, how: Call = {}): Promise<Reply> { // sc
   }
 }
 
+/** A reply that is not JSON, such as a proxy's error page, is refused. */
 export function json<T>(reply: Reply): T {
-  return JSON.parse(new TextDecoder().decode(reply.body)) as T;
+  try {
+    return JSON.parse(new TextDecoder().decode(reply.body)) as T;
+  } catch {
+    throw refused(reply.status);
+  }
 }
 
 export function refused(status: number): Fail {
