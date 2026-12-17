@@ -379,20 +379,15 @@ function LessonRow(props: {
 }) {
   const course = useCourse();
   const state = (): MarkState =>
-    finished(props.lesson, props.solved)
-      ? "done"
-      : props.lesson.tasks.some((task) => task.name === props.next)
-        ? "next"
-        : "todo";
+    finished(props.lesson, props.solved) ? "done" : "todo";
+  const current = () =>
+    props.lesson.tasks.some((task) => task.name === props.next);
   const taskState = (name: string): MarkState =>
-    props.solved.has(name) ? "done" : name === props.next ? "next" : "todo";
+    props.solved.has(name) ? "done" : "todo";
   return (
     <>
-      <li
-        class={styles.lesson}
-        data-current={state() === "next" ? "" : undefined}
-      >
-        <Mark state={state()} />
+      <li class={styles.lesson} data-current={current() ? "" : undefined}>
+        <Mark state={state()} current={current()} />
         <div class={styles.rowText}>
           <a href={lessonHref(course.outline.slug, props.lesson.id)}>
             <Ticks text={props.lesson.title} />
@@ -413,7 +408,10 @@ function LessonRow(props: {
               },
             ]}
           >
-            <Mark state={taskState(task.name)} />
+            <Mark
+              state={taskState(task.name)}
+              current={task.name === props.next}
+            />
             <div class={styles.rowText}>
               <a
                 href={exerciseHref(
@@ -424,7 +422,7 @@ function LessonRow(props: {
               >
                 <Ticks text={task.title} />
               </a>
-              <Show when={taskState(task.name) === "next"}>
+              <Show when={task.name === props.next}>
                 <span class={styles.rowMeta}>
                   <span class="pill next">Next</span>
                 </span>
