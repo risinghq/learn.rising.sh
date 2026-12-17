@@ -21,7 +21,7 @@ If you release it at rest from $x = 1$, the exact solution is $x ( t ) = cos ( t
 energy:
 
 $$
-E = inline(12/v)^2 + inline(12/x)^2 = inline(12/())
+E = inline(1/2) v^2 + inline(1/2) x^2 = inline(1/2)
 $$
 
 Any simulation of this system should keep $E$ at 0.5.
@@ -86,14 +86,14 @@ but it still opens.
 Put one Euler step into the energy:
 
 $$
-E_(n + 1) = inline(12/(lr([( x + v thin Delta t )^2 + ( v - x thin Delta t )^2])))
+E_(n + 1) = inline(1/2) lr([( x + v thin Delta t )^2 + ( v - x thin Delta t )^2])
 $$
 
 When you expand the squares, the cross terms $plus.minus 2 x v thin Delta t$
 cancel:
 
 $$
-E_(n + 1) = inline(12/(()) x^2 + v^2 ) ( 1 + Delta t^2 ) = E_n thin ( 1 + Delta t^2 )
+E_(n + 1) = inline(1/2) ( x^2 + v^2 ) ( 1 + Delta t^2 ) = E_n thin ( 1 + Delta t^2 )
 $$
 
 At every step the energy is multiplied by the same number, greater than 1. So:
@@ -136,8 +136,7 @@ It costs twice the steps and the problem is still there.
 
 Leapfrog costs almost the same and splits each step in three:
 
-1. **kick**: half a velocity step, $v <- v + inline(12/(thin)) a ( x ) thin
-   Delta t$
+1. **kick**: half a velocity step, $v <- v + 1/2 thin a ( x ) thin Delta t$
 2. **drift**: a whole position step, $x <- x + v thin Delta t$
 3. **kick**: another half velocity step, with the acceleration at the new
    position
@@ -170,7 +169,7 @@ after lap.
 The reason is that leapfrog keeps a quantity very close to the energy exactly:
 
 $$
-tilde(E) = inline(12/v)^2 + inline(12/(lr((1 - inline((Delta t^2)/4))))) x^2
+tilde(E) = inline(1/2) v^2 + inline(1/2) lr((1 - (Delta t^2)/4)) x^2
 $$
 
 Its points lie on a barely flattened ellipse that closes on itself. That is why

@@ -92,8 +92,8 @@ SparsePauliOp(['IZ', 'XI', 'YY'],
               coeffs=[-1. +0.j,  0.5+0.j,  1. -0.j])
 ```
 
-This $4 times 4$ matrix turns out to be $- Z$ on qubit 0, plus $inline(12/X)$ on
-qubit 1, plus $Y Y$.
+This $4 times 4$ matrix turns out to be $- Z$ on qubit 0, plus $1/2 X$ on qubit
+1, plus $Y Y$.
 
 **Compute.** How do you write the projector onto $| 0 chevron.r$ in the Pauli
 basis? Its matrix has a 1 in the top left corner and zeros everywhere else.
@@ -101,9 +101,8 @@ basis? Its matrix has a 1 in the top left corner and zeros everywhere else.
 <details>
 <summary>Answer</summary>
 
-$inline(12/(()) I + Z )$. The coefficients of $X$ and $Y$ are zero, and those of
-$I$ and $Z$ are $inline(12/"Tr") ( O I ) = inline(12/())$ and $inline(12/"Tr") (
-O Z ) = inline(12/())$.
+$1/2 ( I + Z )$. The coefficients of $X$ and $Y$ are zero, and those of $I$ and
+$Z$ are $1/2 "Tr" ( O I ) = 1/2$ and $1/2 "Tr" ( O Z ) = 1/2$.
 
 </details>
 

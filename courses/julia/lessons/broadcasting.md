@@ -90,7 +90,7 @@ thin ( f ( x_i ) + f ( x_(i + 1) ) ) / 2$. Inner points belong to two trapezoids
 and the two ends to one, so
 
 $$
-integral_a^b f ( x ) thin d x approx h lr((inline(12/f) ( x_0 ) + f ( x_1 ) + ... + f ( x_(n - 1) ) + inline(12/f) ( x_n )))
+integral_a^b f ( x ) thin d x approx h lr((inline(1/2) f ( x_0 ) + f ( x_1 ) + ... + f ( x_(n - 1) ) + inline(1/2) f ( x_n )))
 $$
 
 Its error falls with $h^2$: twice the points, a quarter of the error. With a

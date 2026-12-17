@@ -77,7 +77,7 @@ simulation.
   pair:
 
   $$
-  E = sum_i inline(12/m)_i v_i^2 - sum_(i < j) (m_i m_j)/(r_(i j))
+  E = sum_i inline(1/2) m_i v_i^2 - sum_(i < j) (m_i m_j)/(r_(i j))
   $$
 
   Leapfrog keeps it within a small error that does not grow.

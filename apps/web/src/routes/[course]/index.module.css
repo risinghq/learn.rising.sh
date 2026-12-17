@@ -39,17 +39,80 @@
   color: var(--hero-ink2);
 }
 
-.facts {
+/* Facts read as a labelled strip: a small tracked label over each value, split by hairlines.
+   A phone stacks them two by two, where a hairline would start a row. */
+.stats {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  font-size: 15px;
+  row-gap: 14px;
+  padding-block: 4px;
+}
+
+.stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline: 20px;
+}
+
+.stats > div:first-child {
+  padding-inline-start: 0;
+}
+
+.stats > div + div {
+  border-inline-start: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.stats dt {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--hero-ink2);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .stats > div {
+    padding-inline: 0;
+  }
+
+  .stats > div + div {
+    border-inline-start: 0;
+  }
 }
 
 .level {
   text-transform: capitalize;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  max-width: 100%;
+  margin-top: 8px;
+}
+
+.note {
+  font-size: 15px;
+  color: var(--hero-ink2);
 }
 
 .credit {
@@ -93,7 +156,6 @@
   gap: 10px;
   max-width: 100%;
   min-height: 48px;
-  margin-top: 8px;
   padding: 12px 20px;
   border-radius: var(--r-sm);
   background: var(--hero-ink);
@@ -554,6 +616,14 @@
 
 .lesson .row-text a {
   font-weight: 600;
+}
+
+/* A task's Next pill sits on the title's line and wraps under it only when the title fills
+   the row. */
+.task .row-text {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 4px 10px;
 }
 
 .task .row-text a {

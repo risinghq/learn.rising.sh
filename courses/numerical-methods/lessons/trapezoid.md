@@ -21,7 +21,7 @@ trapezoids. Each inner point belongs to two slices and counts fully. The two end
 points count half:
 
 $$
-integral_a^b f approx h lr((inline(12/f) ( a ) + f ( a + h ) + ... + f ( b - h ) + inline(12/f) ( b ))) .
+integral_a^b f approx h lr((inline(1/2) f ( a ) + f ( a + h ) + ... + f ( b - h ) + inline(1/2) f ( b ))) .
 $$
 
 ```python

@@ -18,7 +18,7 @@ The energy adds the kinetic and the potential parts. The angular momentum mixes
 position and velocity:
 
 $$
-E = inline(12/v)^2 - 1/r wide L = x thin v_y - y thin v_x
+E = inline(1/2) v^2 - 1/r wide L = x thin v_y - y thin v_x
 $$
 
 Neither changes during the motion. At distance 1, the circular orbit has speed 1

@@ -108,20 +108,27 @@ export default function CourseHome() {
       <section class={styles.hero} ref={setHero}>
         <div class={styles.heroInner}>
           <div class={styles.intro}>
+            <LanguageTag language={course.outline.language} tone="hero" />
             <h1>{course.outline.title}</h1>
             <p class={styles.lede}>{course.outline.tagline}</p>
-            <div class={styles.facts}>
-              <LanguageTag language={course.outline.language} tone="hero" />
-              <span class={styles.level}>{course.outline.level}</span>
-              <span>{duration(course.outline.minutes)}</span>
-              <span>{plural(course.outline.lessons.length, "lesson")}</span>
-              <span>
-                {count().exercises > 0
-                  ? plural(count().exercises, "exercise")
-                  : "Reading only"}
-              </span>
-              <span>Free certificate</span>
-            </div>
+            <dl class={styles.stats}>
+              <div>
+                <dt>Level</dt>
+                <dd class={styles.level}>{course.outline.level}</dd>
+              </div>
+              <div>
+                <dt>Time</dt>
+                <dd>{duration(course.outline.minutes)}</dd>
+              </div>
+              <div>
+                <dt>Lessons</dt>
+                <dd>{course.outline.lessons.length}</dd>
+              </div>
+              <div>
+                <dt>Exercises</dt>
+                <dd>{count().exercises > 0 ? count().exercises : "None"}</dd>
+              </div>
+            </dl>
             <For each={credits(course.outline.authors)}>
               {(credit) => (
                 <p class={styles.credit}>
@@ -143,7 +150,7 @@ export default function CourseHome() {
                 </p>
               )}
             </For>
-            <Show when={course.progress && count().total > 0}>
+            <Show when={course.progress && count().done > 0}>
               <div class={styles.progress}>
                 <Track class={styles.heroTrack} percent={count().percent} />
                 <span>
@@ -151,40 +158,45 @@ export default function CourseHome() {
                 </span>
               </div>
             </Show>
-            <Show when={complete() && course.progress}>
-              <a
-                class={styles.certificate}
-                href={certificateHref(course.outline.slug)}
+            <div class={styles.actions}>
+              <Show when={course.outline.lessons[0]}>
+                {(first) => (
+                  <Show
+                    when={resume()}
+                    fallback={
+                      <a
+                        class={styles.primary}
+                        href={lessonHref(course.outline.slug, first().id)}
+                      >
+                        {complete() ? "Read it again" : "Start"}
+                        <ArrowIcon />
+                      </a>
+                    }
+                  >
+                    {(place) => (
+                      <a class={styles.primary} href={place().href}>
+                        <span>
+                          Resume: <Ticks text={place().title} />
+                        </span>
+                        <ArrowIcon />
+                      </a>
+                    )}
+                  </Show>
+                )}
+              </Show>
+              <Show
+                when={complete() && course.progress}
+                fallback={<span class={styles.note}>Free certificate</span>}
               >
-                Get your certificate
-                <ArrowIcon />
-              </a>
-            </Show>
-            <Show when={course.outline.lessons[0]}>
-              {(first) => (
-                <Show
-                  when={resume()}
-                  fallback={
-                    <a
-                      class={styles.primary}
-                      href={lessonHref(course.outline.slug, first().id)}
-                    >
-                      {complete() ? "Read it again" : "Start"}
-                      <ArrowIcon />
-                    </a>
-                  }
+                <a
+                  class={styles.certificate}
+                  href={certificateHref(course.outline.slug)}
                 >
-                  {(place) => (
-                    <a class={styles.primary} href={place().href}>
-                      <span>
-                        Resume: <Ticks text={place().title} />
-                      </span>
-                      <ArrowIcon />
-                    </a>
-                  )}
-                </Show>
-              )}
-            </Show>
+                  Get your certificate
+                  <ArrowIcon />
+                </a>
+              </Show>
+            </div>
           </div>
           <Show when={course.outline.art}>
             {(art) => (
