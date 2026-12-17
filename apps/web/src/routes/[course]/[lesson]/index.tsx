@@ -120,10 +120,9 @@ function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
       ? nextUnsolved(course.outline, course.progress.solved())?.task.name
       : undefined,
   );
-  const state = (task: TaskRef): MarkState => {
-    if (course.progress?.solved().has(task.name)) return "done";
-    return task.name === next() ? "next" : "todo";
-  };
+  const state = (task: TaskRef): MarkState =>
+    course.progress?.solved().has(task.name) ? "done" : "todo";
+  const isNext = (task: TaskRef) => task.name === next();
   return (
     <section class={styles.practice}>
       <h2 id={PRACTICE_ID}>Your turn</h2>
@@ -147,11 +146,11 @@ function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
                   task.name,
                 )}
               >
-                <Mark state={state(task)} />
+                <Mark state={state(task)} current={isNext(task)} />
                 <span class={styles.title}>
                   <Ticks text={task.title} />
                 </span>
-                <Show when={state(task) === "next"}>
+                <Show when={isNext(task)}>
                   <span class="pill next">Next</span>
                 </Show>
               </a>

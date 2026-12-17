@@ -9,7 +9,7 @@
 
 .reading {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 272px minmax(0, 1fr);
   align-items: start;
   gap: 48px;
 }
@@ -38,7 +38,7 @@
 /* Below 1600px the rail would squeeze the sheet under about 1000px. */
 @media (min-width: 1600px) {
   .reading {
-    grid-template-columns: 248px minmax(0, 1fr) 200px;
+    grid-template-columns: 272px minmax(0, 1fr) 200px;
   }
   .rail {
     display: block;
@@ -90,13 +90,20 @@
   display: flex;
   flex: none;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
-  padding: 16px 10px 28px;
-  border-top: 1px solid var(--line);
+  padding: 16px 10px 32px;
+}
+.progress > :global(.track) {
+  --track: var(--line);
+  --track-fill: linear-gradient(90deg, var(--accent), var(--leapfrog), var(--ok));
+  align-self: stretch;
+  height: 8px;
 }
 
 .count {
-  font-size: 13px;
+  font-size: 16px;
+  font-weight: 500;
   color: var(--text3);
 }
 
@@ -144,7 +151,7 @@
   display: flex;
   align-items: flex-start;
   border-radius: 0 999px 999px 0;
-  color: var(--text2);
+  color: var(--text);
   transition:
     background-color 200ms var(--ease),
     color 200ms var(--ease);
@@ -178,11 +185,6 @@
   font-size: 16px;
   font-weight: 500;
   line-height: 20px;
-}
-.lesson.open,
-.lesson[aria-current="page"] {
-  color: var(--text);
-  font-weight: 600;
 }
 
 .lessons > li:first-child > .lesson::before {
@@ -270,10 +272,6 @@
   font-weight: 400;
   line-height: 20px;
 }
-.exercise[aria-current="page"] {
-  color: var(--text);
-  font-weight: 600;
-}
 /* A ribbon hanging from the sheet's top edge; it drops lower when the page holds the bookmark.
    The button is larger than the shape so the target stays 44px wide. */
 .ribbon {
@@ -347,12 +345,9 @@
   .course:hover .back {
     color: var(--text);
   }
-  .lesson:hover {
-    background: var(--sunk);
-    color: var(--text);
-  }
+  .lesson:hover,
   .exercise:hover {
-    color: var(--text);
+    background: var(--sunk);
   }
   .ribbon:not([aria-pressed="true"]):hover .ribbon-shape {
     height: 42px;

@@ -132,10 +132,8 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
         <Show when={count()}>
           {(value) => (
             <div class={styles.progress}>
+              <span class={styles.count}>{value().percent}% complete</span>
               <Track percent={value().percent} />
-              <span class={styles.count}>
-                {value().done} of {value().total} complete
-              </span>
             </div>
           )}
         </Show>
@@ -159,7 +157,7 @@ function ContentsLesson(props: {
   return (
     <li>
       <a
-        class={[styles.lesson, { [styles.open]: !!props.here }]}
+        class={styles.lesson}
         href={lessonHref(course.outline.slug, props.lesson.id)}
         aria-current={props.here && !props.here.exercise ? "page" : undefined}
       >
