@@ -305,15 +305,32 @@
   stroke: var(--text3);
   stroke-dasharray: 5 4;
 }
-[data-figure] path:global(.euler) {
+[data-figure] :global(.curve) {
+  stroke: var(--text);
+}
+[data-figure] :is(path, line, circle):global(:is(.euler, .warm)) {
   stroke: var(--euler);
 }
-[data-figure] path:global(.leapfrog) {
+[data-figure] :is(path, line, circle):global(:is(.leapfrog, .cool)) {
   stroke: var(--leapfrog);
 }
-[data-figure] b:global(.euler) {
+[data-figure] :global(.area) {
+  fill: color-mix(in oklab, var(--leapfrog) 16%, transparent);
+  stroke: var(--leapfrog);
+}
+[data-figure] :global(.dot) {
+  fill: currentColor;
+  stroke: none;
+}
+[data-figure] :global(.dot.warm) {
+  fill: var(--euler);
+}
+[data-figure] :global(.dot.cool) {
+  fill: var(--leapfrog);
+}
+[data-figure] b:global(:is(.euler, .warm)) {
   color: var(--euler);
 }
-[data-figure] b:global(.leapfrog) {
+[data-figure] b:global(:is(.leapfrog, .cool)) {
   color: var(--leapfrog);
 }

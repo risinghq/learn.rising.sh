@@ -13,8 +13,8 @@ url = "https://github.com/caefisica/course-numerical-methods"
 [[units]]
 title = "Roots"
 art = "roots"
-summary = "We solve f(x) = 0 by halving an interval, then by following tangent lines, and compare how fast each one closes in."
-lessons = ["bisection", "newton"]
+summary = "We solve f(x) = 0 by halving an interval, following tangents and drawing secants, then join the safest with the fastest."
+lessons = ["bisection", "newton", "secant", "safe-root"]
 
 [[units]]
 title = "Slopes and areas"
