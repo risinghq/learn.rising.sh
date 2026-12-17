@@ -1,4 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { forget, token } from "./auth";
 import { names, type Course } from "./course";
@@ -19,13 +25,29 @@ function file(slug: string): string {
 }
 
 function read(slug: string): Entry[] {
-  if (!existsSync(file(slug))) return [];
-  return JSON.parse(readFileSync(file(slug), "utf8")) as Entry[];
+  const path = file(slug);
+  if (!existsSync(path)) return [];
+  try {
+    return JSON.parse(readFileSync(path, "utf8")) as Entry[];
+  } catch {
+    throw new Fail(
+      `Your progress file ${path} is damaged. Delete it and run \`rising sync\` to restore what your account holds.`,
+    );
+  }
 }
 
-function write(slug: string, entries: Entry[]): void {
-  mkdirSync(dirname(file(slug)), { recursive: true });
-  writeFileSync(file(slug), JSON.stringify(entries, null, 1) + "\n");
+/**
+ * Every change re-reads the file and writes it back in one synchronous step,
+ * so a solve recorded while another command waits on the network survives.
+ */
+function update(slug: string, change: (entries: Entry[]) => void): void {
+  const entries = read(slug);
+  change(entries);
+  const path = file(slug);
+  mkdirSync(dirname(path), { recursive: true });
+  const staging = `${path}.${process.pid}`;
+  writeFileSync(staging, JSON.stringify(entries, null, 1) + "\n");
+  renameSync(staging, path);
 }
 
 export function solved(course: Course): Set<string> {
@@ -48,9 +70,9 @@ export function nextUnsolved(course: Course): string | undefined {
 
 /** Returns false when the site refused the token. */
 async function push(slug: string, bearer: string): Promise<boolean> {
-  const entries = read(slug);
+  const states = new Map<string, Entry["state"]>();
   let alive = true;
-  for (const entry of entries) {
+  for (const entry of read(slug)) {
     if (entry.state !== "local" || !alive) continue;
     const body = JSON.stringify({
       course: slug,
@@ -66,11 +88,17 @@ async function push(slug: string, bearer: string): Promise<boolean> {
       break;
     }
     if (status === 401) alive = false;
-    else if (status >= 200 && status < 300) entry.state = "synced";
+    else if (status >= 200 && status < 300)
+      states.set(entry.exercise, "synced");
     else if (status >= 400 && status < 500 && status !== 429)
-      entry.state = "rejected";
+      states.set(entry.exercise, "rejected");
   }
-  write(slug, entries);
+  update(slug, (entries) => {
+    for (const entry of entries) {
+      const state = states.get(entry.exercise);
+      if (state !== undefined && entry.state === "local") entry.state = state;
+    }
+  });
   return alive;
 }
 
@@ -83,16 +111,18 @@ function ended(): void {
 
 /** The solve also goes to the account when the learner is signed in. */
 export async function record(course: Course, name: string): Promise<void> {
-  const entries = read(course.slug);
-  if (entries.some((entry) => entry.exercise === name)) return;
-  const at = new Date().toISOString();
-  entries.push({
-    exercise: name,
-    revision: course.revision,
-    at,
-    state: "local",
+  let added = false;
+  update(course.slug, (entries) => {
+    if (entries.some((entry) => entry.exercise === name)) return;
+    entries.push({
+      exercise: name,
+      revision: course.revision,
+      at: new Date().toISOString(),
+      state: "local",
+    });
+    added = true;
   });
-  write(course.slug, entries);
+  if (!added) return;
   const bearer = token();
   if (bearer !== undefined && !(await push(course.slug, bearer))) ended();
 }
@@ -115,20 +145,20 @@ export async function sync(course: Course): Promise<void> {
   );
   if (!response.ok) return;
   const account = json<Solve[]>(response);
-  const entries = read(course.slug);
-  for (const solve of account) {
-    const here = entries.find((entry) => entry.exercise === solve.exercise);
-    if (here) here.state = "synced";
-    else {
-      entries.push({
-        exercise: solve.exercise,
-        revision: solve.revision,
-        at: solve.solvedAt,
-        state: "synced",
-      });
+  update(course.slug, (entries) => {
+    for (const solve of account) {
+      const here = entries.find((entry) => entry.exercise === solve.exercise);
+      if (here) here.state = "synced";
+      else {
+        entries.push({
+          exercise: solve.exercise,
+          revision: solve.revision,
+          at: solve.solvedAt,
+          state: "synced",
+        });
+      }
     }
-  }
-  write(course.slug, entries);
+  });
   const noun = account.length === 1 ? "exercise" : "exercises";
   console.log(`${account.length} ${noun} of ${course.title} in your account.`);
 }
