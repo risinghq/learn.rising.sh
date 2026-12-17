@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { INSTALL_COMMAND } from "../lib/install";
+import { INSTALL_COMMAND } from "@learn/course/site";
 import { GUIDE_ID, hideGuide } from "../lib/preferences";
 import { Command } from "./Copy";
 import styles from "./GetStarted.module.css";
