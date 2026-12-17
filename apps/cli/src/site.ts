@@ -1,7 +1,9 @@
 import { ORIGIN } from "@learn/course/site";
 import { Fail } from "./fail";
 
-export const SITE = (process.env.RISING_SITE || ORIGIN).replace(/\/$/, "");
+export function site(): string {
+  return (process.env.RISING_SITE || ORIGIN).replace(/\/$/, "");
+}
 
 /** A `v` tag of this version publishes the release; CI refuses a tag that differs. */
 export const VERSION = "0.0.1";
@@ -25,7 +27,7 @@ export async function call(path: string, how: Call = {}): Promise<Reply> { // sc
   if (how.body !== undefined) headers["content-type"] = "application/json";
   if (how.token !== undefined) headers["authorization"] = `Bearer ${how.token}`;
   try {
-    const response = await fetch(`${SITE}${path}`, {
+    const response = await fetch(`${site()}${path}`, {
       method: how.method ?? "GET",
       headers,
       body: how.body,
@@ -34,7 +36,7 @@ export async function call(path: string, how: Call = {}): Promise<Reply> { // sc
     return { status: response.status, ok: response.ok, body };
   } catch (error) {
     const why = error instanceof Error ? error.message : String(error);
-    throw new Fail(`Could not reach ${SITE}: ${why}`);
+    throw new Fail(`Could not reach ${site()}: ${why}`);
   }
 }
 
@@ -43,5 +45,5 @@ export function json<T>(reply: Reply): T {
 }
 
 export function refused(status: number): Fail {
-  return new Fail(`${SITE} answered ${status}. Try again later.`);
+  return new Fail(`${site()} answered ${status}. Try again later.`);
 }

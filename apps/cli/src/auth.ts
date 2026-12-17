@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { CLI_CLIENT_ID as CLIENT } from "@learn/course/site";
 import { dir } from "./dirs";
 import { Fail } from "./fail";
-import { call, json, refused, SITE } from "./site";
+import { call, json, refused, site } from "./site";
 
 const GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 
@@ -57,7 +57,7 @@ export async function login(): Promise<void> {
   if (!started.ok) throw refused(started.status);
   const code = json<Code>(started);
   const page = code.verification_uri_complete;
-  const url = page.startsWith("/") ? `${SITE}${page}` : page;
+  const url = page.startsWith("/") ? `${site()}${page}` : page;
   console.log(`Open ${url}\nand confirm the code ${code.user_code}.`);
   let wait = code.interval;
   const deadline = Date.now() + code.expires_in * 1000;
