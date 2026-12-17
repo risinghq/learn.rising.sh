@@ -2,7 +2,8 @@
 
 Some equations have no formula for the answer. $x^2 = 2$ does, but $cos x = x$
 does not. A computer finds such a root by narrowing down where it must be. This
-lesson does that with the simplest method.
+lesson does that with the simplest method, and then finds the one place where
+even that method can hang.
 
 You need Python functions and loops.
 
@@ -25,6 +26,18 @@ print(f(0.0), f(2.0))
 ```
 
 The signs differ, so a root of $x^2 - 2$ lies between 0 and 2.
+
+**Think.** $1 / x$ is $-1$ at $x = -1$ and $1$ at $x = 1$. Does it have a root
+in $[ -1 , 1 ]$?
+
+<details>
+<summary>Answer</summary>
+
+No. $1 / x$ is never zero. It changes sign by jumping through infinity at $x =
+0$, so it is not continuous on the interval and the argument does not apply.
+Bisection on it closes in on 0, the jump, and reports it as a root.
+
+</details>
 
 ## Halve the interval
 
@@ -50,6 +63,16 @@ print(round((lo + hi) / 2, 5))
 
 Twenty halvings turned a width of 2 into $2 / 2^20$, about two millionths.
 
+Move the slider to take the steps one at a time. The band is the interval that
+still holds the root. The dot is the next midpoint.
+
+```figure
+bisect
+```
+
+The method never looks at how large $f$ is, only at its sign. A point where $f$
+is tiny can still be the wrong half of the band.
+
 ## How many steps
 
 Each step halves the width, so after $n$ steps the width is $( b - a ) / 2^n$.
@@ -66,8 +89,116 @@ print(ceil(log2(2 / 1e-6)))
 21
 ```
 
-Bisection never fails when the signs differ, but it gains only one bit of the
-answer per step.
+**Calculate.** How many steps does a width below $10^(- 12)$ need, from the same
+interval?
+
+<details>
+<summary>Answer</summary>
+
+$log_2 ( 2 / 10^(- 12) ) approx 40.9$, so 41 steps. Six more correct digits cost
+20 more steps: about 3.3 steps per digit, whatever the function.
+
+</details>
+
+## Where halving stops
+
+### Before you run it, guess
+
+The loop below halves until the midpoint equals one of the ends. In exact
+arithmetic that never happens. How many halvings does Python do?
+
+1. It never stops.
+2. About 20.
+3. About 50.
+4. About 1000.
+
+```python
+lo, hi = 0.0, 2.0
+halvings = 0
+while True:
+    mid = (lo + hi) / 2
+    if mid == lo or mid == hi:
+        break
+    if f(lo) * f(mid) <= 0:
+        hi = mid
+    else:
+        lo = mid
+    halvings += 1
+
+print(halvings, lo, hi)
+```
+
+```text
+53 1.414213562373095 1.4142135623730951
+```
+
+<details>
+<summary>Result</summary>
+
+53 halvings. A float near 1.4 carries 53 bits, so after 53 halvings `lo` and
+`hi` are two neighbouring floats with nothing between them. Their midpoint
+rounds back onto one of them.
+
+</details>
+
+So a stopping rule like `hi - lo > 1e-20` never becomes false here: the width
+cannot fall below $2.2 times 10^(- 16)$, the gap between floats near 1.4. The
+loop runs forever. A careful bisection also stops when the midpoint is no longer
+strictly inside.
+
+## A careful bisection
+
+Put the pieces in one function. Check the signs first, keep $f ( "lo" )$ so it
+is not computed again, and stop on either the width or the float limit:
+
+```python
+from math import cos
+
+
+def bisect(f, a, b, tol):
+    fa = f(a)
+    if fa * f(b) > 0:
+        raise ValueError("f(a) and f(b) have the same sign")
+    while b - a > tol:
+        mid = (a + b) / 2
+        if mid in (a, b):
+            break
+        fm = f(mid)
+        if fa * fm <= 0:
+            b = mid
+        else:
+            a, fa = mid, fm
+    return (a + b) / 2
+
+
+print(round(bisect(lambda x: cos(x) - x, 0.0, 1.0, 1e-9), 8))
+print(bisect(f, 0.0, 2.0, 1e-30))
+```
+
+```text
+0.73908513
+1.414213562373095
+```
+
+The second call asks for more than floats can give and still returns.
+
+## To think about
+
+Bisection is slow but it cannot be fooled about where the root is.
+
+- A function has three roots in $[ a , b ]$. Which one does bisection find, and
+  can you predict it?
+- $f ( x ) = ( x - 1 )^2$ touches zero without crossing it. What does bisection
+  do with it?
+
+## Summary
+
+- A sign change on a continuous function traps a root.
+- Each step halves the interval: one bit per step, about 3.3 steps per decimal
+  digit.
+- You know the number of steps before you start.
+- Floats stop the halving after about 53 steps; stop when the midpoint is no
+  longer inside.
 
 ## Exercise
 
