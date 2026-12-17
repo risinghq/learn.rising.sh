@@ -2,6 +2,16 @@
 @import "@fontsource-variable/figtree/wght-italic.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 
+/* The package names its one file "latin" and gives it a Latin unicode-range, but the file
+   holds the whole font: math italic letters, operators and the MATH table that places
+   accents, limits and stretchy delimiters. Declared without a range so every formula
+   glyph comes from it. */
+@font-face {
+  font-family: "STIX Two Math";
+  font-display: swap;
+  src: url("@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff2") format("woff2");
+}
+
 /* color-scheme picks each light-dark() pair: the system's by default, or the one the theme
    button stored in data-theme. */
 :root {
@@ -48,6 +58,7 @@
 
   --sans: "Figtree Variable", system-ui, sans-serif;
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --math: "STIX Two Math", math;
 
   --r-xs: 4px;
   --r-sm: 8px;

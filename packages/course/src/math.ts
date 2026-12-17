@@ -15,6 +15,23 @@ const INLINE_FRACTIONS = `#show math.equation.where(block: false): it => {
   it
 }`;
 
+// Typst writes an accent as a lone combining mark, which a browser draws beside or
+// below its base. MathML places the spacing form of the mark over the base.
+const SPACING_ACCENTS: Record<string, string> = {
+  "\u0307": "\u02d9",
+  "\u0308": "\u00a8",
+  "\u0302": "\u02c6",
+  "\u0303": "\u02dc",
+  "\u0304": "\u00af",
+  "\u20d7": "\u2192",
+};
+const LONE_MARK = /<mo>([\u0302-\u0308\u20d7])<\/mo>/g;
+
+const spaced = (markup: string) =>
+  markup.replace(LONE_MARK, (tag, mark: string) =>
+    SPACING_ACCENTS[mark] ? `<mo>${SPACING_ACCENTS[mark]}</mo>` : tag,
+  );
+
 /** One `typst` run for a list of formulas. A formula Typst rejects fails the build. */
 export function typst(formulas: Formula[]): string[] {
   if (formulas.length === 0) return [];
@@ -40,7 +57,7 @@ export function typst(formulas: Formula[]): string[] {
     throw new Error(
       `typst returned ${found.length} formulas for ${formulas.length}`,
     );
-  return found;
+  return found.map(spaced);
 }
 
 /** Math-italic and other styled letters fold to the plain letter a terminal can show. */
