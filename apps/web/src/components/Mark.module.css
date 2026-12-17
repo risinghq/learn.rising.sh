@@ -1,45 +1,47 @@
-/* One 18px box for every row, whatever its kind. A pending row is a 12px dot, the next row an
-   accent ring around a dot, a solved row a filled circle with a check. */
-.mark {
+/* One 18px box for every row, so titles line up whatever the mark. A row is a 12px dot; a solved
+   row keeps the dot and gains a small check on its corner. The current row's dot grows to the
+   full 18px, green with the check inside once solved. */
+.box {
   display: grid;
   place-items: center;
   flex: none;
-  box-sizing: border-box;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
-  color: var(--surface);
 }
-.mark::after {
-  content: "";
+
+.dot {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 12px;
   height: 12px;
   border-radius: 50%;
   background: var(--line2);
+  color: var(--ok);
 }
-.mark.next {
-  border: 2px solid var(--accent);
+.dot svg {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  overflow: visible;
+  stroke-width: 4;
 }
-.mark.next::after {
-  width: 6px;
-  height: 6px;
-  background: var(--accent);
+.dot.current {
+  width: 18px;
+  height: 18px;
 }
-.mark.done {
+.dot.done.current {
   background: var(--ok);
+  color: var(--surface);
 }
-.mark.done::after {
-  display: none;
-}
-.mark.here {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.dot.current svg {
+  position: static;
 }
 
-/* The next row's ring grows in once, with no overshoot. */
+/* The current dot grows in from the pending size once, with no overshoot. */
 @media (prefers-reduced-motion: no-preference) {
-  .mark.next {
-    animation: arrive 450ms linear(0, 0.4 14%, 0.78 30%, 0.94 48%, 0.99 70%, 1);
+  .dot.current {
+    animation: arrive 450ms linear(0, 0.41 9.3%, 0.69 17.9%, 0.87 29.1%, 0.94 38.7%, 0.99 68.8%, 1);
   }
 }
 
