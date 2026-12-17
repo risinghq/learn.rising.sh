@@ -4,14 +4,26 @@ export type Formula = { display: boolean; source: string };
 
 const MATH = /<math\b[\s\S]*?<\/math>/g;
 
+// A stacked fraction in running text shrinks both parts and pushes the line
+// apart, so a fraction inside an inline formula is set with a slash. A compound
+// part keeps the parentheses Typst dropped when it parsed `(b - a)/n`.
+const INLINE_FRACTIONS = `#show math.equation.where(block: false): it => {
+  show math.frac: f => {
+    let wrap(x) = if repr(x.func()) == "sequence" { $(#x)$ } else { x }
+    $#wrap(f.num) slash #wrap(f.denom)$
+  }
+  it
+}`;
+
 /** One `typst` run for a list of formulas. A formula Typst rejects fails the build. */
 export function typst(formulas: Formula[]): string[] {
   if (formulas.length === 0) return [];
-  const document = formulas
-    .map(({ display, source }) =>
+  const document = [
+    INLINE_FRACTIONS,
+    ...formulas.map(({ display, source }) =>
       display ? `$ ${source.trim()} $` : `$${source.trim()}$`,
-    )
-    .join("\n\n");
+    ),
+  ].join("\n\n");
   const run = spawnSync(
     "typst",
     ["compile", "--features", "html", "--format", "html", "-", "-"],

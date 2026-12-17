@@ -6,14 +6,15 @@
   line-height: 1.65;
 }
 
-/* Text keeps a 750px measure; code, playgrounds and figures take the sheet's width, and a
-   table grows to it only as its columns need. */
+/* Text and code keep a 750px measure, so a snippet lines up with the paragraph that explains
+   it and a long line scrolls inside its block. Playgrounds and figures take the sheet's width,
+   and a table grows to it only as its columns need. */
 .read > :not(section, .prose),
 .read section > :not(.prose),
 .prose > * {
   max-width: var(--measure);
 }
-.prose > :is([data-code], [data-playground], [data-git], [data-figure]) {
+.prose > :is([data-playground], [data-git], [data-figure]) {
   max-width: none;
 }
 
@@ -188,12 +189,17 @@
 .prose math {
   font-size: 1.08em;
 }
+/* A wide equation scrolls sideways. An integral's ink reaches past the line box, and
+   overflow-x alone turns on vertical scrolling too, so the padding holds the ink and the
+   vertical axis is clipped. */
 .prose math[display="block"] {
   display: block math;
-  margin: 20px 0;
-  overflow-x: auto;
+  margin: 12px 0;
+  padding-block: 8px;
+  overflow: auto hidden;
   font-size: 22px;
   text-align: center;
+  scrollbar-width: thin;
 }
 
 /* A reveal inside a reading: closed, its summary is a button; open, it titles the answer. */
