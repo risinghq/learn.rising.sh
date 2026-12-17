@@ -20,7 +20,12 @@ function file(): string {
 
 export function token(): string | undefined {
   if (!existsSync(file())) return undefined;
-  return (JSON.parse(readFileSync(file(), "utf8")) as { token: string }).token;
+  try {
+    return (JSON.parse(readFileSync(file(), "utf8")) as { token?: string })
+      .token;
+  } catch {
+    return undefined;
+  }
 }
 
 export function forget(): void {

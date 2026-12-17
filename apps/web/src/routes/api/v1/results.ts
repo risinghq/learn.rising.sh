@@ -1,10 +1,9 @@
+import { isName } from "@learn/course/layout";
 import type { APIHandler } from "filesystem-routing/api";
 import { sessionOf } from "../../../server/auth";
 import { hasExercise } from "../../../server/courses";
 import { refuseResult } from "../../../server/limits";
 import { recordSolve } from "../../../server/progress";
-
-const NAME = /^[\w.-]{1,100}$/;
 
 export const POST: APIHandler = async ({ request }) => {
   const session = await sessionOf(request.headers);
@@ -17,12 +16,7 @@ export const POST: APIHandler = async ({ request }) => {
     unknown
   > | null;
   const { course, exercise, revision } = body ?? {};
-  if (
-    typeof course !== "string" ||
-    typeof exercise !== "string" ||
-    typeof revision !== "string" ||
-    ![course, exercise, revision].every((value) => NAME.test(value))
-  )
+  if (!isName(course) || !isName(exercise) || !isName(revision))
     return Response.json(
       { error: "expected course, exercise and revision" },
       { status: 400 },

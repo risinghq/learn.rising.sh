@@ -51,7 +51,7 @@ async function here(from: string): Promise<Place> {
   const workspace = around(from);
   const name = workspace ? exerciseAt(workspace, from) : undefined;
   if (!workspace || name === undefined) throw new Fail(OUTSIDE);
-  const course = await open(workspace.course, workspace.revision);
+  const course = await open(workspace.course, workspace.revision || undefined);
   if (!course.exercises.some((exercise) => exercise.name === name)) {
     throw new Fail(OUTSIDE);
   }

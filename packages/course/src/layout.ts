@@ -15,6 +15,11 @@ const SERVED: [RegExp, string][] = [
   [/^art\/[\w-]+\.webp$/, "image/webp"],
 ];
 
+/** A course slug, revision or exercise name: safe in a bucket key, a URL and a path. */
+export function isName(value: unknown): value is string {
+  return typeof value === "string" && /^[\w-]{1,100}$/.test(value);
+}
+
 /** Undefined for a file the site does not serve. */
 export function contentType(file: string): string | undefined {
   return SERVED.find(([pattern]) => pattern.test(file))?.[1];
