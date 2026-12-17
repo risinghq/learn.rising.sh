@@ -1,6 +1,7 @@
 .cache/
 apps/web/public/dl/
 apps/web/public/play.js
+apps/web/public/python.js
 apps/cli/dist/
 shots/
 __pycache__/

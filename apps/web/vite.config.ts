@@ -7,8 +7,6 @@ import { defineConfig } from "vite";
 // environment in workerd, in dev and in the build.
 export default defineConfig({
   css: { modules: { localsConvention: "camelCaseOnly" } },
-  // The Python worker imports Pyodide at run time, which a classic worker cannot do.
-  worker: { format: "es" },
   plugins: [
     fileRoutes({ httpMethods: true }),
     solid({

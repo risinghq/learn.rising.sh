@@ -107,10 +107,13 @@ done
 '''
 
 [tasks."build:play"]
-description = "Bundle the React playground's preview runner into apps/web/public/play.js"
+description = "Bundle the React playground's preview runner into apps/web/public/play.js and the Python worker into public/python.js"
 dir = "apps/web"
 # React's development build keeps the warnings a learner needs, such as a list item without a key.
-run = "bun build src/play/runner.ts --format=iife --minify --define 'process.env.NODE_ENV=\"development\"' --outfile public/play.js"
+run = [
+  "bun build src/play/runner.ts --format=iife --minify --define 'process.env.NODE_ENV=\"development\"' --outfile public/play.js",
+  "bun build src/play/python.worker.ts --format=esm --minify --outfile public/python.js",
+]
 
 [tasks.dev]
 description = "Run the site on vite with the working tree's courses in its local bucket"

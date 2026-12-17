@@ -1,6 +1,9 @@
 /** The runner script the preview frame loads; `mise run build:play` writes it into public. */
 export const RUNNER = "/play.js";
 
+/** The Python worker script; `mise run build:play` writes it into public as well. */
+export const PYTHON_RUNNER = "/python.js";
+
 export type Files = Record<string, string>;
 
 export type Level = "log" | "info" | "warn" | "error";

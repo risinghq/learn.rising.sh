@@ -215,6 +215,15 @@ old frame's process. Edits are kept in `localStorage` under a hash of the
 playground's original code, so a revised lesson starts fresh, and Share copies a
 link whose fragment carries them ([`saved`](../apps/web/src/play/saved.ts)).
 
+A Python playground runs Pyodide in a worker
+([`python.worker`](../apps/web/src/play/python.worker.ts)). One worker per page
+serves every Python playground ([`python`](../apps/web/src/play/python.ts)).
+`mise run build:play` bundles it into `/python.js`, and the page starts it from
+a `data:` URL, which gives the worker an opaque origin of its own. Code from a
+shared link therefore cannot call `/api/v1/*` or the server functions with the
+learner's cookies. Stop terminates the worker, which ends a loop that never
+yields, and the next run starts Python again.
+
 ### Accounts and progress
 
 The Worker signs people in with [Better Auth](https://better-auth.com) over the
