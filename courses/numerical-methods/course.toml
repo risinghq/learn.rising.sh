@@ -19,8 +19,8 @@ lessons = ["bisection", "newton", "secant", "safe-root"]
 [[units]]
 title = "Slopes and areas"
 art = "slopes"
-summary = "We estimate a derivative from nearby values and an integral from slices of the area, and watch the error shrink as the step does."
-lessons = ["derivatives", "trapezoid", "simpson"]
+summary = "We estimate a derivative from nearby values and an integral from slices of the area, find the step where rounding wins, cancel the leading error with Richardson, and let the error estimate decide where to sample."
+lessons = ["derivatives", "richardson", "trapezoid", "simpson", "adaptive"]
 
 [[units]]
 title = "Curves through points"

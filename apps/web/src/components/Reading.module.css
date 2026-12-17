@@ -301,6 +301,12 @@
 [data-figure] :global(.axis) {
   stroke: var(--line2);
 }
+[data-figure] text:global(.tick) {
+  fill: var(--text3);
+  stroke: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
 [data-figure] :global(.exact) {
   stroke: var(--text3);
   stroke-dasharray: 5 4;
