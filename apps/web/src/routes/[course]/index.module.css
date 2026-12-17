@@ -299,7 +299,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--line2) transparent;
   animation: edges linear both;
   animation-timeline: scroll(self);
   mask-image: linear-gradient(
