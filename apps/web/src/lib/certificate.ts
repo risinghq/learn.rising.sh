@@ -56,7 +56,7 @@ export const getCertificate = query(
     const last = rows.reduce((a, r) => (r.solvedAt > a ? r.solvedAt : a), "");
     const credential = await issueCredential(session.user.id, {
       course: slug,
-      name: session.user.name || session.user.email,
+      name: publicName(session.user),
       title: course.title,
       level: course.level,
       lessons: course.lessons.length,
@@ -68,6 +68,12 @@ export const getCertificate = query(
   },
   "certificate",
 );
+
+/** A credential is shared from the start, so a learner with no name gets the part of the
+ * address before the @, never the whole address. */
+function publicName(user: { name: string; email: string }): string {
+  return user.name.trim() || user.email.split("@")[0]!;
+}
 
 /** Null when the address matches no credential, or its owner stopped sharing it. */
 export const getVerification = query(
