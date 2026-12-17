@@ -8,7 +8,12 @@ import { open } from "./store";
 import { around } from "./workspace";
 
 const work = mkdtempSync(join(tmpdir(), "rising-failures-"));
-const names = ["XDG_DATA_HOME", "XDG_CONFIG_HOME", "RISING_SITE"] as const;
+const names = [
+  "XDG_DATA_HOME",
+  "XDG_CONFIG_HOME",
+  "RISING_SITE",
+  "RISING_COURSES",
+] as const;
 const before = names.map((name) => process.env[name]);
 
 const site = Bun.serve({
@@ -35,6 +40,7 @@ beforeAll(() => {
     XDG_CONFIG_HOME: join(work, "config"),
     RISING_SITE: `http://localhost:${site.port}`,
   });
+  delete process.env.RISING_COURSES;
 });
 
 afterAll(() => {
