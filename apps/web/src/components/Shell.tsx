@@ -45,7 +45,9 @@ export function Shell(props: {
   });
   return (
     <div class={styles.desk}>
-      <SiteHeader wide />
+      <div class={styles.top}>
+        <SiteHeader wide />
+      </div>
       <div class={["page wide", styles.reading]}>
         <Contents
           here={props.here}

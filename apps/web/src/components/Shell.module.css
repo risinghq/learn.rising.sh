@@ -2,9 +2,27 @@
    darker desk, and a right rail from 1600px. The sheet takes every pixel the columns leave,
    so code and playgrounds can run wider than the prose. Every page keeps the rail column,
    even empty, so the sheet keeps its width between a lesson and its exercises. */
+:global(html):has(.desk) {
+  --top: 0px;
+}
+
 .desk {
   min-height: 100dvh;
   background: light-dark(var(--sunk), var(--bg));
+}
+
+/* The header stays in view beside the sticky columns, so they fit under it with no part
+   below the fold. 61px is the header row plus its border. */
+@media (min-width: 901px) {
+  :global(html):has(.desk) {
+    --top: 61px;
+    scroll-padding-top: var(--top);
+  }
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
 }
 
 .reading {
@@ -43,8 +61,8 @@
   .rail {
     display: block;
     position: sticky;
-    top: 0;
-    max-height: 100dvh;
+    top: var(--top);
+    max-height: calc(100dvh - var(--top));
     padding: 40px 0;
     overflow-y: auto;
     scrollbar-width: thin;
@@ -54,8 +72,8 @@
 /* The head stays on top and the progress at the foot of the viewport; only the lessons scroll. */
 .contents {
   position: sticky;
-  top: 0;
-  height: 100dvh;
+  top: var(--top);
+  height: calc(100dvh - var(--top));
   padding: 32px 0 0;
 }
 
