@@ -290,9 +290,13 @@
 }
 [data-figure] :global(.plots) svg {
   width: 100%;
-  height: 19rem;
+  max-height: 19rem;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
+}
+/* A stretched plot has units per axis, so its viewBox ratio is not its shape. */
+[data-figure] :global(.plots) svg[preserveAspectRatio="none"] {
+  height: 19rem;
 }
 [data-figure] svg * {
   fill: none;
