@@ -6,9 +6,27 @@ the code that produced a figure.
 
 ## Large data
 
-Git stores every version of every file in full. A 2 GB file that changes ten
-times takes up to 20 GB in every clone, forever. Deleting it in a new commit
-does not help, because it stays in the history.
+Git keeps every version of every file, and every clone downloads all of them.
+When it packs the repository, it stores a version as a delta against a similar
+one. That works for text, where a change touches a few lines. It fails for a
+compressed or binary file: one changed value rewrites the whole byte stream, so
+the delta is as large as the file.
+
+We measured it on a CSV of 40,000 rows, 1.33 MB, which zlib packs to 574 KB.
+Each commit changed 1% of the rows. After `git gc --aggressive`, the history
+grew about 12 KB per commit. The same file committed as `.csv.gz` grew 574 KB
+per commit, the full file every time: 11.5 MB after 20 commits against 0.8 MB.
+
+```figure
+repo-size
+```
+
+The delta grows with the share of rows that change: about 117 KB per commit at
+10%. Near half the rows, the plain file costs as much as the compressed one.
+Data that is regenerated wholesale on every run is that case.
+
+A 2 GB file that changes ten times can take 20 GB in every clone, forever.
+Deleting it in a new commit does not help, because it stays in the history.
 
 Decide where each thing goes:
 
@@ -43,6 +61,20 @@ If the large file is already in the history, the history has to be rewritten.
 The large-data exercise does it with `git filter-branch`, which ships with git.
 For a real repository use `git filter-repo`, which is faster and safer, and
 install it separately. After the rewrite, every collaborator has to clone again.
+
+Where large data goes wrong:
+
+- **An old clone pushes the file back.** The rewrite changes every commit hash
+  after the file. A colleague who did not clone again still has the old commits,
+  and their next push of an old branch restores the file.
+- **`.gitignore` does not untrack a file.** It only hides untracked files. A
+  file already committed stays tracked until `git rm --cached FILE`.
+- **GitHub refuses a push with a file over 100 MB.** It warns above 50 MB. The
+  commit is already local by then, so the file has to come out of the local
+  history before the push goes through.
+- **A clone without Git LFS gets pointers.** Without `git lfs install`, the
+  checkout holds a text file of about 130 bytes in place of the data. The
+  analysis code then fails to parse it, or worse, reads it as an empty dataset.
 
 ## Notebooks
 
