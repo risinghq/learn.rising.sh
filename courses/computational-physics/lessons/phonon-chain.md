@@ -34,14 +34,14 @@ q = 2 * np.pi * np.arange(n) / n
 formula = np.sort(2 * np.sqrt(k / m) * np.abs(np.sin(q / 2)))
 print("numeric:", np.round(numeric, 4))
 print("formula:", np.round(formula, 4))
-print("largest difference in omega squared:", f"{np.abs(numeric**2 - formula**2).max():.1e}")
+print("formula matches:", np.allclose(numeric**2, formula**2))
 print("sound speed from the first mode:", round(numeric[1] / (2 * np.pi / n), 4))
 ```
 
 ```text
 numeric: [0.     0.7654 0.7654 1.4142 1.4142 1.8478 1.8478 2.    ]
 formula: [0.     0.7654 0.7654 1.4142 1.4142 1.8478 1.8478 2.    ]
-largest difference in omega squared: 1.8e-15
+formula matches: True
 sound speed from the first mode: 0.9745
 ```
 
