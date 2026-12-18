@@ -71,6 +71,15 @@ def escape_numpy(re, im, limit):
     return count
 ```
 
+The mask makes NumPy pass over the whole grid at every step, even when only the
+points near the set are still running. The figure runs both on a coarse grid of
+640 points. Drag the step and compare the updates the loop needs with the passes
+the mask makes.
+
+```figure
+escape-scrub
+```
+
 On a 400 by 600 grid with a limit of 100, it takes about `0.17 s`. The Numba
 loops in the exercise take about `0.08 s`, and they read like the formula.
 
