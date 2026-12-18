@@ -157,10 +157,78 @@ The guide compares the distribution with the ideal one, half `0000` and half
 `1111`. Without postselection, the fidelity with the ideal distribution is
 0.9385; with postselection, 0.9316: in this case, slightly worse.
 
-The lesson is important: postselection can improve results a lot when there are
-non-Markovian errors, but it is not a complete solution, it costs shots, and you
-must check its effect in each case. Report the fraction kept and compare with
-and without filtering.
+So filtering can fail to help. To see when it does, switch on one error at a
+time in the simulator and compare the fidelity before and after `node`:
+
+```python
+from collections import Counter
+from qiskit.quantum_info import hellinger_fidelity
+
+
+def compare(readout, cnot, shots=40000):
+    """Fraction kept, and fidelity with the ideal GHZ before and after `node`."""
+    model = NoiseModel()
+    model.add_all_qubit_readout_error(
+        ReadoutError([[1 - readout, readout], [readout, 1 - readout]])
+    )
+    model.add_all_qubit_quantum_error(depolarizing_error(cnot, 2), ["cx"])
+    sim = AerSimulator(noise_model=model, seed_simulator=11)
+    memory = sim.run(ghz_ps, shots=shots, memory=True).result().get_memory()
+    after, before = zip(*(m.split() for m in memory))
+    kept = [b for b, a in zip(before, after) if all(x != y for x, y in zip(b, a))]
+    ideal = {"0000": 0.5, "1111": 0.5}
+    return len(kept) / shots, *(hellinger_fidelity(ideal, Counter(c)) for c in (before, kept))
+
+
+for name, errors in {
+    "readout 3%": (0.03, 0),
+    "CNOT 2%": (0, 0.02),
+    "both": (0.03, 0.02),
+}.items():
+    kept, before, after = compare(*errors)
+    print(f"{name}: keeps {kept:.1%}, fidelity {before:.3f} -> {after:.3f}")
+```
+
+```text
+readout 3%: keeps 78.6%, fidelity 0.885 -> 0.996
+CNOT 2%: keeps 100.0%, fidelity 0.961 -> 0.961
+both: keeps 78.7%, fidelity 0.852 -> 0.958
+```
+
+The filter removes nearly all the readout error and none of the gate error. A
+faulty CNOT leaves the wrong state before the first measurement. That
+measurement reads the wrong bits correctly, the pulse flips them, and the check
+passes. With both errors, filtering stops at 0.958, about what the gates alone
+allow.
+
+## What the filter costs
+
+A qubit passes the check when both of its readings are right, or both are wrong.
+With readout error $e$ and $n$ qubits, the fraction of shots `node` keeps is:
+
+$$ ((1 - e)^2 + e^2)^n $$
+
+| Qubits | Kept at 1% | Kept at 3% |
+| -----: | ---------: | ---------: |
+|      4 |      92.3% |      78.7% |
+|     10 |      81.9% |      54.9% |
+|     20 |      67.0% |      30.1% |
+|     50 |      36.8% |       5.0% |
+|    100 |      13.5% |       0.2% |
+
+The formula matches the 78.6% of the simulation. The cost is exponential in the
+number of qubits, so a filter that is cheap on four qubits is useless on a
+hundred at the same readout error.
+
+**Calculate.** You want 4000 useful shots from 20 qubits with a 3% readout
+error. How many do you submit?
+
+<details>
+<summary>Answer</summary>
+
+About 13,300, because $4000 \/ 0.301 approx 13300$.
+
+</details>
 
 **Think.** `mask[i]` is `True` for one of your shots. What does it mean?
 
@@ -182,17 +250,31 @@ and every shot that passes `node` also passes `edge`.
 
 </details>
 
+## What goes wrong
+
+**You read a high kept fraction as a good circuit.** With only CNOT errors, the
+check keeps 100% of the shots and the fidelity is still 0.961. The kept fraction
+measures what the check can see, not the quality of the state.
+
+**You report only the filtered value.** A fidelity of 0.958 from 78.7% of the
+shots and the same fidelity from 5% are different results: the second has about
+four times the statistical error. Give the fraction next to the value.
+
+**You filter on the result you hoped for.** Keeping only `0000` and `1111` makes
+any noisy circuit look like a good GHZ. A valid check, like the bit flip, never
+looks at whether the answer is the one you want.
+
 ```exercise
 filtered-fidelity
 node-mask
 edge-mask
+shots-to-keep
 ```
 
 ## To think about
 
-- With a 10% readout error, fewer than half of the shots survive. What
-  information do you lose by discarding them, and how would you tell whoever
-  reads your result?
+- Two readout errors on the same qubit pass the check. How often does that
+  happen with a 10% readout error, and what would a third measurement change?
 - The guide showed a case where filtering made the fidelity slightly worse. What
   checks would you run before using postselection on your Ising chain?
 
@@ -204,8 +286,10 @@ edge-mask
   spectators, with `AddSpectatorMeasures` and `AddPostSelectionMeasures`.
 - `PostSelector.compute_mask` produces a mask per shot: `True` keeps and `False`
   discards; `node` is strict and `edge` is permissive.
-- Filtering can help, but it costs shots and does not correct every error:
-  measure how much you discard and compare with and without filtering.
+- The check catches readout errors and is blind to gate errors that happen
+  before the first measurement.
+- The kept fraction falls exponentially with the number of qubits. Report it,
+  and compare with and without filtering.
 
 To go further on your own:
 
