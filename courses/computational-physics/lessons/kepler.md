@@ -35,7 +35,7 @@ follow?
 3. An ellipse; the starting point is the closest to the Sun.
 4. A spiral that falls into the Sun.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 The second. The planet is too slow to hold the circle, falls toward the Sun,

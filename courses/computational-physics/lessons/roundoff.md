@@ -75,7 +75,7 @@ loop with a naive sum?
 2. The answer is 1.0 exactly.
 3. The answer is a bit above $1 + 10^(-10)$.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 The second. A float near 1 has spacing $2.2 times 10^(-16)$, so adding

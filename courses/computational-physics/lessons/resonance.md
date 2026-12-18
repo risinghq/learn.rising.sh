@@ -92,7 +92,7 @@ mass swing?
 3. About 1.
 4. Less than 0.5.
 
-<details>
+<details data-answer="4">
 <summary>Result</summary>
 
 The fourth. It settles at 0.33. The drive reverses before the mass has time to

@@ -65,7 +65,7 @@ for call in range(3):
     print(f"call {call + 1}: {time.perf_counter() - start:.4f} s")
 ```
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 
 The first call takes about `0.17 s`, longer than plain Python. The next two take

@@ -158,7 +158,7 @@ line at its speed. How does the mean squared displacement grow there?
 2. In proportion to $t^2$.
 3. It stays at zero until the first collision.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 The answer is 2. A free atom has $|bold(r)(t) - bold(r)(0)| = v t$, so the
 squared distance is $v^2 t^2$, with $chevron.l v^2 chevron.r = 3 k T$. After a few

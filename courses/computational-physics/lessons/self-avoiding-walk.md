@@ -88,7 +88,7 @@ fit $chevron.l R^2 chevron.r prop n^(2 nu)$. The theory value is $nu = 3 slash
 2. Equal to 1.
 3. Between 1 and 2.
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 
 Option 3. The table gives about 1.44 against the theory 1.50. The chain pushes

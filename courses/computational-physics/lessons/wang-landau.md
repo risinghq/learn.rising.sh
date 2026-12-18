@@ -227,7 +227,7 @@ between two phases?
 2. It crosses, because it samples all energies equally.
 3. It is slower, because it has more to estimate.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 Option 2. At a first-order transition, the energies between the two phases are

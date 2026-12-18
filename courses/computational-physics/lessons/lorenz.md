@@ -30,7 +30,7 @@ they as far apart as the lobes themselves?
 3. After about 25 time units.
 4. After 1000 time units.
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 
 The third. The gap grows by a roughly constant factor per unit time, so it is

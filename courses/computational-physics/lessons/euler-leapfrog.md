@@ -60,7 +60,7 @@ oscillations. The energy started at 0.5. What is it at the end?
 
 Pick one and run the code.
 
-<details>
+<details data-answer="4">
 <summary>Result</summary>
 
 It prints `E = 3.658`, seven times the starting energy. No force pushes the

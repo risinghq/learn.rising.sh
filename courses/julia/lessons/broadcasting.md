@@ -72,7 +72,7 @@ own: `f.(x)` evaluates `f` at every point of `x`.
 1. It returns `f` at every point, like `f.(x)`.
 2. It fails.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 It fails with `MethodError: no method matching ^(::StepRangeLen, ::Int64)`. For

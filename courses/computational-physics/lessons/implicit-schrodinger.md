@@ -125,7 +125,7 @@ Does the packet stay at $x = -2$?
 2. The norm holds. The centre is wrong.
 3. Neither holds.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 The answer is 2. The step is unitary for every $Delta t$, so the norm holds. The
 phase error grows as $Delta t^2$ and a large step moves the packet at the wrong

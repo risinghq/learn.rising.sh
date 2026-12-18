@@ -122,7 +122,7 @@ their energy errors compare?
 2. RK4 is a bit worse.
 3. RK4 is hundreds of times worse.
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 
 The third. RK4 makes an error in the energy of $6.5 times 10^(-2)$, Yoshida $1.6

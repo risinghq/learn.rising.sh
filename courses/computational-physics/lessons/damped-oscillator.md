@@ -86,7 +86,7 @@ Which friction brings the mass to rest fastest?
 2. A little less than critical.
 3. The more friction, the faster.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 The second. Critical damping is the fastest way to reach zero without crossing
@@ -170,7 +170,7 @@ Which way does the period move when the swing grows?
 2. A hard spring has a shorter period, a soft spring a longer one.
 3. A hard spring has a longer period, a soft spring a shorter one.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 The second. A stiffer spring pulls back harder, so the mass returns sooner. At

@@ -79,7 +79,7 @@ above. As $L$ grows, what happens to the curve at $p = 0.55$?
 2. It stays at 0.27.
 3. It falls toward 0.
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 
 Option 3. The table gives 0.27, 0.12, 0.07 for $L = 16, 32, 64$. A large lattice

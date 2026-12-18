@@ -125,7 +125,7 @@ You integrate one period with 633 steps. Leapfrog lands within $2 times 10^(-
 2. Ten times farther.
 3. Farther than the size of the orbit.
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 
 The third: Euler ends 1.2 away, on an orbit of size 2. Its energy rises by 0.25

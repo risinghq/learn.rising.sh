@@ -56,7 +56,7 @@ For long waves, $q$ small, how does the frequency depend on $q$?
 2. It grows linearly, $omega = c q$.
 3. It grows like $q^2$.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 The second. For small $q$, $sin (q/2) approx q/2$, so $omega approx sqrt(k/m)

@@ -81,7 +81,7 @@ $(2.978, 0.798)$?
 2. Only the first.
 3. None of the new ones.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 Option 2, in the run below. Only the start $(1, 0.3)$ converges. The step can

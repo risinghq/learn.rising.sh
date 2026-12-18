@@ -40,7 +40,7 @@ lesson. Leapfrog kept the energy within 1% for ever. After 1000 steps, $t =
 2. The energy is 0.5 to within a few parts in $10^5$.
 3. The energy is badly off, because RK4 does not respect energy.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 The second. RK4 is far more accurate per step than leapfrog. But look at the

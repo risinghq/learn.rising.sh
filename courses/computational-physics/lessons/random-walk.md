@@ -27,7 +27,7 @@ in the typical case?
 3. About 10 units.
 4. About 1 unit.
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 
 The third. The steps cancel one another. The simulation below says why: the mean

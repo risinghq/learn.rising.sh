@@ -174,7 +174,7 @@ Roughly how many times more steps does the method take?
 2. About 5 times.
 3. About 100 times.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 The second. The error per step falls as $h^5$, so a factor $10^4$ in tolerance

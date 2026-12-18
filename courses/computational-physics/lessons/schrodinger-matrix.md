@@ -116,7 +116,7 @@ within one percent of the exact value?
 2. Four
 3. All six
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 The answer is 3. The largest relative error is at $n = 5$: $0.019 slash 5.5$, which is
 0.35 percent. Only levels whose wavelength is a few grid points are far off,

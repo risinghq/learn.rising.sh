@@ -218,7 +218,7 @@ We raise the skin from 0.4 to 0.8. What happens?
 2. The list is rebuilt more often, and each step loops over fewer pairs.
 3. Nothing changes, because the forces are the same.
 
-<details>
+<details data-answer="1">
 <summary>Result</summary>
 The answer is 1. A larger skin means that atoms need to move farther before the
 list expires. The list also holds more pairs outside the cutoff, which each step
