@@ -176,6 +176,65 @@ q_1: ┤ X ├
 A note on the IBM primitives: the bit results of `Sampler` and `Estimator` come
 in big endian order by default, while `Executor` uses little endian.
 
+## What goes wrong
+
+A wrong bit order raises no error. The counts are valid, the code runs, and the
+answer belongs to another qubit. Each case below runs on four qubits with an X
+on qubit 0:
+
+```python
+from qiskit.quantum_info import SparsePauliOp
+
+qc = QuantumCircuit(4)
+qc.x(0)
+qc.measure_all()
+res = sampler.run([qc], shots=100).result()[0].data.meas
+s = next(iter(res.get_counts()))
+print(s, s[0], s[-1])
+print(res.slice_bits([0]).get_counts())
+
+sv = Statevector.from_label("0001")
+print(sv.expectation_value(SparsePauliOp("ZIII")).real)
+print(sv.expectation_value(SparsePauliOp("IIIZ")).real)
+
+one = Statevector.from_label("1")
+zero = Statevector.from_label("0")
+print(one.tensor(zero) == Statevector.from_label("10"))
+print(one.expand(zero) == Statevector.from_label("01"))
+print(Operator(CXGate()).reverse_qargs().data.real)
+```
+
+```text
+0001 0 1
+{'1': 100}
+1.0
+-1.0
+True
+True
+[[1. 0. 0. 0.]
+ [0. 1. 0. 0.]
+ [0. 0. 0. 1.]
+ [0. 0. 1. 0.]]
+```
+
+- **Indexing the string.** `s[0]` is qubit 3, not qubit 0. Qubit $k$ is
+  `s[-1 - k]`, or ask for it by number with `res.slice_bits([k])`.
+- **Pauli labels.** They follow the string: `"ZIII"` measures qubit 3, so it
+  gives $+1$ on a state where qubit 0 is 1. The Z on qubit 0 is `"IIIZ"`.
+- **Building states from pieces.** `a.tensor(b)` puts `a` on the higher qubit,
+  as `np.kron(a, b)` does. `a.expand(b)` puts `a` on qubit 0.
+- **A matrix from a book.** Most books write CX with the control on the left
+  qubit. That matrix is Qiskit's `cx(1, 0)`, which `reverse_qargs()` prints.
+  Pasted into `Operator`, it puts the control on the wrong qubit.
+- **Drawing versus circuit.** `draw(reverse_bits=True)` changes the picture, and
+  `reverse_bits()` changes the circuit. Use the first to read and the second
+  only when another tool expects the other order.
+
+A symmetric state hides each of these. In a GHZ state or a uniform spin chain,
+qubit 0 and qubit 3 give the same counts, so a reversed index passes every
+check. Test the order on a state that tells the qubits apart, like the X on
+qubit 0 above, before you trust a result on one that does not.
+
 ```exercise
 read-bitstring
 prepare-011
@@ -188,8 +247,9 @@ prepare-index-fix
 - In the diagram qubit 0 is at the top, but in the string it goes on the right.
   How would you explain it to someone so they do not get confused when reading
   counts?
-- In your Ising project you measure each spin. In the string `'0010'`, which
-  character corresponds to spin 0, and how would you get it in code?
+- In your Ising project you measure each spin. If you start the chain with only
+  spin 0 flipped, which observables would catch a reversed index, and which
+  would agree either way?
 
 ## Summary
 
@@ -198,6 +258,9 @@ prepare-index-fix
 - Strings: bit 0 on the right.
 - Statevector: index $x$ is $| x chevron.r$.
 - `draw(reverse_bits=True)` only changes the drawing.
+- Pauli labels and `tensor` follow the string: the rightmost factor is qubit 0.
+- A wrong order raises no error. Check it on a state that tells the qubits
+  apart.
 
 To go further on your own:
 
@@ -207,6 +270,3 @@ To go further on your own:
   with `Statevector(qc).probabilities_dict()`.
 - The
   [original IBM guide](https://quantum.cloud.ibm.com/docs/en/guides/bit-ordering).
-
-$$
-$$

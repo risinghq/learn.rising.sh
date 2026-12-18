@@ -214,6 +214,42 @@ device.
 
 </details>
 
+## Depth on a device
+
+A GHZ state on $n$ qubits can be written two ways. The chain entangles each
+qubit with the next, `cx(0, 1)`, `cx(1, 2)` and so on, and is depth $n$. The
+tree doubles the entangled group each layer: qubit 0 entangles qubit 1, then 0
+and 1 entangle 2 and 3, then those four entangle the next four. It is depth $1 +
+ceil(log_2 n)$, which is 5 at 16 qubits against the chain's 16.
+
+The depth you count is the circuit as written. A device runs another circuit.
+IBM's Heron chips connect each qubit to two or three neighbours on a heavy-hex
+lattice, and their only two-qubit gate is CZ. The transpiler rewrites each CX as
+a CZ between single-qubit gates. When two qubits are not neighbours, it inserts
+a SWAP, which costs three CZ.
+
+```figure
+ghz-depth
+```
+
+The chain only ever pairs neighbours, so it maps onto a line of the lattice with
+one CZ per CX. The tree's long-range pairs need SWAPs. From 6 qubits on, it
+costs more CZ than the chain, and by 16 it needs about twice as many. Each CZ on
+FakeFez fails 0.39% of the time. The tree finishes sooner, but the CZ count
+decides. Run both on FakeFez's noise model with 4000 shots, and count the shots
+that land on all zeros or all ones:
+
+| Qubits | Chain CZ | Chain correct | Tree CZ | Tree correct |
+| -----: | -------: | ------------: | ------: | -----------: |
+|      4 |        3 |         0.973 |       3 |        0.975 |
+|      8 |        7 |         0.930 |      10 |        0.908 |
+|     12 |       11 |         0.896 |      23 |        0.841 |
+|     16 |       15 |         0.840 |      31 |        0.797 |
+
+Depth is a good first estimate of cost on a small circuit. On a device, check
+`count_ops()` on the transpiled circuit too: the two-qubit gate count after
+routing is the number that decides.
+
 ## Circuits with parameters
 
 Many algorithms run many variants of the same circuit, and building and
@@ -241,6 +277,12 @@ ParameterView([Parameter(angle)])
 This way you generate a hundred variants in a loop without optimizing again. The
 `parameters` attribute lists the parameters that are still free.
 
+The saving grows with the circuit. A 20-qubit `efficient_su2` ansatz with three
+repetitions has 160 parameters. Transpiling it for FakeFez takes about 38 ms;
+assigning all 160 values takes 0.35 ms. An optimizer that tries 1000 points
+spends 38 seconds if it transpiles each one and under half a second if it
+transpiles once.
+
 Library circuits come with default parameter names, such as `x[0]`. To rename
 them, create a `ParameterVector` with the prefix you want and assign it with
 `assign_parameters`:
@@ -260,6 +302,27 @@ ParameterView([ParameterVectorElement(x[0]), ParameterVectorElement(x[1])])
 ParameterView([ParameterVectorElement(hi[0]), ParameterVectorElement(hi[1])])
 ```
 
+## What goes wrong
+
+- **`compose` and `assign_parameters` return a new circuit.** `a.compose(b)` on
+  its own line leaves `a` as it was; write `a = a.compose(b)`. The same holds
+  for `assign_parameters`: the original keeps its free parameters.
+- **The smaller circuit goes on the right.**
+  `QuantumCircuit(2).compose(QuantumCircuit(3))` raises
+  `CircuitError: Cannot compose onto a circuit with fewer qubits (3 > 2).`
+  Compose the small circuit onto the large one, and pass `qubits=` to choose
+  where it lands.
+- **Two parameters with the same name.** `Parameter("t")` created twice gives
+  two different objects. Putting both in one circuit raises
+  `CircuitError: name conflict adding parameter 't'`. Create each parameter once
+  and reuse the object.
+- **A free parameter at run time.** Sending a circuit with an unbound parameter
+  to a sampler raises
+  `ValueError: The number of values (0) does not match the number of parameters (1)`.
+  Assign it first, or pass the values in the pub: `sampler.run([(qc, [0.5])])`.
+- **Depth read as cost.** `depth()` counts the circuit you wrote. On a device,
+  routing adds SWAPs. Transpile first, then read `depth()` and `count_ops()`.
+
 ```exercise
 depth-bet
 shallower-ghz
@@ -268,8 +331,9 @@ theta-family
 
 ## To think about
 
-- Why does a real quantum computer care more about depth than about the total
-  number of gates?
+- The tree GHZ is shallower than the chain, yet the chain gives more correct
+  shots at 16 qubits. On a device where every qubit connected to every other,
+  which would win, and why?
 - In your Ising project, each time step is the same circuit with other angles.
   How would you use `compose` and `Parameter` to build 10 steps?
 
@@ -279,7 +343,10 @@ theta-family
 - `append`, `compose`, `to_instruction`, `to_gate().control()` and `decompose`
   combine and organize circuits.
 - `depth()` counts parallel layers, not gates.
-- `Parameter` and `assign_parameters`: optimize once, run many times.
+- On a device, routing adds SWAPs: the two-qubit gate count after transpile
+  decides, and a shallow circuit can lose to a deep one.
+- `Parameter` and `assign_parameters`: optimize once, run many times. For 160
+  parameters, transpiling costs 38 ms and assigning 0.35 ms.
 
 To go further on your own:
 
