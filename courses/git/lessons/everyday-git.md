@@ -26,6 +26,52 @@ Most commands copy something from one place to another:
 `git status` compares all three. `git diff` compares the working tree with the
 index. `git diff --staged` compares the index with the last commit.
 
+Run the commands below and watch which version of `fit.py` each place holds.
+Each `git add` also writes a blob into `.git/objects`. That is why a version you
+staged once can still be found, and a version you never added cannot.
+
+```figure
+three-places
+```
+
+## What `git status` costs
+
+The index holds more than the staged content. For every file it keeps the size
+and the modification time it saw the last time it read the file. `git status`
+compares those with the file system and reads only the files whose metadata
+changed.
+
+On a copy of git's own source (4,691 files, 46.6 MB) the numbers were these:
+
+| Situation                                    | `git status`     |
+| -------------------------------------------- | ---------------- |
+| nothing touched                              | 3 ms             |
+| every file touched, content unchanged        | 0.27 s           |
+| run again                                    | 3 ms             |
+| every file touched, `git status --porcelain` | 0.29 s, each run |
+
+After `touch` changes every timestamp, git has to hash all 46.6 MB to learn that
+nothing changed. It then writes the new timestamps back into the index, so the
+next run is 90 times faster. `--porcelain` does not write the index, so a script
+that only calls `git status --porcelain` pays the full cost every time. Run a
+plain `git status` or `git update-index --refresh` once after anything that
+rewrites timestamps: a copy, an unpacked archive, a sync tool.
+
+## Where work gets lost
+
+- **`git restore file` and `git reset --hard`** overwrite the working tree.
+  Changes you never added are not in `.git/objects`, so nothing can bring them
+  back. A version you staged once survives as a dangling blob ("Rescue a
+  project" shows how to find it).
+- **`git commit -a`** stages changes to files git already tracks. A new file
+  stays out of the commit until you `git add` it.
+- **`git add .`** stages everything the `.gitignore` does not exclude: a `.env`
+  with a token, a 2 GB result file. Read `git status` before the commit, and
+  `git diff --staged` before the push.
+- **`.gitignore` does not untrack a file.** A file that is already committed
+  stays tracked. `git rm --cached file` removes it from the index and keeps it
+  on disk. A secret you pushed stays in the history, so revoke it.
+
 ## A work session
 
 ```sh

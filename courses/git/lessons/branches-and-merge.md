@@ -81,8 +81,18 @@ the commits reachable from each side and stops where the colours meet.
 
 ## Conflicts
 
-A conflict happens when both sides change the same lines. With
-`merge.conflictStyle=zdiff3`, git shows you three versions:
+A merge does not compare the two branches with each other. It compares each one
+with the merge base, line by line. A line only one side changed takes that
+side's version. A line both sides changed to the same text takes that text. A
+line both sides changed differently is a conflict, and only those lines need
+you. Tap a line on either side below to edit it or undo the edit, and watch the
+merged column.
+
+```figure
+three-way-merge
+```
+
+With `merge.conflictStyle=zdiff3`, git shows you three versions:
 
 ```text
 <<<<<<< HEAD
@@ -179,6 +189,30 @@ Both work. This course uses `pull.rebase=true`: when you pull from the remote
 branch, your local commits go on top and the history stays linear. To bring a
 finished branch into `main`, the pull request decides. What matters is that the
 team uses one convention.
+
+The two differ in how often they stop. A merge resolves the final state of both
+sides once. A rebase replays your commits one at a time, so every commit that
+touches a conflicted line can stop again. In a test with five branch commits
+that each edited line 1 of a file `main` had also changed, `git merge` stopped
+once. `git rebase` stopped once when the resolution kept the branch's version,
+and five times when it combined both sides, because each later commit then
+conflicted with the combined line. When a long branch conflicts, squash it first
+(`git rebase -i` onto its own merge base) or merge instead. `rerere` only helps
+when the same conflict comes back with the same text.
+
+## Where it goes wrong
+
+- **Committed conflict markers.** `git add` accepts a file that still holds
+  `<<<<<<<`. `git diff --check` and `git diff --staged --check` report the
+  markers, and the commit is the moment to run them.
+- **A clean merge is not a correct one.** Git merges text. If one side renames a
+  function and the other adds a call to the old name in another file, the merge
+  has no conflict and the code does not run. Run the tests after every merge.
+- **Rebase drops merge commits.** A plain `git rebase` flattens a branch that
+  contains merges and replays only the ordinary commits. Use
+  `git rebase --rebase-merges` to keep them.
+- **Rebasing shared commits.** Anyone who built on the old commits now has
+  copies with other hashes. Their next pull brings both versions back.
 
 ## Exercises
 
