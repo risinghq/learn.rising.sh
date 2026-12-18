@@ -11,11 +11,13 @@ import { GetStarted } from "../../components/GetStarted";
 import { ArrowIcon, ChevronIcon } from "../../components/Icons";
 import { LanguageTag } from "../../components/LanguageTag";
 import { Mark, type MarkState } from "../../components/Mark";
+import { PageHead } from "../../components/PageHead";
 import { SiteHeader } from "../../components/SiteHeader";
 import { Ticks } from "../../components/Ticks";
 import { Track } from "../../components/Track";
 import { useBookmark, type Place } from "../../lib/bookmark";
 import {
+  courseHref,
   exerciseHref,
   lesson,
   lessonHref,
@@ -104,6 +106,11 @@ export default function CourseHome() {
     lessonHref(course.outline.slug, course.outline.lessons[0]?.id ?? "");
   return (
     <>
+      <PageHead
+        trail={[course.outline.title]}
+        path={courseHref(course.outline.slug)}
+        description={course.outline.summary}
+      />
       <SiteHeader />
       <section class={styles.hero} ref={setHero}>
         <div class={styles.heroInner}>

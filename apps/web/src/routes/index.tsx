@@ -1,7 +1,7 @@
-import { Meta, Title } from "@solidjs/meta";
 import type { RouteDefinition } from "@solidjs/router";
 import { createMemo } from "solid-js";
 import { Catalog } from "../components/Catalog";
+import { PageHead } from "../components/PageHead";
 import { SiteHeader } from "../components/SiteHeader";
 import { getCards } from "../lib/courses";
 import { getStandings } from "../lib/progress";
@@ -21,8 +21,7 @@ export default function Home() {
   const standings = createMemo(() => getStandings());
   return (
     <>
-      <Title>rising.sh / Learn</Title>
-      <Meta name="description" content={DESCRIPTION} />
+      <PageHead trail={[]} path="/" description={DESCRIPTION} />
       <SiteHeader />
       <Catalog cards={cards()} standings={standings()} />
     </>

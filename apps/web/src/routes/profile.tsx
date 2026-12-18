@@ -1,9 +1,9 @@
-import { Title } from "@solidjs/meta";
 import type { RouteDefinition } from "@solidjs/router";
 import { For, Show, createMemo } from "solid-js";
 import { Avatar, SiteHeader } from "../components/SiteHeader";
 import { CourseArt, ProgressGrid, startedOf } from "../components/Catalog";
 import { issuedOn } from "../components/CertificateSheet";
+import { PrivateHead } from "../components/PageHead";
 import { PROVIDER_NAMES, signOut } from "../lib/account";
 import { certificateHref } from "../lib/certificate";
 import { getCards } from "../lib/courses";
@@ -33,7 +33,7 @@ export default function ProfilePage() {
   const profile = createMemo(() => getProfile());
   return (
     <>
-      <Title>Profile · rising.sh / Learn</Title>
+      <PrivateHead title="Profile" />
       <SiteHeader />
       <main class={["page", styles.profile]}>
         <Show when={profile()} fallback={<SignedOut />}>

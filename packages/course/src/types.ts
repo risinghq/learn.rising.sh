@@ -71,7 +71,13 @@ export type PackExercise = TaskRef & {
   hints: string[];
 };
 
-export type LessonRef = { id: string; title: string; tasks: TaskRef[] };
+export type LessonRef = {
+  id: string;
+  title: string;
+  /** The opening of the lesson as plain text. */
+  summary: string;
+  tasks: TaskRef[];
+};
 
 export type Outline = Pick<
   Course,

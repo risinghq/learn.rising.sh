@@ -1,8 +1,8 @@
-import { Title } from "@solidjs/meta";
 import { useSearchParams, type RouteDefinition } from "@solidjs/router";
 import { Show, createMemo } from "solid-js";
 import { getAccount } from "../lib/account";
 import { AuthHead, AuthPage } from "../components/AuthPage";
+import { PrivateHead } from "../components/PageHead";
 import { ProviderButtons } from "../components/ProviderButtons";
 
 export const route = {
@@ -20,7 +20,7 @@ export default function SignIn() {
   const returnTo = () => localPath(search.return);
   return (
     <>
-      <Title>Sign in · rising.sh / Learn</Title>
+      <PrivateHead title="Sign in" />
       <AuthPage>
         <Show
           when={account().learner}

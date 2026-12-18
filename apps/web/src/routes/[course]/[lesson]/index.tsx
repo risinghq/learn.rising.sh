@@ -4,6 +4,7 @@ import {
   courseHref,
   exerciseHref,
   lesson,
+  lessonHref,
   lessonPage,
   type Lesson,
   type LessonRef,
@@ -16,6 +17,7 @@ import { GetStartedLink } from "../../../components/GetStarted";
 import { Mark, type MarkState } from "../../../components/Mark";
 import { Missing, MissingText } from "../../../components/Missing";
 import { OnThisPage, type Heading } from "../../../components/OnThisPage";
+import { PageHead } from "../../../components/PageHead";
 import { Article, Html } from "../../../components/Reading";
 import { Shell } from "../../../components/Shell";
 import { Ticks } from "../../../components/Ticks";
@@ -27,18 +29,25 @@ export default function LessonRoute(props: RouteProps<"/:course/:lesson">) {
   return (
     <Show when={entry()} fallback={<Missing />}>
       {(item) => (
-        <Shell
-          here={{ lesson: item() }}
-          rail={
+        <>
+          <PageHead
+            trail={[item().title, course.outline.title]}
+            path={lessonHref(course.outline.slug, item().id)}
+            description={item().summary}
+          />
+          <Shell
+            here={{ lesson: item() }}
+            rail={
+              <Loading on={item().id}>
+                <Headings lesson={item()} />
+              </Loading>
+            }
+          >
             <Loading on={item().id}>
-              <Headings lesson={item()} />
+              <LessonText lesson={item()} />
             </Loading>
-          }
-        >
-          <Loading on={item().id}>
-            <LessonText lesson={item()} />
-          </Loading>
-        </Shell>
+          </Shell>
+        </>
       )}
     </Show>
   );

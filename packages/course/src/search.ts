@@ -1,3 +1,4 @@
+import { courseHref, exerciseHref, lessonHref } from "./addresses";
 import type { Outline } from "./types";
 
 export type Hit = {
@@ -17,7 +18,7 @@ export function searchEntries(outlines: readonly Outline[]): Hit[] {
       title: item.title,
       place: item.tagline,
       course: item.slug,
-      href: `/${item.slug}/`,
+      href: courseHref(item.slug),
     },
     ...item.lessons.flatMap((lesson) => [
       {
@@ -25,14 +26,14 @@ export function searchEntries(outlines: readonly Outline[]): Hit[] {
         title: lesson.title,
         place: item.title,
         course: item.slug,
-        href: `/${item.slug}/${lesson.id}`,
+        href: lessonHref(item.slug, lesson.id),
       },
       ...lesson.tasks.map((task) => ({
         kind: "exercise" as const,
         title: task.title,
         place: `${item.title} · ${lesson.title}`,
         course: item.slug,
-        href: `/${item.slug}/${lesson.id}/${task.name}`,
+        href: exerciseHref(item.slug, lesson.id, task.name),
       })),
     ]),
   ]);
