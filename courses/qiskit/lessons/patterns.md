@@ -138,6 +138,29 @@ print(exact[0].data.evs)
 1.9999999999999996
 ```
 
+## Shots and noise are two errors
+
+The noisy 1.9008 mixes two errors. One is the noise of the chip, which moves the
+centre: forty runs with different seeds average 1.936, so the noise costs 0.064.
+The other is sampling. The Estimator runs 4096 shots by default, and one run
+scatters around the centre with a standard deviation near $1 \/ sqrt(N) =
+0.016$. The forty runs measured 0.0157. The 1.9008 is one run, about two
+standard deviations below the centre.
+
+Slide the shots and watch which error is larger:
+
+```figure
+bias-shots
+```
+
+The two errors meet where $1 \/ sqrt(N) = 0.064$, at about 244 shots. Below that
+the spread hides the bias. Above it every run lands below 2, and more shots only
+make the wrong answer sharper. The option `default_precision` asks for a target
+spread $p$ and costs about $1 \/ p^2$ shots. Measured with this Estimator,
+precision 1/8 gave a spread of 0.155, 1/32 gave 0.039 and 1/128 gave 0.007. Each
+halving of the spread costs four times the shots, and none of it moves the
+centre. Mitigation, later in the course, does.
+
 **Think.** You take a circuit and rewrite it with the basis gates of the chip
 and its connectivity. In which step of the pattern does that happen?
 
@@ -161,10 +184,59 @@ samples.
 
 </details>
 
+## What goes wrong
+
+The optimize step changes the circuit, and everything you run with it has to
+follow. Take a pair on qubits 0 and 2 of a three-qubit circuit. On Belem the
+transpiler puts them on physical qubits 2 and 1:
+
+```python
+pm1 = generate_preset_pass_manager(optimization_level=1, backend=backend, seed_transpiler=1)
+pair = QuantumCircuit(3)
+pair.h(0)
+pair.cx(0, 2)
+pair_isa = pm1.run(pair)
+print(pair_isa.layout.final_index_layout())
+
+zz = SparsePauliOp("ZIZ")
+exact = StatevectorEstimator()
+for name, obs in [
+    ("apply_layout", zz.apply_layout(pair_isa.layout)),
+    ("padded", SparsePauliOp("IIZIZ")),
+]:
+    print(name, exact.run([(pair_isa, obs)]).result()[0].data.evs)
+
+try:
+    exact.run([(pair_isa, zz)]).result()
+except ValueError as error:
+    print(str(error)[:60])
+```
+
+```text
+[2, 4, 1]
+apply_layout 0.9999999999999998
+padded 0.0
+The number of qubits of the circuit (5) does not match the n
+```
+
+- **The observable is not mapped.** The primitive refuses it, as the last line
+  shows. That error is the good case.
+- **The observable is padded by hand.** `IIZIZ` has the right size and the wrong
+  qubits: it measures physical qubits 0 and 2, and qubit 0 holds nothing. The
+  result is 0 instead of 1, with no error. `apply_layout` reads where each qubit
+  went.
+- **The circuit is not ISA.** A backend runs only its own gates. The Estimator
+  with `FakeBelemV2` rejects an `h` with `unknown instruction: h`. Run the
+  optimize step on every circuit you submit, even a small one.
+- **The seed hides the spread.** A fixed `seed_simulator` gives the same 1.9008
+  every time. That number is one draw, and a second seed gives another. Compare
+  two settings only when the gap between them is larger than $2 \/ sqrt(N)$.
+
 ```exercise
 isa-belem
 ideal-value
 estimator-pattern
+map-observable
 ```
 
 ## To think about
