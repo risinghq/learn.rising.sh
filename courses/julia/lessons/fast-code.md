@@ -25,9 +25,11 @@ println(Base.return_types(total_bad, (Vector{Float64},)))
 Any[Union{Float64, Int64}]
 ```
 
-`Union{Float64, Int64}` means the compiled code checks the type of `s` on every
-step. Start from `zero(eltype(xs))`, the zero of whatever the elements are, and
-the type is fixed:
+A union this small costs almost nothing. The compiler splits it into one branch
+per type: on ten million floats `total_bad` took 11.57 ms and the fixed version
+below 11.60 ms. The fix still matters, because every caller of `total_bad` gets
+the union back and has to handle both types. Start from `zero(eltype(xs))`, the
+zero of whatever the elements are, and the type is fixed:
 
 ```julia
 function total(xs)
@@ -93,6 +95,98 @@ println(@allocated cumsum(xs))
 each, plus a header. Call a function once before you measure it: the first call
 compiles it, and compiling allocates.
 
+## Loose types
+
+A union of two types is cheap. When the compiler can only say `Any`, it keeps
+each value in a box: 16 bytes on the heap, holding a type tag and the number.
+Every `+` reads both tags and looks up the method while the program runs, and
+every result needs a new box. The same 1000 numbers in a `Vector{Any}`:
+
+```julia
+loose = Vector{Any}(xs)
+total_bad(loose)
+println(@allocated total_bad(loose))
+```
+
+```text
+16000
+```
+
+That is one 16-byte box per element. Step through the loop for each element
+type:
+
+```figure
+boxed-sum
+```
+
+A struct field with no type does the same thing to every value read from it:
+
+```julia
+struct Loose
+    v
+end
+struct Tight
+    v::Float64
+end
+function addup(ps)
+    s = 0.0
+    for p in ps
+        s += p.v
+    end
+    s
+end
+loose_ps = [Loose(x) for x in xs]
+tight_ps = [Tight(x) for x in xs]
+addup(loose_ps)
+addup(tight_ps)
+println(@allocated(addup(tight_ps)), " ", @allocated(addup(loose_ps)))
+```
+
+```text
+0 16000
+```
+
+`Tight` holds only `Float64`. A type parameter, written in braces after the
+name, keeps the field concrete for any number type. Julia reads `T` from the
+argument when you build the value, so each type gets its own compiled `addup`:
+
+```julia
+struct Item{T}
+    v::T
+end
+items = [Item(x) for x in xs]
+addup(items)
+println(typeof(Item(1.5)), " ", typeof(Item(1.5f0)))
+println(@allocated addup(items))
+```
+
+```text
+Item{Float64} Item{Float32}
+0
+```
+
+Summing ten million random floats on our test machine:
+
+| The numbers come from                                 | Time    | Allocated |
+| ----------------------------------------------------- | ------- | --------- |
+| a `Vector{Float64}`                                   | 11.6 ms | 0         |
+| structs with `v::Float64`                             | 11.7 ms | 0         |
+| a `Vector{Real}`                                      | 207 ms  | 160 MB    |
+| a `Vector{Any}`                                       | 228 ms  | 160 MB    |
+| structs with an untyped `v`                           | 267 ms  | 160 MB    |
+| a `Vector{Float64}`, summed into a non-`const` global | 269 ms  | 320 MB    |
+| a `Vector{Float64}`, with `@simd`                     | 3.73 ms | 0         |
+
+`Real` is abstract, so a `Vector{Real}` boxes its elements just as `Vector{Any}`
+does. A global variable can change type at any time, so a loop that adds into
+one boxes twice per step: the value it reads and the value it writes.
+
+The last row is faster than the first. `@simd` lets the compiler add four
+numbers with one instruction, keeping four running sums and adding them at the
+end. Floating-point addition is not associative, so the order changes the last
+digits: the two sums near 5 million differ by 5.76e-7. `sum(xs)` does the same
+reordering for you, in 3.75 ms.
+
 ## Functions that change their arguments
 
 Instead of returning a new array, write into one the caller passes in. By
@@ -117,10 +211,12 @@ println(@allocated double!(v))
 array. The caller's array would stay as it was.
 
 The first exercise writes a running mean into an array you are given, with no
-allocation. The second hands you a sum of squares that is slow for one reason:
-find it with `@inferred` and fix it.
+allocation. The second hands you a sum of squares whose type the compiler cannot
+name: find it with `@inferred` and fix it. The third gives a struct with untyped
+fields a type parameter, so it stays fast for `Float64` and `Float32` alike.
 
 ```exercise
 running-mean
 fix-sumsq
+fix-loose-struct
 ```

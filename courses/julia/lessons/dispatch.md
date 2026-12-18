@@ -54,6 +54,57 @@ anything else
 This is multiple dispatch. Collisions, unit conversions and number types are all
 operations on two values, and none of them belongs to only one of the two.
 
+## When no method is most specific
+
+"Most specific" is a partial order. A method is more specific than another when
+each of its argument types is at least as narrow, and narrower in one. Two
+methods can each be narrower in a different argument:
+
+```julia
+collide(a::Circle, b) = "circle first"
+collide(a, b::Circle) = "circle second"
+collide(a, b) = "neither is a circle"
+println(collide(Circle(1), Rect(1, 1)))
+println(collide(Rect(1, 1), Circle(1)))
+try
+    collide(Circle(1), Circle(2))
+catch e
+    println(first(split(sprint(showerror, e), '\n')))
+end
+```
+
+```text
+circle first
+circle second
+MethodError: collide(::Circle, ::Circle) is ambiguous.
+```
+
+Two circles match both of the first two methods. The first is narrower in `a`,
+the second in `b`, so neither beats the other. Julia does not pick one by the
+order you wrote them in, or by the first argument as Python would. It throws,
+and names the call. Pick the types below and watch which methods match:
+
+```figure
+ambiguity
+```
+
+The fix is a method for exactly the tied case. It is narrower than both, so it
+wins:
+
+```julia
+collide(a::Circle, b::Circle) = "two circles"
+println(collide(Circle(1), Circle(2)))
+```
+
+```text
+two circles
+```
+
+The error only appears when the tied call runs, so a test that never passes two
+circles never sees it. `Test.detect_ambiguities(MyModule)` lists every tied pair
+in a module without calling anything, and package test suites run it for that
+reason.
+
 ## Adding to Base
 
 `+` is an ordinary function in `Base`. Add a method to it and your type joins
@@ -118,5 +169,6 @@ In Julia it is a struct and one method per rule. Every function written with
 differentiates.
 
 ```exercise
+fix-ambiguity
 dual-numbers
 ```

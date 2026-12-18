@@ -617,6 +617,22 @@
 [data-figure] :global(.items) li[data-state="new"] :global(.tag) {
   color: var(--leapfrog);
 }
+[data-figure] :global(.items) li[data-state="right"] {
+  border-color: var(--leapfrog);
+}
+[data-figure] :global(.items) li[data-state="right"] :global(.tag) {
+  color: var(--leapfrog);
+}
+[data-figure] :global(.items) li[data-state="wrong"] {
+  border-color: var(--euler);
+}
+[data-figure] :global(.items) li[data-state="wrong"] :global(.tag) {
+  color: var(--euler);
+}
+[data-figure] :global(.items) li[data-state="off"] {
+  border-style: dashed;
+  color: var(--text3);
+}
 [data-figure] :global(.cells) {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -654,4 +670,17 @@
 [data-figure] :global(.cells) li[data-state="cool"] {
   background: var(--leapfrog);
   color: var(--bg);
+}
+[data-figure] :global(.cells):has(> li[data-state="label"]) {
+  grid-template-columns: max-content repeat(
+      calc(var(--cols) - 1),
+      minmax(0, 1fr)
+    );
+}
+[data-figure] :global(.cells) li[data-state="label"] {
+  aspect-ratio: auto;
+  justify-items: end;
+  padding-inline-end: 6px;
+  background: none;
+  color: var(--text3);
 }
