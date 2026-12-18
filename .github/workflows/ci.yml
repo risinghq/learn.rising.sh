@@ -27,9 +27,28 @@ jobs:
           key: check-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
           restore-keys: check-${{ runner.os }}-
       - run: bun install --frozen-lockfile
-      - run:
-          "mise run --continue-on-error lint ::: typecheck ::: test:ts :::
-          build:cli"
+      # The courses job builds the CLI, and fails the run when it does not build.
+      - run: "mise run --continue-on-error lint ::: typecheck ::: test:ts"
+
+  # Compiling the four download binaries takes longer than any gate, so they build beside the
+  # gates and deploy only picks them up.
+  binaries:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
+        with:
+          install_args: bun
+      - run: bun install --frozen-lockfile
+      - run: mise run build:dl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dl
+          path: apps/web/public/dl
+          retention-days: 1
 
   courses:
     name: Courses to verify
@@ -172,7 +191,7 @@ jobs:
     if: >-
       !cancelled() && !contains(needs.*.result, 'failure') && github.event_name
       == 'push' && github.ref == 'refs/heads/master'
-    needs: [check, verify]
+    needs: [check, verify, binaries]
     runs-on: ubuntu-latest
     environment: production
     permissions:
@@ -200,11 +219,15 @@ jobs:
             exit 1
           fi
       - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dl
+          path: apps/web/public/dl
       - name: Deploy to Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: mise run deploy
+        run: mise run deploy:site
       # The catalog must list this commit's course revisions, and the pages, an archive, the
       # install script and a binary must answer.
       - name: Smoke check
