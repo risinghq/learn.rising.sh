@@ -20,8 +20,8 @@ lessons = ["damped-oscillator", "resonance", "normal-modes", "phonon-chain", "pr
 [[units]]
 title = "Order to chaos"
 art = "order-chaos"
-summary = "We time how fast two almost equal Lorenz trajectories part. Then we iterate one line of algebra and watch a steady value split into cycles and then into chaos. We find where the cycles split, measure how fast nearby starts part, and then see the same road in a pushed pendulum."
-lessons = ["lorenz", "logistic-map", "bifurcation", "driven-pendulum", "henon-heiles"]
+summary = "We time how fast two almost equal Lorenz trajectories part. Then we iterate one line of algebra and watch a steady value split into cycles and then into chaos. We find where the cycles split, measure how fast nearby starts part, and then see the same road in a pushed pendulum. A section through the Hénon–Heiles orbits separates order from chaos at one energy. We turn the gap growth into a rate that works on any flow, test it on a double pendulum, and give the shape that chaos leaves behind a dimension."
+lessons = ["lorenz", "logistic-map", "bifurcation", "driven-pendulum", "henon-heiles", "lyapunov-flow", "double-pendulum", "box-counting"]
 
 [[units]]
 title = "Fourier"
