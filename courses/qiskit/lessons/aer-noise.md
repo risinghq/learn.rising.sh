@@ -90,8 +90,48 @@ $$
 P_"survives" approx ( 1 - p )^m = 0.98^21 approx 0.65
 $$
 
-This is a pessimistic bound on the damage: the real expectation value came out
-at 0.72 because part of the mixed state also contributes to the observable.
+Times the exact value, that predicts $0.887 times 0.65 approx 0.58$. Aer gave
+0.72, so the estimate is too pessimistic. The reason is local. A depolarizing
+error on one CX replaces only the state of its two qubits. It damps an
+expectation value only if the observable, carried back to that gate, acts on one
+of those two qubits.
+
+Carry $Z^(times.o 8)$ back from the measurement, one gate at a time. A CX with
+control $c$ and target $t$ turns $Z_t$ into $Z_c Z_t$ and leaves $Z_c$ alone, so
+`Pauli.evolve` does the bookkeeping. Count the gates where the observable
+touches the pair:
+
+```python
+from qiskit.circuit.library import CXGate
+from qiskit.quantum_info import Pauli
+
+pauli = Pauli("Z" * n_qubits)
+damping = 0
+for ins in reversed(isa_circuit.data):
+    if ins.operation.name != "cx":
+        continue
+    pair = [isa_circuit.find_bit(q).index for q in ins.qubits]
+    if any(pauli.z[q] or pauli.x[q] for q in pair):
+        damping += 1
+    pauli = pauli.evolve(CXGate(), qargs=pair)
+print(damping, round(exact_value * 0.98**damping, 4), round(exact_value * 0.98**21, 4))
+```
+
+```text
+10 0.7248 0.5803
+```
+
+Only 10 of the 21 gates count, and $0.887 times 0.98^10 = 0.7248$ against Aer's
+0.7247. The last CX ladder folds the eight $Z$ into one, so most earlier gates
+act on qubits the observable no longer sees. The count ignores the single-qubit
+rotations, which also move the observable; at angles of 0.1 they barely do.
+
+```figure
+cx-damping
+```
+
+The bound $( 1 - p )^m$ counts every gate. It is right for the fidelity of the
+whole state, and it is a floor for one observable.
 
 **Calculate.** A circuit has 50 CX gates, each with a 1% depolarizing error.
 What survival probability do you expect, approximately?
@@ -255,17 +295,87 @@ With these times the damage is smaller: 981 correct shots out of 1024, against
 481 for the bit-flip model. Each model tells a different story about the same
 circuit.
 
+## What noise costs
+
+An exact estimate evolves one statevector of $2^n$ amplitudes. Noise turns the
+state into a mixture, and Aer picks one of two ways to handle it. The density
+matrix holds $4^n$ entries and gives the exact noisy value. Trajectories sample
+which error fired on each run, evolve a statevector per sample, and average.
+
+Measured on this machine with the circuit above, the noiseless estimate took
+0.008 s at 8 qubits and the 2% model took 0.15 s, twenty times more. The noisy
+run grew to 0.70 s at 12 qubits, 3.4 s at 14 and 9.7 s at 16: about 1.7 times
+per added qubit. Forcing `method="density_matrix"` at 12 qubits took 7.7 s and
+470 MB.
+
+The automatic choice changes at 10 qubits. Up to 9 the noisy value equals the
+density matrix exactly. From 10 Aer samples trajectories, and the value moves
+between runs: ten unseeded runs at 10 qubits had a spread of 0.015 around the
+exact 0.691. Set `seed_simulator` in `backend_options` when two runs must agree,
+and read a difference smaller than that spread as noise of the simulation, not
+of the model.
+
+## What goes wrong
+
+A noise model attaches errors to instruction names. A circuit with no
+instruction of that name runs clean, and nothing warns you. Transpile the same
+circuit for a fake IBM device and estimate it with the CX model:
+
+```python
+from qiskit_ibm_runtime.fake_provider import FakeFez
+
+fez_circuit = generate_preset_pass_manager(3, FakeFez(), seed_transpiler=1).run(circuit)
+fez_pub = (fez_circuit, observable.apply_layout(fez_circuit.layout), params)
+print(dict(fez_circuit.count_ops()))
+print(round(float(noisy_estimator.run([fez_pub]).result()[0].data.evs), 4))
+```
+
+```text
+{'rz': 138, 'sx': 85, 'cz': 21}
+0.887
+```
+
+The device's two-qubit gate is CZ, so the 21 entangling gates are CZ and the
+model never fires: the result is the exact 0.887. Intersect the circuit's
+instructions with the model's before you trust a noisy number:
+
+```python
+print(set(fez_circuit.count_ops()) & set(noise_model.noise_instructions))
+cz_model = NoiseModel()
+cz_model.add_all_qubit_quantum_error(depolarizing_error(0.02, 2), ["cz"])
+cz_estimator = Estimator(options=dict(backend_options=dict(noise_model=cz_model)))
+print(round(float(cz_estimator.run([fez_pub]).result()[0].data.evs), 4))
+```
+
+```text
+set()
+0.7247
+```
+
+The empty set is the warning. With the error on `"cz"` the value is 0.7247
+again. The observable needs `apply_layout` too: the device circuit has 156
+qubits, and an eight-qubit observable no longer matches it.
+
+Two more traps:
+
+- `add_quantum_error(error, "cx", [0, 1])` misses a CX from 1 to 0, as the Think
+  question above showed.
+- Above 9 qubits an unseeded noisy run is a sample. Two runs that differ by 0.01
+  do not show that one model is better.
+
 ```exercise
 ideal-vs-noisy
 halve-error
 readout-error
+damping-gates
 ```
 
 ## To think about
 
-- In the half-the-shots exercise, the estimate $( 1 - p )^m$ came out more
-  pessimistic than the simulation. Why do you think it underestimates the
-  fraction of correct shots?
+- In the halve-error exercise, the estimate $( 1 - p )^m$ came out more
+  pessimistic than the simulation, even though every CX of the GHZ chain
+  matters. Which outcomes of a depolarizing error leave the measured bits
+  unchanged?
 - In your Ising project, each Trotter step adds CX gates. How do you expect the
   noisy magnetization curve to change as the simulated time advances?
 
@@ -274,6 +384,10 @@ readout-error
 - The Aer primitives share the interface of the reference ones and accept a
   noise model in `backend_options`.
 - With depolarizing error, $( 1 - p )^m$ estimates the survival of the state.
+  One observable is damped only by the gates it reaches when carried back from
+  the end: 10 of 21 here.
+- A noise model fires only on the instruction names it lists. Check the
+  intersection with the circuit's instructions.
 - `NoiseModel`, `QuantumError` (`pauli_error`, `depolarizing_error`,
   `thermal_relaxation_error`, ...) and `ReadoutError` build custom models.
 - `add_all_qubit_quantum_error` registers an error on all qubits;
@@ -283,7 +397,7 @@ readout-error
 To go further on your own:
 
 - Vary the depolarizing probability from 0 to 5% and plot the noisy expectation
-  value against $( 1 - p )^21$ times the exact value.
+  value against $( 1 - p )^10$ and $( 1 - p )^21$ times the exact value.
 - Build the full thermal model from the original guide and compare its GHZ
   counts with those of the bit-flip model.
 - Original guides:
