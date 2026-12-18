@@ -233,6 +233,60 @@ gates is deterministic. The variation comes from layout and routing. Fix
 
 </details>
 
+## What goes wrong
+
+Most layout mistakes come from choosing physical qubits by hand. An
+`initial_layout` turns off the search: `VF2Layout` no longer looks for the
+qubits with the lowest error, and routing has to live with your choice.
+
+`FakeFez` carries a real calibration, and that calibration lists couplers that
+do not work: their CZ error is 1. Here are the broken couplers, and three
+layouts for a five-qubit GHZ chain: the transpiler's own choice, qubits 0 to 4,
+and five qubits spread across the chip:
+
+```python
+from qiskit_ibm_runtime.fake_provider import FakeFez
+
+fez = FakeFez()
+broken = sorted({tuple(sorted(q)) for q, p in fez.target["cz"].items() if p.error >= 1})
+print(broken)
+
+chain = QuantumCircuit(5)
+chain.h(0)
+for i in range(4):
+    chain.cx(i, i + 1)
+chain.measure_all()
+for layout in (None, [0, 1, 2, 3, 4], [0, 20, 40, 60, 80]):
+    pm = generate_preset_pass_manager(2, backend=fez, initial_layout=layout, seed_transpiler=1)
+    isa = pm.run(chain)
+    used = {
+        tuple(sorted(isa.find_bit(b).index for b in inst.qubits))
+        for inst in isa.data
+        if inst.operation.name == "cz"
+    }
+    print(isa.count_ops()["cz"], sorted(used & set(broken)))
+```
+
+```text
+[(27, 28), (31, 32), (32, 33), (68, 69), (80, 81), (106, 107), (139, 155)]
+4 []
+4 []
+58 [(80, 81)]
+```
+
+The first two need the minimum of four CZs. Sampled 4,000 times on the noisy
+`FakeFez`, the transpiler's choice gives `00000` or `11111` in 95.6% of shots,
+and qubits 0 to 4 in 93.1%. The calibrations of those five qubits cost 2.5
+points.
+
+The spread layout costs 58 CZs, because routing has to carry states across the
+chip. One of its SWAPs crosses the broken coupler 80–81, so no run can come out
+right. Routing does not avoid it: it reads the coupling map, which still lists
+the edge. Only the error-aware layout passes keep the circuit away from it.
+
+Pin a layout only when you have a reason the transpiler cannot see, such as
+qubits you calibrated yourself. Then check the edges it uses against the target.
+
 ```exercise
 cx-ghz-line
 star-layout
@@ -246,6 +300,9 @@ best-of-seeds
 - Your Ising chain has neighbors in a line, and so does the chip. Which layout
   do you expect the transpiler to find, and how many SWAPs do you think it will
   need?
+- Routing crossed a coupler with error 1 because the coupling map still listed
+  it. Where in the pass manager would you remove such edges, and what would that
+  cost if the coupler recovered at the next calibration?
 
 ## Summary
 
@@ -258,6 +315,8 @@ best-of-seeds
 - `translation` lowers to basis gates and `optimization` recovers what was lost,
   more the higher the level.
 - `scheduling`, only if you ask for it with `asap` or `alap`, adds the `Delay`s.
+- A hand-pinned `initial_layout` skips the error-aware search. On `FakeFez` a
+  spread layout cost 58 CZs and crossed a broken coupler.
 
 To go further on your own:
 

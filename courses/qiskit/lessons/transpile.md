@@ -113,6 +113,40 @@ quality is not critical. Which level do you pick?
 
 </details>
 
+## What a gate costs
+
+The chip has one two-qubit gate, `cz`. Every other two-qubit interaction is paid
+for in CZs, and each CZ on `FakeFez` fails about 0.39% of the time, the median
+of its calibration. An `sx` fails 0.023% of the time, 17 times less, so the CZ
+count is the first number to read off a transpiled circuit.
+
+A `cx` costs one CZ. A `ccx` costs seven. A multi-controlled X grows much
+faster, because its decomposition needs more gates per control and the extra
+qubits no longer fit on neighbors, so routing adds SWAPs at three CZs each. Move
+the slider:
+
+```figure
+gate-cost
+```
+
+The figure counts only CZ errors. A circuit of 134 CZs already loses four runs
+in ten before readout or idle errors are added.
+
+The level changes the count too. Here is the QFT on n qubits, decomposed and
+transpiled for `FakeFez` with `seed_transpiler=1`. Each cell is the CZ count,
+then the CZ depth:
+
+| n   | Level 0   | Level 1   | Level 2   | Level 3   |
+| --- | --------- | --------- | --------- | --------- |
+| 5   | 44, 32    | 35, 30    | 31, 28    | 31, 28    |
+| 10  | 240, 124  | 195, 94   | 151, 90   | 142, 77   |
+| 20  | 1382, 477 | 932, 270  | 663, 246  | 621, 209  |
+| 30  | 3408, 821 | 2187, 337 | 1318, 298 | 1243, 290 |
+
+At 30 qubits level 3 needs about a third of the CZs of level 0. It takes 0.13
+seconds against 0.02. For one circuit that time is nothing. For 10,000 circuits
+it is 20 minutes against 3.
+
 ## Ask the target
 
 The `Target` does not only know which gates the chip understands. It knows on
@@ -146,6 +180,82 @@ h (0,)
 ccx (0, 1, 2)
 ```
 
+## What goes wrong
+
+Three mistakes come up again and again. The first two stop with an error. The
+third gives a wrong number and no error.
+
+**Running a circuit that is not ISA.** A primitive bound to a backend checks the
+circuit against the target and refuses it:
+
+```python
+from qiskit.quantum_info import SparsePauliOp
+from qiskit_ibm_runtime import EstimatorV2, SamplerV2
+
+bell = QuantumCircuit(2)
+bell.h(0)
+bell.cx(0, 1)
+bell.measure_all()
+try:
+    SamplerV2(mode=backend).run([bell])
+except Exception as error:
+    print(type(error).__name__)
+    print(str(error).strip("'").split(". ")[0])
+```
+
+```text
+IBMInputValueError
+The instruction h on qubits (0,) is not supported by the target system
+```
+
+The fix is to transpile first.
+
+**Keeping the observable of the logical circuit.** The transpiled circuit is as
+wide as the chip, 156 qubits, and your two qubits now live on physical qubits 23
+and 22. An observable written for two qubits no longer matches:
+
+```python
+bell.remove_final_measurements()
+pm = generate_preset_pass_manager(2, backend, seed_transpiler=1)
+isa = pm.run(bell)
+print(isa.num_qubits, isa.layout.final_index_layout())
+
+estimator = EstimatorV2(mode=backend)
+estimator.options.default_shots = 4096
+estimator.options.simulator.seed_simulator = 1
+xx = SparsePauliOp("XX")
+try:
+    estimator.run([(isa, xx)])
+except ValueError as error:
+    print(error)
+```
+
+```text
+156 [23, 22]
+The number of qubits of the circuit (156) does not match the number of qubits of the ()-th observable (2).
+```
+
+**Padding the observable by hand.** The tempting fix is to add 154 identities so
+the widths agree. The width is right, but the Paulis now sit on physical qubits
+0 and 1, which the circuit never touched. `apply_layout` moves them to where the
+layout put the qubits:
+
+```python
+padded = SparsePauliOp("I" * 154 + "XX")
+mapped = xx.apply_layout(isa.layout)
+for obs in (padded, mapped):
+    print(round(float(estimator.run([(isa, obs)]).result()[0].data.evs), 2))
+```
+
+```text
+-0.02
+0.97
+```
+
+A Bell state has ⟨XX⟩ = 1. The padded observable measures two idle qubits and
+reports almost zero, with no warning. The mapped one gives 0.97; the missing 3%
+is the noise of `FakeFez`.
+
 ```exercise
 cz-per-level
 complete-pass-manager
@@ -156,6 +266,11 @@ is-isa
 
 - Why do you think IBM requires ISA circuits instead of transpiling them itself
   in every case?
+- An `mcx` with 8 controls costs 442 CZs on `FakeFez`. With one extra clean
+  ancilla qubit the decomposition can be linear in the number of controls. How
+  would you check whether the ancilla pays for itself once routing is counted?
+- The padded observable returned almost zero. Which observable would have
+  returned a believable but still wrong value, and why is that worse?
 - Your Ising project uses `rzz`, which `FakeFez` does not have. What will it
   turn into, and how will it affect the depth?
 
@@ -167,6 +282,10 @@ is-isa
 - Passes are grouped into `PassManager`s, and these into six stages.
 - The usual way is `generate_preset_pass_manager(level, backend).run(qc)`, or
   `transpile` directly.
+- Count CZs: a `ccx` costs 7 and an `mcx` with 8 controls 442. Higher levels cut
+  the count of a 30-qubit QFT to about a third.
+- Map every observable with `apply_layout(isa.layout)`. Padding by hand fails
+  silently.
 
 To go further on your own:
 
