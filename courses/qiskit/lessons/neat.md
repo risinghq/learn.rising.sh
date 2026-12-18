@@ -158,16 +158,80 @@ the modeled errors.
 
 </details>
 
+## What goes wrong
+
+**A difference of 0 can mean that NEAT saw nothing.** Analyze the Ising chain
+with a small time step and with a large one:
+
+```python
+def chain(dt, steps, n=4, J=1.0, h=0.5):
+    qc = QuantumCircuit(n)
+    for _ in range(steps):
+        for i in range(n - 1):
+            qc.rzz(2 * J * dt, i, i + 1)
+        for i in range(n):
+            qc.rx(2 * h * dt, i)
+    return qc
+
+
+for dt in (0.25, 0.9):
+    isa = pm.run(chain(dt, steps=4))
+    z = [SparsePauliOp(o).apply_layout(isa.layout) for o in ("IIIZ", "IIZI", "IZII", "ZIII")]
+    clifford = analyzer.to_clifford([(isa, z)])
+    i = analyzer.ideal_sim(clifford, seed_simulator=1)[0]
+    r = analyzer.noisy_sim(clifford, seed_simulator=1)[0]
+    print(dt, "ideal", abs(i.vals), "difference", round(float(np.mean(abs(i - r).vals) * 100), 2))
+```
+
+```text
+0.25 ideal [1. 1. 1. 1.] difference 14.21
+0.9 ideal [0. 0. 0. 0.] difference 0.0
+```
+
+Both circuits have the same gates on the same qubits, so the second is not
+noise-free. Its angles round to other Clifford gates, and the ideal value of
+every observable becomes 0. Noise shrinks a value towards 0, and a value that is
+already 0 cannot shrink. Print the ideal values first, and read the difference
+only where they are not 0.
+
+**One circuit can be blind to a whole type of error.** Give NEAT two models with
+the same 2% probability. One applies `ZZ` after each two-qubit gate and the
+other applies `XX`. Analyze the one-layer mirror circuit with each:
+
+```python
+from qiskit_aer.noise import NoiseModel, pauli_error
+
+for error in ("ZZ", "XX"):
+    model = NoiseModel()
+    model.add_all_qubit_quantum_error(pauli_error([(error, 0.02), ("II", 0.98)]), ["ecr"])
+    noisy = Neat(backend, noise_model=model).noisy_sim(clifford_pubs[:1], seed_simulator=1)
+    print(error, round(float(np.mean(abs(ideal[0] - noisy[0]).vals) * 100), 2))
+```
+
+```text
+ZZ 6.35
+XX 0.0
+```
+
+The `XX` errors are there, but at one layer they never flip a measured $Z$. Try
+more than one depth, and observables in more than one basis, before you call a
+circuit robust.
+
+**You treat the percentage as a prediction.** The 17.2% at six layers belongs to
+the Clifford circuit and the backend's model. Use it to rank options. Do not
+subtract it from a QPU result.
+
 ```exercise
 layers-and-noise
 custom-noise-model
 suggest-techniques
+informative-difference
 ```
 
 ## To think about
 
-- NEAT works with a Clifford version of your circuit. What could that
-  approximation hide about the noise in your Ising chain?
+- At a time step of 0.9 the chain's ideal values became 0. Which observables
+  would you add so that NEAT can still see the noise?
 - The difference between ideal and noisy grows with the layers. Which rule of
   thumb would you apply first to a circuit three times as deep?
 
@@ -178,6 +242,8 @@ suggest-techniques
 - It cliffordizes single-qubit gates and keeps the structure and depth of the
   circuit.
 - The comparison helps pick options: resilience levels or noise factors.
+- Read a difference only where the ideal value is not 0, and at more than one
+  depth.
 - The Aer model is an approximation: validate the result on real hardware.
 
 To go further on your own:
