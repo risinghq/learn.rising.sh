@@ -468,6 +468,149 @@
   background: var(--accent-soft);
   color: var(--text);
 }
-[data-figure] :global(.tree) output {
+[data-figure] output {
   font-variant-numeric: tabular-nums;
+}
+[data-figure] :global(.race) {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+[data-figure] :global(.race) li {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 14px/1.4 var(--mono);
+  color: var(--text3);
+}
+[data-figure] :global(.race) :global(.track) {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--line);
+}
+[data-figure] :global(.race) :global(.bar) {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 5px;
+  background: var(--text3);
+}
+[data-figure] :global(.race) :global(.land) {
+  position: absolute;
+  inset-block: -3px;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--line2);
+}
+[data-figure] :global(.race) li[data-state="right"] {
+  color: var(--text);
+}
+[data-figure] :global(.race) li[data-state="right"] :global(.bar) {
+  background: var(--leapfrog);
+}
+[data-figure] :global(.race) li[data-state="wrong"] {
+  color: var(--text);
+}
+[data-figure] :global(.race) li[data-state="wrong"] :global(.bar) {
+  background: var(--euler);
+}
+[data-figure] :global(.race) li[data-state="ignored"] :global(.bar) {
+  background: var(--line2);
+}
+[data-figure] :global(.screen) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 16px 0 0;
+  font: 14px/1.4 var(--mono);
+}
+[data-figure] :global(.screen) div {
+  display: flex;
+  gap: 8px;
+}
+[data-figure] :global(.screen) dt {
+  color: var(--text3);
+}
+[data-figure] :global(.screen) dd {
+  margin: 0;
+  color: var(--text);
+}
+[data-figure] :global(.screen) dd[data-state="wrong"] {
+  color: var(--euler);
+}
+[data-figure] :global(.screen) dd[data-state="right"] {
+  color: var(--leapfrog);
+}
+[data-figure] :global(.log) {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+[data-figure] :global(.log) li {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  color: var(--text3);
+  font: 14px/1.4 var(--mono);
+  overflow-wrap: anywhere;
+  counter-increment: step;
+}
+[data-figure] :global(.log) li::before {
+  content: counter(step);
+  min-width: 1ch;
+  color: var(--text3);
+  font-variant-numeric: tabular-nums;
+}
+[data-figure] :global(.log) li code {
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+[data-figure] :global(.log) li[data-state="applied"] {
+  color: var(--text2);
+}
+[data-figure] :global(.log) li[aria-current] {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+[data-figure] :global(.items) {
+  display: grid;
+  gap: 4px;
+  min-height: 2.2em;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+[data-figure] :global(.items) li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font: 14px/1.4 var(--mono);
+}
+[data-figure] :global(.items) li:global(.empty) {
+  border-style: dashed;
+  color: var(--text3);
+}
+[data-figure] :global(.items) :global(.tag) {
+  color: var(--text3);
+}
+[data-figure] :global(.items) li[data-state="new"] {
+  border-color: var(--leapfrog);
+}
+[data-figure] :global(.items) li[data-state="new"] :global(.tag) {
+  color: var(--leapfrog);
 }
