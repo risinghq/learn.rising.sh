@@ -151,15 +151,21 @@ jobs:
           COURSE: ${{ matrix.course }}
           SHARD: ${{ matrix.index }}/${{ matrix.count }}
           LEDGER: ${{ runner.temp }}/verified
-        run:
-          bun apps/verify/src/main.ts --ledger "$LEDGER" --shard "$SHARD"
-          "courses/$COURSE"
+        run: |
+          mkdir -p "$LEDGER"
+          touch "$RUNNER_TEMP/started"
+          bun apps/verify/src/main.ts --ledger "$LEDGER" --shard "$SHARD" "courses/$COURSE"
+      # The restored ledger holds every earlier unit, so only this job's entries travel.
+      - if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/recorded"
+          find "$RUNNER_TEMP/verified" -type f -newer "$RUNNER_TEMP/started" -exec cp {} "$RUNNER_TEMP/recorded/" \;
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name:
             verified-${{ matrix.on }}-${{ matrix.course }}-${{ matrix.index }}
-          path: ${{ runner.temp }}/verified
+          path: ${{ runner.temp }}/recorded
           if-no-files-found: ignore
           retention-days: 1
 

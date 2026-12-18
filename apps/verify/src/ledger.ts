@@ -16,6 +16,13 @@ export function key(...parts: string[]): string {
   return createHash("sha256").update(parts.join("\0")).digest("hex");
 }
 
+/** Modules the verifier loads only through the course compiler. They shape the pages,
+ * never what a unit runs, so a change to one keeps every verdict. */
+const RENDERING = new Set([
+  "packages/course/src/math.ts",
+  "packages/course/src/highlight.ts",
+]);
+
 /** The `rising` binary that grades and every module the verifier loaded, its
  * dependencies included. Call it after the verifier's imports. Tool versions are
  * keyed per course. */
@@ -23,7 +30,8 @@ export function grader(binary: string): string {
   const loaded = Object.keys(require.cache)
     .map((path) => relative(REPO, path))
     .filter((path) => !path.startsWith(".."))
-    .map((path) => path.split(sep).join("/"));
+    .map((path) => path.split(sep).join("/"))
+    .filter((path) => !RENDERING.has(path));
   const built = createHash("sha256").update(readFileSync(binary)).digest("hex");
   return key(built, inputs(REPO, loaded));
 }
