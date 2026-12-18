@@ -1,6 +1,6 @@
 // A revision folder never changes, so only folders the live index does not name are uploaded.
 // The index goes last: until it is written, readers see the previous revisions whole.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -47,30 +47,72 @@ function liveFolders(): Set<string> {
   );
 }
 
-function put(object: BucketObject, scratch: string) {
-  const file = join(scratch, "body");
+function put(object: BucketObject, file: string): Promise<void> {
   writeFileSync(file, object.body);
-  const result = cf([
+  const command = [
+    "r2",
+    "objects",
     "put",
     object.key,
+    "--bucket-name",
+    BUCKET,
     "--file",
     file,
     "--content-type",
     object.type,
-  ]);
-  if (!result.ok) throw new Error(`writing ${object.key}: ${result.stderr}`);
+  ];
+  if (local) command.push("--local");
+  return new Promise((resolve, reject) => {
+    const child = spawn("cf", command, { cwd: APP });
+    let stderr = "";
+    child.stderr.on("data", (chunk) => (stderr += chunk));
+    child.on("error", reject);
+    child.on("close", (status) =>
+      status === 0
+        ? resolve()
+        : reject(new Error(`writing ${object.key}: ${stderr}`)),
+    );
+  });
+}
+
+// Each cf call is a process that takes a second or more, so objects upload in parallel.
+const UPLOADS = 8;
+
+function putAll(objects: BucketObject[], scratch: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let next = 0;
+    let running = 0;
+    const launch = () => {
+      if (next === objects.length && running === 0) resolve();
+      while (running < UPLOADS && next < objects.length) {
+        const id = next++;
+        running++;
+        put(objects[id] as BucketObject, join(scratch, `body-${id}`)).then(
+          () => {
+            running--;
+            launch();
+          },
+          reject,
+        );
+      }
+    };
+    launch();
+  });
 }
 
 const scratch = mkdtempSync(join(tmpdir(), "publish-"));
 try {
   const live = revisions(COURSES);
   const published = liveFolders();
-  for (const folder of live.flatMap((item) => item.folders)) {
-    if (published.has(folder.dir)) continue;
-    for (const object of folder.objects) put(object, scratch);
-    console.log(`published ${folder.dir}`);
-  }
-  put(index(live), scratch);
+  const fresh = live
+    .flatMap((item) => item.folders)
+    .filter((folder) => !published.has(folder.dir));
+  await putAll(
+    fresh.flatMap((folder) => folder.objects),
+    scratch,
+  );
+  for (const folder of fresh) console.log(`published ${folder.dir}`);
+  await putAll([index(live)], scratch);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
