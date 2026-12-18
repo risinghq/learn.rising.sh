@@ -1,4 +1,3 @@
-import { Title } from "@solidjs/meta";
 import { useSearchParams, type RouteDefinition } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import { Show, createMemo, createSignal } from "solid-js";
@@ -6,6 +5,7 @@ import { cleanCode, getDevice } from "../lib/device";
 import { PROVIDER_NAMES, getAccount, type Learner } from "../lib/account";
 import { AuthBadge, AuthHead, AuthPage } from "../components/AuthPage";
 import { Command } from "../components/Copy";
+import { PrivateHead } from "../components/PageHead";
 import { ProviderButtons } from "../components/ProviderButtons";
 import { Avatar } from "../components/SiteHeader";
 import styles from "./device.module.css";
@@ -150,7 +150,7 @@ export default function Device() {
 
   return (
     <>
-      <Title>Connect your terminal · rising.sh / Learn</Title>
+      <PrivateHead title="Connect your terminal" />
       <AuthPage>{view()}</AuthPage>
     </>
   );

@@ -1,10 +1,11 @@
-import { Meta, Title } from "@solidjs/meta";
+import { Meta } from "@solidjs/meta";
 import { type RouteDefinition, type RouteProps } from "@solidjs/router";
 import { For, Loading, Show, createMemo } from "solid-js";
 import { Command } from "../../components/Copy";
 import { issuedOn } from "../../components/CertificateSheet";
 import { CheckIcon } from "../../components/Icons";
 import { NotFound } from "../../components/Missing";
+import { PrivateHead } from "../../components/PageHead";
 import { SiteHeader } from "../../components/SiteHeader";
 import { getVerification, verificationUrl } from "../../lib/certificate";
 import { courseHref } from "../../lib/course";
@@ -24,7 +25,9 @@ export default function CredentialRoute(props: RouteProps<"/credentials/:id">) {
           const revoked = () => credential().revokedAt !== null;
           return (
             <>
-              <Title>{`${credential().title} · ${credential().name} · rising.sh / Learn`}</Title>
+              <PrivateHead
+                title={`${credential().title} · ${credential().name}`}
+              />
               <Meta
                 name="description"
                 content={`${credential().name} completed ${credential().title} on rising.sh / Learn.`}

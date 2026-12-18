@@ -1,4 +1,3 @@
-import { Meta, Title } from "@solidjs/meta";
 import type { RouteDefinition, RouteProps } from "@solidjs/router";
 import { Show, createMemo, type ParentProps } from "solid-js";
 import { CourseContext } from "../lib/course-context";
@@ -31,8 +30,6 @@ export default function CourseLayout(
             },
           }}
         >
-          <Title>{`${found().title} · rising.sh / Learn`}</Title>
-          <Meta name="description" content={found().summary} />
           {props.children}
         </CourseContext>
       )}

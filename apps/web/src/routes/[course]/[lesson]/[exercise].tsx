@@ -2,6 +2,7 @@ import { For, Loading, Show, createMemo, onSettled } from "solid-js";
 import type { RouteProps } from "@solidjs/router";
 import {
   courseHref,
+  exerciseHref,
   findExercise,
   lesson,
   type Exercise,
@@ -14,6 +15,7 @@ import { Command } from "../../../components/Copy";
 import { GetStartedLink } from "../../../components/GetStarted";
 import { CheckIcon, ChevronIcon } from "../../../components/Icons";
 import { Missing, MissingText } from "../../../components/Missing";
+import { PageHead } from "../../../components/PageHead";
 import { Article, Html } from "../../../components/Reading";
 import { Shell } from "../../../components/Shell";
 import { Ticks } from "../../../components/Ticks";
@@ -33,11 +35,25 @@ export default function ExerciseRoute(
   return (
     <Show when={found()} fallback={<Missing />}>
       {(here) => (
-        <Shell here={{ lesson: here().lesson, exercise: here().task.name }}>
-          <Loading on={`${here().lesson.id}/${here().task.name}`}>
-            <ExerciseText lesson={here().lesson} task={here().task} />
-          </Loading>
-        </Shell>
+        <>
+          <PageHead
+            trail={[
+              here().task.title,
+              here().lesson.title,
+              course.outline.title,
+            ]}
+            path={exerciseHref(
+              course.outline.slug,
+              here().lesson.id,
+              here().task.name,
+            )}
+          />
+          <Shell here={{ lesson: here().lesson, exercise: here().task.name }}>
+            <Loading on={`${here().lesson.id}/${here().task.name}`}>
+              <ExerciseText lesson={here().lesson} task={here().task} />
+            </Loading>
+          </Shell>
+        </>
       )}
     </Show>
   );

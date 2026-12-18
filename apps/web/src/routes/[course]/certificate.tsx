@@ -1,9 +1,9 @@
-import { Title } from "@solidjs/meta";
 import { type RouteDefinition, type RouteProps } from "@solidjs/router";
 import { Loading, Match, Show, Switch, createMemo } from "solid-js";
 import { CertificateSheet } from "../../components/CertificateSheet";
 import { Command } from "../../components/Copy";
 import { ArrowIcon } from "../../components/Icons";
+import { PrivateHead } from "../../components/PageHead";
 import { SiteHeader } from "../../components/SiteHeader";
 import { Track } from "../../components/Track";
 import {
@@ -38,7 +38,7 @@ export default function CertificateRoute(
     `/signin?return=${encodeURIComponent(`/${course.outline.slug}/certificate`)}`;
   return (
     <>
-      <Title>{`Certificate · ${course.outline.title} · rising.sh / Learn`}</Title>
+      <PrivateHead title={`Certificate · ${course.outline.title}`} />
       <SiteHeader />
       <main class={["page", styles.page]}>
         <Loading>
