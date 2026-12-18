@@ -1,0 +1,126 @@
+.guess {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.options {
+  display: grid;
+  gap: 8px;
+}
+.option {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--ease),
+    background-color 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+.option:active:not(:disabled) {
+  transform: scale(0.99);
+}
+.option:disabled {
+  cursor: default;
+}
+.option[data-state="idle"]:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.option[data-state="right"] {
+  border-color: var(--ok);
+}
+.option[data-state="wrong"] {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.option[data-state="rest"] {
+  opacity: 0.6;
+}
+.number {
+  flex: none;
+  font: 600 13px/1 var(--mono);
+  color: var(--text3);
+}
+.option[data-state="right"] .number {
+  color: var(--ok);
+}
+.option[data-state="wrong"] .number {
+  color: var(--bad);
+}
+.text {
+  min-width: 0;
+}
+.text > :first-child {
+  margin-top: 0;
+}
+.text > :last-child {
+  margin-bottom: 0;
+}
+.verdict {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  animation: arrive 200ms var(--ease);
+}
+.verdict[data-right="true"] {
+  border-color: var(--ok);
+}
+.verdict[data-right="false"] {
+  border-color: var(--bad);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.verdict[data-right="true"] strong {
+  color: var(--ok);
+}
+.verdict[data-right="false"] strong {
+  color: var(--bad);
+}
+.again {
+  margin-inline-start: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.again:hover {
+  background: var(--accent-soft);
+}
+.why > :first-child {
+  margin-top: 8px;
+}
+.why > :last-child {
+  margin-bottom: 0;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verdict {
+    animation: none;
+  }
+  .option {
+    transition: none;
+  }
+}

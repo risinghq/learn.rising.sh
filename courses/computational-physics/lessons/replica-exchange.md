@@ -90,7 +90,7 @@ T = 0.04, 0.16, 0.64$. What happens to the swap acceptance?
 2. It falls, because their energies overlap less.
 3. It stays the same.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 Option 2. A swap is likely when the energy of the colder copy is often above the

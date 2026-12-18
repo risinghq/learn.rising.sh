@@ -201,7 +201,7 @@ their counts?
 2. The third is a bit larger, maybe $30$ against $21$.
 3. The third is several times larger.
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 
 The third. At $E = 1/8$ the start at $y = 0.1$ sits on a torus: its $500$

@@ -72,7 +72,7 @@ Where does the formula $sigma_f = e sigma_x$ first fail by more than 10 percent?
 2. At $sigma_x = 0.5$.
 3. It never fails for a Gaussian $x$.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 Option 2, shown by the table below. At 0.05 the two agree. At 0.5 the simulation

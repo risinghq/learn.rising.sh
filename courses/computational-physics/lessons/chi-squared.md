@@ -64,7 +64,7 @@ We add a degree 4 term. What happens to the raw $chi^2$?
 2. It stays at 7.0.
 3. It falls, or at most stays the same.
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 
 Option 3. A polynomial of higher degree contains the lower ones, so the best fit

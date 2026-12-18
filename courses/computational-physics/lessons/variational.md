@@ -142,7 +142,7 @@ $E_0^((N))$. How does the second eigenvalue $E_1^((N))$ behave?
 2. It can be below the true $E_1$.
 3. It has no relation to $E_1$.
 
-<details>
+<details data-answer="1">
 <summary>Result</summary>
 The answer is 1. The eigenvalues of the projected matrix interlace those of $H$.
 Each one is an upper bound of the true level of the same number.

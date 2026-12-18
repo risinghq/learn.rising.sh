@@ -33,7 +33,7 @@ By what factor does each error fall?
 3. Euler by 4, leapfrog by 4.
 4. Euler by 4, leapfrog by 16.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 The second. Euler is a first-order method ($p = 1$) and leapfrog a second-order

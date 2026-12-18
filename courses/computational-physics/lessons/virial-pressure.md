@@ -149,7 +149,7 @@ correction change?
 2. It quadruples, because it is proportional to $rho^2$.
 3. It does not change, because it only depends on the cutoff.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 The answer is 2. Each atom sees twice as many neighbours beyond the cutoff,
 and there are twice as many atoms to sum over. The tail enters through

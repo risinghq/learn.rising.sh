@@ -67,7 +67,7 @@ under-sample the tail, what does the bootstrap error of the 90th percentile do?
 2. It comes out too small.
 3. It is unaffected.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 Option 2. Every resample draws from the same 60 points, so it cannot show tail

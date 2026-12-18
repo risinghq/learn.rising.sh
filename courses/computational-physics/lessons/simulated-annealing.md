@@ -100,7 +100,7 @@ times as many moves. What happens to the final length?
 2. It gets much shorter, and the walkers all agree.
 3. It stays the same.
 
-<details>
+<details data-answer="1">
 <summary>Result</summary>
 
 Option 1. A slower cooling keeps the walker closer to equilibrium at each

@@ -113,7 +113,7 @@ levels?
 2. 1s stays and 3s moves up.
 3. Both move up by the same amount.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 The answer is 2. The 1s function has fallen to zero by $r = 10$. The 3s function
 extends far beyond $r = 10$, so the wall squeezes it. With $r_"max" = 10$ the 3s

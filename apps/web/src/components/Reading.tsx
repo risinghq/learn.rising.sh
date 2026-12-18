@@ -5,6 +5,7 @@ import { useCourse } from "../lib/course-context";
 import { mountGit } from "../play/GitPlayground";
 import { mountPlayground } from "../play/Playground";
 import { CopyButton } from "./Copy";
+import { mountGuess } from "./Guess";
 import styles from "./Reading.module.css";
 
 export function Article(props: { children: JSX.Element }) {
@@ -32,13 +33,16 @@ export function Html(props: { html: string; lede?: boolean; class?: string }) {
         ...[...node.querySelectorAll<HTMLElement>("[data-git]")].map((root) =>
           runWithOwner(owner, () => mountGit(root)),
         ),
+        ...[...node.querySelectorAll<HTMLElement>("details[data-answer]")].map(
+          (root) => runWithOwner(owner, () => mountGuess(root)),
+        ),
       ];
       for (const figure of node.querySelectorAll<HTMLElement>(
         "[data-figure]",
       )) {
         void drawFigure(slug, revision, figure);
       }
-      return () => disposers.forEach((dispose) => dispose());
+      return () => disposers.forEach((dispose) => dispose?.());
     },
   );
   return (

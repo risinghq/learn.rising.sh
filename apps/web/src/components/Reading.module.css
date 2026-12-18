@@ -205,6 +205,11 @@
   scrollbar-width: thin;
 }
 
+/* A guess that became playable hides its list and reveal. */
+.prose ol[hidden] {
+  display: none;
+}
+
 /* A reveal inside a reading: closed, its summary is a button; open, it titles the answer. */
 .prose details {
   margin: 0 0 20px;

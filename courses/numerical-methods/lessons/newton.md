@@ -151,7 +151,7 @@ two points.
 2. About 1.39.
 3. About 1.49.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 
 About 1.39. Below it the guesses shrink toward 0; above it they grow. A start a

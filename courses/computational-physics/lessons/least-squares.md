@@ -80,7 +80,7 @@ at 0.3. What happens to the error of the slope?
 2. It stays the same.
 3. It falls to a quarter.
 
-<details>
+<details data-answer="1">
 <summary>Result</summary>
 
 Option 1. The slope error scales as $1 slash sqrt(N)$ for evenly spaced points,

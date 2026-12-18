@@ -57,7 +57,7 @@ What does the slowest mode look like?
 2. The middle mass stays still.
 3. All three masses move the same way, the middle one the most.
 
-<details>
+<details data-answer="3">
 <summary>Result</summary>
 
 The third. The lowest frequency, $0.77$, is the pattern that stretches the

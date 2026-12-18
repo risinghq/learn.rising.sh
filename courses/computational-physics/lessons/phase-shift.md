@@ -162,7 +162,7 @@ or larger? How many bound states does the 2.52 well have?
 2. Smaller, and one bound state.
 3. Smaller, and two bound states.
 
-<details>
+<details data-answer="2">
 <summary>Result</summary>
 The answer is 2. A bound state exists when $kappa_0 a > pi slash 2$, and a second
 one when $kappa_0 a > 3 pi slash 2$. For $V_0 = 2.52$, $kappa_0 a approx 4.49$,
