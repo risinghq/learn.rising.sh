@@ -107,6 +107,58 @@ unit on noise is needed.
 
 </details>
 
+### How the error grows with depth
+
+One CNOT is not a real workload. We pad the Bell circuit with pairs of CNOTs,
+which cancel in the ideal case, so the right answer stays `00` or `11` while the
+gate count grows:
+
+```python
+def deep_bell(n_cx):
+    qc = QuantumCircuit(2)
+    qc.h(0)
+    qc.cx(0, 1)
+    for _ in range((n_cx - 1) // 2):
+        qc.cx(0, 1)
+        qc.cx(0, 1)
+    qc.measure_all()
+    return qc
+
+
+def wrong_fraction(counts):
+    return (counts.get("01", 0) + counts.get("10", 0)) / sum(counts.values())
+
+
+sim = AerSimulator(noise_model=model, seed_simulator=7)
+for n_cx in (1, 11, 51, 201):
+    counts = sim.run(deep_bell(n_cx), shots=4000).result().get_counts()
+    print(f"{n_cx:>3} CNOTs: {wrong_fraction(counts):.1%} wrong")
+```
+
+```text
+  1 CNOTs: 4.3% wrong
+ 11 CNOTs: 9.2% wrong
+ 51 CNOTs: 22.8% wrong
+201 CNOTs: 44.0% wrong
+```
+
+A simple count predicts these numbers. Each depolarizing error replaces the
+state with a fully random one, which lands on a wrong outcome half the time. The
+state survives $m$ gates with probability $0.99^m$. The readout then flips
+exactly one of the two bits with probability $r = 2 dot 0.02 dot 0.98 = 0.039$.
+Together:
+
+$$
+"wrong" = r + (1 - 2 r) dot inline(1/2) (1 - 0.99^m)
+$$
+
+This gives 4.4%, 8.7%, 22.4% and 43.9%, within shot noise of the simulation. Two
+things follow. The readout share is fixed, so it dominates shallow circuits and
+the gate share dominates deep ones. And the wrong fraction tends to 50%, not
+100%: past a few hundred gates the output is a coin flip, and the coin carries
+no trace of the circuit. That is the limit from the previous section, in
+numbers.
+
 ## Simulating is not measuring the QPU
 
 A noisy simulation is useful for experimenting, but it answers a different
@@ -125,6 +177,36 @@ $$
 "TV" ( a , b ) = inline(1/2) sum_x lr(|p_a ( x ) - p_b ( x )|)
 $$
 
+## What goes wrong
+
+**The transpiler deletes the padding.** `deep_bell(51)` has 51 CNOTs. Pass it
+through `transpile` at `optimization_level=1` and the pairs cancel:
+
+```python
+from qiskit import transpile
+
+compiled = transpile(deep_bell(51), sim, optimization_level=1, seed_transpiler=1)
+print(deep_bell(51).count_ops()["cx"], "->", compiled.count_ops()["cx"])
+counts = sim.run(compiled, shots=4000).result().get_counts()
+print(f"{wrong_fraction(counts):.1%} wrong")
+```
+
+```text
+51 -> 1
+4.3% wrong
+```
+
+The circuit went back to 4.3%, and the experiment no longer measures what you
+meant to measure. Any study that adds gates on purpose, like the gate folding of
+zero-noise extrapolation, must stop the optimizer from removing them. Count the
+gates after compiling, not before.
+
+**A small TV distance can be pure shot noise.** Even a perfect simulator does
+not give TV zero. We sampled the ideal Bell state and compared it with the exact
+50/50: 100 shots gave TV 0.060, 1000 gave 0.011, 4000 gave 0.005 and 100,000
+gave 0.001. The floor falls as $1 / sqrt(N)$. Two techniques whose TV differs by
+0.005 at 4000 shots are tied until you repeat the run with other seeds.
+
 ```exercise
 noisy-bell
 more-cx-noise
@@ -133,9 +215,11 @@ tv-distance
 
 ## To think about
 
-- With a 1% error per CNOT and 2% readout error, the Bell state came out with 4%
-  wrong shots. What do you think would happen with a circuit of 50 CNOTs? What
-  number would you look at to find out?
+- With 51 CNOTs the circuit gave 22.8% wrong shots. If the readout error went to
+  zero, how much would remain? Use the formula before you run it.
+- The wrong fraction stops at 50%. For a circuit whose ideal output is spread
+  over all 4 outcomes, what would the fully noisy limit look like, and could you
+  tell it apart from the ideal one?
 - Of the four responses (suppress, mitigate, learn, postselect), which would you
   try first on your Ising chain, and why?
 
@@ -147,6 +231,10 @@ tv-distance
   characterizes the noise; postselecting filters samples.
 - Each technique adds cost and none recovers information the circuit lost
   completely.
+- Gate error compounds as $( 1 - p )^m$ and readout adds a fixed share: with 1%
+  per CNOT, 51 CNOTs gave 22.8% wrong shots and 201 gave 44%, close to a coin.
+- Count gates after compiling, and compare a TV difference with the shot-noise
+  floor before you trust it.
 - Simulating with noise helps you explore, but it does not replace a measurement
   on hardware.
 

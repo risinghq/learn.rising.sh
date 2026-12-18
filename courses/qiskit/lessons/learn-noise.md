@@ -33,9 +33,8 @@ it does not stay fixed forever.
 
 How do you learn a rate? By repeating the layer and watching how an expectation
 value decays. Here the layer is two CNOTs in a row, which without noise would be
-the identity, with a 3% depolarizing error on each. We start from $| 00
-chevron.r$ and measure $chevron.l Z Z chevron.r$ after 1, 2, 4 and 8 layers. How
-does the value drop?
+the identity, with a 3% depolarizing error on each. We start from 00 and measure
+$chevron.l Z Z chevron.r$ after 1, 2, 4 and 8 layers. How does the value drop?
 
 1. It drops by the same amount each layer (a line).
 2. It is multiplied by the same factor each layer (an exponential).
@@ -82,6 +81,78 @@ a line to the logarithm: the slope gives the fidelity, and the fidelity gives
 the model's rate, $f = e^(- 2 r)$.
 
 </details>
+
+### Which depths to measure
+
+A learning job has a limited number of shots, and you choose the depths that
+share them. The next block repeats the experiment 2000 times with 16384 shots in
+total and a readout that keeps 94% of the signal. It prints the mean and the
+spread of the fitted fidelity:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(7)
+
+
+def fitted(depths, shots=16384, readout=0.94, repeats=2000):
+    """The fidelity fitted in each of many repeats of the experiment."""
+    each = shots // len(depths)
+    value = readout * zz_after(1) ** np.array(depths)
+    ones = rng.binomial(each, (1 + value) / 2, size=(repeats, len(depths)))
+    slopes = np.polyfit(depths, np.log(2 * ones / each - 1).T, 1)[0]
+    return np.exp(slopes)
+
+
+for depths in ((1, 2), (1, 2, 4, 8), (1, 16), (1, 48)):
+    f = fitted(depths)
+    print(f"{depths}: {f.mean():.4f} ± {f.std():.4f}")
+```
+
+```text
+(1, 2): 0.9407 ± 0.0088
+(1, 2, 4, 8): 0.9409 ± 0.0033
+(1, 16): 0.9409 ± 0.0019
+(1, 48): 0.9405 ± 0.0045
+```
+
+Depths 1 and 2 are too close: the noise of the shots hides the small drop
+between them. At depth 48 almost no signal is left to measure. The best long
+depth is near $-1 \/ ln(f)$, where the signal has dropped to about a third. Here
+that is 16 layers. With depths 1 and 2 you would need about 20 times more shots
+for the same precision.
+
+Two depths are enough only if the decay really is an exponential. A third one in
+the middle costs some precision and lets you check it.
+
+### One fidelity does not name the error
+
+The fidelity of one Pauli mixes every error term that anticommutes with it. Two
+different errors can give the same number:
+
+```python
+from qiskit.quantum_info import PauliLindbladMap, QubitSparsePauli
+
+for term in ("XI", "IX"):
+    model = PauliLindbladMap.from_list([(term, 0.0305)])
+    seen = {p: model.pauli_fidelity(QubitSparsePauli.from_label(p)) for p in ("ZZ", "ZI", "IZ")}
+    print(term, {p: round(float(f), 4) for p, f in seen.items()})
+```
+
+```text
+XI {'ZZ': 0.9408, 'ZI': 0.9408, 'IZ': 1.0}
+IX {'ZZ': 0.9408, 'ZI': 1.0, 'IZ': 0.9408}
+```
+
+$Z Z$ cannot tell you which qubit fails. $Z I$ and $I Z$ can. Each measured
+Pauli gives one equation, and the rates are the unknowns:
+
+$$
+-ln(f_P) / 2 = sum_(j "that anticommutes with" P) r_j
+$$
+
+Two qubits have 15 error terms, so the full model needs the fidelities of 15
+Paulis. A learning job therefore prepares and measures in several bases.
 
 ## From `NoiseLearner` to `NoiseLearnerV3`
 
@@ -156,17 +227,52 @@ or PEC use that model to mitigate.
 
 </details>
 
+## What goes wrong
+
+**You measure a single depth.** With one layer and the 94% readout, the signal
+is $0.94 times 0.9409 = 0.8844$. Read as a fidelity, that says the layer is
+about twice as noisy as it is. The readout error multiplies every depth by the
+same amount, so it changes the height of the line and not its slope. Fit several
+depths.
+
+**The model is old.** The mitigation divides by the learned fidelity once per
+layer, so a small error in it grows with the circuit. Suppose the layer improves
+and you still use a fidelity that is 0.002 too low:
+
+```python
+f = zz_after(1)
+for layers in (10, 30, 50):
+    print(layers, f"{(f / (f - 0.002)) ** layers - 1:.1%}")
+```
+
+```text
+10 2.2%
+30 6.6%
+50 11.2%
+```
+
+The error bar does not show this error. Learn close in time to the run that uses
+the model, and more carefully for a deeper circuit.
+
+**You repeat pairs of CNOTs and expect all 15 rates.** A CNOT turns one Pauli
+into another: $I X$ becomes $X X$. Over a pair of CNOTs with nothing in between,
+the decay gives the product of both fidelities and never each one alone. Only 9
+independent numbers of the 15 can be learned that way. Something else has to
+decide how each product splits, so trust the products more than the single
+rates.
+
 ```exercise
 layer-inversion-cost
 amplify-noise
 learn-layer-fidelity
+rates-from-fidelities
 ```
 
 ## To think about
 
-- In the exercise a single term reproduced the fidelity of $Z Z$. What other
-  measurements would you need to tell apart the many terms of the real noise of
-  a layer?
+- You can afford one more depth or one more Pauli in your learning job. Which
+  one do you add if you suspect that the decay is not an exponential? And if you
+  suspect that one qubit is much worse than the other?
 - How often do you think you would have to learn the model again if you run your
   Ising chain over several days? What would change it?
 
@@ -177,6 +283,9 @@ learn-layer-fidelity
   and the client-side `Estimator`.
 - On the client, learning runs as a separate job and its result is assigned to
   `layer_noise_model`.
+- Fit several depths, the longest near $-1 \/ ln(f)$, so that readout error does
+  not enter the fidelity.
+- One fidelity mixes several rates: you need at least as many Paulis as terms.
 - The model characterizes the noise; PEA or PEC use it to mitigate.
 
 To go further on your own:

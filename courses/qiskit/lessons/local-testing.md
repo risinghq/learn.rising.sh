@@ -83,6 +83,45 @@ noisy_sim = AerSimulator.from_backend(fake_manila)  # or a real backend
 | `matrix_product_state`                   | little entanglement, many qubits         |
 | `unitary` · `superop` · `tensor_network` | circuit matrix · channel · GPU           |
 
+## What each method costs
+
+The table says what each method is for. The cost says when you have to switch.
+These are times on an 8-core laptop with 30 GB of memory, 1000 shots each.
+
+`statevector` stores $2^n$ complex amplitudes of 16 bytes: $16 dot 2^n$ bytes. A
+GHZ state takes 0.22 s and 16 MB at 20 qubits, 1.5 s and 268 MB at 24, and 11.9
+s and 2.15 GB at 27. Every extra qubit doubles both, so 33 qubits would need 137
+GB. The method does not care what the circuit does, only how wide it is.
+
+`matrix_product_state` stores one small tensor per qubit. Its cost depends on
+the **bond dimension**: the Schmidt rank across each cut between qubits $0..k-1$
+and $k..n-1$. A GHZ state has rank 2 at every cut, whatever $n$ is, so MPS runs
+it in 0.09 s at 27 qubits and 2.4 s at 1000.
+
+Change the circuit and the order flips.
+`efficient_su2(n, reps=4, entanglement="full")` with random angles has a cx
+between every pair of qubits. At 8 qubits its Schmidt ranks are $2, 4, 8, 16, 8,
+4, 2$, the largest a state of that size allows. Then MPS pays for full
+entanglement on top of its bookkeeping:
+
+| Qubits | cx gates | `statevector` | `matrix_product_state` |
+| ------ | -------- | ------------- | ---------------------- |
+| 12     | 264      | 0.04 s        | 1.2 s                  |
+| 14     | 364      |               | 8.5 s                  |
+| 16     | 480      | 1.5 s         | 55.6 s                 |
+| 24     | 1104     | 64.8 s        |                        |
+
+MPS grows about 7 times per two qubits here, while `statevector` grows 4 times.
+`stabilizer` sits in between on GHZ: 0.1 s at 50 qubits, 2.3 s at 200 and 13.9 s
+at 400, about $n^3$, because every shot measures every qubit through the
+tableau. It does not run the ansatz at all, since `ry` and `rz` with random
+angles are not Clifford gates.
+
+The rule that comes out: `statevector` up to about 25 qubits for anything,
+`matrix_product_state` beyond that only when the Schmidt ranks stay small, and
+`stabilizer` for Clifford circuits. `automatic` makes this choice from the
+gates, but it cannot see the bond dimension before it runs.
+
 ### Place a bet before mitigating
 
 With the client-side primitives, error suppression and mitigation happen on your
@@ -124,6 +163,10 @@ It was option 2: without mitigation the result is 0.864, and with
 `measure_mitigation` it rises to 0.982. Mitigation adds memory and time: to keep
 local tests manageable, use small backends, noiseless simulators or Clifford
 simulation.
+
+Mitigation also has a price in precision. The standard error rises from 0.0085
+to 0.0096, about 14%, at the same 4096 shots. It pays here: the unmitigated
+value is 0.136 below 1, which is 16 standard errors of bias.
 
 </details>
 
@@ -169,10 +212,58 @@ was how the old primitives, before 0.50, worked.
 
 </details>
 
+## What goes wrong
+
+**An observable that ignores the layout.** The transpiled circuit is as wide as
+the backend, not as your circuit. The observable has to be widened to match,
+with `apply_layout`:
+
+```python
+try:
+    Estimator(mode=fake_manila).run([(isa, SparsePauliOp("ZZ"))])
+except ValueError as error:
+    print(isa.num_qubits, error)
+```
+
+```text
+5 The number of qubits of the circuit (5) does not match the number of qubits of the ()-th observable (2).
+```
+
+**A circuit that was never transpiled.** Passing `qc` straight to a `Sampler`
+with a fake backend raises `AerError: 'unknown instruction: h'`. The fake
+backend accepts only its basis gates (`ecr`, `rz`, `sx`, `x`), as the real QPU
+does.
+
+**A method that fails without an exception.** `stabilizer` refuses a T gate, but
+it does not raise. The job returns, and only `result.success` tells you:
+
+```python
+clifford_sim = AerSimulator(method="stabilizer")
+qc_t = QuantumCircuit(1)
+qc_t.h(0)
+qc_t.t(0)
+qc_t.measure_all()
+print(clifford_sim.run(qc_t).result().success)
+```
+
+```text
+False
+```
+
+The status text names the invalid instruction. Calling `get_counts()` on that
+result raises a second, less helpful error, so check `success` first.
+
+**No seed.** Without `seed_simulator`, two runs of the same Bell circuit give
+`{'00': 1963, '11': 1871, '01': 131, '10': 131}` and then
+`{'00': 1952, '11': 1898, '01': 124, '10': 122}`. A test that compares counts to
+fixed numbers needs the seed; a test that checks a property should allow for the
+shot noise instead.
+
 ```exercise
 bell-fake-backend
 noiseless-run
 noise-mitigation
+schmidt-ranks
 ```
 
 ## To think about
@@ -181,6 +272,10 @@ noise-mitigation
   hardware, if a noisy simulator already looks like the QPU?
 - A fake backend carries the noise of a real QPU's snapshot. What can still
   differ when you run on that QPU today?
+- A 100-qubit GHZ runs in under a second with MPS. Which change to the circuit
+  would make the same 100 qubits impossible, without adding a single qubit?
+- Mitigation raised the standard error by 14%. When would you rather keep the
+  biased, tighter estimate?
 
 ## Summary
 
@@ -188,6 +283,10 @@ noise-mitigation
 - Fake backends imitate real QPUs: map, basis gates and the snapshot's noise.
 - Since `qiskit-ibm-runtime` 0.50, client-side mitigation can also be tested
   locally.
+- `statevector` costs $16 dot 2^n$ bytes whatever the circuit does;
+  `matrix_product_state` costs what the Schmidt ranks allow; `stabilizer` runs
+  only Clifford gates.
+- Check `result.success`: a method that cannot run a gate does not raise.
 - Cloud simulators were retired on May 15, 2024: simulate locally, run on
   hardware.
 
