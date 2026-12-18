@@ -51,14 +51,13 @@ of `x` and `v`.
 ### Before you run it, guess
 
 With $Delta t = 0.1$ and 200 steps, the clock reaches $t = 20$, about three
-oscillations. The energy started at 0.5. What is it at the end?
+oscillations. The energy started at 0.5. What is it at the end? Pick one, then
+run the code.
 
 1. 0.5: a method that moves forward in time does not create energy.
 2. A little less than 0.5.
 3. Between 0.5 and 1.
 4. More than 1.5.
-
-Pick one and run the code.
 
 <details data-answer="4">
 <summary>Result</summary>
