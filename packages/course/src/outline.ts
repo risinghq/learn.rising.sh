@@ -1,3 +1,4 @@
+import { summary } from "./summary";
 import type {
   Course,
   Exercise,
@@ -15,6 +16,7 @@ export function lessonRef(item: Lesson): LessonRef {
   return {
     id: item.id,
     title: item.title,
+    summary: summary(item.steps),
     tasks: item.steps.flatMap((step) => {
       const found = exercise(step);
       return found ? [{ name: found.name, title: step.title }] : [];
