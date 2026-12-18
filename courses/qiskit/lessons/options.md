@@ -68,6 +68,33 @@ $$
 "default_precision" = 0.015625 = 1/(sqrt(4096))
 $$
 
+### Precision is shots
+
+A precision $epsilon$ asks for $1 / epsilon^2$ shots. To halve the error you pay
+four times as much. The processor waits 250 µs between shots by default, so the
+wait alone sets a floor for the time:
+
+```python
+from math import ceil
+
+for precision in (0.1, 0.03, 0.015625, 0.01, 0.001):
+    shots = ceil(1 / precision**2)
+    print(f"{precision:<9} {shots:>8} shots {shots * 250e-6:>8.2f} s")
+```
+
+```text
+0.1            100 shots     0.03 s
+0.03          1112 shots     0.28 s
+0.015625      4096 shots     1.02 s
+0.01         10000 shots     2.50 s
+0.001      1000000 shots   250.00 s
+```
+
+That is one basis with no mitigation. The last row spends more than 4 minutes of
+the Open plan's 10 on a single number. And the precision covers only the
+randomness of the shots: if the noise moves your value by 0.1, the third decimal
+is worth nothing.
+
 ## The structure of the options
 
 The options form a tree. The most used ones, like `resilience_level`, are at the
@@ -81,6 +108,29 @@ estimator.options.resilience_level = 2
 estimator.options.dynamical_decoupling.enable = True
 estimator.options.resilience.zne.noise_factors = [1, 3, 5]
 ```
+
+### What a level turns on
+
+The tree shows `None` for twirling and mitigation. `finalize_options()` returns
+the values the job will really use:
+
+```python
+for level in (0, 1, 2):
+    final = Estimator(mode=FakeManilaV2(), options={"resilience_level": level}).finalize_options()
+    twirling, mitigation = final.twirling, final.resilience
+    print(f"{level} gate twirling {twirling.enable_gates}", end=" | ")
+    print(f"readout {mitigation.measure_mitigation} | ZNE {mitigation.zne_mitigation}")
+```
+
+```text
+0 gate twirling False | readout False | ZNE False
+1 gate twirling False | readout True | ZNE False
+2 gate twirling True | readout True | ZNE True
+```
+
+Level 1 twirls the measurement and corrects the readout. Level 2 adds gate
+twirling and zero-noise extrapolation, which repeats the circuit at three noise
+levels. Dynamical decoupling is off at every level: you turn it on yourself.
 
 ## Four ways to set them
 
@@ -152,10 +202,52 @@ The directed execution model: boxes annotated with Samplomatic, a samplex and
 
 </details>
 
+## What goes wrong
+
+**You tune a technique that is off.** This sets the noise factors of ZNE at
+level 1, where ZNE does not run:
+
+```python
+estimator = Estimator(mode=backend, options={"resilience_level": 1})
+estimator.options.resilience.zne.noise_factors = [1, 3, 5]
+print(estimator.finalize_options().resilience.zne_mitigation)
+```
+
+```text
+False
+```
+
+There is no error and no warning. The job runs without ZNE and the result looks
+normal. Check `finalize_options()` before you spend time on hardware.
+
+**You set the shots and the precision.** Two options ask for the same thing, so
+one loses. Between `default_shots` and `default_precision`, the shots win:
+`default_shots=100` with `default_precision=0.01` runs 100 shots, not 10,000.
+But `run(pubs, precision=0.01)` beats both and runs 10,000. Set only one.
+
+**You misspell an option.** This one is safe. The options are checked when you
+set them, not when the job runs:
+
+```python
+from pydantic import ValidationError
+
+for wrong in ({"resiliense_level": 1}, {"resilience_level": 3}):
+    try:
+        Estimator(mode=backend, options=wrong)
+    except ValidationError as error:
+        print(error.errors()[0]["loc"][0], "->", error.errors()[0]["msg"])
+```
+
+```text
+resiliense_level -> Extra inputs are not permitted
+resilience_level -> Input should be 0, 1 or 2
+```
+
 ```exercise
 option-four-ways
 options-copy
 create-estimator
+shot-budget
 ```
 
 ## To think about
@@ -173,6 +265,8 @@ create-estimator
 - Options are set with a class, a dictionary, attributes or `update()`. The
   primitive copies the ones it receives when it is created.
 - `None` means the default value, which sometimes depends on the resilience
+  level. `finalize_options()` shows the values the job will use.
+- A precision $epsilon$ costs $1 / epsilon^2$ shots for each basis and noise
   level.
 - The directed execution model gives full control over mitigation: annotated
   boxes, samplex, `Executor` and `NoiseLearnerV3`.

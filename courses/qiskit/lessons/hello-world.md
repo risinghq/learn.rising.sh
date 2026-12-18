@@ -101,8 +101,54 @@ $$
 chevron.l Z_1 Z_0 chevron.r != chevron.l Z_1 chevron.r chevron.l Z_0 chevron.r
 $$
 
-Here the left side is almost 1 and the right side is $0 dot 0 = 0$. Two rigged
-coins that always land the same way cannot give this in both bases at once.
+Here the left side is almost 1 and the right side is $0 dot 0 = 0$. That alone
+is not enough. Two rigged coins that always land the same way also give
+$chevron.l Z Z chevron.r = 1$ with each coin at 0:
+
+```python
+from qiskit.quantum_info import DensityMatrix
+
+coins = DensityMatrix(
+    (DensityMatrix.from_label("00").data + DensityMatrix.from_label("11").data) / 2
+)
+for label in ("ZZ", "XX"):
+    print(label, round(float(coins.expectation_value(SparsePauliOp(label)).real), 2))
+```
+
+```text
+ZZ 1.0
+XX 0.0
+```
+
+The coins agree in $Z$ and say nothing in $X$. Without entanglement you cannot
+have both. The bound is
+
+$$
+abs(chevron.l X X chevron.r) + abs(chevron.l Z Z chevron.r) <= 1
+$$
+
+for every state that is not entangled. For two independent qubits it follows
+from the length of each Bloch vector: $abs(x_1 x_0) + abs(z_1 z_0) <= 1$ because
+$x^2 + z^2 <= 1$ for each one. A random mixture of such states is an average, so
+it cannot pass the bound either.
+
+Your run gives a number to compare with 1, and `stds` says how sure you are:
+
+```python
+import numpy as np
+
+data = job.result()[0].data
+total = abs(data.evs[4]) + abs(data.evs[5])
+error = np.hypot(data.stds[4], data.stds[5])
+print(f"{total:.2f} +- {error:.3f}, {(total - 1) / error:.0f} standard errors above 1")
+```
+
+```text
+1.92 +- 0.014, 67 standard errors above 1
+```
+
+That is the result to report: not "the values look close to 1", but how far the
+sum is above the limit, measured in its own error.
 
 **Think.** A two-qubit state gives $chevron.l Z_0 chevron.r = 0$, $chevron.l Z_1
 chevron.r = 0$ and $chevron.l Z_1 Z_0 chevron.r = 0$. Is it entangled?
@@ -115,6 +161,45 @@ is $+ 1$ or $- 1$ with equal probability and independently. With zero
 correlation, the two results share no information.
 
 </details>
+
+## What the resilience level buys
+
+The exact value of `ZZ` and of `XX` is 1. Run the same circuit at the three
+levels and compare:
+
+```python
+for level in (0, 1, 2):
+    trial = Estimator(mode=backend)
+    trial.options.resilience_level = level
+    trial.options.default_shots = 5000
+    trial.options.simulator.seed_simulator = 7
+    data = trial.run([(isa_circuit, mapped)]).result()[0].data
+    print(level, data.evs[4:].round(3), data.stds[4:].round(4))
+```
+
+```text
+0 [0.821 0.832] [0.0081 0.0079]
+1 [0.955 0.969] [0.0112 0.008 ]
+2 [0.98  0.987] [0.0091 0.0001]
+```
+
+Level 0 is off by almost 0.18 and its error bar says 0.008. The error bar counts
+only the randomness of the shots. It does not know that the readout flips bits,
+so more shots give you the wrong value with more decimals. Level 1 corrects the
+readout, the largest error here. Level 2 also extrapolates the gate noise to
+zero.
+
+You pay for it in shots. The six observables need two bases, $X$ and $Z$, so
+5,000 shots become:
+
+| Level | What runs                                      |  Shots | At 250 µs each |
+| ----: | ---------------------------------------------- | -----: | -------------: |
+|     0 | 2 bases × 5,000                                | 10,000 |          2.5 s |
+|     1 | 2 bases × 32 random variants × 157, plus 5,024 | 15,072 |          3.8 s |
+|     2 | the same at 3 noise levels, plus 5,024         | 35,168 |          8.8 s |
+
+The extra 5,024 shots learn the readout error. `default_shots` is the number for
+one basis at one noise level, not for the job.
 
 ## At utility scale
 
@@ -151,9 +236,45 @@ $chevron.l Z_0 Z_1 chevron.r$. The guide runs it with
 `dynamical_decoupling.enable = True` and `sequence_type = "XY4"`, which protects
 the qubits while they wait.
 
+These $Z Z$ values alone do not prove that the five qubits are entangled. Five
+rigged coins give the same list. You would also need $chevron.l X X X X X
+chevron.r$, which is 1 for the GHZ state and 0 for the coins.
+
+## What goes wrong
+
+**You forget `apply_layout` and nothing complains.** If the circuit is smaller
+than the processor, the sizes do not match and you get an error. If it has as
+many qubits as the processor, the labels are accepted and read the wrong qubits.
+Here only qubit 1 is flipped, so its $Z$ must be $- 1$:
+
+```python
+flip = QuantumCircuit(5)
+flip.x(1)
+placed = generate_preset_pass_manager(
+    backend=backend, optimization_level=1, initial_layout=[0, 2, 1, 3, 4]
+).run(flip)
+z1 = SparsePauliOp("IIIZI")
+values = estimator.run([(placed, [z1.apply_layout(placed.layout), z1])]).result()[0].data.evs
+print("with layout", values[0].round(1), "without", values[1].round(1))
+```
+
+```text
+with layout -1.0 without 1.0
+```
+
+**You send the circuit without transpiling it.** The processor has no `h` gate.
+The local copy stops with `unknown instruction: h`, and the service rejects the
+job. Always send the output of `pm.run`.
+
+**You trust a tiny error bar from level 2.** In the table above, `XX` at level 2
+has an error bar near 0.0001 and is still 0.013 away from 1. That bar comes from
+the fit of the extrapolation and assumes the noise follows the chosen curve. It
+is not a bound on the real error.
+
 ```exercise
 bell-six-observables
 more-shots
+entanglement-witness
 ghz-correlations
 ```
 
@@ -173,6 +294,10 @@ ghz-correlations
   `data.evs` holds the expected values.
 - Bell: $chevron.l X chevron.r = chevron.l Z chevron.r = 0$ per qubit, but
   $chevron.l X X chevron.r = chevron.l Z Z chevron.r approx 1$.
+- Without entanglement, $abs(chevron.l X X chevron.r) + abs(chevron.l Z Z
+  chevron.r)$ cannot pass 1. Report how many standard errors you are above it.
+- `stds` measures the randomness of the shots, not the noise of the processor.
+  Mitigation reduces the second and costs shots.
 - At large scale, noise makes $chevron.l Z_0 Z_i chevron.r$ decay with distance.
 
 To go further on your own:
