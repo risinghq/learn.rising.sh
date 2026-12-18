@@ -36,10 +36,16 @@ summary = "We relax a grid until it solves Laplace's equation, speed it up with 
 lessons = ["laplace", "poisson-fft", "heat", "diffusion-2d", "waves", "advection", "burgers"]
 
 [[units]]
+title = "Random numbers"
+art = "random-numbers"
+summary = "We write a linear congruential generator and see the planes that hide in its output. We turn uniform numbers into Gaussian ones with the Box–Muller transform. We average many random walkers to see diffusion, then forbid a walker from crossing its own path and measure the exponent that follows. We close with percolation, where a spanning cluster appears at a sharp threshold."
+lessons = ["random-generators", "sampling", "random-walk", "self-avoiding-walk", "percolation"]
+
+[[units]]
 title = "Statistical mechanics"
 art = "stat-mech"
-summary = "We average many random walkers to see diffusion. We estimate an integral with random points and watch the error fall as one over the square root of N, then sharpen it by sampling where the function is large. We build the Metropolis rule on a chain of spins, check it against the exact answer, and carry it to a 2-D lattice where a magnet appears at a critical temperature. We close with the error bars that correlated samples need."
-lessons = ["random-walk", "monte-carlo", "ising-chain", "ising-2d"]
+summary = "We estimate an integral with random points and watch the error fall as one over the square root of N, then sharpen it by sampling where the function is large. We build the Metropolis rule on a chain of spins, check it against the exact answer, and carry it to a 2-D lattice where a magnet appears at a critical temperature. We close with the error bars that correlated samples need."
+lessons = ["monte-carlo", "ising-chain", "ising-2d"]
 
 [[units]]
 title = "Molecular dynamics"
