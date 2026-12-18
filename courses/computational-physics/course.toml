@@ -62,8 +62,8 @@ lessons = ["lennard-jones", "periodic-box", "thermostat-rdf", "virial-pressure",
 [[units]]
 title = "Quantum"
 art = "quantum"
-summary = "We find the energy levels of a particle in a box by shooting with the Numerov method and bisecting on the mismatch at the far wall. We repeat it for a finite well, using parity and node counts to label the levels and checking them against the exact equations. We then evolve a wave packet with the split-step Fourier method, watch a free packet spread by the exact law, and see it tunnel through a barrier."
-lessons = ["shooting", "finite-well", "wave-packet"]
+summary = "We find the energy levels of a particle in a box by shooting with the Numerov method and bisecting on the mismatch at the far wall. We repeat it for a finite well, using parity and node counts to label the levels and checking them against the exact equations. We then evolve a wave packet with the split-step Fourier method, watch a free packet spread by the exact law, and see it tunnel through a barrier. We also build the Hamiltonian as a matrix, with a double well and its tunnelling time, and use the variational principle and the radial hydrogen atom. We step in time with the implicit Crank-Nicolson scheme, and extract phase shifts, scattering lengths and the transparent Ramsauer-Townsend well."
+lessons = ["shooting", "finite-well", "schrodinger-matrix", "variational", "hydrogen-radial", "wave-packet", "implicit-schrodinger", "phase-shift"]
 
 [[units]]
 title = "Project: three bodies"
