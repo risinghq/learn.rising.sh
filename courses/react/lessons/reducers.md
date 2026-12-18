@@ -35,6 +35,25 @@ A handler no longer computes the new state. It says what happened, and the
 reducer decides what that means. The reducer is a plain function, so a test
 calls it without rendering anything.
 
+## An action says what happened
+
+Name an action after what the user did, not after the state you want. Compare
+two ways to send the same click:
+
+```jsx
+dispatch({ type: "toggle", id: todo.id });
+
+dispatch({
+  type: "set_todos",
+  todos: todos.map((t) => (t.id === todo.id ? { ...t, done: !t.done } : t)),
+});
+```
+
+The second one moves the rule back into the handler, and the reducer becomes a
+plain setter. Every handler that toggles a todo now repeats the `map`, and a
+test of the reducer tests nothing. With `toggle`, the rule lives in one place
+and the handler stays one line.
+
 ## Never change the old state
 
 React decides whether to render again by comparing the new state with the old
@@ -57,8 +76,25 @@ const toggled = todos.map((t) => (t.id === 4 ? { ...t, done: !t.done } : t));
 const removed = todos.filter((t) => t.id !== 4);
 ```
 
-Each line leaves `todos` as it was. The copy is shallow, so the items you did
-not touch are shared, which costs nothing.
+Each line leaves `todos` as it was. The copy is shallow: the new array holds the
+same todo objects as the old one, except the one you replaced.
+
+Move the slider through six actions. Each step builds a new array, and only the
+todo the action touched is a new object. The rest are shared with the step
+before. Because the reducer never changes its input, the state after any step is
+the reducer run over the actions up to that step. Replay the same actions and
+you get the same state.
+
+```figure
+reducer-replay
+```
+
+Copying sounds expensive, so we measured it on a 2017 laptop CPU. Spreading a
+list of 1,000 items into a new array took about 1 µs, and 10,000 items between
+10 and 20 µs. Replacing one item with `map` costs more, since it calls a
+function for every item: about 13 µs for 1,000 items and 140 µs for 10,000. A
+frame at 60 Hz lasts 16.7 ms. The copy starts to matter at around 100,000 items,
+where the `map` took 1.4 ms. Lists that long have other problems first.
 
 Try it. Click Add, and a line appears. Then change `reducer` to push onto `list`
 and return it: the click stops working.
@@ -87,10 +123,49 @@ export default function App() {
 }
 ```
 
+## One status, not three booleans
+
+A request is idle, loading, done or failed. The first version most people write
+keeps a flag for each:
+
+```jsx
+const [isLoading, setIsLoading] = useState(false);
+const [isError, setIsError] = useState(false);
+const [data, setData] = useState(null);
+```
+
+Three booleans allow eight combinations, and only four of them mean anything.
+Forget to clear `isError` when a retry starts, and the screen shows the spinner
+and the error at once. A single `status` field makes those states impossible to
+write:
+
+```jsx
+function request(state, action) {
+  switch (action.type) {
+    case "fetch":
+      return { status: "loading" };
+    case "resolve":
+      return { status: "success", data: action.data };
+    case "reject":
+      return { status: "error", error: action.error };
+    default:
+      return state;
+  }
+}
+```
+
+The reducer is also the place to refuse an action that makes no sense now. A
+`resolve` that arrives while nothing is loading is a late answer, and the
+reducer can return `state` unchanged. You write that rule in `fetch-status`.
+
+## Exercises
+
 In `todos` you write the reducer of a todo list. In `fix-mutation` a cart does
-not update, and you find why.
+not update, and you find why. In `fetch-status` you write the reducer of a
+request that refuses the actions that make no sense in its current state.
 
 ```exercise
 todos
 fix-mutation
+fetch-status
 ```

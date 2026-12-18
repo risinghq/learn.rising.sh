@@ -13,5 +13,5 @@ lessons = ["components", "state", "lists", "sharing-state"]
 [[units]]
 title = "Effects and shared state"
 art = "effects"
-summary = "We run a timer and a request inside effects that clean up after themselves, write the reducer of a todo list, fix a cart that never updates, and share state through our own hook and a context."
+summary = "We run a timer and a request inside effects that clean up after themselves, drop an effect that only copied state, and stop a chat from reconnecting on every render. We write the reducer of a todo list and of a request status, fix a cart that never updates, build a debounce hook, and stop a context from rendering every reader on each click."
 lessons = ["effects", "reducers", "hooks-and-context"]

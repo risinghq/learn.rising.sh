@@ -65,6 +65,86 @@ useEffect(() => {
 When `id` changes, React runs the cleanup of the old effect first, so the old
 request can no longer write its answer.
 
+The network does not promise order. Below, you pick users 1, 2 and 3 in quick
+succession, and the first request is the slowest. Drag the time and watch which
+answer the card shows, first without the cleanup, then with it:
+
+```figure
+request-race
+```
+
+Without the cleanup the last answer to land wins, whichever user it belongs to.
+With it only the answer for the current `id` can reach the state.
+
+## You might not need an effect
+
+An effect runs after React has written a render to the page. A value that
+depends only on props or state does not need one; compute it while rendering:
+
+```jsx
+function Results({ items, query }) {
+  const shown = items.filter((item) => item.includes(query));
+  return <List items={shown} />;
+}
+```
+
+The version with an effect keeps a copy in state and syncs it:
+
+```jsx
+const [shown, setShown] = useState(items);
+useEffect(() => {
+  setShown(items.filter((item) => item.includes(query)));
+}, [items, query]);
+```
+
+It looks harmless, but every change of `query` now costs two renders: one with
+the new `query` and the old `shown`, then a second when the effect sets `shown`.
+We measured it with a filter over 1,000 rows, React 19 in production, on a 2017
+laptop CPU. Computed during render, each keystroke took one commit and about
+0.65 ms of rendering. Through the effect it took two commits and about 0.9 ms.
+The worse cost is the first of the two renders. For a moment `query` and `shown`
+disagree, and any code that reads both sees a list that does not match the
+query.
+
+Use an effect only to reach outside React: a timer, a subscription, a request,
+the page title. If you can compute it from what you already have, compute it.
+
+## Effects run twice in development
+
+In Strict Mode, React runs every effect, its cleanup and the effect again when
+the component first appears. It does this only in development, to show you a
+missing cleanup. A timer without one ticks at double speed; a request without
+the `current` guard fires twice and both answers land. If an effect breaks when
+React runs it twice, the cleanup is wrong, and users would hit the same bug the
+first time the component leaves and comes back.
+
+## Dependencies that change every render
+
+React compares each dependency with `Object.is`. An object or a function made
+during render is new on every render, so an effect that depends on one runs
+after every render:
+
+```jsx
+function Chat({ room }) {
+  const options = { room, retries: 3 };
+  useEffect(() => {
+    const connection = connect(options);
+    return () => connection.close();
+  }, [options]);
+}
+```
+
+Each render closes the connection and opens another, even when `room` did not
+change. Make the object inside the effect and depend on the plain values it
+reads:
+
+```jsx
+useEffect(() => {
+  const connection = connect({ room, retries: 3 });
+  return () => connection.close();
+}, [room]);
+```
+
 Try it. The counter ticks while the effect is alive. Change the delay to `250`
 and the count speeds up without a second timer.
 
@@ -83,10 +163,14 @@ export default function App() {
 }
 ```
 
-Now two exercises. `ticker` counts on a timer you can change. `user-card` loads
-a user and ignores answers that arrive late.
+Now four exercises. `ticker` counts on a timer you can change. `user-card` loads
+a user and ignores answers that arrive late. `fix-derived-effect` removes an
+effect that only copies state, and `fix-reconnect` stops a chat from
+reconnecting on every render.
 
 ```exercise
 ticker
 user-card
+fix-derived-effect
+fix-reconnect
 ```

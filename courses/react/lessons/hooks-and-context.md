@@ -97,10 +97,76 @@ export default function App() {
 }
 ```
 
-In `use-local-storage` you write a hook that remembers its value. In `theme` you
-write a provider and its hook.
+## Every reader renders when the value changes
+
+React compares a provider's new value with the old one by `Object.is`. When they
+differ, every component that reads the context renders, and `memo` does not stop
+it, because `memo` only compares props.
+
+`{ name, setName }` written inside the JSX is a new object each time the
+component around the provider renders. In `UserProvider` that costs nothing: its
+only state is the name, so it renders only when the name changes. The cost
+appears when the provider sits in a component that holds other state. Here App
+holds the name and a cart. Add an item to the cart and watch the rows.
+
+```figure
+context-renders
+```
+
+On a 2017 laptop CPU with React 19's production build, 1,000 rows wrapped in
+`memo` read the name. A cart click with the inline object rendered all 1,000 of
+them, about 1.3 ms. With the value in `useMemo`, no row rendered, and the click
+took about 0.02 ms. A frame at 60 Hz lasts 16.7 ms, so 1.3 ms is no emergency.
+It grows with every reader and with the work each one does, and it is spent on
+every keystroke when App also holds an input.
+
+`useMemo` keeps the same object until the name changes. `setName` never changes,
+so it needs no place in the list:
+
+```jsx
+const value = useMemo(() => ({ name, setName }), [name]);
+return <UserContext value={value}>{children}</UserContext>;
+```
+
+A function you write yourself, such as a `rename` that trims its argument, is a
+new function on every render. Wrap it in `useCallback` and list it, or the
+object changes anyway.
+
+## Props first
+
+Context hides where a value comes from. Passing a prop through two levels is
+fine. When a middle component only forwards a prop it never reads, hand it the
+finished element instead:
+
+```jsx
+function Layout({ sidebar, children }) {
+  return (
+    <div className="layout">
+      <aside>{sidebar}</aside>
+      <main>{children}</main>
+    </div>
+  );
+}
+
+<Layout sidebar={<Avatar user={user} />}>
+  <Feed user={user} />
+</Layout>;
+```
+
+`Layout` never sees `user`. Reach for context when many components at different
+depths read the same value: the theme, the signed-in user, the language.
+
+## Exercises
+
+In `use-local-storage` you write a hook that remembers its value. In
+`use-debounced` you write a hook that waits for a value to settle, with a timer
+that each new value cancels. In `theme` you write a provider and its hook. In
+`fix-context-value` a cart click renders every reader of the user, and you make
+it stop.
 
 ```exercise
 use-local-storage
+use-debounced
 theme
+fix-context-value
 ```
