@@ -39,6 +39,41 @@ the queue must keep its events for longer than the worst outage you plan to
 survive, and the workers must be able to catch up: a worker that handles twice
 the average rate drains one hour of backlog in one hour.
 
+## How busy a worker can be
+
+Keeping up is not enough. Events arrive at random, so some arrive in clumps, and
+a clump waits behind the events ahead of it. The busier the worker, the longer
+the line a clump meets. Drag the slider toward 100% and watch the wait.
+
+```figure
+queue-wait
+```
+
+For one worker with events arriving at random, the time from publish to done is
+the service time divided by the share of time the worker is idle:
+
+```text
+time in system = service time / (1 − busy)
+
+busy    50%   80%   90%   99%
+time     2×    5×   10×  100×
+```
+
+A worker that takes 20 ms per event answers in 40 ms at 50% busy and in 2 s at
+99%. Nothing got slower; the worker only got busier. A fixed service time halves
+the waiting but keeps the same shape: the curve still turns up near full.
+
+The count of events waiting follows from the rate and the time, by Little's law:
+events in the system = arrival rate × time in system. At 12,000 events a second
+and a 5 s delay, 60,000 events sit in the queue. So the age of the oldest event
+shows trouble sooner than the length: a long queue at a high rate can be fine,
+and an old event never is.
+
+Size workers for the peak at 50% to 70% busy. Below that you pay for idle
+machines; above it the wait climbs faster than the load. A pool of workers on
+one queue waits less than a single worker at the same busy share, but its curve
+turns up near full too.
+
 ## Batch the writes
 
 A worker that writes each event to the database makes 12,000 writes a second at
@@ -75,6 +110,31 @@ A queue adds a system to run and a delay to explain. Keep the work in the
 request when the user needs its result in the answer, such as the new short code
 from a `POST`, or when the work is as cheap as the queue would be.
 
+## Where queues go wrong
+
+- **Workers near full.** At 90% busy every event waits ten times its own work. A
+  small rise in load then looks like an outage.
+- **A timeout shorter than the work.** A queue hands an unacknowledged event out
+  again after a visibility timeout. Work that runs longer than the timeout runs
+  twice, and the copies add load at the worst time.
+- **Work that is not idempotent.** Redelivery is normal, not rare. An "add one"
+  worker counts a crash twice.
+- **One event that always fails.** Without a try limit it goes back to the front
+  forever. Move it to a dead-letter queue after a few tries.
+- **Retention shorter than the outage.** Events older than the queue keeps are
+  deleted, and nobody is told.
+- **Order assumed.** Many queues deliver out of order, and redelivery breaks any
+  order there was. Carry a time or a version in the event.
+- **Alerts on length only.** A long queue at a high rate can be healthy. Alert
+  on the age of the oldest event, and on workers that stopped reading.
+
 ```exercise
 shortener-clicks
+```
+
+The next exercise starts from exports that were slow on Monday morning, while
+the worker was working as fast as it could.
+
+```exercise
+monday-exports
 ```

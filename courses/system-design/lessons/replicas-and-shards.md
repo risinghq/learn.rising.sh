@@ -20,6 +20,27 @@ primary and flow to its replicas; reads can go to any of them.
 Count replicas in the storage. The shortener's 3 TB of links is 9 TB with three
 copies.
 
+## Replica lag
+
+Most replicas copy asynchronously: the primary answers the write, then ships it.
+The lag is usually a few milliseconds and grows when a replica is busy, such as
+during a backup or a long query, to seconds or minutes.
+
+Two things break when the lag grows:
+
+- **Your own write disappears.** A user saves a change, reloads, and the reload
+  reads a replica that has not applied it yet. The fix is called
+  read-your-writes: send that user's reads to the primary for a while after
+  their write, or to a replica only once it has applied the write's position in
+  the log.
+- **A failover loses writes.** If the primary dies, the promoted replica holds
+  only what it had applied. At 300 writes a second and 20 s of lag, that is
+  6,000 writes the system told users it saved. Synchronous copying to one
+  replica closes the gap at the cost of one round trip per write.
+
+Send only the reads that need fresh data to the primary. Sending them all puts
+the whole read load back on one machine.
+
 ## Shards
 
 A shard holds one slice of the data. A shard key, a field of each record, picks
@@ -62,6 +83,26 @@ and keys on a ring, and a key belongs to the next shard around it. A new shard
 takes a slice from its neighbours and moves about 1/N of the data. Systems that
 shard for you, such as Cassandra and DynamoDB, do this.
 
+```figure
+hash-ring
+```
+
+A key keeps its shard under mod N only when its hash gives the same remainder
+for both counts, which happens for about 1 key in N. So going from N − 1 to N
+moves (N − 1)/N of the keys:
+
+```text
+mod N, 8 → 9 shards       89% of keys move    8 TB of the 9 TB copied
+ring, 8 → 9 shards        about 11% move      1 TB copied
+```
+
+The ring has a catch. With one point per shard, the gaps between points are
+uneven, and one shard can own three times its share while another owns almost
+nothing. Give each shard many points, called virtual nodes: with 100 each, the
+fullest of 9 shards holds about 1.2 times its share. A new shard's 100 points
+also take small slices from every other shard, so no single neighbour gives up a
+large one.
+
 ## Size by the scarce resource
 
 Work out which limit you reach first: storage, writes or reads. Divide the total
@@ -77,6 +118,34 @@ nodes                9 / 1.2 = 7.5, so 8
 Eight nodes can take 12,000 reads a second with ease, so storage decides the
 size, not traffic.
 
+## Where replicas and shards go wrong
+
+- **A hot key.** One viral link sends all its traffic to one shard, however even
+  the rest are. Cache it in front, or copy that one key to several places.
+- **Resharding with mod N.** Adding one shard copies almost all the data. Use a
+  ring with virtual nodes, or start with many more shards than machines and move
+  whole shards.
+- **A query without the key.** "Links created by this user" when the key is the
+  code asks every shard and waits for the slowest. Keep a second table keyed by
+  what that query names.
+- **A join or transaction across shards.** Two records on two shards cannot be
+  updated together without a slow protocol. Choose a key that keeps records
+  changed together on one shard.
+- **Reading your own write from a replica.** The user sees the old value and
+  saves again. Route their reads to the primary for a while after a write.
+- **Failover onto a lagging replica.** Writes users were told succeeded are
+  gone. Copy synchronously to one replica, or fail over only to a replica that
+  has caught up.
+- **Storage counted once.** Three copies of 3 TB is 9 TB, before indexes and
+  room to grow.
+
 ```exercise
 shortener-shards
+```
+
+The next exercise starts from users who saved their profile, reloaded the page
+and saw the old one.
+
+```exercise
+stale-profile
 ```
