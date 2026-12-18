@@ -26,8 +26,8 @@ lessons = ["lorenz", "logistic-map", "bifurcation", "driven-pendulum", "henon-he
 [[units]]
 title = "Fourier"
 art = "fourier"
-summary = "We build a sawtooth from sine waves and find each weight with an integral. We turn samples into frequencies with the discrete transform, learn its limits, speed it up with the FFT, and use it to filter noise out of a signal."
-lessons = ["fourier-series", "dft", "fft-filter"]
+summary = "We build a sawtooth from sine waves and find each weight with an integral. We turn samples into frequencies with the discrete transform, learn its limits, tame leakage with a window, speed it up with the FFT, and use it to filter noise out of a signal. Convolution gives the filter its shortcut and finds a delay in noise. Averaging pieces turns a noisy record into a power spectrum."
+lessons = ["fourier-series", "dft", "windowing", "fft-filter", "convolution", "power-spectrum"]
 
 [[units]]
 title = "Fields"
