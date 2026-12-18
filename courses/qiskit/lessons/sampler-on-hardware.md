@@ -77,6 +77,78 @@ print(result[0].data.meas.get_bitstrings()[:8])
 ['11111', '00000', '00000', '11111', '11111', '01111', '00000', '11111']
 ```
 
+## Where the 20% goes
+
+The `Target` lists an error for each gate and each readout. Multiply every
+chance of success and you get an estimate before you run anything:
+
+```python
+import numpy as np
+
+readout = np.prod(
+    [1 - backend.target["measure"][(q,)].error for q in isa.layout.final_index_layout()]
+)
+gates = 1.0
+for step in isa.data:
+    if step.operation.name in ("cx", "sx"):
+        qubits = tuple(isa.find_bit(q).index for q in step.qubits)
+        gates *= 1 - backend.target[step.operation.name][qubits].error
+print(f"gates {gates:.2f}, readout {readout:.2f}, product {gates * readout:.2f}")
+print(f"measured {ideal / total:.2f}")
+```
+
+```text
+gates 0.90, readout 0.86, product 0.77
+measured 0.80
+```
+
+The readout costs more than the seven `cx` gates together. The measured value is
+a little higher than the product, because the product counts every error as a
+lost shot. Some errors do no harm here: a phase flip just before a measurement
+does not change the bit.
+
+The failures also have a pattern. Most of the bad strings are one flip away from
+a good one:
+
+```python
+one_flip = sum(n for bits, n in counts.items() if bits.count("1") in (1, 4))
+print(one_flip, "of", total - ideal)
+print(counts["00000"], counts["11111"])
+```
+
+```text
+688 of 810
+1736 1550
+```
+
+And `00000` beats `11111`, although the ideal circuit gives both the same
+chance. A qubit in 1 can decay to 0 before its readout ends. A qubit in 0 has
+nowhere to fall.
+
+## How sure is the 20%?
+
+A fraction $p$ from $N$ shots has a standard error of
+
+$$
+sigma_p = sqrt((p (1 - p)) / N)
+$$
+
+```python
+p = ideal / total
+for shots in (256, 4096, 65_536):
+    print(f"{shots:6d} shots: {p:.3f} ± {np.sqrt(p * (1 - p) / shots):.4f}")
+```
+
+```text
+   256 shots: 0.802 ± 0.0249
+  4096 shots: 0.802 ± 0.0062
+ 65536 shots: 0.802 ± 0.0016
+```
+
+To compare two runs, add their variances. With 4096 shots each, the difference
+has an error of about 0.009. An improvement of one point cannot be seen. To see
+one point at 3 standard errors you need about 29,000 shots on each side.
+
 ## Execution intervals
 
 `Sampler` results on a QPU include timing information: the execution intervals.
@@ -180,10 +252,59 @@ with Batch(backend=backend) as batch:  # batch
     other_job = sampler.run([isa])
 ```
 
+## What goes wrong
+
+**Believing one comparison.** Does measurement twirling lower the noise? Run the
+GHZ state with and without it, with two different seeds:
+
+```python
+def good_fraction(twirl, seed):
+    sampler = Sampler(mode=backend)
+    sampler.options.twirling.enable_measure = twirl
+    sampler.options.simulator.seed_simulator = seed
+    counts = sampler.run([isa], shots=4096).result()[0].data.meas.get_counts()
+    return (counts["00000"] + counts["11111"]) / 4096
+
+
+for seed in (1, 5):
+    print(f"off {good_fraction(False, seed):.3f}, on {good_fraction(True, seed):.3f}")
+```
+
+```text
+off 0.783, on 0.802
+off 0.802, on 0.800
+```
+
+The first line looks like a gain of two points, 2.2 standard errors. The second
+line shows none. Averaged over six seeds of 8192 shots, the two fractions are
+0.797 and 0.796. Twirling does not remove readout errors. It evens them out
+between 0 and 1, so that a later step can correct them. `Sampler` has no such
+step.
+
+**Looking for `meas` in every result.** `measure_all()` creates a register with
+that name. If you declare your own bits, the data carries your name:
+
+```python
+own = QuantumCircuit(2, 2)
+own.h(0)
+own.measure([0, 1], [0, 1])
+own_isa = generate_preset_pass_manager(backend=backend, optimization_level=1).run(own)
+print(list(Sampler(mode=backend).run([own_isa]).result()[0].data.keys()))
+```
+
+```text
+['c']
+```
+
+**Forgetting the measurements.** In local mode, a circuit with no classical
+register runs, prints a warning and returns an empty result. Check
+`isa.count_ops()` for `measure` before you spend a job.
+
 ```exercise
 ghz5-noise
 job-per-shots
 error-fraction
+compare-fractions
 ```
 
 ## To think about
@@ -201,14 +322,15 @@ error-fraction
 - `chunk_timing` in the metadata holds the QPU execution intervals.
 - Shots: PUB > `run()` > twirling > `default_shots`. In 0.50 all the PUBs of a
   job carry the same number.
+- The product of the successes in the `Target` predicts the good fraction. Its
+  standard error is $sqrt(p (1 - p) \/ N)$.
 - No `resilience_level`: each technique (DD, twirling, `meas_type`) is turned on
   separately.
 
 To go further on your own:
 
-- Run the 5-qubit GHZ state, turn on
-  `sampler.options.twirling.enable_measure = True` and compare the noise
-  fraction.
+- Transpile the GHZ state with ten different `seed_transpiler` values, predict
+  the good fraction of each one and check whether the best prediction wins.
 - Original guides:
   [get-started-with-sampler](https://quantum.cloud.ibm.com/docs/en/guides/get-started-with-sampler),
   [sampler-input-output](https://quantum.cloud.ibm.com/docs/en/guides/sampler-input-output),
