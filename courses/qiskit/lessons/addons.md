@@ -149,6 +149,102 @@ print("terms:", len(obs), "| unabsorbed layers:", len(rest))
 terms: 86 | unabsorbed layers: 7
 ```
 
+## When to stop absorbing
+
+A cap on terms is a guess. The number you want to make small is the error of the
+result, and it has two parts. Device noise adds a bias, which shrinks with every
+CZ you remove. Shots add a statistical error, which grows with the observable.
+
+The QPU measures together the terms that share a basis on every qubit, so the
+cost is the number of groups $G$, not of terms. Split $S$ shots equally between
+the groups, and let $sigma_g^2$ be the variance of one shot in group $g$:
+
+$$
+"error" = sqrt("bias"^2 + G/S sum_g sigma_g^2)
+$$
+
+Here are both parts for the six-spin chain, with the noise of `FakeFez`:
+
+```python
+import math
+from qiskit.transpiler import generate_preset_pass_manager
+from qiskit_aer.primitives import EstimatorV2
+from qiskit_ibm_runtime.fake_provider import FakeFez
+
+backend = FakeFez()
+pm = generate_preset_pass_manager(2, backend=backend, seed_transpiler=1)
+estimator = EstimatorV2.from_backend(backend, options={"run_options": {"seed_simulator": 1}})
+
+
+def absorb(k):
+    if k == 0:
+        return circuit, M
+    new, rest, _ = backpropagate(M, layers[-k:])
+    return combine_slices(layers[:-k] + list(rest), include_barriers=False), new
+
+
+def variance(state, group):
+    square = (group @ group).simplify()
+    return state.expectation_value(square).real - state.expectation_value(group).real ** 2
+
+
+exact = value(circuit, M)
+print(" k  cz  terms  groups    bias   4096 shots  65536 shots")
+for k in (0, 2, 4, 6, 8, 10):
+    short, obs = absorb(k)
+    isa = pm.run(short)
+    pub = (isa, obs.apply_layout(isa.layout))
+    bias = float(estimator.run([pub], precision=0.002).result()[0].data.evs) - exact
+    groups = obs.group_commuting(qubit_wise=True)
+    total = len(groups) * sum(variance(Statevector(short), g) for g in groups)
+    few, many = (math.hypot(bias, math.sqrt(total / shots)) for shots in (4096, 65536))
+    cz = isa.count_ops()["cz"]
+    print(f"{k:2} {cz:3} {len(obs):6} {len(groups):7} {bias:7.3f} {few:12.3f} {many:12.3f}")
+```
+
+```text
+ k  cz  terms  groups    bias   4096 shots  65536 shots
+ 0  40      6       1  -0.040        0.040        0.040
+ 2  36     16       3  -0.035        0.036        0.036
+ 4  30     64      12  -0.030        0.032        0.030
+ 6  20    150      33  -0.020        0.028        0.021
+ 8  16    370      92  -0.016        0.037        0.018
+10  10    615     165  -0.008        0.052        0.015
+```
+
+The bias falls all the way down the table. With 4096 shots the total error is
+smallest at $k = 6$, and at $k = 10$ it is worse than with no OBP at all: 165
+groups share the shots, about 25 each. With 65536 shots $k = 10$ wins. The best
+cut depends on the shots you can pay for, so choose the shots first.
+
+### Drop the smallest terms
+
+Many of those terms have tiny coefficients. `truncation_error_budget` lets
+`backpropagate` drop them, up to a total error you accept:
+
+```python
+from qiskit_addon_obp.utils.truncating import setup_budget
+
+for budget in (0, 0.001, 0.01, 0.05):
+    cap = setup_budget(max_error_total=budget) if budget else None
+    obs, rest, _ = backpropagate(M, layers[-8:], truncation_error_budget=cap)
+    short = combine_slices(layers[:-8] + list(rest), include_barriers=False)
+    groups = obs.group_commuting(qubit_wise=True)
+    error = abs(value(short, obs) - exact)
+    print(f"budget {budget}: {len(obs)} terms, {len(groups)} groups, error {error:.4f}")
+```
+
+```text
+budget 0: 370 terms, 92 groups, error 0.0000
+budget 0.001: 160 terms, 48 groups, error 0.0001
+budget 0.01: 98 terms, 27 groups, error 0.0001
+budget 0.05: 66 terms, 15 groups, error 0.0027
+```
+
+A budget of 0.01 cuts the groups from 92 to 27 and moves the value by 0.0001,
+far below the bias of 0.016 that the noise leaves. The budget is an upper bound,
+and the real error is usually much smaller.
+
 **Think.** Your time evolution circuit is too deep for the QPU and you only need
 an expectation value of one observable. Which addon shortens it?
 
@@ -161,16 +257,31 @@ helps when the circuit does not fit in width, not only in depth.
 
 </details>
 
+## What goes wrong
+
+- **You drop the layers that came back.** With `max_paulis=100`, seven layers
+  return unabsorbed. Put them at the end of the short circuit and the value is
+  0.8249. Forget them and it is 0.9299, with no error message.
+- **You budget terms and pay for groups.** 64 terms here are 12 measurements,
+  and 370 are 92. Count `group_commuting(qubit_wise=True)` before you choose a
+  cut.
+- **You keep the shots fixed while the observable grows.** The bias improves and
+  the answer gets worse, as in the 4096-shot column. Compare total errors.
+- **You pass an empty list of layers.** `layers[-k:]` with `k = 0` is the whole
+  circuit, not nothing, and `backpropagate(M, [])` raises an `IndexError`. Treat
+  $k = 0$ apart.
+
 ```exercise
 backpropagate-observable
 operator-budget
 best-layers
+stop-absorbing
 ```
 
 ## To think about
 
-- OBP moves the cost from the circuit to the observable. When would absorbing
-  more layers stop paying off?
+- On a QPU with half the CZ error, would the best cut for 4096 shots absorb more
+  layers or fewer?
 - Your observable has a single $Z$ term on one qubit. Do you think OBP would
   grow as fast as with the average magnetization? Why?
 
@@ -184,6 +295,9 @@ best-layers
   terms, same value.
 - `OperatorBudget(max_paulis=...)` caps the observable. The rest of the layers
   stay in the circuit.
+- The best cut minimizes the noise bias and the shot error together, so it
+  depends on the shots. Measurement groups set the cost, not terms.
+- `truncation_error_budget` drops small terms up to an error you accept.
 
 To go further on your own:
 
