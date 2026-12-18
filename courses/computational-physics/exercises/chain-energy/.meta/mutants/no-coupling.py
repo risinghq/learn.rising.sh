@@ -1,0 +1,3 @@
+def chain_energy(spins, J):
+    n = len(spins)
+    return -sum(spins[i] * spins[(i + 1) % n] for i in range(n))

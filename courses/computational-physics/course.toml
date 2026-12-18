@@ -42,6 +42,12 @@ summary = "We relax a grid until it solves Laplace's equation, and speed it up w
 lessons = ["laplace", "heat", "waves"]
 
 [[units]]
+title = "Statistical mechanics"
+art = "stat-mech"
+summary = "We estimate an integral with random points and watch the error fall as one over the square root of N, then sharpen it by sampling where the function is large. We build the Metropolis rule on a chain of spins, check it against the exact answer, and carry it to a 2-D lattice where a magnet appears at a critical temperature. We close with the error bars that correlated samples need."
+lessons = ["monte-carlo", "ising-chain", "ising-2d"]
+
+[[units]]
 title = "Project: three bodies"
 art = "three-bodies"
 summary = "We build a simulator for any number of bodies with NumPy, check it against the quantities gravity keeps, and close the figure-eight orbit of three equal stars."
