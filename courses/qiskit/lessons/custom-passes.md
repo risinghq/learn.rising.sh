@@ -250,8 +250,8 @@ for n in [4, 6, 8, 10]:
     flat = transpile(qft, basis_gates=["cx", "u"], optimization_level=0)
     line = CouplingMap.from_line(n)
     ours = PassManager([BasicSwap(line)]).run(flat).count_ops()["swap"]
-    sabre = PassManager([SabreSwap(line, seed=1)]).run(flat).count_ops()["swap"]
-    print(n, flat.count_ops()["cx"], ours, sabre)
+    sabre = PassManager([SabreSwap(line, seed=1, trials=4)])
+    print(n, flat.count_ops()["cx"], ours, sabre.run(flat).count_ops()["swap"])
 ```
 
 ```text
@@ -265,6 +265,11 @@ The columns are `n`, the `cx` count before routing, our swaps and Sabre's. At
 ten qubits our pass adds 260 swaps, 780 `cx`, to a circuit of 105. Sabre
 adds 69. The gap grows with `n`, so a greedy router is a teaching tool, not a
 choice.
+
+Set `trials` yourself. Sabre routes several times from random starts and keeps
+the best result. By default it runs one trial per CPU, so a fixed `seed` still
+gives other counts on another machine. At ten qubits one trial adds 81 swaps and
+sixteen trials add 62.
 
 ```exercise
 dag-operations
