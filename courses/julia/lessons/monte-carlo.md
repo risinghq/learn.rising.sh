@@ -78,10 +78,94 @@ println(round(2 / π; digits = 4))
 The exact integral of `sin(πx)` over (0, 1) is `2/π ≈ 0.6366`. Each hundredfold
 increase in `n` cuts the error bar by ten, and the estimates stay within about
 that distance of the true value. One more digit costs a hundred times the work.
-That is why Monte Carlo suits high-dimensional integrals, where grids cost far
-more, and why it is a poor choice for a smooth one-dimensional integral.
+
+The figure throws the darts for π. Slide `n` and the running estimate stays
+inside the shaded band of two error bars most of the time. Switch the seed and
+the path changes, but the band does not: it depends only on `n`.
+
+```figure
+darts
+```
+
+## Where Monte Carlo wins
+
+A grid with `k` points per axis needs `k^d` points in `d` dimensions. A million
+points buys a thousand per axis in the plane, a hundred in 3-d, and ten in 6-d.
+This counts the grid cells whose centre lies inside the unit ball:
+
+```julia
+function grid_volume(d, k)
+    centers = range(-1 + 1 / k, 1 - 1 / k; length = k)
+    points = Iterators.product(ntuple(_ -> centers, d)...)
+    return count(p -> sum(abs2, p) < 1, points) * (2 / k)^d
+end
+for (d, k, exact) in ((2, 1000, π), (3, 100, 4π / 3), (6, 10, π^3 / 6))
+    println(d, "  ", k^d, " points  grid ", round(grid_volume(d, k); digits = 4), "  exact ", round(exact; digits = 4))
+end
+```
+
+```text
+2  1000000 points  grid 3.1418  exact 3.1416
+3  1000000 points  grid 4.1919  exact 4.1888
+6  1000000 points  grid 4.8906  exact 5.1677
+```
+
+The grid's error comes from the cells cut by the surface, and it shrinks like
+the cell width `2/k`. With the point count fixed, the cell width grows with the
+dimension. A million random points in the cube `[-1, 1]^d` give these estimates,
+with the error bar from the last section:
+
+| d   | exact  | grid, 10⁶ points | Monte Carlo, 10⁶ points |
+| --- | ------ | ---------------- | ----------------------- |
+| 2   | 3.1416 | 3.1418           | 3.1405 ± 0.0016         |
+| 3   | 4.1888 | 4.1919           | 4.1857 ± 0.0040         |
+| 6   | 5.1677 | 4.8906           | 5.1951 ± 0.017          |
+
+In the plane the grid is five times closer. In 6-d it misses by 5 % and Monte
+Carlo by 0.5 %. The Monte Carlo error bar depends on `n` and the spread of one
+draw, not on `d`, so past three or four dimensions it beats any grid of the same
+size.
+
+## When the error bar lies
+
+The error bar assumes one draw has a finite standard deviation. The integral of
+`1/√x` over (0, 1) is 2, but the integral of its square, `1/x`, is infinite. The
+draws have no standard deviation, and `std` still returns a number. Run each
+estimate a thousand times, count how often the truth lies outside two error
+bars, and compare with `sin(πx)`:
+
+```julia
+function misses(f, truth, n)
+    runs = [estimate(f, n, Xoshiro(seed)) for seed in 1:1000]
+    outside = count(((m, e),) -> abs(m - truth) > 2e, runs)
+    bars = extrema(e for (m, e) in runs)
+    return outside, round.(bars; sigdigits = 2)
+end
+for n in (100, 10_000)
+    println(n, "  sin ", misses(x -> sin(π * x), 2 / π, n), "  1/√x ", misses(x -> 1 / sqrt(x), 2.0, n))
+end
+```
+
+```text
+100  sin (63, (0.025, 0.035))  1/√x (157, (0.061, 3.7))
+10000  sin (35, (0.003, 0.0031))  1/√x (70, (0.018, 0.67))
+```
+
+For `sin(πx)` the truth falls outside two bars about 5 % of the time, as it
+should, and every run reports nearly the same bar. For `1/√x` it falls outside
+16 % of the time at `n = 100`, and the reported bar varies 60-fold between runs.
+Six runs in ten come out low with a small bar, because they never draw an `x`
+close enough to 0 to see the spike. The rare run that does comes out high with a
+huge bar. More draws help only slowly: at `n = 10,000` the truth still falls
+outside 7 % of the time, and the bar still varies 37-fold.
+
+The cure is to remove the singularity before sampling. Substitute `x = u²`, so
+`dx = 2u du` and the integrand becomes `(1/u) · 2u = 2`. Every draw is exactly
+2, and the variance is zero. Check that `f(x)^2` has a finite integral before
+quoting an error bar.
 
 ```exercise
 estimate-pi
 standard-error
+ball-volume
 ```

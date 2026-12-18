@@ -17,5 +17,5 @@ lessons = ["broadcasting", "dispatch", "fast-code"]
 [[units]]
 title = "Numerics in practice"
 art = "numerics"
-summary = "We find the vibration modes of a chain of masses and solve a Poisson equation with structured matrices, step differential equations with Runge–Kutta and avoid the aliasing bug in their history, and estimate π and an integral by Monte Carlo with a seed and an error bar."
+summary = "We find the vibration modes of a chain of masses, solve a Poisson equation a thousand times faster by declaring its structure, and replace an inverse with a solve. We step differential equations with Runge–Kutta, watch a stiff one blow up and tame it with backward Euler. We estimate π and the volume of a 6-d ball by Monte Carlo with an error bar, and find the integrand where that bar lies."
 lessons = ["linear-algebra", "ode", "monte-carlo"]
