@@ -22,6 +22,42 @@
   gap: 2px;
 }
 
+.run {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 150ms var(--ease),
+    filter 150ms var(--ease);
+}
+.run:active {
+  transform: scale(0.97);
+}
+.run:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .run:hover {
+    filter: brightness(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .run {
+    transition: none;
+  }
+}
+
 .tabs {
   display: flex;
   align-self: stretch;

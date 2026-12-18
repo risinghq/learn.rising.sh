@@ -1,6 +1,7 @@
 import { createEffect, createSignal, For, Show } from "solid-js";
 import type { Files, PythonReport } from "./protocol";
 import { runPython, stopPython } from "./python";
+import { PlayIcon } from "../components/Icons";
 import styles from "./Playground.module.css";
 
 const FILE = "main.py";
@@ -70,10 +71,11 @@ export function PythonConsole(props: { files: Files; runs: number }) {
           fallback={
             <button
               type="button"
-              class="button"
+              class={styles.run}
               onClick={run}
               title={shortcut()}
             >
+              <PlayIcon />
               Run
             </button>
           }

@@ -11,10 +11,11 @@
    and a table grows to it only as its columns need. */
 .read > :not(section, .prose),
 .read section > :not(.prose),
-.prose > * {
+.read .prose > * {
   max-width: var(--measure);
+  margin-inline: auto;
 }
-.prose > :is([data-playground], [data-git], [data-figure]) {
+.read .prose > :is([data-playground], [data-git], [data-figure]) {
   max-width: none;
 }
 
@@ -269,6 +270,9 @@
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--surface);
+}
+.prose [data-figure] > :last-child {
+  margin-bottom: 0;
 }
 .prose figcaption {
   font-size: 14px;
