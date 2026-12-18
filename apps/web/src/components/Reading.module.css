@@ -334,6 +334,21 @@
 [data-figure] :global(.dot.cool) {
   fill: var(--leapfrog);
 }
+[data-figure] :global(.handle) {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+[data-figure] :global(.handle.dragging) {
+  cursor: grabbing;
+}
+[data-figure] :global(.handle) circle:first-child {
+  pointer-events: all;
+  stroke: none;
+}
+[data-figure] :global(.handle):focus-visible circle:first-child {
+  stroke: var(--accent);
+}
 [data-figure] b:global(:is(.euler, .warm)) {
   color: var(--euler);
 }
