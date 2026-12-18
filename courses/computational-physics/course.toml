@@ -24,6 +24,12 @@ summary = "We push an oscillator at a chosen rhythm and watch the swing peak at 
 lessons = ["resonance", "projectile"]
 
 [[units]]
+title = "Order to chaos"
+art = "order-chaos"
+summary = "We iterate one line of algebra and watch a steady value split into cycles and then into chaos. We find where the cycles split, measure how fast nearby starts part, and then see the same road in a pushed pendulum."
+lessons = ["logistic-map", "bifurcation", "driven-pendulum"]
+
+[[units]]
 title = "Project: three bodies"
 art = "three-bodies"
 summary = "We build a simulator for any number of bodies with NumPy, check it against the quantities gravity keeps, and close the figure-eight orbit of three equal stars."
