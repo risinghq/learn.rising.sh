@@ -262,10 +262,110 @@ other tools, but not everything round-trips the same.
 
 </details>
 
+## What survives the trip
+
+"Not everything round-trips the same" can be measured. Write four circuits in
+each format, read them back and compare with the original:
+
+```python
+from qiskit.circuit import Parameter
+from qiskit.transpiler import CouplingMap, generate_preset_pass_manager
+
+angle = QuantumCircuit(1)
+angle.rz(math.pi / 7, 0)
+
+parameter = QuantumCircuit(1)
+parameter.rz(Parameter("theta"), 0)
+
+phase = QuantumCircuit(1, global_phase=0.5)
+phase.h(0)
+
+pm = generate_preset_pass_manager(
+    optimization_level=1,
+    basis_gates=["rz", "sx", "cz"],
+    coupling_map=CouplingMap.from_line(4),
+    initial_layout=[2, 3],
+)
+transpiled = pm.run(qc)
+
+
+def through_qasm2(circuit):
+    try:
+        return qiskit.qasm2.loads(qiskit.qasm2.dumps(circuit)) == circuit
+    except qiskit.qasm2.QASM2Error as error:
+        return error.message.splitlines()[0]
+
+
+def through_qpy(circuit):
+    file = io.BytesIO()
+    qpy.dump(circuit, file)
+    file.seek(0)
+    return qpy.load(file)[0] == circuit
+
+
+print("angle:", through_qasm2(angle), through_qpy(angle))
+print("parameter:", through_qasm2(parameter), through_qpy(parameter))
+print("phase:", through_qasm2(phase), through_qpy(phase))
+print("transpiled:", through_qasm2(transpiled), through_qpy(transpiled))
+```
+
+```text
+angle: True True
+parameter: Cannot represent circuits with unbound parameters in OpenQASM 2. True
+phase: False True
+transpiled: <input>:6,0: 'sx' is not defined in this scope True
+```
+
+QPY returns the same circuit four times. OpenQASM 2 does it once, and fails in
+three different ways:
+
+- The parameter fails on **export**. You notice at once. OpenQASM 3 does write
+  it, as `input float[64] theta;`.
+- The transpiled circuit fails on **import**: the text is written, and the error
+  waits until someone reads it.
+- The phase fails **in silence**. The text has no place for a global phase, so
+  it disappears. It changes no measurement of this circuit, but it does matter
+  if you later turn the circuit into a controlled gate.
+
+The faithful format costs space. A circuit of 1000 `rz` gates takes 29 kB as
+OpenQASM and 61 kB as QPY.
+
+## What goes wrong
+
+**You lose the layout.** A transpiled circuit remembers which physical qubit
+holds each of yours. Observables need that to be mapped with `apply_layout`.
+Text does not keep it, even when you help the importer with the missing gates:
+
+```python
+text = qiskit.qasm2.dumps(transpiled)
+from_text = qiskit.qasm2.loads(text, custom_instructions=qiskit.qasm2.LEGACY_CUSTOM_INSTRUCTIONS)
+print(transpiled.layout.final_index_layout(), from_text.layout)
+```
+
+```text
+[2, 3] None
+```
+
+Your two qubits are on 2 and 3, and the circuit read from text no longer knows
+it. Save transpiled circuits with QPY, or write down the layout yourself.
+
+**You save only the QPY file.** An older Qiskit may not read it, and another
+tool cannot. Keep the program that builds the circuit and its Qiskit version
+next to the file.
+
+**You check the round trip by counting gates.** The circuit with the phase has
+the same gates before and after. Compare with `==`, which also looks at angles,
+qubits and the phase.
+
+**You open a QPY file from a stranger.** It is a binary format read by a parser.
+Treat it like any other file you did not ask for: prefer the text, which you can
+read before loading.
+
 ```exercise
 qasm-instruction-count
 legacy-qasm
 qpy-round-trip
+exact-text
 ```
 
 ## To think about
