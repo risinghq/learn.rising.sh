@@ -154,10 +154,123 @@ give the primitive interface over any `BackendV2`.
 
 </details>
 
+## What precision buys
+
+`StatevectorEstimator` computes the exact value. Every other estimator measures
+shots and averages them, so its answer comes with an error. You do not pass a
+number of shots. You pass a `precision`, and `BackendEstimatorV2` turns it into
+shots with `ceil(1 / precision**2)`:
+
+```python
+from qiskit.primitives import BackendEstimatorV2
+
+bell = QuantumCircuit(2)
+bell.h(0)
+bell.cx(0, 1)
+isa_bell = generate_preset_pass_manager(1, backend=backend).run(bell)
+obs = [SparsePauliOp(p).apply_layout(isa_bell.layout) for p in ["ZZ", "ZI"]]
+estimator = BackendEstimatorV2(backend=backend, options=dict(seed_simulator=3))
+
+for precision in [0.1, 0.015625, 0.005]:
+    result = estimator.run([(isa_bell, obs)], precision=precision).result()[0]
+    print(result.metadata["shots"], result.data.evs.round(3), result.data.stds.round(4))
+```
+
+```text
+100 [ 0.96 -0.08] [0.028  0.0997]
+4096 [0.973 0.014] [0.0036 0.0156]
+40000 [0.975 0.015] [0.0011 0.005 ]
+```
+
+Each shot measures a Pauli and gets $+ 1$ or $- 1$. The average of $N$ such
+shots has standard deviation
+
+$ sigma = sqrt(1 - chevron.l P chevron.r^2) / sqrt(N) $
+
+At $chevron.l P chevron.r = 0$ the shots are a fair coin and $sigma = 1 /
+sqrt(N)$: that is exactly the precision you asked for. `ZI` sits there, so its
+error is 0.0156 at 4096 shots. `ZZ` is near 1: almost every shot gives $+ 1$,
+and the same 4096 shots pin it to 0.0036. The estimator budgets for the worst
+case because it cannot know the value before it runs.
+
+Halving the error costs four times the shots. Going from the default 0.015625 to
+0.005 takes 40,000 shots: ten times the run time to gain three times the
+precision. Drag the value and watch both sides of the same shots.
+
+```figure
+precision-shots
+```
+
+The 0.973 for `ZZ` is not 1 even at 40,000 shots. That gap comes from the noise
+of the fake backend, and no number of shots closes it. Shots shrink the spread
+around the noisy value, not the distance to the exact one.
+
+## What goes wrong
+
+The primitives refuse some mistakes loudly and accept others in silence.
+
+A circuit with measurements cannot go to `Estimator`:
+
+```python
+from qiskit.primitives import StatevectorEstimator
+
+measured = QuantumCircuit(2)
+measured.h(0)
+measured.cx(0, 1)
+measured.measure_all()
+try:
+    StatevectorEstimator().run([(measured, [SparsePauliOp("ZZ")])]).result()
+except Exception as error:
+    print(error)
+```
+
+```text
+'Cannot apply instruction with classical bits: measure'
+```
+
+An observable on the logical qubits does not fit a transpiled circuit. On a
+five-qubit backend the ISA circuit has five qubits, and `ZZ` has two:
+
+```python
+backend = GenericBackendV2(5, seed=1)
+isa_bell = generate_preset_pass_manager(1, backend=backend).run(bell)
+zz = SparsePauliOp("ZZ")
+try:
+    BackendEstimatorV2(backend=backend).run([(isa_bell, [zz])]).result()
+except ValueError as error:
+    print(error)
+print(zz.apply_layout(isa_bell.layout).paulis)
+```
+
+```text
+The number of qubits of the circuit (5) does not match the number of qubits of the (0,)-th observable (2).
+['IIIZZ']
+```
+
+`apply_layout` moves the observable onto the physical qubits the transpiler
+chose. On the two-qubit backend the sizes match, so a skipped `apply_layout`
+raises nothing there: if the transpiler swaps the qubits, `ZI` silently measures
+the other one.
+
+The silent ones:
+
+- **A circuit without measurements in `Sampler`.** It runs and returns an empty
+  `DataBin`. `data.meas` then fails with `AttributeError`, far from the cause.
+- **A register with another name.** `measure_all` names the register `meas`. A
+  circuit that measures into `ClassicalRegister(2, "c")` returns its bits in
+  `data.c`, and `data.meas` does not exist.
+- **Reading the bits from the left.** In `'01'` qubit 0 is the 1 on the right.
+  An estimate of `ZI` from counts that reads the left bit is the estimate of
+  `IZ`.
+- **Precision as a promise.** `precision` sets the shot noise only. On hardware
+  the gap to the exact value comes from noise, and the reported `stds` do not
+  include it.
+
 ```exercise
 two-views
 backend-sampler
 z-from-counts
+shots-for-precision
 ```
 
 ## To think about
@@ -175,6 +288,8 @@ z-from-counts
 - `BaseEstimatorV2` and `BaseSamplerV2` define the interface. The
   implementations are the IBM ones, `Statevector*`, `Backend*` and the Aer ones.
 - They all take the same inputs. The options change with the implementation.
+- A precision $p$ costs about $1 / p^2$ shots. The value closest to 0 decides
+  how many a run needs.
 
 To go further on your own:
 

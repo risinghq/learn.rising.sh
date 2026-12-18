@@ -41,9 +41,34 @@ print(np.round(exact, 4))
 [1.     0.9705 0.8997 0.8241 0.7671]
 ```
 
-This only works while the matrix fits: 30 spins would need $2^30 times 2^30$
-entries. The exact curve is a check for small chains, and the reason the project
-needs a quantum computer for large ones.
+## What the exact curve costs
+
+`expm` builds a dense $2^n times 2^n$ matrix and exponentiates all of it. Every
+two spins multiply the matrix by 16 and the work of `expm` by 64. Measured with
+$d t = 0.25$:
+
+| Spins | `expm` time | Dense matrix |
+| ----- | ----------- | ------------ |
+| 4     | 0.13 s      | 4 KB         |
+| 8     | 0.08 s      | 1 MB         |
+| 10    | 0.56 s      | 17 MB        |
+| 12    | 26 s        | 268 MB       |
+
+At 14 spins the matrix alone is 4.3 GB. But $H$ is almost all zeros: each row
+has at most $n + 1$ nonzero entries, one diagonal for the $Z Z$ terms and one
+flipped bit for each $X$. `H.to_matrix(sparse=True)` keeps only those, and
+`scipy.sparse.linalg.expm_multiply` applies $e^(- i H thin d t)$ to a vector
+without ever forming the exponential. Measured for 40 steps:
+
+| Spins | `expm_multiply`, 40 steps | Nonzeros of $H$ |
+| ----- | ------------------------- | --------------- |
+| 12    | 0.2 s                     | 53 248          |
+| 16    | 5 s                       | 1 114 112       |
+| 20    | 117 s                     | 22 020 096      |
+
+The sparse route reaches 20 spins, where the dense matrix would need 18 TB. It
+still pays for the $2^n$ amplitudes of the state, so each extra spin doubles the
+work. That wall is where an exact reference ends and a quantum computer begins.
 
 ## The Trotter curve as PUBs
 
@@ -82,6 +107,29 @@ drifts too far from the reference: the first time the difference exceeds a
 tolerance. The same function judges the Trotter curve now and the noisy curve in
 the noise unit.
 
+The figure plots $|"Trotter" - "exact"|$ up to $t = 10$ with the tolerance as a
+dashed line. Move $d t$ and watch the crossing move; move the tolerance and
+watch whole stretches of curve become trustworthy.
+
+```figure
+trotter-validity
+```
+
+The first crossing is the validity time. Measured on the same chain up to $t =
+10$:
+
+| $d t$  | Largest error | Valid for tol 0.02 | Valid for tol 0.1 |
+| ------ | ------------- | ------------------ | ----------------- |
+| 0.5    | 0.1295        | $t = 0.5$          | $t = 8.5$         |
+| 0.25   | 0.0348        | $t = 8.25$         | all of it         |
+| 0.125  | 0.0087        | all of it          | all of it         |
+| 0.0625 | 0.0022        | all of it          | all of it         |
+
+Each halving of $d t$ cuts the largest error by 4: for this chain and this
+observable, the error over a fixed time scales as $d t^2$. The validity time
+does not change smoothly. At $d t = 0.5$ the error crosses 0.02 at the first
+step, and at $d t = 0.25$ it stays below until $t = 8.25$.
+
 **Calculate.** A circuit has 20 `cx` gates and each one goes wrong with
 probability $p = 0.02$. What is the probability that no error happens?
 
@@ -94,22 +142,81 @@ hardware than on a simulator.
 
 </details>
 
+## What goes wrong
+
+**A missing factor of 2.** `rzz(θ)` is $e^(- i theta Z Z \/ 2)$ and `rx(θ)` is
+$e^(- i theta X \/ 2)$, so one step of $H$ needs angles $2 J thin d t$ and $2 h
+thin d t$. Drop the 2 and the circuit evolves for half the time. The curve still
+starts at 1 and still looks smooth. Halving $d t$ tells the bug apart from
+Trotter error:
+
+```python
+def largest_error(step, factor):
+    count = round(10 / step)
+    U = expm(-1j * H.to_matrix() * step)
+    psi = np.zeros(2**n, dtype=complex)
+    psi[0] = 1
+    reference = []
+    for _ in range(count + 1):
+        reference.append(np.real(psi.conj() @ M.to_matrix() @ psi))
+        psi = U @ psi
+    qc = QuantumCircuit(n)
+    pubs = [(qc.copy(), M)]
+    for _ in range(count):
+        for i in range(n - 1):
+            qc.rzz(factor * J * step, i, i + 1)
+        for i in range(n):
+            qc.rx(factor * h * step, i)
+        pubs.append((qc.copy(), M))
+    result = StatevectorEstimator().run(pubs).result()
+    curve = np.array([float(r.data.evs) for r in result])
+    return round(float(np.max(np.abs(curve - reference))), 4)
+
+
+for step in [0.25, 0.125, 0.0625]:
+    print(step, largest_error(step, 2), largest_error(step, 1))
+```
+
+```text
+0.25 0.0348 0.3151
+0.125 0.0087 0.3139
+0.0625 0.0022 0.314
+```
+
+The correct circuit's error falls by 4 at each halving. The broken one stays at
+0.31 whatever $d t$ is, because it converges to the wrong curve. An error that
+does not shrink with $d t$ is a bug, not Trotter error.
+
+**A dense matrix past 13 spins.** `H.to_matrix()` at 14 spins asks for 4.3 GB
+before `expm` starts, and `expm` needs working copies on top. Use
+`to_matrix(sparse=True)` and `expm_multiply` for anything past a dozen spins.
+
+**Two curves on different time grids.** A reference computed with $d t = 0.25$
+and a Trotter curve with $d t = 0.125$ have different lengths, and comparing
+them index by index pairs $t = 0.25$ with $t = 0.5$. Compute the reference on
+the same grid, or compare only the shared times.
+
 ```exercise
 exact-curve
 validity-time
+sparse-curve
 ```
 
 ## To think about
 
 - On the same curve, does a tolerance of 0.02 or one of 0.1 last more steps?
   Which tolerance would you choose for the experiment?
-- The exact curve needs $2^n$ amplitudes. Up to how many spins can your machine
-  compute it?
+- The sparse curve took 5 s at 16 spins and 117 s at 20. Estimate the time at 24
+  spins, and the memory for the state alone.
+- Halving $d t$ cuts the error by 4 and doubles the gates. On hardware, where
+  each gate adds noise, is the smallest $d t$ still the best?
 
 ## Summary
 
 - `expm(-1j * H.to_matrix() * dt)` gives the exact one-step evolution of a small
-  chain.
+  chain; the dense matrix stops fitting past about 13 spins.
+- `to_matrix(sparse=True)` with `expm_multiply` reached 20 spins in two minutes.
 - The Estimator runs one PUB per time step in a single call.
-- The Trotter error grows with time and shrinks with $d t$.
+- The Trotter error here falls by 4 when $d t$ halves. An error that does not
+  shrink with $d t$ is a bug.
 - The validity time marks up to when a curve follows its reference.
