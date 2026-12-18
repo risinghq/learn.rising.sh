@@ -48,6 +48,12 @@ summary = "We estimate an integral with random points and watch the error fall a
 lessons = ["monte-carlo", "ising-chain", "ising-2d"]
 
 [[units]]
+title = "Molecular dynamics"
+art = "molecular-dynamics"
+summary = "We write the Lennard-Jones force between two atoms and integrate their motion with velocity Verlet, checking that the energy holds. We put the atoms in a periodic box with the minimum image, a lattice start and a temperature, and run it with energy conserved. We set the temperature by rescaling, measure the radial distribution function, and tell a solid, a liquid and a gas apart by their structure."
+lessons = ["lennard-jones", "periodic-box", "thermostat-rdf"]
+
+[[units]]
 title = "Project: three bodies"
 art = "three-bodies"
 summary = "We build a simulator for any number of bodies with NumPy, check it against the quantities gravity keeps, and close the figure-eight orbit of three equal stars."
