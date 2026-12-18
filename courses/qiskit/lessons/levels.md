@@ -117,6 +117,26 @@ print(isa.layout.initial_index_layout()[:2])
 To choose good qubits, `plot_error_map(backend)` draws the chip with its errors.
 It needs seaborn (`pip install seaborn`) and, on some chips, Graphviz.
 
+### How far a seed moves the result
+
+Layout and routing are randomized, so the seed is part of the result. The figure
+shows an eight-qubit QFT transpiled for `FakeFez` with forty seeds at each
+level. Each dot is one seed. Move the slider to try more seeds and watch the
+best one.
+
+```figure
+seed-spread
+```
+
+At level 2 the forty seeds range from 85 to 106 CZs. That spread of 21 gates is
+far larger than the gap between levels 2 and 3, whose best seeds tie at 85.
+Level 3 spends its extra time optimizing one routed circuit. It does not try
+more layouts, so it cannot fix a bad seed.
+
+A transpile at level 2 takes about 17 ms here. Twenty seeds cost a third of a
+second, and the best of them saves up to 21 CZs against an unlucky seed. At
+0.39% per CZ, 21 CZs fail about 8% of runs.
+
 ## Methods for each stage
 
 The parameters that end in `method` choose what each stage does:
@@ -276,6 +296,43 @@ no noise to save.
 
 </details>
 
+## What goes wrong
+
+The usual mistake is to compare two levels with one seed each and trust the
+winner. Here is level 2 against level 3 on the same QFT with seed 10, then the
+best of twenty seeds for each:
+
+```python
+from qiskit.circuit.library import QFTGate
+from qiskit_ibm_runtime.fake_provider import FakeFez
+
+fez = FakeFez()
+qft = QuantumCircuit(8)
+qft.append(QFTGate(8), range(8))
+
+
+def cz(level, seed):
+    pm = generate_preset_pass_manager(level, backend=fez, seed_transpiler=seed)
+    return pm.run(qft).count_ops()["cz"]
+
+
+print(cz(2, 10), cz(3, 10))
+print(min(cz(2, s) for s in range(20)), min(cz(3, s) for s in range(20)))
+```
+
+```text
+85 96
+85 85
+```
+
+With seed 10, level 3 needs eleven CZs more than level 2. Over forty seeds,
+level 3 was worse in 9, better in 15 and equal in 16. The best of twenty is the
+same for both. One seed says more about the seed than about the level.
+
+The same trap catches the opposite claim. Change a pass, see two fewer CZs with
+one seed, and you have measured nothing: the seed alone moves the count by
+twenty. Compare the best, or the median, of many seeds.
+
 ```exercise
 ecr-per-level
 approximate-unitary
@@ -288,6 +345,8 @@ noisy-fidelity
   which level to use in your Ising project?
 - `approximation_degree` trades exactness for fewer gates. Under what hardware
   conditions would you accept a 1% synthesis error?
+- Level 3 lost to level 2 in 9 of 40 seeds. How many seeds would you run before
+  you call one level better, and what statistic would you compare?
 
 ## Summary
 
@@ -296,6 +355,8 @@ noisy-fidelity
 - `approximation_degree` below 1 gives fewer CNOTs in exchange for exactness.
 - `seed_transpiler` reproduces results. `initial_layout` fixes the starting
   physical qubits. The `*_method` parameters choose the algorithm of each stage.
+- The seed moves the CZ count more than going from level 2 to 3. Compare levels
+  or passes over many seeds, never one.
 - To compare settings, simulate with noise and measure the Hellinger fidelity
   against the ideal distribution.
 

@@ -138,6 +138,18 @@ $$
 It works best when there is a lot of idle time: qubits waiting while others
 work.
 
+Why flipping helps: a qubit's frequency drifts a little from run to run, so its
+phase turns at a slightly different speed in each run. Averaged over many runs,
+the Bloch vector shrinks. An X pulse mirrors every phase, so the runs that were
+ahead are now behind, and the same drift brings them back. Slide the time:
+
+```figure
+echo
+```
+
+This works only for noise that stays put while the qubit idles. Noise that
+changes faster than the pulses come is not undone.
+
 ## The DD pass manager
 
 Step by step:
@@ -203,10 +215,59 @@ the end.
 
 </details>
 
+## What goes wrong
+
+The circuit above lasts 7.5 µs, and every one of its 12 qubits spends 78% to 82%
+of that time idle. DD fills those waits with 44 `x` gates. Before you run it on
+hardware, you would like to check on a simulator that it helps. Compare three
+versions on `AerSimulator.from_backend`, which uses Sherbrooke's errors, T1 and
+T2: the transpiled circuit, the same one with its waits written as `delay`, and
+the one with DD. Sampled counts would add their own noise to the comparison, so
+ask the density-matrix simulator for the exact probabilities of the 12 qubits
+instead:
+
+```python
+from qiskit.quantum_info import hellinger_fidelity
+from qiskit.transpiler.passes.scheduling import PadDelay
+from qiskit_aer import AerSimulator
+
+qc_delay = PassManager([ALAPScheduleAnalysis(target=target), PadDelay(target=target)]).run(qc_t)
+used = sorted({qc_t.find_bit(q).index for instruction in qc_t.data for q in instruction.qubits})
+
+
+def probabilities(simulator, circuit):
+    circuit = circuit.copy()
+    circuit.save_probabilities_dict(used)
+    return simulator.run(circuit).result().data()["probabilities"]
+
+
+ideal = probabilities(AerSimulator(), qc_t)
+noisy = AerSimulator.from_backend(FakeSherbrooke(), method="density_matrix")
+for name, circuit in [("transpiled", qc_t), ("with delays", qc_delay), ("with DD", qc_dd)]:
+    print(name, round(hellinger_fidelity(ideal, probabilities(noisy, circuit)), 3))
+```
+
+```text
+transpiled 0.987
+with delays 0.912
+with DD 0.912
+```
+
+Two surprises. First, the transpiled circuit looks better than it is: the
+simulator adds relaxation only to instructions it sees, so a wait with no
+`delay` costs nothing. Write the waits out and 0.987 falls to 0.912. Second, DD
+does not help at all. The simulator models idle noise as T1 and T2 decay, which
+is random at every instant. That is noise that changes faster than any pulse, so
+the echo cannot undo it; the 44 extra gates neither save nor cost anything you
+can see in the third decimal. The noise DD removes on hardware is the slow kind
+in the figure, and this noise model does not contain it. Judge DD on the device,
+or on a noise model that has slow noise.
+
 ```exercise
 translate-ions
 cancel-pairs
 dd-pass-manager
+idle-fractions
 ```
 
 ## To think about
@@ -216,6 +277,9 @@ dd-pass-manager
 - In your Ising chain, the qubits at the ends wait while those in the middle
   work. At which stage of the pass manager would you put a pass to take
   advantage of that, and why there?
+- In the figure, the echo returns every dot because each one keeps its own
+  frequency for the whole 6 µs. What would happen to a dot whose frequency
+  jumped to a new value right after the first pulse?
 
 ## Summary
 
@@ -224,6 +288,9 @@ dd-pass-manager
 - You can replace any stage of a preset one, including the `pre_` and `post_`
   ones.
 - Dynamical decoupling is added at the end: timing analysis and padding.
+- DD undoes only noise that stays put during a wait. A simulator that models
+  idle noise as T1 and T2 decay cannot show its gain, and counts a wait only
+  when it is written as a `delay`.
 
 To go further on your own:
 

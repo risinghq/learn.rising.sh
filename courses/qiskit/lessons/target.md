@@ -109,6 +109,25 @@ is no translation. The simplest fix is to pass `backend` or `target`.
 
 </details>
 
+### Errors choose the qubits
+
+The errors on one chip are far from equal. FakeFez has 156 qubits and 176 CZ
+couplers. The best coupler fails 0.21% of the time, and the worst working one
+5.0%. Seven more have an error of exactly 1: they are broken.
+
+When the transpiler has the whole backend, layout reads these errors and puts
+the circuit on good couplers. When it has only the coupling map, every coupler
+looks the same, and it starts at qubit 0. Slide to a longer chain and watch the
+two choices:
+
+```figure
+coupler-map
+```
+
+Both versions use the same number of CZ gates. Only the place differs. At every
+length from 2 to 20 qubits, the error-aware choice wins: for 5 qubits, 96.0% of
+runs avoid every error, against 93.3%.
+
 ## Your own backend
 
 Qiskit does not depend on the manufacturer: anyone can describe their own
@@ -205,10 +224,67 @@ The `run` method. It only sends jobs to the device. The transpiler reads the
 
 </details>
 
+## What goes wrong
+
+The Think above showed that a coupling map alone can leave gates the chip does
+not run. Adding the basis gates fixes that, and the result looks complete: it is
+an ISA circuit with no missing gate. What it lacks is the errors. This function
+multiplies $1 - e$ over every instruction, with $e$ read from the `Target`:
+
+```python
+from qiskit.transpiler import generate_preset_pass_manager
+from qiskit_ibm_runtime.fake_provider import FakeFez
+
+fez = FakeFez()
+
+
+def success(circuit, target):
+    p = 1.0
+    for instruction in circuit.data:
+        name = instruction.operation.name
+        if name not in target:
+            continue
+        qubits = tuple(circuit.find_bit(q).index for q in instruction.qubits)
+        properties = target[name].get(qubits)
+        if properties is not None and properties.error is not None:
+            p *= 1 - properties.error
+    return p
+
+
+ghz = QuantumCircuit(5)
+ghz.h(0)
+for i in range(4):
+    ghz.cx(i, i + 1)
+ghz.measure_all()
+
+aware = generate_preset_pass_manager(2, backend=fez, seed_transpiler=1).run(ghz)
+blind = generate_preset_pass_manager(
+    2,
+    coupling_map=fez.coupling_map,
+    basis_gates=list(fez.target.operation_names),
+    seed_transpiler=1,
+).run(ghz)
+for circuit in (aware, blind):
+    qubits = sorted(circuit.layout.initial_index_layout()[:5])
+    print(circuit.count_ops()["cz"], qubits, round(success(circuit, fez.target), 3))
+```
+
+```text
+4 [136, 140, 141, 142, 143] 0.96
+4 [0, 1, 2, 3, 4] 0.933
+```
+
+Same gates, same count, and no error message. The second circuit fails 6.7% of
+the time instead of 4.0%. Its first coupler, (0, 1), has an error of 1.0%, and
+qubits 0, 1 and 3 each misread more than 1% of their measurements. Nothing in
+the circuit tells you this. Only the `Target` does, so pass `backend` or
+`target` to the pass manager.
+
 ```exercise
 my-backend
 broken-ring
 chain-n
+circuit-success
 ```
 
 ## To think about
@@ -218,12 +294,17 @@ chain-n
   lose?
 - Your Ising chain has neighbors in a line. What would a `Target` need so that
   the transpiler needs no SWAP with it?
+- The errors in a `Target` were measured at one calibration. A circuit
+  transpiled this morning runs this afternoon. When does the layout it chose
+  stop being the best one?
 
 ## Summary
 
 - A backend is a `Target` plus the way to run.
 - The `Target` describes instructions, connectivity, errors and timings.
 - The coupling map decides how many SWAPs will be needed.
+- The errors decide which qubits to use. Pass `backend` or `target`, not only
+  `coupling_map`: a 5-qubit GHZ on FakeFez goes from 93.3% to 96.0%.
 - With `add_instruction` you can describe any device, real or imaginary.
 
 To go further on your own:

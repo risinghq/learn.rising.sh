@@ -178,6 +178,7 @@ class BasicSwap(TransformationPass):
 
     def run(self, dag):
         new_dag = dag.copy_empty_like()
+        wires = new_dag.qubits
         layout = Layout.generate_trivial_layout(*dag.qregs.values())
         for layer in dag.serial_layers():
             subdag = layer["graph"]
@@ -185,12 +186,10 @@ class BasicSwap(TransformationPass):
                 p0, p1 = layout[gate.qargs[0]], layout[gate.qargs[1]]
                 if self.coupling_map.distance(p0, p1) != 1:
                     path = self.coupling_map.shortest_undirected_path(p0, p1)
-                    for i in range(len(path) - 2):
-                        new_dag.apply_operation_back(
-                            SwapGate(), [layout[path[i]], layout[path[i + 1]]]
-                        )
-                        layout.swap(path[i], path[i + 1])
-            new_dag.compose(subdag, qubits=layout.reorder_bits(new_dag.qubits))
+                    for a, b in zip(path[:-2], path[1:-1]):
+                        new_dag.apply_operation_back(SwapGate(), [wires[a], wires[b]])
+                        layout.swap(a, b)
+            new_dag.compose(subdag, qubits=layout.reorder_bits(wires))
         return new_dag
 
 
@@ -206,13 +205,84 @@ print(out.count_ops()["swap"])
 8
 ```
 
+The `wires` and the path are physical. The layout says where each virtual qubit
+sits now. Step through the routing and watch which state lands where.
+
+```figure
+basic-swap
+```
+
+## What goes wrong
+
+A count can be right while the circuit is wrong. A first version of this pass
+named the swap wires through the layout, `layout[path[i]]`, while it updated the
+same layout. It still printed 8. The swaps landed on the wrong wires.
+
+A count does not catch that. Compare operators. The routed circuit is not equal
+to the input, because the states end on other wires. Undo the swaps, in reverse
+order, and it must be:
+
+```python
+from qiskit.quantum_info import Operator
+
+undo = out.copy()
+for ins in reversed([i for i in out.data if i.operation.name == "swap"]):
+    undo.append(ins)
+print(Operator(out).equiv(circ), Operator(undo).equiv(circ))
+```
+
+```text
+False True
+```
+
+The other failure is cost. `BasicSwap` looks at one gate at a time. It never
+asks whether a swap also helps the next gate. Route the QFT on a line of `n`
+qubits and compare with Sabre, which looks ahead:
+
+```python
+from qiskit import transpile
+from qiskit.circuit.library import QFTGate
+from qiskit.transpiler.passes import SabreSwap
+
+for n in [4, 6, 8, 10]:
+    qft = QuantumCircuit(n)
+    qft.append(QFTGate(n), range(n))
+    flat = transpile(qft, basis_gates=["cx", "u"], optimization_level=0)
+    line = CouplingMap.from_line(n)
+    ours = PassManager([BasicSwap(line)]).run(flat).count_ops()["swap"]
+    sabre = PassManager([SabreSwap(line, seed=1, trials=4)])
+    print(n, flat.count_ops()["cx"], ours, sabre.run(flat).count_ops()["swap"])
+```
+
+```text
+4 18 10 5
+6 39 46 18
+8 68 124 41
+10 105 260 69
+```
+
+The columns are `n`, the `cx` count before routing, our swaps and Sabre's. At
+ten qubits our pass adds 260 swaps, 780 `cx`, to a circuit of 105. Sabre
+adds 69. The gap grows with `n`, so a greedy router is a teaching tool, not a
+choice.
+
+Set `trials` yourself. Sabre routes several times from random starts and keeps
+the best result. By default it runs one trial per CPU, so a fixed `seed` still
+gives other counts on another machine. At ten qubits one trial adds 81 swaps and
+sixteen trials add 62.
+
 ```exercise
 dag-operations
 swap-to-cx
 count-two-qubit-gates
+final-positions
 ```
 
 ## To think about
+
+- A router returns a circuit equal to the input only up to a permutation. Why
+  must it also return the final layout, and what breaks in your counts if you
+  read the measured bits without it?
 
 - Qiskit separates analysis passes from transformation passes. What problems
   does that separation spare you when you chain many passes?
@@ -227,6 +297,10 @@ count-two-qubit-gates
 - The basic operations are `op_nodes`, `apply_operation_back` and `_front`,
   `substitute_node_with_dag` and `dag_to_circuit`.
 - With that we wrote a twirling pass and a SWAP mapper.
+- A routed circuit equals the input only up to a final permutation. Check a
+  router by undoing its swaps and comparing operators, not by counting swaps.
+- A router that sees one gate at a time pays for it: 260 swaps against Sabre's
+  69 on a ten-qubit QFT.
 
 To go further on your own:
 
