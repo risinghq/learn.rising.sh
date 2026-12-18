@@ -180,10 +180,94 @@ a little over the limit, and that is billed too.
 For teachers there are Classroom accounts: an Open plan for each student, no
 card, managed by the teacher.
 
+## What ten minutes buy
+
+Ten minutes sound like very little. How much they give depends on how you pack
+the work. Each job pays about 2 seconds of overhead, and each run of a small
+circuit takes about 253 µs, almost all of it waiting between runs. With 1000
+runs per circuit:
+
+```python
+overhead = 2.0  # seconds per job
+run = 253e-6  # seconds per run of a small circuit
+budget = 10 * 60
+
+for circuits in (1, 10, 100):
+    job = overhead + circuits * 1000 * run
+    jobs = int(budget / job)
+    print(f"{circuits:3} per job: {job:5.2f} s, {jobs * circuits} circuits in total")
+```
+
+```text
+  1 per job:  2.25 s, 266 circuits in total
+ 10 per job:  4.53 s, 1320 circuits in total
+100 per job: 27.30 s, 2100 circuits in total
+```
+
+The same ten minutes give eight times more results when the circuits travel
+together. The page on queues and costs explains where each number comes from.
+
+## What goes wrong
+
+**Other users of the machine can read your key.** The file is created with the
+usual permissions, and on most Linux systems those let everyone read it. Close
+it to the others:
+
+```python
+import os
+
+with tempfile.TemporaryDirectory() as folder:
+    path = f"{folder}/qiskit-ibm.json"
+    QiskitRuntimeService.save_account(token="k" * 44, filename=path)
+    print("others can read it:", bool(os.stat(path).st_mode & 0o004))
+    os.chmod(path, 0o600)
+    print("after chmod:", bool(os.stat(path).st_mode & 0o004))
+```
+
+```text
+others can read it: True
+after chmod: False
+```
+
+For your real file, the command is `chmod 600 ~/.qiskit/qiskit-ibm.json`.
+
+**You save a new key and the program stops.** `save_account` does not replace a
+saved set unless you ask:
+
+```python
+from qiskit_ibm_runtime.accounts import AccountAlreadyExistsError
+
+with tempfile.TemporaryDirectory() as folder:
+    path = f"{folder}/qiskit-ibm.json"
+    QiskitRuntimeService.save_account(token="k" * 44, name="lab", filename=path)
+    try:
+        QiskitRuntimeService.save_account(token="n" * 44, name="lab", filename=path)
+    except AccountAlreadyExistsError:
+        print("the old key is still there")
+    QiskitRuntimeService.save_account(token="n" * 44, name="lab", filename=path, overwrite=True)
+    print(json.loads(open(path).read())["lab"]["token"][:4])
+```
+
+```text
+the old key is still there
+nnnn
+```
+
+**You delete the key from the code and think it is gone.** Git keeps every
+commit, so the key is still in the history. Revoke it first; clean the
+repository later.
+
+**Your instance does not appear.** You may be looking at the other region. An
+instance in `eu-de` is not listed while you are in `us-east`.
+
+**A paid instance runs a test.** You did not name an instance, and only the paid
+one could use the processor. Give `instance` every time money is involved.
+
 ```exercise
 save-account
 default-account
 free-minutes
+find-keys
 ```
 
 ## To think about

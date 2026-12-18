@@ -200,10 +200,90 @@ has `t1`, `t2` and `frequency`.
 
 </details>
 
+## The transpiler believes your Target
+
+The transpiler never sees the hardware. It only sees the numbers you declare. To
+check what they change, build the same line twice. In the first, the pair (0, 1)
+is 50 times worse than (1, 2). In the second, the errors are missing:
+
+```python
+def line(errors):
+    target = Target(num_qubits=3)
+    for gate in (RZGate(Parameter("θ")), SXGate(), XGate(), Measure()):
+        target.add_instruction(gate, {(q,): None for q in range(3)})
+    target.add_instruction(
+        CZGate(),
+        {edge: InstructionProperties(error=error) for edge, error in zip([(0, 1), (1, 2)], errors)},
+    )
+    return target
+
+
+bell = QuantumCircuit(2)
+bell.h(0)
+bell.cx(0, 1)
+
+
+def pair_used(target, level):
+    isa = generate_preset_pass_manager(level, target=target, seed_transpiler=1).run(bell)
+    gate = next(i for i in isa.data if i.operation.name == "cz")
+    return sorted(isa.find_bit(q).index for q in gate.qubits)
+
+
+for name, errors in (("declared", (0.05, 0.001)), ("missing", (None, None))):
+    target = line(errors)
+    print(f"{name:9}", [pair_used(target, level) for level in range(4)])
+```
+
+```text
+declared  [[0, 1], [0, 1], [1, 2], [1, 2]]
+missing   [[0, 1], [0, 1], [0, 1], [0, 1]]
+```
+
+Each list goes from level 0 to level 3. With the errors declared, levels 2 and 3
+move the circuit to the good pair. Levels 0 and 1 stay on (0, 1): the circuit
+already fits there, and they do not look for anything better. Without errors, no
+level can know that one pair is worse, and your users get the bad one with no
+warning.
+
+## What goes wrong
+
+**The durations are missing.** The circuit transpiles, and the failure comes
+later, when someone asks how long it takes:
+
+```python
+from qiskit.exceptions import QiskitError
+
+try:
+    isa.estimate_duration(backend.target)
+except QiskitError as error:
+    print(error)
+```
+
+```text
+'Duration not found for rz on qubits: [Qubit(1)]'
+```
+
+Declare a duration for every instruction, also for `rz`, where it is 0.
+
+**The basis is not universal.** A `Target` with only `cz` and `measure` is
+valid, but the transpiler cannot write an `h` with them. It stops with
+`Unable to translate the operations in the circuit`. Transpile a circuit with
+one-qubit rotations and a CNOT as the first test of your provider.
+
+**The errors are old.** A `Target` written by hand never changes, and the
+machine does. Build it from the last calibration each time the user asks for the
+backend.
+
+**You declare a direction that does not exist.** `(0, 1)` and `(1, 0)` are two
+different entries. For a CZ it does not matter, because the gate is symmetric.
+For a CX, declare only the directions that the hardware has, and the transpiler
+adds the gates to turn the others around.
+
 ```exercise
 create-target
 target-durations
 simulated-run
+missing-properties
 ```
 
 ## To think about

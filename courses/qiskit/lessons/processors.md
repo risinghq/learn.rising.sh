@@ -202,10 +202,117 @@ job = service.job("<id>")
 jobs = service.jobs(backend_name="ibm_sherbrooke")
 ```
 
+## One processor, 156 different qubits
+
+A table with one $T_1$ for the whole machine hides the most important thing: the
+qubits are not alike. Compare the lowest value, the median and the highest one
+on Fez:
+
+```python
+from statistics import median
+
+qubits = range(backend.num_qubits)
+t1 = [1e6 * backend.qubit_properties(q).t1 for q in qubits]
+readout = [backend.target["measure"][(q,)].error for q in qubits]
+cz = {edge: gate.error for edge, gate in backend.target["cz"].items()}
+
+for name, values in (
+    ("T1 (µs)", t1),
+    ("readout error", readout),
+    ("cz error", cz.values()),
+):
+    print(f"{name:14} {min(values):8.4f} {median(values):8.4f} {max(values):8.4f}")
+```
+
+```text
+T1 (µs)         27.1485 144.8553 274.3943
+readout error    0.0015   0.0076   0.1060
+cz error         0.0021   0.0039   1.0000
+```
+
+The best $T_1$ is ten times the worst, and the worst readout fails 70 times more
+often than the best. And a CZ error of 1 is not a bad gate: it marks a pair that
+does not work that day. Which ones?
+
+```python
+broken = sorted({tuple(sorted(edge)) for edge, error in cz.items() if error == 1})
+print(broken)
+```
+
+```text
+[(27, 28), (31, 32), (32, 33), (68, 69), (80, 81), (106, 107), (139, 155)]
+```
+
+Seven pairs are in the coupling map and cannot be used. That is why the
+transpiler needs the errors and not only the map.
+
+## What a wait costs
+
+A time alone does not say whether it is long. Compare it with $T_1$: a qubit in
+1 falls to 0 with probability $1 - e^(-t \/ T_1)$. For qubit 1:
+
+```python
+import math
+
+t1_qubit = backend.qubit_properties(1).t1
+for name, seconds in (
+    ("cz", backend.target["cz"][edge].duration),
+    ("measurement", backend.target["measure"][(1,)].duration),
+    ("rep_delay", backend.default_rep_delay),
+):
+    print(f"{name:12} {1 - math.exp(-seconds / t1_qubit):.2%}")
+```
+
+```text
+cz           0.03%
+measurement  0.61%
+rep_delay    62.38%
+```
+
+The measurement lasts almost 19 times longer than the gate, so a measurement in
+the middle of a circuit hurts every qubit that waits for it.
+
+The last line explains the reset. After the default wait, 38% of the qubits that
+ended in 1 would still be in 1. Waiting is not enough to start from zero: the
+reset does most of the work, and the wait cleans up what it leaves.
+
+## What goes wrong
+
+**You choose the qubit with the best $T_1$.** On Fez it is qubit 2, with 274 µs.
+But 35 qubits have a lower readout error. For a short circuit, the readout and
+the CZ weigh more than the $T_1$.
+
+**You trust every number.** $T_2$ can never exceed $2 T_1$. Look for qubits that
+break that rule:
+
+```python
+for q in qubits:
+    properties = backend.qubit_properties(q)
+    if properties.t2 > 2 * properties.t1:
+        print(q, f"T1 {1e6 * properties.t1:.0f} µs, T2 {1e6 * properties.t2:.0f} µs")
+```
+
+```text
+87 T1 27 µs, T2 57 µs
+```
+
+Qubit 87 is not special. Both values are measured, at different moments, and
+each has its own error. Do not decide between two qubits that differ by a few
+percent.
+
+**You compile today and run next week.** The errors that chose your qubits have
+changed, and a pair may have stopped working. Transpile again with fresh data
+before each campaign.
+
+**You treat the fake backend as today's machine.** `FakeFez` is a photo of one
+day. It serves to practise and to compare methods, not to predict the result of
+a real run.
+
 ```exercise
 measurement-ratio
 best-t1
 best-chain
+decay-while-waiting
 ```
 
 ## To think about

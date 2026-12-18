@@ -102,28 +102,46 @@ Qiskit sorts systems into three tiers:
 Since Qiskit 2.0 only 64-bit platforms and only the CPython interpreter are
 supported. PyPy, for example, is not supported.
 
-## Common problems
+## An environment you can rebuild
 
-Two errors show up often:
+`pip install qiskit` installs the newest version on the day you run it. Run it
+again in six months and you get another one, with another transpiler. Does it
+matter? We transpiled the same 8-qubit circuit for the same line of qubits, at
+level 2 and with seed 0, in four versions:
 
-- **`No module named 'qiskit'` in a notebook**: almost always Jupyter is running
-  in another environment, for example the base Anaconda environment. Open
-  Jupyter from the environment where you installed Qiskit.
-- **`Failed building wheel for ...`**: some package has no binaries for your
-  platform and `pip` tries to compile it. Read that package's documentation to
-  install what it needs to compile.
+| Qiskit | `cz` gates | Depth |
+| ------ | ---------- | ----- |
+| 1.4.2  | 110        | 204   |
+| 2.0.3  | 105        | 177   |
+| 2.2.3  | 105        | 184   |
+| 2.6.3  | 95         | 173   |
 
-**Think.** You installed Qiskit in your `.venv`, but you opened Jupyter from
-Anaconda Navigator and `import qiskit` fails. What is the most likely cause?
+A fixed seed repeats a result inside one version, not across versions. Between
+the first row and the last there are 15 gates that you did not remove. If you
+compare this month's run with last year's, you are also comparing transpilers.
 
-<details>
-<summary>Answer</summary>
+Write the exact versions next to the project while it works:
 
-Jupyter is using another environment, one without Qiskit. Pick the right
-environment or launch Jupyter from it. It is not a problem with the operating
-system or with compiling.
+```sh
+$ python -m pip freeze > requirements.txt
+$ python -m pip install -r requirements.txt   # later, in a new environment
+```
 
-</details>
+The file has one `name==version` per line, for what you installed and for what
+came with it. Print the version next to your results as well, as you do with the
+seed:
+
+```python
+from importlib.metadata import version
+
+pins = "qiskit==1.4.2"
+name, wanted = pins.split("==")
+print(name, version(name) == wanted)
+```
+
+```text
+qiskit False
+```
 
 ## Install from source
 
@@ -272,10 +290,49 @@ Studio it is enough to install it in a cell:
 %pip install qiskit
 ```
 
+## What goes wrong
+
+**`No module named 'qiskit'` in a notebook.** Almost always Jupyter is running
+in another environment, for example the base Anaconda environment. Open Jupyter
+from the environment where you installed Qiskit.
+
+**`pip` installs into another Python.** The install succeeds and the import
+still fails. The `pip` your terminal finds may belong to another interpreter.
+Write `python -m pip install qiskit`: the packages go to the same `python` that
+will import them. `python -c "import sys; print(sys.prefix)"` prints the
+environment in use.
+
+**You upgrade an environment from before Qiskit 1.0.** The packaging changed in
+that version, and the old and new packages cannot live together.
+`pip install -U` leaves an environment that does not import. Make a new one.
+
+**`Failed building wheel for ...`.** Some package has no binaries for your
+platform and `pip` tries to compile it. Read that package's documentation to
+install what it needs to compile. A Python released a few weeks ago often causes
+this, because the binaries are not out yet.
+
+**A setting you forgot.** `settings.conf` applies to every project of your user.
+A `transpile_optimization_level` you wrote there last year changes today's gate
+counts, and a colleague with the same code gets others. Name the level in the
+call when the number matters.
+
+**Think.** You installed Qiskit in your `.venv`, but you opened Jupyter from
+Anaconda Navigator and `import qiskit` fails. What is the most likely cause?
+
+<details>
+<summary>Answer</summary>
+
+Jupyter is using another environment, one without Qiskit. Pick the right
+environment or launch Jupyter from it. It is not a problem with the operating
+system or with compiling.
+
+</details>
+
 ```exercise
 settings-conf
 notebook-code
 new-notebook
+version-pins
 ```
 
 ## To think about
