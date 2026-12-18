@@ -159,10 +159,68 @@ plan:
 
 And on the Workloads page, the Usage column shows the consumption of each job.
 
+## What each second buys
+
+More shots cost more time and give less error. Put both in one table. For a
+probability, the worst standard error is $0.5 \/ sqrt("shots")$:
+
+```python
+for shots in (100, 1000, 10_000, 100_000):
+    used = 2 + shots * duration
+    error = 0.5 / math.sqrt(shots)
+    print(f"{shots:6} shots: {used:5.2f} s, {2 / used:4.0%} overhead, error {error:.4f}")
+```
+
+```text
+   100 shots:  2.03 s,  99% overhead, error 0.0500
+  1000 shots:  2.25 s,  89% overhead, error 0.0158
+ 10000 shots:  4.53 s,  44% overhead, error 0.0050
+100000 shots: 27.33 s,   7% overhead, error 0.0016
+```
+
+Going from 100 to 1000 shots costs 0.23 s and divides the error by three. Going
+from 10 000 to 100 000 divides it by three again, and costs 23 s. The first
+shots are almost free because you already paid the overhead.
+
+The same overhead decides how to send many circuits. Take 100 circuits with 1000
+shots each:
+
+```python
+for circuits in (1, 100):
+    jobs = 100 // circuits
+    used = jobs * (2 + circuits * 1000 * duration)
+    print(f"{jobs:3} jobs of {circuits:3} circuits: {used:.0f} s")
+```
+
+```text
+100 jobs of   1 circuits: 225 s
+  1 jobs of 100 circuits: 27 s
+```
+
+It is the same data for an eighth of the time.
+
+## What goes wrong
+
+**You send one job per circuit.** A `for` loop with `sampler.run([qc])` inside
+pays the 2 seconds on every turn. Build the list first and send it in one call.
+
+**You shorten the circuit to pay less.** The Bell circuit takes under 2 µs of
+the 253 µs of each run. The rest is the `rep_delay` and the reset. A shorter
+circuit gives a better result, but almost the same bill.
+
+**You leave a session open while you think.** A session counts the clock from
+its first job until it closes, also while your computer optimizes. Use a batch
+when the jobs do not depend on each other, and close the session when you
+finish.
+
+**You set `max_execution_time` equal to the estimate.** The estimate is
+approximate. If the job goes over the limit, it is cancelled. Leave some margin.
+
 ```exercise
 bell-usage
 pub-runs
 estimate-usage
+shots-for-budget
 ```
 
 ## To think about
