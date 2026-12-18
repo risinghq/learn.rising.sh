@@ -109,6 +109,41 @@ Mitigation aims at the noiseless Trotter value. The difference between that
 value and the exact curve is Trotter error, and no technique in this unit
 touches it.
 
+## What goes wrong
+
+These numbers are for the circuit with 4 steps, whose noiseless value is 0.7605.
+Folding gives it 24, 72 and 120 `cx` gates.
+
+**You fit the wrong curve.** The three folded values are 0.5867, 0.3587 and
+0.2267. The same data gives two answers:
+
+```python
+factors = np.array([1, 3, 5])
+values = np.array([0.5867, 0.3587, 0.2267])
+line = np.polyfit(factors, values, 1)[1]
+exponential = np.exp(np.polyfit(factors, np.log(values), 1)[1])
+print(f"line {line:.4f}, exponential {exponential:.4f}")
+```
+
+```text
+line 0.6607, exponential 0.7400
+```
+
+The line misses by 0.10 and the exponential by 0.02. Even the right shape leaves
+a bias, because the magnetization is a sum of terms that decay at slightly
+different rates.
+
+**You expect ZNE to fix the readout.** Folding repeats the gates and measures
+once, so the readout error is the same at the three factors and stays in the
+intercept. Add a symmetric 3% readout error, which shrinks each $Z$ by 0.94. ZNE
+alone now gives 0.694. Divide by the calibration circuit too and it gives 0.739.
+
+**You forget that the extrapolation amplifies shot noise.** Over 200 repeats
+with 4000 shots per circuit, the raw value has a standard deviation of 0.007 and
+the ZNE value 0.016. ZNE removes bias and pays with 2.3 times the spread, on top
+of three times the shots. If the folded values fall near 0, their logarithm
+explodes, and a negative one has none.
+
 ```exercise
 noisy-curve
 noise-bias
@@ -128,7 +163,8 @@ zne-by-folding
 - Gate noise damps the magnetization by a constant factor per step.
 - `validity_time` tells you up to which step the noisy curve is still useful.
 - TREX corrects readout bias by dividing by an empty calibration circuit.
-- ZNE folds the circuit to amplify noise and extrapolates to zero.
+- ZNE folds the circuit to amplify noise and extrapolates to zero. It leaves the
+  readout bias and widens the spread.
 - Mitigation targets the Trotter value, not the exact one.
 
 This closes the fifth unit. The next one runs the chain on real hardware.
