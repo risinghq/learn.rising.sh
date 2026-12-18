@@ -148,6 +148,51 @@ The choice of midpoint is in `bisect.c:281`, `do_find_bisection`. With merges in
 the history, splitting a list in two is not enough: the function counts how many
 commits each candidate reaches and picks the one closest to half.
 
+Each test halves the commits still in doubt, so the number of tests grows with
+the logarithm of the history, not with its length. On a straight history with
+the first bad commit two thirds of the way along, `git bisect run` needed 3
+tests for 8 commits, 5 for 40, 6 for 64 and 10 for 1000. Testing each commit in
+turn would have needed up to 999 runs for the last one.
+
+Move the sliders, then switch to the test that gives one wrong answer.
+
+```figure
+bisect
+```
+
+Bisect trusts every answer. It never tests a commit twice, so one wrong answer
+puts the culprit in the half it throws away, and every later test narrows in on
+the wrong commit. A simulation that fails 5% of the time for reasons unrelated
+to the bug, such as a random seed or a timeout, gives six right answers in a row
+with probability 0.95⁶ = 0.74. A quarter of those searches name the wrong
+commit. Fix the seed, or make the script run the test three times and exit with
+the majority, before you hand it to `bisect run`.
+
+## Where a rescue fails
+
+Git can rescue anything that became an object. Everything else is gone.
+
+- **Work you never added.** `git reset --hard` and `git restore` overwrite the
+  file, and no object ever held that version. Work you added survives: `git add`
+  wrote a blob. After a hard reset, `git fsck --lost-found` printed
+  `dangling blob bfcf75e` and put the staged version in
+  `.git/lost-found/other/`. The edit made after `git add` was lost.
+- **A deleted branch you never checked out.** `git branch -D` deletes the
+  branch's reflog with it. Commits you made on the branch stay in the reflog of
+  `HEAD`, because you had it checked out. A branch you never checked out leaves
+  no trace there, and `git fsck` is the only way back.
+- **Time.** `git gc` keeps unreachable objects for two weeks (`gc.pruneExpire`,
+  default `2.weeks.ago`), and drops reflog entries for unreachable commits after
+  30 days. `git gc --prune=now` deletes them at once. Rescue first, clean up
+  later.
+- **A reset on a pushed branch.** Your colleagues' clones still hold the old
+  commits. After you force-push the reset branch, their next `git pull` merges
+  the old history back in. Use `git revert` on anything others have fetched.
+- **A bisect with a flaky test.** The search ends on a commit either way; the
+  figure above shows why a wrong answer cannot be noticed from the result. If a
+  commit cannot be built at all, exit with 125 so bisect skips it instead of
+  calling it bad.
+
 ## Exercises
 
 ```exercise

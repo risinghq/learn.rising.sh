@@ -47,8 +47,32 @@ GIT_TRACE=1 git version
 21:07:34.330052 git.c:502               trace: built-in: git version
 ```
 
-The trace names the file and the line. Try it with `git pull`: you will see it
-call `git fetch` and then `git rebase` or `git merge`.
+The trace names the file and the line. A `run_command` line means git started
+another process. A pull is not one program. In the trace-a-pull exercise,
+`GIT_TRACE=1 git pull` starts eight: `git fetch`, which starts its own helpers,
+and then `git merge FETCH_HEAD`. With `pull.rebase` set, the last step is
+`git rebase`.
+
+```figure
+pull-trace
+```
+
+One step changes with the size of the download. Fetch counts the objects in the
+pack header and compares the count with `unpack_limit`, which is 100 at
+`fetch-pack.c:41`:
+
+```sh
+git grep -n 'unpack_limit' -- fetch-pack.c
+```
+
+Below 100, `unpack-objects` writes each object as its own file. Above it,
+`index-pack` keeps the download as one pack. The limit is a trade. A pack file
+of a few objects has to be opened and searched like any other, and a repository
+that fetches often would collect hundreds of them. Loose files cost disk blocks
+instead. The 132 objects of the exercise hold 9.5 KB of compressed content, and
+loose they fill 940 KB of 4 KB blocks. As one pack they take 13.7 KB, or 28 KB
+on disk. `git maintenance` sweeps up after both: `builtin/gc.c:157` repacks at
+6,700 loose objects or 50 packs.
 
 Other useful variables:
 
@@ -120,8 +144,31 @@ make -j"$(nproc)"
 Add an `fprintf(stderr, ...)` to a function, build and run. That shows you the
 path the code really takes.
 
+## Where a search fails
+
+The source is large. Version 2.53 has 955 `.c` and `.h` files with 426,710
+lines, 128 commands in `builtin/` and 1,027 test scripts. A search that misses
+leaves you reading the wrong half of it.
+
+- **The message is translated.** A Spanish terminal prints "Cambios fuera del
+  área de stage tras el reset:". That text is only in `po/es.po`. Search it
+  there, and take the English `msgid` above it to the C code.
+- **The message has a placeholder.**
+  `Cannot do a soft reset in the middle of a merge.` is written as
+  `_("Cannot do a %s reset in the middle of a merge.")`. Search a fixed
+  fragment, such as `'in the middle of a merge'`.
+- **The hits drown in translations.** `git grep 'Unstaged changes after reset'`
+  finds one C file, one test and 19 `.po` files. Add `-- '*.c'` to keep the
+  code.
+- **The clone is shallow.** `git log -L` and `git blame` need history. A
+  `--depth 1` clone answers with a single commit for every line.
+- **The line numbers moved.** Each line number in this lesson is from v2.53.0.
+  On another version, search the name of the function or the variable instead of
+  jumping to a line.
+
 ## Going further
 
 ```exercise
 read-the-source
+trace-a-pull
 ```

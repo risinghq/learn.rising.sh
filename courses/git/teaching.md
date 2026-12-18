@@ -54,7 +54,7 @@ Participants start with `rising pull git/three-places` and move on with
 | 2:35 | Exercises                                                                    | tag-a-release and which-version     |
 | 2:45 | Going further: large-data                                                    | large-data                          |
 | 3:10 | From a command to its C function, GIT_TRACE, git grep                        | reading-git-source                  |
-| 3:35 | Going further: read-the-source                                               | read-the-source                     |
+| 3:35 | Going further: read-the-source, trace-a-pull                                 | read-the-source and trace-a-pull    |
 | 3:55 | Wrap-up; homework: bisect                                                    |                                     |
 
 ## In the room
@@ -166,6 +166,22 @@ Usual mistakes:
 - Writing a number where the question asks for the name of a constant.
 
 Ask: "Show me the line where that value is set."
+
+### trace-a-pull
+
+Usual mistakes:
+
+- Answering `unpack-objects` for the second question. That is the rule from
+  memory; this pull receives 132 objects, so the trace shows `index-pack`.
+- Naming `fetch` as the command that joins the work. Fetch only downloads;
+  `merge FETCH_HEAD` joins it.
+- Reading `git maintenance` as part of the pull. It runs after each step and
+  does nothing until the repository needs a repack.
+- Searching the trace text `trace: built-in` with `git grep` and stopping at the
+  line. The question asks for the function that holds it.
+
+Ask: "Which `run_command` line comes after the download, and what did it get as
+`--pack_header`?"
 
 ### shared-remote
 

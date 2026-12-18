@@ -24,6 +24,21 @@ two dangling ones. The third commit is still lost, but a dangling commit points
 to it. Start a rescue from the dangling objects: they are the tips, and the rest
 hangs from them.
 
+A ref is not the only thing that keeps a commit reachable. `git fsck` also
+counts every reflog entry. Delete `feature` below and nothing is lost yet: the
+reflog of `HEAD` still reaches its commits, because you once had the branch
+checked out. Delete the reflog entries too, or clear the stash, and the lost
+commits split into the two kinds.
+
+```figure
+reachability
+```
+
+Run in a real repository, the same steps give the same counts. After
+`git update-ref -d refs/heads/feature` and `git stash clear`, with the reflog
+expired, `git fsck --unreachable` lists four commits and `git fsck` lists two.
+Recover F and the stash's W, and E and I come back with them.
+
 ## What a stash is made of
 
 `git stash` writes two commits, or three with `--include-untracked`:
@@ -85,6 +100,27 @@ branch back, revert the revert first:
 git revert REVERT
 git merge new-units
 ```
+
+## Where the rescue fails
+
+- **Too many dangling objects.** Every version you staged and then changed again
+  leaves a dangling blob. On this course's own repository, with 23,700 objects
+  and 180 MB, `git fsck` took 4 seconds and printed 414 dangling blobs, 42
+  dangling commits and 16 dangling trees. Do not read them one by one. Search
+  the contents with `grep -rl` in `.git/lost-found/other`, and sort the dangling
+  commits newest first with
+  `git log --no-walk $(git fsck | awk '/dangling commit/ {print $3}')`.
+- **A stash with untracked files.** `git stash -u` adds a third commit with no
+  parent, and the `On main:` commit points to it as a third parent. After
+  `git stash clear` it is unreachable but not dangling, so plain `git fsck` does
+  not list it. `git stash apply` on the `On main:` commit brings it back.
+- **A garbage collection in between.** `git gc` deletes unreachable objects
+  older than two weeks, and `git gc --prune=now` deletes them all. Some commands
+  run `git gc --auto` on their own. Once an object is pruned, no command brings
+  it back.
+- **The wrong `-m`.** `git revert -m 2` on a merge into `main` undoes `main`'s
+  side and keeps the branch. Check the parents with
+  `git log -1 --format=%p MERGE` first: parent 1 is the branch you merged into.
 
 ## Exercises
 
