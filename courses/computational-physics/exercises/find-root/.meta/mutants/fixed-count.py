@@ -1,0 +1,10 @@
+def find_root(f, lo, hi, tol=1e-10):
+    f_lo = f(lo)
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        f_mid = f(mid)
+        if f_lo * f_mid > 0:
+            lo, f_lo = mid, f_mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
