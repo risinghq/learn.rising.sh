@@ -9,7 +9,7 @@ summary = "A hands-on course in computational physics. We integrate equations of
 title = "Integrating motion"
 art = "integrating"
 summary = "We start by comparing Euler with leapfrog to see why the energy drifts. Then we use leapfrog to measure a pendulum's period and trace a Kepler orbit. Then we measure how fast each method converges and meet Runge-Kutta."
-lessons = ["euler-leapfrog", "pendulum", "kepler", "convergence", "rk4"]
+lessons = ["euler-leapfrog", "pendulum", "kepler", "convergence", "rk4", "adaptive-step"]
 
 [[units]]
 title = "Forced motion"
