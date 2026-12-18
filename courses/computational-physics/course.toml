@@ -50,8 +50,8 @@ lessons = ["least-squares", "chi-squared", "nonlinear-fit", "error-propagation",
 [[units]]
 title = "Statistical mechanics"
 art = "stat-mech"
-summary = "We estimate an integral with random points and watch the error fall as one over the square root of N, then sharpen it by sampling where the function is large. We build the Metropolis rule on a chain of spins, check it against the exact answer, and carry it to a 2-D lattice where a magnet appears at a critical temperature. We close with the error bars that correlated samples need."
-lessons = ["monte-carlo", "ising-chain", "ising-2d"]
+summary = "We estimate an integral with random points and watch the error fall as one over the square root of N, then sharpen it by sampling where the function is large. We build the Metropolis rule on a chain of spins, check it against the exact answer, and carry it to a 2-D lattice where a magnet appears at a critical temperature. We add the error bars that correlated samples need. We then use the same rule to optimise: simulated annealing finds a short tour through random cities, replica exchange carries a trapped walker across a barrier, and Wang–Landau counts the states at each energy so one run gives every temperature."
+lessons = ["monte-carlo", "ising-chain", "ising-2d", "simulated-annealing", "replica-exchange", "wang-landau"]
 
 [[units]]
 title = "Molecular dynamics"
