@@ -130,6 +130,58 @@ circuit, so their broadcast shape is `(10,)`. And `(3, 1)` with `(10,)` gives
 
 </details>
 
+### Diagonal or grid
+
+The bracket that turns a list into a column decides which pairs are computed.
+Three observables as a list, shape `(3,)`, with three parameter values pair one
+to one. As a column, shape `(3, 1)`, they meet every value:
+
+```python
+obs_list = [SparsePauliOp(p) for p in ["ZZZ", "XXX", "YYY"]]
+values = np.linspace(0, 1, 3)[:, None]
+diag = estimator.run([(circ, obs_list, values)]).result()[0].data.evs
+grid = estimator.run([(circ, [[o] for o in obs_list], values)]).result()[0].data.evs
+print(diag.shape, grid.shape)
+print(np.allclose(diag, np.diag(grid)))
+```
+
+```text
+(3,) (3, 3)
+True
+```
+
+The list gave the diagonal of the grid: three of the nine pairs, and no error.
+With four values instead of three, the list fails, because `(3,)` and `(4,)` do
+not broadcast. The silent case is the one where the sizes happen to match.
+
+```figure
+broadcast-grid
+```
+
+## What one PUB saves
+
+A PUB is a unit of execution as well as a unit of input. On a backend,
+`BackendEstimatorV2` groups the observables of one PUB that commute qubit by
+qubit and measures each group with one circuit. Observables in different PUBs
+are never grouped. Measured on a three-qubit `GenericBackendV2` with a Bell
+circuit and the default precision of 0.015625, which is 4,096 shots per circuit:
+
+| PUBs                             | circuits run | shots  |
+| -------------------------------- | ------------ | ------ |
+| `[(qc, [ZZ, ZI, IZ])]`           | 1            | 4,096  |
+| `[(qc, ZZ), (qc, ZI), (qc, IZ)]` | 3            | 12,288 |
+| `[(qc, [ZZ, ZI, XX])]`           | 2            | 8,192  |
+
+`ZZ`, `ZI` and `IZ` are all diagonal in the Z basis, so one set of shots serves
+the three. `XX` needs the X basis, a second circuit. Splitting the PUBs tripled
+the shots for the same three numbers at the same precision. On hardware, shots
+are the bill.
+
+Broadcasting also saves time where shots cost nothing. `StatevectorEstimator`
+took 0.17 s for one PUB with three observables against 200 parameter values, and
+0.32 s for the same 600 pairs sent as 600 PUBs. The extra time is the per-PUB
+work: checking, binding and building a result for each.
+
 ## The structure of the output
 
 When a job finishes it returns a `PrimitiveResult`: a list with one `PubResult`
@@ -195,9 +247,8 @@ print(data.beta.get_counts())
 `beta` takes two bytes per shot. `get_counts` and `get_bitstrings` convert to
 strings when needed.
 
-Arrays are much faster than dictionaries, so it pays to postprocess directly
-with `BitArray`. You can postselect, trim bits or shots, compute expectation
-values of diagonal operators and join registers:
+`BitArray` lets you postselect, trim bits or shots, compute expectation values
+of diagonal operators and join registers without leaving the shot table:
 
 ```python
 mask = data.alpha.array == 1
@@ -224,6 +275,61 @@ shots, `expectation_values` computes $chevron.l Z^(times.o 9) chevron.r$ over
 the samples and `concatenate_bits` joins the two registers into a ten-bit
 `BitArray`.
 
+These methods are convenient, not fast. With 100,000 shots of nine qubits,
+`expectation_values` took 64 ms and a loop over `get_counts` took 61 ms: the
+method still builds the outcome table. NumPy on `.array` took about 6 ms, ten
+times less. Unpack the bytes into bits and compute the parity of each shot:
+
+```python
+bits = np.unpackbits(data.beta.array, axis=1)[:, -9:].astype(int)
+parity = 1 - 2 * (bits.sum(axis=1) % 2)
+print(parity.mean())
+```
+
+```text
+0.0390625
+```
+
+The same value as `expectation_values`. The cut `[:, -9:]` drops the seven
+padding bits of the first byte: nine bits fill two bytes, and the padding sits
+on the left. The `.astype(int)` matters too. Without it the sum stays in `uint8`
+and wraps around past 255.
+
+## What goes wrong
+
+A list of observables with a matching number of values gives the diagonal. Three
+observables and three values return three numbers, not nine, with no warning.
+Use a column, `[[o] for o in obs]`, when you want every pair.
+
+Mismatched sizes fail before anything runs:
+
+```python
+for pub in [
+    (circ, obs_list, np.linspace(0, 1, 4)[:, None]),
+    (circ, SparsePauliOp("ZZ"), [0.5]),
+]:
+    try:
+        estimator.run([pub]).result()
+    except ValueError as e:
+        print(e)
+```
+
+```text
+The observables shape (3,) and the parameter values shape (4,) are not broadcastable.
+The number of qubits of the circuit (3) does not match the number of qubits of the ()-th observable (2).
+```
+
+The parameter axis is the last one. A circuit with parameters `a` and `b` takes
+ten sets as shape `(10, 2)`. Stacked the other way, one row per parameter, shape
+`(2, 10)` fails with `Length of ('a', 'b') inconsistent with last dimension`,
+because the estimator reads ten numbers per set where it expects two.
+
+- The bracket decides the grid. A list pairs; a column of one-element lists
+  multiplies.
+- Commuting observables share shots only inside one PUB.
+- The values carry the parameters on their last axis: `(sets, parameters)`.
+- For speed on many shots, work on `.array` with NumPy, not on the dictionary.
+
 ```exercise
 result-shapes
 observables-3x10
@@ -236,12 +342,20 @@ probability-one
   shape `(10,)` give `(3, 10)` and not `(10, 3)`.
 - You want to estimate `ZZ` and `ZI` of the same circuit. Would you put them in
   the same PUB or in different PUBs? Why?
+- Your sweep has four observables and four parameter values, and `evs` came back
+  with four numbers. Was that what you wanted? How would you check before
+  reading the numbers?
+- `[ZZ, ZI, XX]` ran two circuits. Which list of three two-qubit Paulis, other
+  than all-Z ones, would run in one?
 
 ## Summary
 
 - An `Estimator` PUB carries circuit, observables, parameters and precision.
 - A `Sampler` PUB carries circuit, parameters and shots.
-- Observables and parameters combine with the NumPy broadcasting rules.
+- Observables and parameters combine with the NumPy broadcasting rules. A list
+  pairs one to one; a column multiplies.
+- Commuting observables in one PUB share one circuit and its shots. Split across
+  PUBs, each pays for its own.
 - The output is a `PrimitiveResult` with one `PubResult` per PUB. In `data` you
   find `evs` and `stds`, or one `BitArray` per register.
 

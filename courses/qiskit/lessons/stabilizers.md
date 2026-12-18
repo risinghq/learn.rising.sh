@@ -40,6 +40,35 @@ modify it to be Clifford, you can simulate it and compare: if the hardware
 reproduces the Clifford version well, you gain confidence in the original
 experiment.
 
+## How the simulator stores the state
+
+A state vector stores $2^n$ amplitudes. The stabilizer method stores a list of
+Pauli strings that leave the state unchanged. $| 000 chevron.r$ is unchanged by
+$Z$ on any one qubit, so its list is $I I Z$, $I Z I$ and $Z I I$. Three strings
+are enough because $n$ independent strings fix an $n$-qubit state.
+
+Each string costs two bits per qubit, an X bit and a Z bit, plus one sign bit.
+Aer also keeps $n$ helper rows, the destabilizers, that make measurement fast.
+That table of $2 n$ rows is the tableau:
+
+$$
+2 n ( 2 n + 1 ) " bits" quad "against" quad 2^n " amplitudes"
+$$
+
+A Clifford gate turns every Pauli string into another Pauli string, so the
+simulator rewrites each row in place and never grows the table. Step through the
+circuit. The strings are in Qiskit order, qubit 0 on the right.
+
+```figure
+stabilizer-tableau
+```
+
+At step 5 the `h` on qubit 2 meets a $Y$ and the sign flips: $H Y H = - Y$. The
+last gate, `t`, is not Clifford. It turns $X$ into $(X + Y) \/ sqrt(2)$, a sum
+of two strings, and no single row can hold that. Each `t` can double the number
+of strings to track. That is why the `extended_stabilizer` method slows down
+with every `t` you add.
+
 ## Five hundred qubits
 
 An `efficient_su2` of 500 qubits is impossible to simulate in general. But it
@@ -82,9 +111,10 @@ print(len(counts), len(next(iter(counts))))
 <details>
 <summary>Result</summary>
 
-It was option 3: all 1024 strings are distinct, each of 500 bits, in a few
-seconds. A Clifford state can have an enormous distribution, not just two
-strings like a GHZ. The state vector would have asked for $2^500$ amplitudes.
+It was option 3: all 1024 strings are distinct, each of 500 bits, in about 12
+seconds on a laptop. A Clifford state can have an enormous distribution, not
+just two strings like a GHZ. The state vector would have asked for $2^500$
+amplitudes.
 
 </details>
 
@@ -161,10 +191,94 @@ print(float(estimator.run([pub]).result()[0].data.evs))
 0.0
 ```
 
+## What each shot costs
+
+The table stays small, but each shot measures all $n$ qubits, and each
+measurement can rewrite up to $2 n$ rows of $2 n$ bits. Sampling pays that for
+every shot. The Estimator reads $chevron.l P chevron.r$ from the tableau once
+and takes no shots. A GHZ state measured on a laptop:
+
+| Qubits | 1 shot  | 1024 shots | Per shot | Estimator |
+| ------ | ------- | ---------- | -------- | --------- |
+| 100    | 0.004 s | 0.25 s     | 0.24 ms  | 0.004 s   |
+| 500    | 0.028 s | 16 s       | 16 ms    | 0.013 s   |
+| 1000   | 0.134 s | 115 s      | 113 ms   | 0.033 s   |
+
+Ten times the qubits cost 470 times as much per shot: close to $n^3$, since each
+shot has $n$ measurements of $O(n^2)$ each. Memory stayed between 211 and 228 MB
+at every size, most of it Python and Qiskit. When you need an expectation value,
+ask the Estimator: at 1000 qubits it answers in 0.033 s, where 1024 shots take
+two minutes.
+
+```python
+wide = QuantumCircuit(1000)
+wide.h(0)
+for k in range(999):
+    wide.cx(k, k + 1)
+print(float(estimator.run([(pm.run(wide), SparsePauliOp("Z" * 1000))]).result()[0].data.evs))
+```
+
+```text
+1.0
+```
+
+## What goes wrong
+
+The stabilizer method refuses a circuit rather than approximate it. Three ways
+to hit that:
+
+```python
+from qiskit_aer import AerError
+from qiskit_aer.noise import amplitude_damping_error
+
+
+def attempt(sampler, circuit):
+    try:
+        sampler.run([circuit], shots=16).result()
+        return "ran"
+    except AerError as error:
+        return str(error).split("contains ")[1].split(" for")[0].strip()
+
+
+nearly = QuantumCircuit(1)
+nearly.h(0)
+nearly.rz(np.pi / 2 + 1e-9, 0)
+nearly.measure_all()
+print("rz(π/2 + 1e-9):", attempt(ideal, pm.run(nearly)))
+
+raw = efficient_su2(3, reps=1)
+raw.measure_all()
+print("untranspiled:", attempt(ideal, raw.assign_parameters([0.0] * raw.num_parameters)))
+
+damping = NoiseModel()
+damping.add_all_qubit_quantum_error(amplitude_damping_error(0.01), ["h"])
+leaky = Sampler(options=dict(backend_options=dict(method="stabilizer", noise_model=damping)))
+print("amplitude damping:", attempt(leaky, pm.run(ghz)))
+```
+
+```text
+rz(π/2 + 1e-9): invalid parameters
+untranspiled: invalid instructions {"gates": {ry}}
+amplitude damping: invalid instructions {"instructions": {kraus}}
+```
+
+- **An angle that is almost a multiple of $pi / 2$.** An angle computed in
+  floating point can land $10^(-9)$ off. The transpiler does not round it and
+  Aer rejects it. Round angles to the nearest multiple of $pi / 2$ yourself
+  before you build the circuit.
+- **A circuit that was not transpiled.** `efficient_su2` is built from `ry` and
+  `rz`. Even with every angle at 0, Aer does not accept `ry` until the
+  transpiler rewrites it in `h`, `s` and `sdg`.
+- **Noise that is not Pauli.** Amplitude damping becomes a `kraus` instruction,
+  and the method has no row for it. Replace it with a depolarizing or Pauli
+  error of similar strength, or switch to a method that holds a density matrix
+  and a few qubits.
+
 ```exercise
 ghz-100
 clifford-rz
 to-clifford
+pauli-through-gates
 ```
 
 ## To think about
@@ -173,14 +287,22 @@ to-clifford
   of $pi / 4$ cannot, with the same method?
 - Your QPU reproduces the Clifford version of a 100-qubit circuit well. What do
   you know about the original circuit from that, and what do you not know?
+- A circuit has 1000 qubits and you want $chevron.l Z_0 Z_1 chevron.r$ to three
+  decimals. Would you sample or use the Estimator, and how many shots would
+  sampling need?
+- A circuit has 40 `t` gates. Each can double the strings the simulator tracks.
+  How does that compare with the $2^n$ amplitudes of a 40-qubit state vector?
 
 ## Summary
 
 - A Clifford circuit uses `h`, `s`, `cx` and measurements. Rotations with angles
   that are multiples of $pi / 2$ count too.
-- It is simulated efficiently: hundreds or thousands of qubits.
-- In Aer you ask for it with `method="stabilizer"` and it only supports Pauli
-  noise.
+- The simulator stores a tableau of Pauli strings, $O(n^2)$ bits, and each gate
+  rewrites its rows in place.
+- Memory stays small, but sampling costs close to $n^3$ per shot. The Estimator
+  answers an expectation value without shots.
+- In Aer you ask for it with `method="stabilizer"`. It takes only Pauli noise,
+  exact multiples of $pi / 2$ and a transpiled circuit.
 - It serves to verify hardware and it is central to error correction.
 
 To go further on your own:

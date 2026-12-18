@@ -5,15 +5,15 @@ export default function mount(root) {
   const MAX = 60;
   root.innerHTML = `
     <label>qubits = <output></output>
-      <input type="range" min="2" max="${MAX}" step="1" value="27"></label>
+      <input type="range" min="2" max="${MAX}" step="1" value="28"></label>
     <div class="plots">
       <figure>
         <svg viewBox="0 0 ${MAX} 10" preserveAspectRatio="none" role="img" aria-label="State vector memory on a logarithmic scale">
           <path class="axis" d="M0 9.5H${MAX}"/>
           <rect class="bar" x="0" y="0" height="9" style="fill:var(--leapfrog)"/>
-          <path class="axis" d="M27 0V9"/><path class="axis" d="M46 0V9"/>
+          <path class="axis" d="M28 0V9"/><path class="axis" d="M46 0V9"/>
         </svg>
-        <figcaption>Logarithmic scale. The marks: 27 qubits ≈ 4 GB and 46 qubits ≈ 1 PB.</figcaption>
+        <figcaption>Logarithmic scale. The marks: 28 qubits = 4 GB of amplitudes and 46 qubits = 1 PB. Qiskit's peak use is about three times the vector.</figcaption>
       </figure>
     </div>
     <p class="readout"></p>`;
