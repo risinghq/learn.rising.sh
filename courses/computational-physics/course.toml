@@ -12,10 +12,10 @@ summary = "We start by comparing Euler with leapfrog to see why the energy drift
 lessons = ["euler-leapfrog", "pendulum", "kepler", "convergence", "roundoff", "rk4", "adaptive-step", "yoshida"]
 
 [[units]]
-title = "Forced motion"
+title = "Oscillators"
 art = "forced"
-summary = "We push an oscillator at a chosen rhythm and watch the swing peak at resonance, and see how friction sets the height and the width of that peak. Then we add air drag to a thrown ball and find the angle that sends it farthest."
-lessons = ["resonance", "projectile"]
+summary = "We add friction and a nonlinear spring to an oscillator and measure what each does to the period. Then we push it at a chosen rhythm and watch the swing peak at resonance. We couple masses and find their normal modes by diagonalising a matrix, follow the modes into a crystal's phonon bands, and end with a thrown ball under air drag."
+lessons = ["damped-oscillator", "resonance", "normal-modes", "phonon-chain", "projectile"]
 
 [[units]]
 title = "Order to chaos"
