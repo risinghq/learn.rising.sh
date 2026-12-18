@@ -42,6 +42,12 @@ summary = "We write a linear congruential generator and see the planes that hide
 lessons = ["random-generators", "sampling", "random-walk", "self-avoiding-walk", "percolation"]
 
 [[units]]
+title = "Data and fitting"
+art = "data-fitting"
+summary = "We fit a line by least squares and read its error bars. We use chi-squared to judge a model and to catch a wrong error estimate. We fit a decay with Gauss–Newton and see a bad start fail. We propagate errors through a formula and check it by simulation. We close with the bootstrap, which gives an error for any statistic."
+lessons = ["least-squares", "chi-squared", "nonlinear-fit", "error-propagation", "bootstrap"]
+
+[[units]]
 title = "Statistical mechanics"
 art = "stat-mech"
 summary = "We estimate an integral with random points and watch the error fall as one over the square root of N, then sharpen it by sampling where the function is large. We build the Metropolis rule on a chain of spins, check it against the exact answer, and carry it to a 2-D lattice where a magnet appears at a critical temperature. We close with the error bars that correlated samples need."
