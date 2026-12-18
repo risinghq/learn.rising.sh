@@ -112,6 +112,28 @@ stored anywhere. `git diff` computes it each time by comparing two trees. That
 is also why switching branches is fast: git writes out the other commit's
 snapshot without rebuilding anything.
 
+## What one commit writes
+
+A full snapshot sounds expensive, but a commit writes only what changed. Edit a
+file two directories deep and git writes five objects: the new blob, a new tree
+for each directory on the path (`fit`, `src`, the root), and the commit. Every
+other tree and blob is the parent's, reused by hash. A file at depth _d_ costs
+_d_ + 3 objects, whatever the size of the repository: 3 at the root, 4 one
+directory down, 5 two down. These counts were measured with
+`git rev-list --objects` before and after each commit.
+
+Pick files below and see which objects the next commit writes.
+
+```figure
+object-graph
+```
+
+A rename changes only a name, and names live in trees. The blob keeps its hash,
+so a rename writes the trees on the path and the commit, and no blob at all.
+That is also why git has no rename record: `git log --follow` and `git diff -M`
+find renames afterwards by matching blob hashes, then by content similarity (50%
+by default).
+
 ## Branches and HEAD
 
 ```sh
@@ -192,6 +214,14 @@ With thousands of objects, git gathers them into a packfile and stores
 differences between similar versions. That is compression on disk. When git
 reads an object from a pack it rebuilds it whole, and the model is still full
 snapshots.
+
+Deltas work only when two versions share bytes. A 949 KB CSV committed 40 times,
+each time with 200 of its 40,000 rows changed, grew the pack by about 4 KB per
+commit after `git gc --aggressive`. The same data compressed with `gzip -9` (383
+KB) grew it by 373 KB per commit: a small change scrambles the whole compressed
+stream, so git stores every version in full. Commit text, not archives or
+compressed binaries. "Git in a research group" covers what to do with the large
+files.
 
 ```sh
 git gc

@@ -314,10 +314,10 @@
 [data-figure] :global(.curve) {
   stroke: var(--text);
 }
-[data-figure] :is(path, line, circle):global(:is(.euler, .warm)) {
+[data-figure] :is(path, line, circle, rect):global(:is(.euler, .warm)) {
   stroke: var(--euler);
 }
-[data-figure] :is(path, line, circle):global(:is(.leapfrog, .cool)) {
+[data-figure] :is(path, line, circle, rect):global(:is(.leapfrog, .cool)) {
   stroke: var(--leapfrog);
 }
 [data-figure] :global(.area) {
@@ -347,6 +347,17 @@
   stroke: none;
 }
 [data-figure] :global(.handle):focus-visible circle:first-child {
+  stroke: var(--accent);
+}
+[data-figure] :global(.toggle) {
+  cursor: pointer;
+  outline: none;
+}
+[data-figure] :global(.toggle) rect:first-child {
+  pointer-events: all;
+  stroke: none;
+}
+[data-figure] :global(.toggle):focus-visible rect:first-child {
   stroke: var(--accent);
 }
 [data-figure] b:global(:is(.euler, .warm)) {
