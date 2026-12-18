@@ -13,6 +13,40 @@ $Z$. The result is `0` with probability $| chevron.l q | 0 chevron.r |^2$ or `1`
 with probability $| chevron.l q | 1 chevron.r |^2$. The eigenvalues of $Z$ are
 $+ 1$ and $- 1$: the bit `0` corresponds to $+ 1$ and the bit `1` to $- 1$.
 
+After `ry(θ)` on $| 0 chevron.r$ the probability of `1` is $sin^2 (theta / 2)$.
+Turn θ in the figure and watch the bars follow it. Then switch the readout.
+
+```figure
+readout
+```
+
+## The readout also errs
+
+On a device, the bit you get back is not always the bit the qubit held. The
+calibration of `FakeFez`, a snapshot of a 156-qubit IBM device, gives each qubit
+two rates:
+
+| Qubit            | Reads 0 as 1 | Reads 1 as 0 |
+| ---------------- | -----------: | -----------: |
+| Median           |        0.39% |        1.15% |
+| Worst tenth from |        2.15% |        3.37% |
+
+Reading a 1 as 0 is about three times as likely. The excited state decays toward
+$| 0 chevron.r$ during the 1.56 µs the readout takes, and never the other way
+round.
+
+At θ = 0 the state is exactly $| 0 chevron.r$, yet about 16 of 4000 shots read
+`1`. Those are not the state; they are the readout. At θ = 90° the shift is $0.5
+times (0.0039 - 0.0115) = -0.0038$, inside the shot noise of ±0.016 at 4000
+shots. It stays hidden until about 69,000 shots, and from there on more shots
+only measure the bias more precisely.
+
+The cost grows with the width of the string. On the median qubit a bit reads
+correctly 99.24% of the time on average, so a 20-bit string is fully right 86%
+of the time and a 100-bit string 47%. With the worst tenth it is 6%. The fix is
+to calibrate: prepare $| 0 chevron.r$ and $| 1 chevron.r$, count the flips, and
+invert them. The exercise `undo-readout` does it for one qubit.
+
 ## Measure with `measure`
 
 The `measure` method takes the qubits and the bits where each result is stored.
@@ -181,10 +215,30 @@ to measure the observables you ask for.
 On IBM hardware you can also measure in the middle of a circuit. You will see
 that with dynamic circuits.
 
+## What goes wrong
+
+- **More qubits than bits.** `QuantumCircuit(3, 2).measure(range(3), range(2))`
+  raises `CircuitError: 'register size error'`. The two lists must have the same
+  length.
+- **Reading the wrong register.** After `measure_all` on a circuit that already
+  had a register `c`, `data.c` returns only zeros and the results are in
+  `data.meas`. Nothing fails; the counts are just wrong.
+- **Two qubits into one bit.** `measure(0, 0)` and then `measure(1, 0)` keep
+  only the second result. The first is overwritten with no warning.
+- **`measure_all` twice.** The second call adds another register, `meas0`, and
+  measures every qubit again.
+- **A measurement sent to `Estimator`.** It raises
+  `QiskitError: 'Cannot apply instruction with classical bits: measure'`. Remove
+  the measurements or use `remove_final_measurements()`.
+- **Readout error read as physics.** A few `1`s on a qubit that should be in $|
+  0 chevron.r$ are often the readout. Compare them with the flip rates before
+  you look for a cause in the circuit.
+
 ```exercise
 classical-bits
 qubit-to-bit
 bell-on-1-and-3
+undo-readout
 ```
 
 ## To think about
@@ -203,6 +257,8 @@ bell-on-1-and-3
 - `measure_all()` creates the `meas` register and a barrier; `measure_active()`
   measures only the used qubits.
 - `Sampler` needs measurements; `Estimator` does not accept them.
+- A median `FakeFez` qubit reads 0 as 1 0.39% of the time and 1 as 0 1.15%. More
+  shots do not remove that bias; calibrating and inverting the flips does.
 
 To go further on your own:
 

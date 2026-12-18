@@ -78,6 +78,7 @@
   border-radius: var(--r-xs);
   background: var(--sunk);
   font-size: 0.86em;
+  overflow-wrap: anywhere;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }

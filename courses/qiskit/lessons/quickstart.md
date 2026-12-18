@@ -71,6 +71,26 @@ its data (`.data`), the `.meas` register, and the counts for each string.
 With `seed=7` the output repeats. Drop the seed and the numbers change on every
 run, because they are random samples.
 
+## How far from 512 is fine
+
+`00` came out 517 times, 5 more than half. That gap is not a lean in the
+circuit. Each shot is a fair coin for `00` against `11`, so the count of `00` in
+$N$ shots has a standard deviation of $sqrt(N p (1 - p))$. With $N = 1024$ and
+$p = 1/2$ that is 16 counts, and 5 is a third of it.
+
+The same circuit with seed 7 at three shot counts:
+
+| Shots  | `00` | `11` | One standard deviation of the fraction |
+| ------ | ---- | ---- | -------------------------------------- |
+| 100    | 50   | 50   | 5.0%                                   |
+| 1024   | 517  | 507  | 1.6%                                   |
+| 10 000 | 4983 | 5017 | 0.5%                                   |
+
+The error in the fraction falls as $1 / sqrt(N)$. To pin it to ±0.1% you need
+$N = 0.25 / 0.001^2 = 250 thin 000$ shots: ten times sharper costs a hundred
+times the shots. On real hardware you pay for shots, so pick $N$ from the error
+you can accept, not from habit.
+
 ## Why only `00` and `11`
 
 The state starts as $| 00 chevron.r$. The Hadamard puts qubit 0 in
@@ -96,9 +116,39 @@ sqrt(2) |^2 = 1 / 2$.
 
 </details>
 
-Two rigged coins that always land the same way would give the same counts. The
-difference with entanglement shows up when you measure in other bases. You will
-see that with the other primitive, `Estimator`.
+## Rigged coins give the same counts
+
+Two coins rigged to land the same way would also give only `00` and `11`. You
+can build them: a third qubit picks 0 or 1 at random, and two CNOTs copy it into
+qubits 0 and 1. Measure qubits 0 and 1 only, and you get
+`{'11': 507, '00': 517}`, the same counts as the Bell pair. No number of shots
+tells the two apart in this basis.
+
+Measure in the X basis instead: apply `h` to both qubits just before the
+measurement.
+
+```python
+bell_x = QuantumCircuit(2)
+bell_x.h(0)
+bell_x.cx(0, 1)
+bell_x.h([0, 1])
+bell_x.measure_all()
+print(sampler.run([bell_x], shots=1024).result()[0].data.meas.get_counts())
+```
+
+```text
+{'11': 507, '00': 517}
+```
+
+The Bell pair still agrees. The rigged coins give
+`{'10': 250, '11': 257, '00': 265, '01': 252}`: each coin was fixed before the
+`h`, and the `h` turns each fixed value into a fair coin on its own. An
+entangled pair agrees in both bases, and no pair of values fixed in advance can
+do that.
+
+```figure
+shots
+```
 
 ## Three qubits
 
@@ -140,17 +190,34 @@ plot_histogram(result[0].data.meas.get_counts())
 plt.show()
 ```
 
+## What goes wrong
+
+- **No measurement.** Drop `measure_all` and the Sampler warns "One of your
+  circuits has no output classical registers and so the result will be empty",
+  and `result[0].data` holds no register at all.
+- **A circuit without a list.** `sampler.run(qc)` raises
+  `ValueError: An invalid Sampler pub-like was given`. Write
+  `sampler.run([qc])`.
+- **The wrong register name.** `measure_all` names its register `meas`.
+  `result[0].data.c` raises
+  `AttributeError: 'DataBin' object has no attribute 'c'`. A circuit built with
+  `QuantumCircuit(2, 2)` names it `c` instead.
+- **Noise read as a signal.** 517 against 507 is well inside one standard
+  deviation. Before you call a gap real, check it is more than two of them.
+
 ```exercise
 bell-distinct
 ghz
 bell-broken
+coins-or-bell
 ```
 
 ## To think about
 
 - Why does `01` never come out of the Bell state? Explain it without formulas.
-- Two rigged coins also give only `00` and `11`. What would you have to measure
-  to tell them apart from an entangled state?
+- The rigged coins give four strings in the X basis. What would the GHZ state
+  give if you applied `h` to all three qubits before measuring? Count which
+  strings can appear, then run it.
 
 ## Summary
 
@@ -158,12 +225,13 @@ bell-broken
 - `StatevectorSampler` runs it on your computer, with no account.
 - You read the counts with `result[0].data.meas.get_counts()`.
 - Only `00` and `11` come out: each qubit is random, but the two agree.
+- A count is known to about $sqrt(N p (1 - p))$; ten times sharper costs a
+  hundred times the shots.
+- Rigged coins match the Bell pair in the Z basis. An `h` before measuring tells
+  them apart.
 
 To go further on your own:
 
 - Repeat the GHZ with 10 qubits and a loop. Does the run time change?
 - The
   [original IBM guide](https://quantum.cloud.ibm.com/docs/en/guides/quick-start).
-
-$$
-$$
