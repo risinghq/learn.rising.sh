@@ -56,8 +56,8 @@ lessons = ["monte-carlo", "ising-chain", "ising-2d", "simulated-annealing", "rep
 [[units]]
 title = "Molecular dynamics"
 art = "molecular-dynamics"
-summary = "We write the Lennard-Jones force between two atoms and integrate their motion with velocity Verlet, checking that the energy holds. We put the atoms in a periodic box with the minimum image, a lattice start and a temperature, and run it with energy conserved. We set the temperature by rescaling, measure the radial distribution function, and tell a solid, a liquid and a gas apart by their structure."
-lessons = ["lennard-jones", "periodic-box", "thermostat-rdf"]
+summary = "We write the Lennard-Jones force between two atoms and integrate their motion with velocity Verlet, checking that the energy holds. We put the atoms in a periodic box with the minimum image, a lattice start and a temperature, and run it with energy conserved. We set the temperature by rescaling, measure the radial distribution function, and tell a solid, a liquid and a gas apart by their structure. We then measure the pressure from the virial and add the tail correction that makes it independent of the cutoff. We cut the cost of the force loop from N squared to N with cell lists and Verlet neighbour lists. We unwrap the paths and measure the diffusion constant two ways, from the mean squared displacement and from the velocity autocorrelation."
+lessons = ["lennard-jones", "periodic-box", "thermostat-rdf", "virial-pressure", "cell-lists", "diffusion-msd"]
 
 [[units]]
 title = "Quantum"
