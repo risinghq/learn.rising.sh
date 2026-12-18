@@ -7,7 +7,10 @@ const MATH = /<math\b[\s\S]*?<\/math>/g;
 // A stacked fraction in running text shrinks both parts and pushes the line
 // apart, so a fraction inside an inline formula is set with a slash. A compound
 // part keeps the parentheses Typst dropped when it parsed `(b - a)/n`.
-const INLINE_FRACTIONS = `#show math.equation.where(block: false): it => {
+// Typst's `inline(...)` asks for a text-size fraction, which a browser draws
+// with tiny numerals inside a display formula, so it passes its argument through.
+const INLINE_FRACTIONS = `#let inline(x) = x
+#show math.equation.where(block: false): it => {
   show math.frac: f => {
     let wrap(x) = if repr(x.func()) == "sequence" { $(#x)$ } else { x }
     $#wrap(f.num) slash #wrap(f.denom)$

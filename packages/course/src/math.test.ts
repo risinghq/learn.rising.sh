@@ -19,3 +19,9 @@ test("render emits MathML and rejects a broken formula", () => {
   expect(render("$x^2$")).toContain("<math");
   expect(() => render("$nonsense_word$")).toThrow("typst rejected");
 });
+
+test("a display fraction written with inline() stays a full fraction", () => {
+  const html = render("$$\nE = inline(1/2) v^2\n$$");
+  expect(html).toContain("<mfrac>");
+  expect(html).not.toContain('displaystyle="false"');
+});
