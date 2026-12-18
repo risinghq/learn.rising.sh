@@ -196,6 +196,80 @@ with qc.if_test(parity):
 qc.store(temp, expr.bit_not(mr))
 ```
 
+## A GHZ state in constant depth
+
+The usual GHZ circuit is a chain of `cx`. Each one waits for the previous one,
+so the depth grows with the number of qubits. With feedforward it does not.
+
+Put each data qubit in $| + chevron.r$, and one extra qubit between each pair of
+neighbors. The extra qubit measures whether its two neighbors are equal. After
+that, the data qubits are in a GHZ state, except that some of them are flipped.
+The parity of the first $k$ measurements says whether qubit $k$ is flipped:
+
+```python
+def chain_ghz(n):
+    chain = QuantumCircuit(QuantumRegister(n, "d"), ClassicalRegister(n, "out"))
+    chain.h(0)
+    for k in range(n - 1):
+        chain.cx(k, k + 1)
+    chain.measure(range(n), range(n))
+    return chain
+
+
+def flat_ghz(n):
+    data, extra = QuantumRegister(n, "d"), QuantumRegister(n - 1, "a")
+    middle, out = ClassicalRegister(n - 1, "m"), ClassicalRegister(n, "out")
+    flat = QuantumCircuit(data, extra, middle, out)
+    flat.h(data)
+    flat.cx(data[:-1], extra)
+    flat.cx(data[1:], extra)
+    flat.measure(extra, middle)
+    parity = expr.lift(middle[0])
+    for k in range(1, n):
+        if k > 1:
+            parity = expr.bit_xor(parity, middle[k - 1])
+        with flat.if_test(parity):
+            flat.x(data[k])
+    flat.measure(data, out)
+    return flat
+
+
+for n in (3, 5, 8):
+    depths = [c.depth(lambda i: i.operation.name == "cx") for c in (chain_ghz(n), flat_ghz(n))]
+    print(n, depths)
+print(SamplerV2(seed=5).run([flat_ghz(5)]).result()[0].data.out.get_counts())
+```
+
+```text
+3 [2, 2]
+5 [4, 2]
+8 [7, 2]
+{'00000': 526, '11111': 498}
+```
+
+The `cx` depth stays at 2. You pay with $n - 1$ extra qubits, and with a new
+kind of error. If one middle bit is read wrong, every data qubit after it gets
+the wrong correction. With a readout error of 2 % on the extra qubits alone:
+
+```python
+from qiskit_aer.noise import NoiseModel, ReadoutError
+
+noise = NoiseModel()
+for extra_qubit in range(5, 9):
+    noise.add_readout_error(ReadoutError([[0.98, 0.02], [0.02, 0.98]]), [extra_qubit])
+noisy = SamplerV2(seed=5, options={"backend_options": {"noise_model": noise}})
+counts = noisy.run([flat_ghz(5)], shots=20_000).result()[0].data.out.get_counts()
+print(f"{(counts['00000'] + counts['11111']) / 20_000:.3f}, expected {0.98**4:.3f}")
+```
+
+```text
+0.920, expected 0.922
+```
+
+So the fraction of good shots falls as $0.98^(n - 1)$. The flat circuit wins
+only when the time that it saves costs the chain more than that. The next lesson
+counts that time.
+
 ## `stretch`: relative times
 
 On hardware, times matter. Since Qiskit 2.0, a `delay` can have a `stretch`
@@ -242,18 +316,50 @@ $4 a + 3 dot 8 = 60$, so $a = 9$.
 
 </details>
 
+## What goes wrong
+
+**Reading the register backwards.** In `0b001`, the 1 is bit 0, on the right.
+Here bit 0 is 1, and the condition asks for bit 2. The block never runs, and
+there is no error:
+
+```python
+wrong = QuantumCircuit(QuantumRegister(3, "q"), ClassicalRegister(3, "c"))
+wrong.x(0)
+wrong.measure(range(3), range(3))
+with wrong.if_test((wrong.cregs[0], 0b100)):
+    wrong.x(1)
+wrong.measure(range(3), range(3))
+print(SamplerV2().run([wrong]).result()[0].data.c.get_counts())
+```
+
+```text
+{'001': 1024}
+```
+
+**Reading a bit before its measurement.** All bits start at 0. A condition on a
+bit that is measured later sees that 0, and again nothing warns you.
+
+**A loop with no limit.** If each try succeeds with probability $p$, a
+`while_loop` needs $1 / p$ tries on average, but some shots need many more. With
+$p = 1 / 4$, after 10 tries about 6 % of the shots are still in the loop
+($0.75^10 = 0.056$). With $p = 0$ the loop never ends. Use `for_loop` with a
+fixed number of tries, and call `break_loop` inside an `if_test` when one
+succeeds. The last exercise does this.
+
 ```exercise
 coin-fix
 always-one
 until-one
+bounded-retry
 ```
 
 ## To think about
 
 - Measuring in the middle changes what a circuit can do. Which circuit that you
   already know would gain from a mid-circuit measurement?
-- The `while_loop` repeats until the bit holds what you ask. What happens if the
-  experiment never gives that result? How would you bound the attempts?
+- In the flat GHZ circuit, one wrong middle bit flips all the qubits after it.
+  Which middle bit does the most damage to a measurement of $Z$ on the last
+  qubit? Does the answer change for the fraction of good shots?
 
 ## Summary
 
@@ -262,6 +368,8 @@ until-one
   `while_loop`, always with `with`.
 - `qiskit.circuit.classical.expr` computes parities and `store` saves results
   for reuse.
+- Feedforward prepares a GHZ state with a `cx` depth of 2 for any size. The
+  price is extra qubits and readout errors that spread.
 - `stretch` gives relative durations that the compiler resolves.
 
 To go further on your own:

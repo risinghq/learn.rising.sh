@@ -186,10 +186,92 @@ already sent finish. `cancel()`, in contrast, cancels them.
 
 </details>
 
+## What each mode charges
+
+A batch charges the time that the processor spends on its jobs. A session
+charges the clock: from the start of its first job until you close it, with the
+waits included. Both numbers start from the cost of one job, about 2 seconds
+plus 252 µs per shot on Fez.
+
+First, the number of jobs. Take 100 circuits with 1000 shots each:
+
+```python
+def seconds(circuits, shots):
+    return 2 + circuits * shots * 252e-6
+
+
+for n_jobs in (1, 5, 20, 100):
+    print(n_jobs, f"{n_jobs * seconds(100 // n_jobs, 1000):.1f} s")
+```
+
+```text
+1 27.2 s
+5 35.2 s
+20 65.2 s
+100 225.2 s
+```
+
+The shots take 25.2 seconds in every row. The rest is overhead, and with one job
+per circuit it is 89 % of the bill. Five jobs cost 8 seconds more than one, and
+they use the five lanes of preprocessing. If one of them fails, you keep the
+other four.
+
+Now an optimizer with 25 iterations of 10 000 shots. Between two iterations your
+computer spends some time choosing the next parameters:
+
+```python
+jobs = 25 * seconds(1, 10_000)
+print(f"batch {jobs:.0f} s")
+for wait in (1, 10, 60):
+    print(f"session, {wait} s between jobs: {jobs + 24 * wait:.0f} s")
+```
+
+```text
+batch 113 s
+session, 1 s between jobs: 137 s
+session, 10 s between jobs: 353 s
+session, 60 s between jobs: 1553 s
+```
+
+A batch can run the same loop for 113 seconds, but other users' jobs and
+calibrations can run between your iterations. The session pays to avoid that. It
+is a fair price when the classical step takes one second, and a bad one when it
+takes a minute.
+
+## What goes wrong
+
+**Your classical step takes longer than the interactive TTL.** The session
+charges the first 60 seconds of the wait. Then it is deactivated, and your next
+job goes back to the normal queue. You pay for the window and lose it. Make the
+classical step faster, or use a batch.
+
+**You merge everything into one job.** It is the cheapest option until it fails.
+A job that passes its `max_execution_time`, or the service limit of three hours,
+is cancelled with `RuntimeJobMaxTimeoutError`. Split the work so that repeating
+one job is affordable.
+
+**You pass the backend inside a batch.** The primitive obeys its `mode`, not the
+`with` around it:
+
+```python
+with Batch(backend=backend) as batch:
+    inherited = Sampler()
+    explicit = Sampler(mode=backend)
+print(inherited.mode is batch, explicit.mode is batch)
+```
+
+```text
+True False
+```
+
+The second one sends each job alone, and each job waits in the queue. Nothing
+warns you.
+
 ```exercise
 three-jobs
 split-circuits
 choose-mode
+session-bill
 ```
 
 ## To think about
@@ -198,8 +280,15 @@ choose-mode
   What three questions would you ask before choosing?
 - A session charges its active time even if it runs nothing. What habit would
   avoid paying for an empty window?
+- An optimizer needs 25 iterations, or 5 iterations that each try 5 points in
+  one job. Which one costs less in a session, and what do you give up?
 
 ## Summary
+
+- A batch charges the time of its jobs. A session also charges the waits, up to
+  60 seconds each.
+- Each job adds about 2 seconds. Merge short jobs, but keep them small enough to
+  repeat.
 
 - `job`: one request · `batch`: independent jobs, all at once · `session`:
   exclusive window.

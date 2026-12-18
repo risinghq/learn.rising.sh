@@ -229,6 +229,61 @@ chevron.l X X chevron.r$, the maximum of $| S |$ goes past 2: the bound that no
 hidden-variable theory can exceed. It is the violation of the Bell inequality,
 measured even with the noise of the simulated backend.
 
+## Is it really past 2?
+
+A value past the bound means nothing without its error. $S$ adds four separate
+measurements, so their variances add:
+
+$$
+sigma_S = sqrt(sigma_(Z Z)^2 + sigma_(Z X)^2 + sigma_(X Z)^2 + sigma_(X X)^2)
+$$
+
+```python
+best = int(np.argmax(np.abs(S)))
+data = estimator.run([(chsh_isa, isa_ops, phases)]).result()[0].data
+error_S = np.sqrt((data.stds**2).sum(axis=0))
+value, error = abs(S[best]), error_S[best]
+print(f"|S| = {value:.2f} ± {error:.3f}, {(value - 2) / error:.0f} standard errors past 2")
+```
+
+```text
+|S| = 2.75 ± 0.018, 42 standard errors past 2
+```
+
+The violation is safe. It was also expensive. No two of the four observables can
+share a measurement basis, so each one takes its own 10,000 shots. With 21
+angles, the job ran 840,000 shots. One angle and fewer shots would have settled
+the question.
+
+## What more shots cannot fix
+
+Now keep that one angle, turn mitigation off and raise the shots by 16 each
+time. The ideal value near this angle is 2.8.
+
+```python
+for shots in (100, 1_600, 25_600):
+    estimator = Estimator(mode=backend, options={"default_shots": shots, "resilience_level": 0})
+    estimator.options.simulator.seed_simulator = 3
+    data = estimator.run([(chsh_isa, isa_ops, phases[best])]).result()[0].data
+    raw = data.evs[0] - data.evs[1] + data.evs[2] + data.evs[3]
+    print(f"{shots:6d} shots: |S| = {abs(raw.item()):.3f} ± {np.sqrt((data.stds**2).sum()):.3f}")
+```
+
+```text
+   100 shots: |S| = 2.200 ± 0.166
+  1600 shots: |S| = 2.446 ± 0.039
+ 25600 shots: |S| = 2.439 ± 0.010
+```
+
+The error bar shrinks by 4 for each factor of 16, as $1 / sqrt(N)$ says. The
+value settles at 2.44, not at 2.8. The missing 0.36 is noise in the gates and
+the readout, and `stds` knows nothing about it. At 25,600 shots the bar is 0.010
+and the distance to the ideal value is about 36 bars.
+
+So there are two errors. Shots shrink the statistical one. Only mitigation or a
+better circuit shrinks the other. Once the bar is well below the bias, more
+shots buy nothing.
+
 ## Move it
 
 The slider sweeps θ. The curve is $S ( theta ) = 2 cos theta - 2 sin theta$. The
@@ -241,10 +296,64 @@ chsh
 Near $theta = 3 pi / 4$ the value drops below $- 2$. That is where the violation
 lives.
 
+## What goes wrong
+
+**The shapes zip instead of crossing.** Observables of shape `(4,)` with four
+sets of parameters do not give a 4 × 4 table. They pair up, one observable per
+angle, with no warning:
+
+```python
+flat = [SparsePauliOp(p).apply_layout(chsh_isa.layout) for p in ["ZZ", "ZX", "XZ", "XX"]]
+print(estimator.run([(chsh_isa, flat, phases[:4])]).result()[0].data.evs.shape)
+```
+
+```text
+(4,)
+```
+
+With 21 angles the same mistake raises an error, because 4 and 21 do not
+broadcast. Put each observable in its own row, and check `evs.shape` first.
+
+**Trusting the bar of a sum.** Terms that commute qubit by qubit are read from
+the same shots, so their errors are linked. `stds` adds them as if they were
+independent. In a Bell state the two qubits almost always agree, and $Z I - I Z$
+barely moves between runs:
+
+```python
+bell = QuantumCircuit(2)
+bell.h(0)
+bell.cx(0, 1)
+bell_isa = pm.run(bell)
+difference = SparsePauliOp(["ZI", "IZ"], [1, -1]).apply_layout(bell_isa.layout)
+values, reported = [], []
+for seed in range(20):
+    estimator = Estimator(mode=backend, options={"default_shots": 1000, "resilience_level": 0})
+    estimator.options.simulator.seed_simulator = seed
+    data = estimator.run([(bell_isa, difference)]).result()[0].data
+    values.append(float(data.evs))
+    reported.append(float(data.stds))
+print(f"reported {np.mean(reported):.3f}, seen {np.std(values, ddof=1):.3f}")
+```
+
+```text
+reported 0.045, seen 0.016
+```
+
+The reported bar is almost three times too wide. For the sum $Z I + I Z$ the
+link has the opposite sign, and the bar comes out too narrow. When a conclusion
+depends on it, repeat the job and look at the scatter.
+
+**Reporting the best point of a sweep.** The maximum of 21 noisy values is
+biased upward: it picks the luckiest point. Over 12 repeats of this sweep with
+100 shots, the maximum of $| S |$ averaged 2.90, above the quantum limit of $2
+sqrt(2) approx 2.83$. With 10,000 shots it averaged 2.77. Choose the angle from
+theory or from a first run, then measure it again.
+
 ```exercise
 parameter-sweep
 adjust-precision
 s-value
+violation-shots
 ```
 
 ## To think about
@@ -265,6 +374,9 @@ s-value
   `default_precision`.
 - `resilience_level` 0, 1 (the default) or 2. Some techniques are incompatible
   with each other.
+- Shots shrink `stds` as $1 / sqrt(N)$. They do not move the bias from noise,
+  which `stds` does not include.
+- `stds` treats the terms of a sum as independent, even when they share shots.
 
 To go further on your own:
 
@@ -275,6 +387,3 @@ To go further on your own:
   [estimator-options](https://quantum.cloud.ibm.com/docs/en/guides/estimator-options)
   and
   [estimator-examples](https://quantum.cloud.ibm.com/docs/en/guides/estimator-examples).
-
-$$
-$$

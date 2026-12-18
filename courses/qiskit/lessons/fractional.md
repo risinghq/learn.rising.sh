@@ -96,12 +96,77 @@ fractional 0 12 1.24 µs
 
 ## Angle restriction
 
-The `rzz` accepts only angles in $( 0 , pi / 2 ]$. If your circuit has one
-outside that range, the transpiler normally fixes it with an equivalent
-transformation, through the `FoldRzzAngle` pass.
+The `rzz` accepts only angles between 0 and π/2. Any other angle can be folded
+into that range, because two identities change the angle and cost only
+single-qubit gates:
 
-Where do they pay off? In circuits with many one- or two-qubit rotations that
-are not multiples of π/2: variational ansätze and time-evolution simulation.
+- A turn of π is a `z` on each qubit, up to a global phase.
+- An `x` on one qubit, before and after, changes the sign of the angle.
+
+The `Target` of a real processor declares the limit, and the transpiler folds
+the angles that it knows. The pass that does it is `FoldRzzAngle`, and you can
+run it alone:
+
+```python
+from qiskit.transpiler import PassManager
+from qiskit_ibm_runtime.transpiler.passes import FoldRzzAngle
+
+fold = PassManager([FoldRzzAngle()])
+for theta in (0.4, -0.3, 2.0):
+    wide = QuantumCircuit(2)
+    wide.rzz(theta, 0, 1)
+    steps = fold.run(wide).data
+    print(theta, [(s.name, *(round(float(p), 2) for p in s.params)) for s in steps])
+```
+
+```text
+0.4 [('rzz', 0.4)]
+-0.3 [('x',), ('rzz', 0.3), ('x',)]
+2.0 [('rz', 3.14), ('x',), ('rz', 3.14), ('rzz', 1.14), ('x',)]
+```
+
+There is still one `rzz` in each case. An `rz` of π is a `z`, up to a global
+phase.
+
+## How much you gain
+
+It depends on the gate. Each line of the output has two pairs, first for the
+conventional backend and then for the fractional one. A pair holds the number of
+two-qubit gates and the number of single-qubit gates:
+
+```python
+from math import pi
+
+
+def gates(circuit, backend):
+    isa = generate_preset_pass_manager(3, backend=backend, seed_transpiler=1).run(circuit)
+    two = isa.num_nonlocal_gates()
+    return two, isa.size() - two
+
+
+for name, angles in [("rzz", [0.1]), ("rzz", [pi / 2]), ("rxx", [0.3]), ("cp", [0.5]), ("cx", [])]:
+    circuit = QuantumCircuit(2)
+    getattr(circuit, name)(*angles, 0, 1)
+    print(name, *angles, gates(circuit, conventional), gates(circuit, fractional))
+```
+
+```text
+rzz 0.1 (2, 9) (1, 0)
+rzz 1.5707963267948966 (1, 4) (1, 0)
+rxx 0.3 (2, 10) (1, 12)
+cp 0.5 (2, 8) (1, 2)
+cx (1, 5) (1, 4)
+```
+
+An angle that is not special saves one two-qubit gate of every two. A `cx` saves
+nothing: it already is one `cz`. So is an `rzz` of π/2. Fractional gates pay off
+in circuits with many rotations of arbitrary angle, such as variational ansätze
+and time evolution. They do not help a circuit made of `cx` and `h`.
+
+In error, take 0.0039 per two-qubit gate, the median `cz` of the previous
+lesson. The 24 `cz` of the Ising chain fail in $1 - 0.9961^24$, 9 % of the
+shots, and the 12 `rzz` in 4.6 %. This assumes that an `rzz` has the error of a
+`cz`, which is also what the `Target` assumes.
 
 ## When not to use them
 
@@ -116,6 +181,7 @@ every technique:
 | TREX (measurement twirling) | yes         |
 | PEC                         | no          |
 | ZNE with PEA                | no          |
+| dynamic circuits            | no          |
 
 ## Goodbye to Qiskit Pulse
 
@@ -139,10 +205,43 @@ have both.
 
 </details>
 
+## What goes wrong
+
+**A parameter hides the angle.** The transpiler can fold only an angle that it
+knows. In a variational circuit the angle is a `Parameter` when you transpile,
+and its value arrives later:
+
+```python
+from qiskit.circuit import Parameter
+
+theta = Parameter("theta")
+ansatz = QuantumCircuit(2)
+ansatz.rzz(theta, 0, 1)
+
+folded = fold.run(ansatz)
+bound = folded.assign_parameters({theta: -0.3})
+print([(step.name, *step.params) for step in bound.data])
+```
+
+```text
+[('rzz', -0.3)]
+```
+
+An optimizer reaches a negative angle in its first steps. The runtime client
+checks the values before it sends the job and raises `IBMInputValueError`, so
+you lose the iteration and not the minutes of processor. Limit the optimizer to
+the range from 0 to π/2, or bind the values first and fold after.
+
+**The test backend does not know the limit.** `GenericBackendV2` accepts an
+`rzz` of any angle and transpiles it without a change. A circuit that passes
+there can fail on the real processor. Run `FoldRzzAngle` yourself when you test
+with a generic backend.
+
 ```exercise
 compare-chain-gates
 special-angle
 ising-chain
+fold-rzz
 ```
 
 ## To think about
@@ -157,16 +256,19 @@ ising-chain
 - Heron runs $R_X ( theta )$ with any angle and $R_(Z Z) ( theta )$ with $0 <
   theta <= pi / 2$.
 - You turn them on by requesting the backend with `use_fractional_gates=True`.
-- Fewer gates and shorter duration in circuits with many arbitrary rotations.
-- Experimental: no gate twirling, PEC or PEA; the transpiler still optimizes
-  them little. They replace Qiskit Pulse, removed in Qiskit 2.0.
+- An arbitrary two-qubit rotation needs one gate and not two. A `cx` gains
+  nothing.
+- An angle outside the range is folded with `x` and `z`, but only if its value
+  is known when you transpile.
+- Experimental: no gate twirling, PEC, PEA or dynamic circuits; the transpiler
+  still optimizes them little. They replace Qiskit Pulse, removed in Qiskit 2.0.
 
 To go further on your own:
 
 - Repeat the Ising chain with 10 qubits and 6 steps and compare the depth on
   both backends.
-- Transpile an `rzz` with angle $3 pi / 4$ for the fractional backend and see
-  how `FoldRzzAngle` rewrites it.
+- Fold an `rzz` with angle $pi$ with `FoldRzzAngle`. How many `rzz` remain, and
+  why?
 - Original guides:
   [fractional-gates](https://quantum.cloud.ibm.com/docs/en/guides/fractional-gates)
   and

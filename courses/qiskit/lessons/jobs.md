@@ -129,13 +129,101 @@ print(type(loaded).__name__, loaded[0].data.meas.get_counts())
 PrimitiveResult {'00': 515, '11': 509}
 ```
 
+## What a saved result weighs
+
+It looks wasteful to save the whole result when you only plot the counts.
+Compare both files for 16 qubits: a GHZ state, which gives two outcomes, and a
+uniform superposition, which gives up to 65 536.
+
+```python
+def sizes(entangled, shots):
+    qc = QuantumCircuit(16)
+    qc.h(0)
+    for q in range(1, 16):
+        if entangled:
+            qc.cx(0, q)
+        else:
+            qc.h(q)
+    qc.measure_all()
+    result = StatevectorSampler(seed=3).run([qc], shots=shots).result()
+    counts = result[0].data.meas.get_counts()
+    whole = len(json.dumps(result, cls=RuntimeEncoder))
+    return len(counts), len(json.dumps(counts)), whole
+
+
+for name, entangled in (("GHZ", True), ("uniform", False)):
+    for shots in (1000, 100_000):
+        print(name, shots, *sizes(entangled, shots))
+```
+
+```text
+GHZ 1000 2 50 867
+GHZ 100000 2 54 26693
+uniform 1000 995 22885 3247
+uniform 100000 51255 1178865 267313
+```
+
+The columns are the distinct outcomes, the bytes of the counts and the bytes of
+the whole result. The encoder packs each shot into bits and compresses them, so
+the whole result costs at most about 3 bytes per shot here. Counts cost one line
+of text per distinct outcome. They win when there are few outcomes, and take
+four to seven times more space when there are many.
+
+Counts also lose the order of the shots. Without it you cannot split the run in
+two halves to see whether the device drifted. Save the whole result, and compute
+the counts when you need them.
+
+## What goes wrong
+
+**The list stops at ten.** `service.jobs()` returns the 10 most recent jobs. A
+sum of usage over that list is too low and gives no warning. Pass `limit=None`,
+with a filter such as `created_after` so the request stays small.
+
+**The file does not say what ran.** A result holds the data and a little
+metadata. It does not hold the circuit:
+
+```python
+print(result.metadata, result[0].metadata)
+try:
+    json.dumps(result)
+except TypeError as error:
+    print(error)
+
+record = {"circuit": qc, "result": result, "note": "Bell, no mitigation"}
+loaded = json.loads(json.dumps(record, cls=RuntimeEncoder), cls=RuntimeDecoder)
+print(loaded["circuit"] == qc, loaded["note"])
+```
+
+```text
+{'version': 2} {'shots': 1024, 'circuit_metadata': {}}
+Object of type PrimitiveResult is not JSON serializable
+True Bell, no mitigation
+```
+
+The encoder also accepts a dictionary that contains circuits and results. Save
+them together, with the settings you will want to compare.
+
+**The decoder is missing.** `json.dumps` without `RuntimeEncoder` fails at once,
+as above. `json.load` without `RuntimeDecoder` does not fail: it returns a plain
+dictionary with the keys `__type__` and `__value__`, and the error appears
+later, when you ask it for `.data`.
+
+**One failed job stops the loop.** `job.result()` raises an error when the job
+failed or was cancelled. In a loop over many jobs, check that `job.status()` is
+`"DONE"` first. If the job is still running, `result()` waits, and so does
+everything behind it.
+
 ```exercise
 save-and-load
 add-tag
 save-by-tag
+archive-jobs
 ```
 
 ## To think about
+
+- Your archive script runs every night. Which jobs must it visit again, and
+  which can it skip without asking the service for their result?
 
 - "Running" includes preprocessing and waiting for the QPU. How would you
   explain to someone why their job of seconds took twenty minutes?
@@ -150,8 +238,10 @@ save-by-tag
   usage.
 - Tags: `options.environment.job_tags`, `update_tags` (overwrites) and
   `service.jobs(job_tags=…)`.
-- Retrieve: `service.job(id)` and `service.jobs(...)`. Save: `RuntimeEncoder`
-  and `RuntimeDecoder`.
+- Retrieve: `service.job(id)` and `service.jobs(...)`, which stops at 10 jobs
+  unless you pass `limit`. Save: `RuntimeEncoder` and `RuntimeDecoder`.
+- Save the whole result with its circuit and settings. Counts lose the order of
+  the shots and can take more space.
 
 To go further on your own:
 

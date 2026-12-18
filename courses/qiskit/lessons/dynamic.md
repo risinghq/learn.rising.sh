@@ -52,6 +52,85 @@ look for it in `backend.target` or in `supported_instructions`. And remember
 that you need at least one classical register, and that `Estimator` ignores
 measurements.
 
+## What a decision costs
+
+How long is a decision, in gates? `FakeFez` holds the calibration of a real
+processor, so you can read it. The time to carry the bit to the control logic
+and back is not in that data: here it is an assumption, 1 µs.
+
+```python
+from math import exp
+from statistics import median
+
+from qiskit_ibm_runtime.fake_provider import FakeFez
+
+target = FakeFez().target
+cz, readout = list(target["cz"].values()), list(target["measure"].values())
+
+gate = median(p.duration for p in cz) * 1e6
+measure = median(p.duration for p in readout) * 1e6
+gate_error = median(p.error for p in cz)
+readout_error = median(p.error for p in readout)
+t2 = median(q.t2 for q in target.qubit_properties) * 1e6
+decide = 1.0
+
+print(f"cz       {gate:.3f} us, error {gate_error:.4f}")
+print(f"measure  {measure:.3f} us, error {readout_error:.4f}")
+print(f"T2       {t2:.0f} us")
+print(f"a decision is worth {(measure + decide) / gate:.0f} cz of waiting")
+```
+
+```text
+cz       0.084 us, error 0.0039
+measure  1.560 us, error 0.0076
+T2       88 us
+a decision is worth 30 cz of waiting
+```
+
+While one qubit is measured and the answer arrives, every other qubit waits for
+about 30 gates. Each one loses $2.56 \/ 88$, about 3 % of its $T_2$.
+
+Now count the GHZ state of the previous lesson. A shot is good if nothing went
+wrong: no gate error, no wrong middle bit, no qubit that lost its phase while it
+waited. In the chain of $n$ qubits there are $n - 1$ gates, and the qubits wait
+about $n^2 \/ 2$ gates in total. In the flat circuit there are twice as many
+gates and $n - 1$ middle readings, but each qubit waits for one decision only.
+
+```python
+def chain(n):
+    return exp(-(n - 1) * gate_error - n * n / 2 * gate / t2)
+
+
+def flat(n):
+    errors = (n - 1) * (2 * gate_error + readout_error)
+    return exp(-errors - n * (2 * gate + measure + decide) / t2)
+
+
+print("  n  chain   flat")
+for n in (5, 10, 20, 50, 100):
+    print(f"{n:3}  {chain(n):.3f}  {flat(n):.3f}")
+print("flat wins from n =", next(n for n in range(3, 999) if flat(n) > chain(n)))
+```
+
+```text
+  n  chain   flat
+  5  0.973  0.805
+ 10  0.920  0.639
+ 20  0.767  0.402
+ 50  0.250  0.100
+100  0.006  0.010
+flat wins from n = 89
+```
+
+The flat circuit overtakes the chain at 89 qubits, and there both give a good
+shot less than 2 times in 100. With these numbers, the depth you save does not
+pay for the decision. Two things move that point: a lower readout error, because
+each middle bit counts, and a shorter measurement. Do this count with the data
+of your processor before you replace depth with an `if`.
+
+This is an estimate. It treats the errors as independent and ignores what the
+waiting qubits do to each other.
+
 ## `store` on hardware
 
 Since 0.47 you can use `store` on hardware to keep a classical expression that
@@ -164,16 +243,53 @@ only bit 1: zero, a thousand times.
 3. Compute the expectation values of each group with
    `BitArray.expectation_values()` and add them up.
 
+## What goes wrong
+
+**The transpiler accepts what the hardware refuses.** This circuit breaks two
+rules of the table: it measures inside an `if`, and it nests another `if`.
+
+```python
+from qiskit import generate_preset_pass_manager
+
+nested = QuantumCircuit(1, 2)
+nested.measure(0, 0)
+with nested.if_test((nested.clbits[0], 1)):
+    nested.x(0)
+    nested.measure(0, 1)
+    with nested.if_test((nested.clbits[1], 1)):
+        nested.x(0)
+
+isa = generate_preset_pass_manager(1, backend=FakeFez()).run(nested)
+print(isa.data[1].operation.blocks[0].count_ops())
+```
+
+```text
+OrderedDict({'x': 1, 'measure': 1, 'if_else': 1})
+```
+
+No error, and the fake backend runs it too. So a clean local test does not say
+that the job will be accepted. Check the rules yourself before you send it, as
+in the exercise `validate-if-limits`.
+
+**The processor has no `measure_2`.** `MidCircuitMeasure` then fails when you
+transpile, with a message that it cannot synthesize the instruction. Look for
+`measure_2` in the target first, and use the normal `measure` if it is missing.
+
+**One register for everything.** A measurement into any bit of a register makes
+the next `if` on that register a new broadcast of all its bits. Keep in one
+register only the bits that you decide on together.
+
 ```exercise
 dynamic-correction
 single-if-register
 validate-if-limits
+count-broadcasts
 ```
 
 ## To think about
 
-- Measuring mid-circuit and broadcasting the result costs execution time. When
-  is an `if` worth it compared with a deeper circuit without decisions?
+- Suppose that the readout error falls to 0.001 and the rest stays the same.
+  Does the flat GHZ circuit win earlier? Change the number and look.
 - `store` does not return its value. What does that mean when you debug a
   dynamic circuit?
 
@@ -181,6 +297,9 @@ validate-if-limits
 
 - On IBM hardware only `if` (with `else`): no `for`, `while` or `switch`.
 - `MidCircuitMeasure` (`measure_2`) measures mid-circuit with less overhead.
+- A decision makes every other qubit wait for about 30 `cz`. Count that time,
+  and the readout error, before you trade depth for an `if`.
+- The transpiler and the fake backends do not check the limits of the hardware.
 - Limits: broadcasts counted per job, at most 32 bits per operand, no nesting,
   no reset or measurement inside the `if`, no arithmetic.
 - `store` lives only during execution; it does not reach the result.
