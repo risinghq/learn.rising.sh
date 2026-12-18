@@ -25,5 +25,5 @@ lessons = ["derivatives", "richardson", "trapezoid", "simpson", "adaptive"]
 [[units]]
 title = "Curves through points"
 art = "curves"
-summary = "We build the one polynomial that passes through a set of measured points, and see why more points do not always help."
-lessons = ["interpolation"]
+summary = "We build the one polynomial that passes through a set of measured points, see why equally spaced points make it swing wildly, and place a thousand points so the curve stays accurate and fast to evaluate."
+lessons = ["interpolation", "runge", "barycentric"]
