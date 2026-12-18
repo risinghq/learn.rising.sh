@@ -9,4 +9,5 @@ whole pieces: stop before a piece would run past the end of the record.
 With `hop` equal to `size` the pieces do not overlap. With `hop` equal to
 `size // 2` each sample appears in two pieces.
 
-`segments(list(range(10)), 4, 2)` gives `[[0, 1, 2, 3], [2, 3, 4, 5], [4, 5, 6, 7], [6, 7, 8, 9]]`.
+`segments(list(range(10)), 4, 2)` gives
+`[[0, 1, 2, 3], [2, 3, 4, 5], [4, 5, 6, 7], [6, 7, 8, 9]]`.
