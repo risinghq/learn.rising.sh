@@ -54,6 +54,12 @@ summary = "We write the Lennard-Jones force between two atoms and integrate thei
 lessons = ["lennard-jones", "periodic-box", "thermostat-rdf"]
 
 [[units]]
+title = "Quantum"
+art = "quantum"
+summary = "We find the energy levels of a particle in a box by shooting with the Numerov method and bisecting on the mismatch at the far wall. We repeat it for a finite well, using parity and node counts to label the levels and checking them against the exact equations. We then evolve a wave packet with the split-step Fourier method, watch a free packet spread by the exact law, and see it tunnel through a barrier."
+lessons = ["shooting", "finite-well", "wave-packet"]
+
+[[units]]
 title = "Project: three bodies"
 art = "three-bodies"
 summary = "We build a simulator for any number of bodies with NumPy, check it against the quantities gravity keeps, and close the figure-eight orbit of three equal stars."
