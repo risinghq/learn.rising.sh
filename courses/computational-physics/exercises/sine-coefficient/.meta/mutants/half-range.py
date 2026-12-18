@@ -1,0 +1,10 @@
+from math import pi, sin
+
+
+def sine_coefficient(f, n, slices=2000):
+    h = pi / slices
+    total = 0.0
+    for i in range(slices):
+        t = (i + 0.5) * h
+        total += f(t) * sin(n * t) * h
+    return round(total / pi, 4)
