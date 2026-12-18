@@ -171,10 +171,77 @@ Serverless are for workloads in the cloud.
 
 </details>
 
+## How far a laptop takes you
+
+`Statevector` keeps one complex amplitude for each bit string: $2^n$ amplitudes
+of 16 bytes for $n$ qubits. Each extra qubit doubles the memory, and at least
+doubles the time.
+
+```python
+for n in [10, 20, 30, 40, 50]:
+    print(n, f"{16 * 2**n:.1e} bytes")
+```
+
+```text
+10 1.6e+04 bytes
+20 1.7e+07 bytes
+30 1.7e+10 bytes
+40 1.8e+13 bytes
+50 1.8e+16 bytes
+```
+
+Thirty qubits already fill the memory of a 16 GB laptop. Forty need about a
+thousand such laptops, and fifty a million. A faster machine does not change
+this: twice the memory buys one more qubit.
+
+So the exact tools in `quantum_info` have two uses. They solve small problems
+completely, and they check a small version of a circuit that you will later run
+on more qubits than any simulator of this kind can hold. Other simulators go
+further, but only on circuits with some structure: few gates that are not
+Clifford, or little entanglement.
+
+## What goes wrong
+
+**You simulate a circuit that measures.** A `Statevector` is a pure state, and a
+measurement does not leave one that can be written down in advance:
+
+```python
+from qiskit.exceptions import QiskitError
+
+measured = qc.copy()
+measured.measure_all()
+try:
+    Statevector(measured)
+except QiskitError as error:
+    print(error.message)
+
+print(Statevector(measured.remove_final_measurements(inplace=False)) == state)
+```
+
+```text
+Cannot apply instruction with classical bits: measure
+True
+```
+
+Build the circuit without measurements and add them to the copy you will sample,
+or take the final ones off with `remove_final_measurements`.
+
+**You follow an old tutorial.** Code that starts with
+`from qiskit import Aer, execute` was written before Qiskit 1.0, in 2024. Both
+names are gone and the import fails. Aer is now the separate package
+`qiskit_aer`, and the primitives replaced `execute`. Check the date of an
+example before you try to repair it.
+
+**You read the Pauli string from the left.** `"ZI"` acts on qubit 1, not on
+qubit 0. Nothing fails: you get the correct value of another observable. A Bell
+state hides the error, because both qubits behave the same. Test your order on a
+state that tells them apart, such as $X$ on qubit 0 alone.
+
 ```exercise
 bell-by-modules
 z-on-qubit-0
 exact-expectation
+largest-statevector
 ```
 
 ## To think about
