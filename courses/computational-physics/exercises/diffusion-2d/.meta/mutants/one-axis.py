@@ -1,0 +1,8 @@
+import numpy as np
+
+
+def diffusion_2d(u, r, steps):
+    u = np.array(u, dtype=float)
+    for _ in range(steps):
+        u = u + r * (np.roll(u, 1, 0) + np.roll(u, -1, 0) - 2 * u)
+    return u
