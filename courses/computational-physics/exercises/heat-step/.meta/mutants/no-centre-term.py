@@ -1,0 +1,5 @@
+def heat_step(temps, eta):
+    new = temps[:]
+    for i in range(1, len(temps) - 1):
+        new[i] = temps[i] + eta * (temps[i + 1] + temps[i - 1])
+    return new
