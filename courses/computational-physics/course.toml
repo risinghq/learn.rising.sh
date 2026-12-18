@@ -32,8 +32,8 @@ lessons = ["fourier-series", "dft", "windowing", "fft-filter", "convolution", "p
 [[units]]
 title = "Fields"
 art = "fields"
-summary = "We relax a grid until it solves Laplace's equation, and speed it up with Gauss-Seidel and over-relaxation. We spread heat along a rod and find the step size where the simple method blows up and the implicit one does not. Then we pluck a string and meet the same kind of limit in the Courant number."
-lessons = ["laplace", "heat", "waves"]
+summary = "We relax a grid until it solves Laplace's equation, speed it up with Gauss-Seidel and over-relaxation, then solve Poisson's equation exactly with the FFT. We spread heat along a rod and across a plate, and find the step size where the simple method blows up and the implicit one does not. We pluck a string, carry a pulse along a current with three schemes, and watch a shock form in Burgers' equation."
+lessons = ["laplace", "poisson-fft", "heat", "diffusion-2d", "waves", "advection", "burgers"]
 
 [[units]]
 title = "Statistical mechanics"
