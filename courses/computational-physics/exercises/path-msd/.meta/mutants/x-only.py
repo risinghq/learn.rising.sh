@@ -1,0 +1,8 @@
+import numpy as np
+
+
+def path_msd(path, max_lag):
+    out = [0.0]
+    for k in range(1, max_lag + 1):
+        out.append(((path[k:, :, 0] - path[:-k, :, 0]) ** 2).mean())
+    return np.array(out)
