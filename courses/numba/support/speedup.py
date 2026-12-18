@@ -1,4 +1,4 @@
-"""Helpers the numba course's tests share to time a learner's function against plain Python."""
+"""Helpers the numba course's tests share to time a learner's function and count the cores it uses."""
 
 import time
 from math import inf
@@ -22,3 +22,20 @@ def speedup(reference, candidate, *args, repeat=5):
         slow = min(slow, _seconds(reference, args))
         fast = min(fast, _seconds(candidate, args))
     return slow / fast
+
+
+def cores(function, *args, repeat=5):
+    """How many cores `function` keeps busy on average while it runs on `args`.
+
+    It is CPU time over wall time for the whole process. A loop on one thread gives
+    about 1. Other programs on the machine lower the number for a parallel loop but
+    cannot raise it for a serial one, so a floor above 1 tells the two apart where a
+    speed ratio would not. The function runs once untimed, then the best run counts."""
+    function(*args)
+    best = 0.0
+    for _ in range(repeat):
+        wall, cpu = time.perf_counter(), time.process_time()
+        function(*args)
+        cpu, wall = time.process_time() - cpu, time.perf_counter() - wall
+        best = max(best, cpu / wall)
+    return best

@@ -566,11 +566,14 @@
 }
 [data-figure] :global(.log) li::before {
   content: counter(step);
-  min-width: 1ch;
+  min-width: 2ch;
+  text-align: end;
   color: var(--text3);
   font-variant-numeric: tabular-nums;
 }
 [data-figure] :global(.log) li code {
+  padding: 0;
+  border: 0;
   background: none;
   color: inherit;
   font: inherit;
@@ -613,4 +616,42 @@
 }
 [data-figure] :global(.items) li[data-state="new"] :global(.tag) {
   color: var(--leapfrog);
+}
+[data-figure] :global(.cells) {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 2px;
+  max-width: calc(var(--cols) * var(--cell, 2.75rem));
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+[data-figure] :global(.cells) li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 2px;
+  background: var(--line);
+  color: var(--text2);
+  font: 12px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+[data-figure] :global(.cells) li[data-state="on"] {
+  background: var(--accent);
+}
+[data-figure] :global(.cells) li[data-state="kept"] {
+  background: color-mix(in oklab, var(--leapfrog) 30%, var(--line));
+  color: var(--text);
+}
+[data-figure] :global(.cells) li[data-state="warm"] {
+  background: var(--euler);
+  color: var(--bg);
+}
+[data-figure] :global(.cells) li[data-state="cool"] {
+  background: var(--leapfrog);
+  color: var(--bg);
 }

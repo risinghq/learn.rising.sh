@@ -2,41 +2,82 @@
 
 Numba compiles a subset of Python: numbers, NumPy arrays, tuples, loops and most
 of NumPy's functions. This lesson shows how it decides the type of each
-variable, what it does with code outside that subset, and how to shape a loop so
-it compiles.
+variable, how to read the error when it cannot, and how to shape a loop so it
+compiles.
 
 ## One type per variable
 
-Numba gives every variable a single type, worked out from what is assigned to
-it. `total = 0.0` makes `total` a `float64`; `for v in x` over a `float64` array
-makes `v` one too. When two assignments disagree in a way that has a common
-type, such as an `int` and a `float`, Numba widens the variable to the `float`.
-When they share no type, it stops:
+A compiled function has no room for "a number or an array". Numba gives every
+variable one type for the whole function, worked out from what is assigned to
+it, and the return value gets one type too. `total = 0.0` makes `total` a
+`float64`; `for v in x` over a `float64` array makes `v` one too.
+
+Some types join. An integer that meets a float becomes a float:
 
 ```python
 import numpy as np
 from numba import njit
-from numba.core.errors import TypingError
 
 
 @njit
-def labels(x):
-    found = [x[0]]
-    found.append("big")
-    return len(found)
+def mixed():
+    total = 0
+    for _ in range(3):
+        total += 0.5
+    return total
 
 
-try:
-    labels(np.ones(3))
-except TypingError as error:
-    print(str(error).splitlines()[1])
+print(mixed())
 ```
 
-`found` became a list of `float64` on its first line, so appending a string is
-an error that starts
-`Invalid use of BoundFunction(list.append for list(float64)` and ends
-`with parameters (Literal[str](big))`. The error comes at the first call, when
-Numba compiles, and it names the operation it could not type.
+It prints `1.5`. `total` starts as an integer and gains a float, so Numba types
+it as a float from the start.
+
+## When the types do not join
+
+Return a number on one path and an array on another, and no single type holds
+both:
+
+```python no-run
+@njit
+def doubled(values):
+    if len(values) == 0:
+        return 0
+    return values * 2.0
+
+
+doubled(np.array([1.0]))
+```
+
+It raises a `TypingError`. Its first lines name the problem:
+
+```text
+numba.core.errors.TypingError: Failed in nopython mode pipeline (step: nopython frontend)
+Can't unify return type from the following types: Literal[int](0), array(float64, 1d, C)
+```
+
+Read the message from the top. The first line says which step failed. The next
+names what could not be typed, and the `Return of:` lines below it give the
+source line of each clashing type. Fix it in the function: return an array on
+both paths.
+
+```python
+@njit
+def doubled(values):
+    if len(values) == 0:
+        return np.zeros(0)
+    return values * 2.0
+
+
+print(doubled(np.array([1.0, 2.0])))
+```
+
+It prints `[2. 4.]`. The error shows up at the first call, not when the function
+is defined, because that is when Numba knows the argument types.
+
+A list has one element type as well. A list that starts with a float cannot take
+a string later; the error then names the operation, here
+`list.append for list(float64)`, and the value it was given.
 
 ## What to use inside @njit
 
@@ -46,10 +87,11 @@ Numba compiles, and it names the operation it could not type.
 | NumPy arrays and most NumPy functions  | pandas, SciPy and other libraries  |
 | `range`, `for`, `while`, `if`, `break` | lists or dictionaries mixing types |
 | tuples, and lists or dicts of one type | reading files                      |
-| `math` and `cmath` functions           |                                    |
+| `math` and `cmath` functions           | strings built up in a loop         |
 
 Keep the compiled function to the numeric core and do the rest, such as reading
-input and plotting, in plain Python around it.
+input and plotting, in plain Python around it. Pass arrays and numbers in, and
+take arrays and numbers out.
 
 ## Allocate once, then fill
 
@@ -77,6 +119,10 @@ A histogram is the same loop with the bin number as the index. NumPy has
 `np.histogram`, but writing it yourself is the shape of most loops Numba is for:
 one pass over the data, a little arithmetic, a write into an array.
 
+Two exercises. In `histogram` you write that loop. In `fix-types`, `rescale`
+fails to compile on a constant array: read the error and fix the line it names.
+
 ```exercise
 histogram
+fix-types
 ```

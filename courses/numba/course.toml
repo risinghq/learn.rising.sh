@@ -3,15 +3,15 @@ language = "python"
 level = "intermediate"
 art = "cover"
 tagline = "Make Python loops run at the speed of compiled code."
-summary = "A hands-on course in Numba. We compile plain Python loops to machine code, learn what Numba can compile, do less work per loop, simulate with seeded random numbers, and measure every speedup against the same loop in plain Python."
+summary = "A hands-on course in Numba. We compile plain Python loops to machine code, learn what Numba can compile, do less work per loop, lay loops along memory, split them across cores, and measure every speedup against the same loop in plain Python."
 
 [[units]]
 title = "Compile a loop"
-summary = "We compile a loop with @njit, see why the first call is slow, write a histogram with the types Numba accepts, and fill a grid where NumPy has no single array operation."
-lessons = ["jit", "nopython", "grids"]
+summary = "We compile a loop with @njit and see why the first call is slow, read the error when types do not join, fill a grid where NumPy has no single array operation, and simulate with seeded random numbers."
+lessons = ["jit", "nopython", "grids", "random"]
 
 [[units]]
 title = "Faster loops"
 art = "faster"
-summary = "We fix a function that will not compile, make two compiled loops faster by doing less work, and simulate random points and walkers with a seed that repeats."
-lessons = ["types", "less-work", "random"]
+summary = "We make compiled loops faster three ways: do less work per step, visit memory in the order it is stored, and split the loop across cores without losing a count."
+lessons = ["less-work", "memory", "parallel"]

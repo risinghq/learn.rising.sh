@@ -49,6 +49,11 @@ On a million values and a window of 100 it takes about `0.068 s`. That is
 `n × w` additions. Neighbouring windows share `w - 1` of their values. Each
 window is the one before it plus one value that enters and minus one that
 leaves, so a running total makes each output with two operations and not `w`.
+
+```figure
+sliding-window
+```
+
 The same million values then take about `0.0014 s`, fifty times less, and the
 gap grows with `w`. No compiler turns the first loop into the second: the change
 is in the algorithm.
