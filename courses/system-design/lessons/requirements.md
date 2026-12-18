@@ -65,6 +65,63 @@ copies of the data triple it.
 They are orders of magnitude, not benchmarks. They tell you when a request can
 afford a database query, and when it can afford only memory.
 
+## Availability multiplies
+
+Availability is usually written in nines. Each nine cuts the allowed downtime
+tenfold:
+
+| Availability | Down per year | Down per 30 days |
+| ------------ | ------------- | ---------------- |
+| 99%          | 3.7 days      | 7.2 hours        |
+| 99.9%        | 8.8 hours     | 43 minutes       |
+| 99.99%       | 53 minutes    | 4.3 minutes      |
+| 99.999%      | 5.3 minutes   | 26 seconds       |
+
+A request that must pass through several parts works only when all of them work,
+so their availabilities multiply. Five parts at 99.9% each give 0.999⁵ ≈ 99.5%,
+five times the downtime of any one of them. Two copies of a part, either of
+which can answer, fail together with chance (1 − a)²: two servers at 99.9% give
+99.9999%. That is the whole reason to run replicas: a chain loses nines and
+redundancy wins them back.
+
+A part is in the chain only if its failure fails the request. A cache that the
+server skips when it does not answer, reading the database instead, is not in
+the chain, as long as the database can take the extra reads.
+
+## The tail grows with fan-out
+
+An average hides the slow requests, so latency is stated as a percentile: a p99
+of 50 ms means 99 requests in 100 finish within 50 ms. The slowest 1% is the
+tail.
+
+When one request calls many servers in parallel and waits for all of them, it is
+as slow as its slowest call. If each call is slow with chance p, the request is
+slow with chance 1 − (1 − p)ⁿ. Move the slider to 100 calls:
+
+```figure
+tail-fanout
+```
+
+At 100 calls that are each slow 1 time in 100, 63% of requests are slow: the p99
+of one server has become the median of the page. To keep the page slow only 1%
+of the time, each of 100 calls would have to be slow 1 time in 10,000. A design
+that fans out sets its latency target on the p99.9 or p99.99 of each part, or
+cuts the fan-out.
+
+## Where estimates go wrong
+
+- **An average for a peak.** Traffic has a daily cycle and spikes: a link shared
+  by a celebrity gets a month of opens in an hour. Size for the peak, and name
+  the spike you plan to survive.
+- **A unit slip.** Bits for bytes, a 30-day month for a year, a million for a
+  billion. Write the unit on every line of the arithmetic, so a slip shows.
+- **Data without its copies.** Three replicas, indexes and backups can make 3 TB
+  of records into 15 TB of disks.
+- **A latency target with no percentile.** "Under 100 ms" on average lets 10% of
+  users wait a second. State the percentile and where it is measured.
+- **A chain counted as one part.** An availability target belongs to the whole
+  path. Multiply the parts before you promise it.
+
 ## Write it down
 
 A design exercise is a Markdown file, `design.md`. Each `##` section opens with
@@ -76,4 +133,11 @@ says what a good design covers, and the reference shows one way to cover it.
 
 ```exercise
 shortener-requirements
+```
+
+The second exercise multiplies the parts of the shortener's redirect and finds
+the tail of a page that reads 30 shards.
+
+```exercise
+redirect-budget
 ```
