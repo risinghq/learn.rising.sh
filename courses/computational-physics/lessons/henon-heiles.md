@@ -67,10 +67,7 @@ def rk4(s, dt):
     k2 = rhs(shifted(s, k1, dt / 2))
     k3 = rhs(shifted(s, k2, dt / 2))
     k4 = rhs(shifted(s, k3, dt))
-    return [
-        a + dt / 6 * (b + 2 * c + 2 * d + e)
-        for a, b, c, d, e in zip(s, k1, k2, k3, k4)
-    ]
+    return [a + dt / 6 * (b + 2 * c + 2 * d + e) for a, b, c, d, e in zip(s, k1, k2, k3, k4)]
 
 
 def energy(s):
@@ -149,10 +146,7 @@ def rk4(s, dt):
     k2 = rhs(shifted(s, k1, dt / 2))
     k3 = rhs(shifted(s, k2, dt / 2))
     k4 = rhs(shifted(s, k3, dt))
-    return [
-        a + dt / 6 * (b + 2 * c + 2 * d + e)
-        for a, b, c, d, e in zip(s, k1, k2, k3, k4)
-    ]
+    return [a + dt / 6 * (b + 2 * c + 2 * d + e) for a, b, c, d, e in zip(s, k1, k2, k3, k4)]
 
 
 def energy(s):
