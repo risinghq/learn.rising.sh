@@ -114,6 +114,44 @@ dimension is not a power of two, such as 6, it is taken as a single subsystem,
 although you can give it in parts, for example one qubit and one qutrit with
 `input_dims=[2, 3]`.
 
+## What each class costs
+
+The same Hamiltonian can live in either class. Take the Heisenberg chain on ten
+qubits, with an $X X$, a $Y Y$ and a $Z Z$ term on each of its nine pairs:
+
+```python
+chain = SparsePauliOp.from_sparse_list(
+    [(p * 2, [i, i + 1], 1.0) for i in range(9) for p in "XYZ"], num_qubits=10
+)
+dense = chain.to_matrix()
+print(len(chain), chain.paulis.x.nbytes + chain.paulis.z.nbytes + chain.coeffs.nbytes)
+print(dense.shape, dense.nbytes)
+```
+
+```text
+27 972
+(1024, 1024) 16777216
+```
+
+The `SparsePauliOp` keeps 27 terms: two rows of ten bits for each string, and a
+16-byte complex coefficient. That is 972 bytes. The dense matrix has $4^10$
+entries of 16 bytes each, 16 MB. Each extra qubit multiplies the matrix by four
+and adds three terms to the list.
+
+```figure
+operator-memory
+```
+
+A 16 GB laptop holds a dense `Operator` up to 15 qubits, and then nothing else.
+A single state vector, $16 dot 2^n$ bytes, fits up to 30. The Pauli list of this
+chain stays under 12 KB at 40 qubits.
+
+Time grows faster than memory. Composing two dense operators is a matrix
+product, $8^n$ multiplications. Measured here, it took 0.074 s at 10 qubits and
+0.5 s at 11. At 14 qubits that is about four minutes. So `Operator` is for
+checking small circuits and gates. Observables and Hamiltonians stay
+`SparsePauliOp`.
+
 ## Combining operators
 
 `Operator` objects combine in several ways, and the order matters:
@@ -210,10 +248,62 @@ To compare without the phase there is `process_fidelity`, a measure of how
 similar two quantum channels are. For unitaries it does not depend on the global
 phase, and here it gives exactly 1.
 
+## What goes wrong
+
+One of these mistakes raises an error. The others return a valid object with the
+wrong meaning:
+
+```python
+square = chain @ chain
+print(len(square), len(square.simplify()))
+
+xx = SparsePauliOp("XX")
+zz = SparsePauliOp("ZZ")
+print(xx @ zz - zz @ xx)
+print((xx @ zz - zz @ xx).simplify())
+
+measured = QuantumCircuit(1, 1)
+measured.h(0)
+measured.measure(0, 0)
+try:
+    Operator(measured)
+except Exception as error:
+    print(type(error).__name__, error)
+```
+
+```text
+729 304
+SparsePauliOp(['YY', 'YY'],
+              coeffs=[-1.+0.j,  1.-0.j])
+SparsePauliOp(['II'],
+              coeffs=[0.+0.j])
+QiskitError 'Cannot apply operation with classical bits: measure'
+```
+
+- **Products are not simplified.** The square of the chain lists all $27 times
+  27 = 729$ products, though only 304 strings are distinct. Each extra term is
+  another expectation value for the Estimator to compute. Call `simplify()`
+  after `@`, and before you count terms or send the operator.
+- **Zero does not look like zero.** $X X$ and $Z Z$ commute, so the commutator
+  is zero. Unsimplified, it prints two $Y Y$ terms that cancel. Simplified, it
+  is the identity with coefficient 0. Test for zero with `simplify()` and the
+  coefficients, never with the number of terms.
+- **A measured circuit has no Operator.** `Operator` builds the unitary of the
+  whole circuit, and a measurement is not unitary. Call
+  `remove_final_measurements()` on a copy first.
+- **The order of `compose` and `qargs` is silent.** `A.compose(B)` is $B dot A$,
+  and `qargs=[2, 1]` puts qubit 0 of the small operator on qubit 2. A wrong
+  order still returns a valid operator; only a check against a known answer
+  finds it.
+- **`==` sees the global phase.** Two transpiled versions of a circuit can
+  differ by a phase and fail `==`. Compare them with `process_fidelity`, or with
+  `Operator.equiv`, which ignores the phase.
+
 ```exercise
 compose-order
 compose-qargs
 heisenberg-chain
+commutator
 ```
 
 ## To think about

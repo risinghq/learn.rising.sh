@@ -167,6 +167,44 @@ print(StatevectorSampler(seed=7).run([in_y], shots=512).result()[0].data.meas.ge
 
 If you use Estimator, these basis changes happen on their own.
 
+## One circuit per group, not per term
+
+One circuit measures every qubit in one basis. All terms that need the same
+basis can share that circuit, and its shots. Two Pauli strings can share when,
+qubit by qubit, their letters agree or one of them is $I$. That is called
+qubit-wise commuting. `group_commuting` splits an observable into such groups:
+
+```python
+for group in hamiltonian.group_commuting(qubit_wise=True):
+    print(group.paulis.to_labels())
+
+heisenberg = SparsePauliOp.from_sparse_list(
+    [(p * 2, [i, i + 1], 1) for i in range(n - 1) for p in "XYZ"], num_qubits=n
+)
+print(len(heisenberg), len(heisenberg.group_commuting(qubit_wise=True)))
+```
+
+```text
+['IIZZ', 'IZZI', 'ZZII']
+['IIXI', 'IXII', 'IIIX', 'XIII']
+9 3
+```
+
+The seven Ising terms need two circuits: one measures everything in $Z$, the
+other everything in $X$. The nine Heisenberg terms need three. Neither count
+grows with the chain:
+
+```figure
+measurement-groups
+```
+
+Grouping also lowers the error at a fixed budget. On the four-spin Ising model,
+with 8,192 shots in total, 300 repeated estimates of the energy had a standard
+deviation of 0.037 when grouped: two circuits of 4,096 shots. One term at a
+time, seven circuits of 1,170 shots, it was 0.059. Matching the grouped error
+that way takes $(0.059 \/ 0.037)^2 approx 2.5$ times the shots. Estimator does
+this grouping for you. When you count shots by hand, count groups, not terms.
+
 ## Synthesizing a matrix
 
 The inverse problem: you have a unitary matrix and you want a circuit that
@@ -220,10 +258,60 @@ OrderedDict({'h': 2, 'cx': 2, 'x': 2, 'sx': 1, 'cz': 1}) OrderedDict({'u': 4, 'c
 The `transpile` function does this re-synthesis on its own at high enough
 optimization levels.
 
+## What goes wrong
+
+Only one of these mistakes raises an error:
+
+```python
+from qiskit.primitives import StatevectorEstimator
+
+flip = QuantumCircuit(2)
+flip.x(0)
+estimator = StatevectorEstimator()
+for label in ["ZI", "IZ"]:
+    print(label, estimator.run([(flip, SparsePauliOp(label))]).result()[0].data.evs)
+
+product = SparsePauliOp("X") @ SparsePauliOp("Y")
+print(product)
+try:
+    estimator.run([(QuantumCircuit(1), product)]).result()
+except ValueError as error:
+    print(str(error).split(":")[0])
+
+pair = SparsePauliOp(["XX", "YY", "ZZ"])
+print([g.paulis.to_labels() for g in pair.group_commuting()])
+```
+
+```text
+ZI 1.0
+IZ -1.0
+SparsePauliOp(['Z'],
+              coeffs=[0.+1.j])
+Non-Hermitian input observable
+[['XX', 'YY', 'ZZ']]
+```
+
+- **The label reads right to left.** `"ZI"` is $Z$ on qubit 1, not qubit 0. The
+  circuit flipped qubit 0, so the wrong label returns $+ 1$ where $- 1$ was
+  meant. Nothing warns you. `from_sparse_list` takes the qubit indices
+  explicitly, which avoids this.
+- **A product of observables is not always an observable.** $X Y = i Z$ has an
+  imaginary coefficient. Estimator refuses it. The sum $X Y + Y X$ is Hermitian,
+  the product alone is not.
+- **Commuting is not qubit-wise commuting.** `group_commuting()` without
+  `qubit_wise=True` puts $X X$, $Y Y$ and $Z Z$ in one group, because they
+  commute. Measuring them together needs a Bell-basis change, one CX per pair,
+  and so one more noisy gate per pair on hardware. Single-qubit basis changes
+  measure only qubit-wise groups.
+- **Measuring $Y$ with only `h`.** Without `sdg`, the circuit measures $X$. On
+  $| (+ i) chevron.r$ that gives 0 and 1 half the time each, instead of
+  always 0.
+
 ```exercise
 ising-terms
 measure-y
 magnetization
+measurement-bases
 ```
 
 ## To think about

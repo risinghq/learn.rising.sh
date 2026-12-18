@@ -217,6 +217,92 @@ The adder expects the qubits in the order `cin`, `a`, `b`, `cout`.
 `initialize(6, a)` prepares the state $| 6 chevron.r$ of register `a`, and
 measuring `[*b, *cout]` joins the three bits of `b` with the carry.
 
+## What one box costs
+
+A library block enters the circuit as a single box. `depth()` and `count_ops()`
+count boxes, not the gates the hardware runs. Transpile the adder to a basis of
+CX and one-qubit gates to see its real size:
+
+```python
+from qiskit import transpile
+
+box = QuantumCircuit(8)
+box.append(FullAdderGate(3), range(8))
+flat = transpile(box, basis_gates=["cx", "rz", "sx", "x"], optimization_level=1, seed_transpiler=1)
+print(box.depth(), box.count_ops())
+print(flat.depth(), flat.count_ops()["cx"])
+```
+
+```text
+1 OrderedDict({'FullAdder': 1})
+89 49
+```
+
+The box of depth 1 is 49 CX in 89 layers. The CX count decides whether a block
+can run, because every two-qubit gate on current hardware fails a fraction of a
+percent of the time. At 0.3% per CX, a run of $c$ gates has no two-qubit error
+with probability $0.997^c$. That is 74% for 100 CX and 48% for 247.
+
+Pick a block and move the slider:
+
+```figure
+library-cost
+```
+
+The three blocks grow at different rates. The Fourier transform grows as $n^2$:
+105 CX at 10 qubits. The multi-controlled X also grows close to $n^2$: 290 CX
+with nine controls. Amplitude encoding doubles with each qubit, because it
+writes $2^n$ amplitudes. Loading 1,024 numbers into 10 qubits takes 1,013 CX,
+and only $0.997^1013 approx 5%$ of runs finish clean.
+
+These counts assume that any two qubits can share a CX. On a device whose qubits
+form a line, the transpiler adds SWAPs. At 8 qubits, the counts rise from 247 to
+697 for amplitude encoding, from 68 to 170 for the Fourier transform and from
+170 to 410 for the multi-controlled X.
+
+## What goes wrong
+
+Only one of these mistakes raises an error:
+
+```python
+from qiskit.circuit.library import StatePreparation
+
+swapped = QuantumCircuit(cin, a, b, cout, res)
+swapped.initialize(6, a)
+swapped.initialize(5, b)
+swapped.append(FullAdderGate(3), [*a, *cin, *b, *cout])
+swapped.measure([*b, *cout], res)
+print(StatevectorSampler(seed=7).run([swapped], shots=1024).result()[0].data.res.get_int_counts())
+
+try:
+    StatePreparation([1, 1])
+except Exception as error:
+    print(error)
+
+for entanglement in ("full", "linear"):
+    print(entanglement, n_local(16, "ry", "cz", entanglement=entanglement).count_ops()["cz"])
+```
+
+```text
+{8: 1024}
+'Sum of amplitudes-squared is not 1, but 1.4142135623730951.'
+full 360
+linear 45
+```
+
+- **Qubits in the wrong roles.** `append` maps qubits by position. With `a`
+  listed before `cin`, the adder reads the carry-in from `a` and the sum comes
+  out 8, with no error. Check the order the block's documentation gives.
+- **A vector that is not normalized.** Amplitude encoding needs $sum_k |v_k|^2 =
+  1$. Divide by the norm before you build the block: this is the one mistake
+  that raises.
+- **Full entanglement by default.** `n_local` connects every pair in each
+  repetition: 360 CZ at 16 qubits and three repetitions, against 45 for
+  `"linear"`. It grows as $n^2$, and on real hardware each distant pair also
+  needs SWAPs.
+- **Trusting `depth()` on boxes.** The adder above reports depth 1. Compare
+  blocks only after `transpile`.
+
 ```exercise
 nlocal-parameters
 cheap-nlocal
@@ -226,8 +312,9 @@ add-integers
 ## To think about
 
 - Why does the final rotation layer not get entanglement after it?
-- To load 1024 numbers into 10 qubits only amplitude encoding works. What price
-  do you pay?
+- To load 1,024 numbers into 10 qubits only amplitude encoding works, at 1,013
+  CX. Angle encoding uses one qubit per number. When is the wider circuit the
+  better trade?
 
 ## Summary
 

@@ -170,6 +170,71 @@ plt.show()
 Because all these functions return a matplotlib figure, outside Jupyter you need
 `plt.show()` to see it or `savefig` to save it.
 
+### What one sphere can show
+
+The Bell state is one end of a family. The state $cos theta | 00 chevron.r + sin
+theta | 11 chevron.r$ is a product state at $theta = 0$ and a Bell state at
+$theta = 45 degree$. Each qubit's sphere shows the qubit on its own:
+`partial_trace` removes the other qubit, and the expectation values of X, Y and
+Z of what is left are the arrow:
+
+```python
+from qiskit.quantum_info import Pauli, partial_trace
+
+pair = QuantumCircuit(2)
+pair.ry(pi / 3, 0)
+pair.cx(0, 1)
+pair_state = Statevector(pair)
+alone = partial_trace(pair_state, [1])
+print([round(float(alone.expectation_value(Pauli(p)).real), 3) for p in "XYZ"])
+print([round(float(pair_state.expectation_value(Pauli(p)).real), 3) for p in ("ZZ", "XX")])
+```
+
+```text
+[0.0, 0.0, 0.5]
+[1.0, 0.866]
+```
+
+At $theta = 30 degree$ the arrow has length $|cos 2 theta| = 0.5$. The two
+qubits agree in Z every time and in X 93% of the time, since $chevron.l X X
+chevron.r = sin 2 theta = 0.866$ and they agree with probability $(1 + 0.866) /
+2$. None of that reaches the sphere. Move $theta$:
+
+```figure
+bloch-shrink
+```
+
+For a pure state of two qubits, an arrow shorter than 1 means the qubits are
+entangled, and the shorter it is, the more of the state lives in the
+correlations.
+
+## What a state plot costs
+
+A state vector of $n$ qubits holds $2^n$ complex numbers of 16 bytes each. A
+density matrix holds $4^n$:
+
+```python
+from qiskit.quantum_info import DensityMatrix
+
+for n in (4, 8, 10):
+    zeros = "0" * n
+    print(n, Statevector.from_label(zeros).data.nbytes, DensityMatrix.from_label(zeros).data.nbytes)
+```
+
+```text
+4 256 4096
+8 4096 1048576
+10 16384 16777216
+```
+
+At 20 qubits the vector takes 16 MiB and the density matrix 16 TiB. The plots
+inherit these sizes. The city plot draws two bars per matrix element: 32 bars
+for two qubits, 2,048 for five, 131,072 for eight. The Pauli plot has $4^n$
+strings and the q-sphere $2^n$ points. Only the Bloch plot grows with $n$, one
+sphere per qubit, and it grows that slowly because it leaves the correlations
+out. To look at part of a large state, take `partial_trace` down to two or three
+qubits first.
+
 ## Plotting results
 
 For Sampler results there is `plot_histogram`. Its options: `legend` to name
@@ -231,10 +296,44 @@ plt.show()
 For dynamic circuits on IBM hardware this drawing is not exact; for those there
 is another tool, which you will see in the timing lesson.
 
+## What goes wrong
+
+The plots draw whatever they are given. Two quiet cases:
+
+```python
+flipped = QuantumCircuit(2)
+flipped.x(0)
+print(*Statevector(flipped).probabilities_dict())
+
+noisy = StatevectorEstimator(default_precision=0.01)
+res = noisy.run([(state, obs[:2])]).result()[0]
+print(res.data.stds.flatten())
+```
+
+```text
+01
+[0. 0.]
+```
+
+- **Reading the string left to right.** An X on qubit 0 gives `01`: qubit 0 is
+  the rightmost character. `reverse_bits` flips the drawing, never the strings
+  in counts or probabilities.
+- **Error bars of zero.** `StatevectorEstimator` returns `stds` of 0 even when a
+  `precision` adds noise to the values, so `yerr` draws nothing. On hardware the
+  `stds` are real. For a simulator, compute the error yourself.
+- **Bloch spheres of entangled qubits.** The arrows shrink, down to nothing for
+  a Bell pair. A short arrow on a pure state is a sign of entanglement, not of a
+  bug.
+- **A plot of a large state.** The density matrix of 15 qubits takes 16 GiB
+  before any bar is drawn. Trace down to the qubits you want to see.
+- **A drawing that never shows.** In a script, `draw` and the plot functions
+  return an object. Without `print`, `plt.show()` or `savefig`, nothing appears.
+
 ```exercise
 probability-00
 text-drawing
 expectation-bars
+bloch-vector
 ```
 
 ## To think about
