@@ -7,6 +7,7 @@ import {
   type Request,
 } from "./protocol";
 import { Tabs, type Tab } from "./Tabs";
+import { PlayIcon } from "../components/Icons";
 import styles from "./Playground.module.css";
 
 const RUN_DELAY_MS = 500;
@@ -95,7 +96,8 @@ export function Preview(props: { files: Files; runs: number }) {
               : undefined
           }
         />
-        <button type="button" class="button ghost" onClick={run}>
+        <button type="button" class={styles.run} onClick={run}>
+          <PlayIcon />
           Run again
         </button>
       </div>

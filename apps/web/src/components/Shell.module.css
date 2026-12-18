@@ -212,6 +212,12 @@
   --b0: calc(var(--c) - var(--g));
 }
 
+.lesson[aria-current="page"],
+.exercise[aria-current="page"] {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
 .lesson-title {
   flex: 1;
   min-width: 0;
@@ -363,8 +369,8 @@
   .course:hover .back {
     color: var(--text);
   }
-  .lesson:hover,
-  .exercise:hover {
+  .lesson:not([aria-current]):hover,
+  .exercise:not([aria-current]):hover {
     background: var(--sunk);
   }
   .ribbon:not([aria-pressed="true"]):hover .ribbon-shape {

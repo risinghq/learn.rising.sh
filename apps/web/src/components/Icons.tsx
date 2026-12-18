@@ -10,6 +10,14 @@ const stroke = {
 export const FLAME =
   "M12 22A7 7 0 0 1 5 15A8 8 0 0 1 8 8A6 6 0 0 0 10 1A15 15 0 0 1 19 15A7 7 0 0 1 12 22ZM9 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z";
 
+export function PlayIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 4.5v15l12-7.5Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 /** The rising.sh flame, shared with every rising.sh product. */
 export function BrandMark() {
   return (
