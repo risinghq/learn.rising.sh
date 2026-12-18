@@ -4,7 +4,7 @@ Some systems are exact and still cannot be predicted. Two starts that differ by
 one part in a million end up in different places. This lesson measures how fast
 that happens.
 
-You need RK4 from the last lesson.
+You need RK4 from the first unit.
 
 ## Three variables, three equations
 

@@ -12,12 +12,6 @@ summary = "We start by comparing Euler with leapfrog to see why the energy drift
 lessons = ["euler-leapfrog", "pendulum", "kepler", "convergence", "rk4"]
 
 [[units]]
-title = "Chaos and chance"
-art = "chaos"
-summary = "We time how fast two almost equal Lorenz trajectories part, then average many random walkers to see diffusion."
-lessons = ["lorenz", "random-walk"]
-
-[[units]]
 title = "Forced motion"
 art = "forced"
 summary = "We push an oscillator at a chosen rhythm and watch the swing peak at resonance, and see how friction sets the height and the width of that peak. Then we add air drag to a thrown ball and find the angle that sends it farthest."
@@ -26,8 +20,8 @@ lessons = ["resonance", "projectile"]
 [[units]]
 title = "Order to chaos"
 art = "order-chaos"
-summary = "We iterate one line of algebra and watch a steady value split into cycles and then into chaos. We find where the cycles split, measure how fast nearby starts part, and then see the same road in a pushed pendulum."
-lessons = ["logistic-map", "bifurcation", "driven-pendulum"]
+summary = "We time how fast two almost equal Lorenz trajectories part. Then we iterate one line of algebra and watch a steady value split into cycles and then into chaos. We find where the cycles split, measure how fast nearby starts part, and then see the same road in a pushed pendulum."
+lessons = ["lorenz", "logistic-map", "bifurcation", "driven-pendulum"]
 
 [[units]]
 title = "Fourier"
@@ -44,8 +38,8 @@ lessons = ["laplace", "heat", "waves"]
 [[units]]
 title = "Statistical mechanics"
 art = "stat-mech"
-summary = "We estimate an integral with random points and watch the error fall as one over the square root of N, then sharpen it by sampling where the function is large. We build the Metropolis rule on a chain of spins, check it against the exact answer, and carry it to a 2-D lattice where a magnet appears at a critical temperature. We close with the error bars that correlated samples need."
-lessons = ["monte-carlo", "ising-chain", "ising-2d"]
+summary = "We average many random walkers to see diffusion. We estimate an integral with random points and watch the error fall as one over the square root of N, then sharpen it by sampling where the function is large. We build the Metropolis rule on a chain of spins, check it against the exact answer, and carry it to a 2-D lattice where a magnet appears at a critical temperature. We close with the error bars that correlated samples need."
+lessons = ["random-walk", "monte-carlo", "ising-chain", "ising-2d"]
 
 [[units]]
 title = "Molecular dynamics"
