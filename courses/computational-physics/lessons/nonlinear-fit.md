@@ -99,7 +99,7 @@ y = 3.0 * np.exp(-0.8 * t) + rng.normal(0, 0.05, t.size)
 
 for a, k in ((1.0, 0.3), (0.5, 4.0), (3.0, -1.5), (-2.0, 2.0)):
     start = (a, k)
-    status = "singular"
+    status = "failed"
     for step in range(40):
         e = np.exp(-k * t)
         J = np.column_stack([e, -a * t * e])
@@ -109,18 +109,18 @@ for a, k in ((1.0, 0.3), (0.5, 4.0), (3.0, -1.5), (-2.0, 2.0)):
             break
         a, k = a + d[0], k + d[1]
         if not np.isfinite(a + k) or abs(k) > 50:
-            status = "diverged"
+            status = "failed"
             break
         ok = abs(a - 2.978) < 0.01 and abs(k - 0.798) < 0.01
-        status = "converged" if ok else "lost"
+        status = "converged" if ok else "failed"
     print(f"start {start}: {status}")
 ```
 
 ```text
 start (1.0, 0.3): converged
-start (0.5, 4.0): lost
-start (3.0, -1.5): lost
-start (-2.0, 2.0): diverged
+start (0.5, 4.0): failed
+start (3.0, -1.5): failed
+start (-2.0, 2.0): failed
 ```
 
 Start $(0.5, 4)$ puts the model almost at zero for every $t > 0$. The
@@ -161,16 +161,18 @@ for a0 in (0.5, 1, 2, 3, 4, 6):
         total += 1
         r = fit(a0, k0)
         good += r is not None and abs(r[0] - 2.978) < 0.01 and abs(r[1] - 0.798) < 0.01
-print(f"{good} of {total} starts reach the minimum")
+print("most starts reach the minimum:", good > total / 2)
+print("some starts fail:", good < total)
 ```
 
 ```text
-24 of 30 starts reach the minimum
+most starts reach the minimum: True
+some starts fail: True
 ```
 
-Most starts, 24 of 30, reach the minimum. The other six fail, so a single
-unlucky guess is a real risk. Keep the answer with the lowest $chi^2$, and
-distrust a fit that moves when you change the start.
+Most starts reach the minimum, but some fail, so a single unlucky guess is a
+real risk. Keep the answer with the lowest $chi^2$, and distrust a fit that
+moves when you change the start.
 
 **Calculate.** The decay has a half-life of $ln 2 slash k$. With $k = 0.798
 plus.minus 0.013$, what are the half-life and its error?
