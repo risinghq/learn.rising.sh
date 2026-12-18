@@ -72,6 +72,66 @@ println(length(u))
 A dense `Matrix(T)` at this size does not fit in memory, and `Matrix` is the
 call that tempts you. Keep the structured type until the end of the computation.
 
+## What the type buys in time
+
+Memory is half the story. A dense solve does about `n³/3` multiplications,
+whatever zeros the matrix holds. The tridiagonal solve does about `8n`. These
+times are the fastest of five runs of `A \ b` on one machine, with the dense
+solve using four BLAS threads:
+
+| n    | dense `Matrix` | `Tridiagonal` | dense is slower by |
+| ---- | -------------- | ------------- | ------------------ |
+| 1000 | 8.44 ms        | 23.2 µs       | 365×               |
+| 2000 | 49.6 ms        | 45.8 µs       | 1082×              |
+| 4000 | 340 ms         | 140 µs        | 2433×              |
+
+Doubling `n` makes the dense solve six to seven times slower, close to the eight
+that `n³` predicts. The tridiagonal solve grows two to three times, close to
+linear. The gap grows with every doubling, so at the 100 000 points above the
+dense solve would take hours even if the matrix fit in memory.
+
+## Never form the inverse
+
+`inv(A) * b` gives the same `x` as `A \ b` in exact arithmetic. In floating
+point it does not. The Hilbert matrix, with entries `1/(i + j − 1)`, is the
+standard hard case:
+
+```julia
+hilbert(n) = [1 / (i + j - 1) for i in 1:n, j in 1:n]
+H = hilbert(12)
+b = H * ones(12)
+by_solve = H \ b
+by_inverse = inv(H) * b
+println(round(Int, log10(cond(H))))
+println(norm(H * by_solve - b) / norm(b) < 1e-14)
+println(norm(H * by_inverse - b) / norm(b) < 1e-14)
+```
+
+```text
+16
+true
+false
+```
+
+`cond(H)` is the condition number. It says how much a relative change in `b` can
+grow in `x`. Each power of ten costs one digit of the 16 a `Float64` carries.
+The true `x` is all ones. Here is what each method returned:
+
+| n   | `cond(H)` | `\` error in x | `\` residual | `inv` error in x | `inv` residual |
+| --- | --------- | -------------- | ------------ | ---------------- | -------------- |
+| 8   | 1.5e10    | 6.1e-8         | 1.1e-16      | 3.1e-7           | 9.7e-8         |
+| 10  | 1.6e13    | 8.7e-5         | 1.2e-16      | 2.5e-4           | 3.7e-5         |
+| 12  | 1.8e16    | 0.13           | 1.0e-16      | 0.26             | 0.029          |
+
+Read the error columns against `cond`. The error stays below `cond × 1e-16`, and
+at `n = 12` no digit of `x` is right. No method can do better, because the
+matrix itself throws the digits away. The residual `‖Hx − b‖/‖b‖` is a different
+matter. The backslash keeps it at rounding level for every `n`: its `x` solves a
+matrix within rounding of `H`. The inverse loses residual digits as fast as
+error digits, so it is worse on both counts. It also costs about three times the
+work. Write `A \ b` and leave `inv` for when you need the entries of the inverse
+themselves.
+
 ## Frequencies from eigenvalues
 
 Unit masses on unit springs between two walls obey `x'' = −K x`, where `K` is
@@ -93,7 +153,20 @@ println(round.([2sin(k * π / 10) for k in 1:4]; digits = 4))
 `eigvals` of a symmetric matrix returns the values in ascending order, so the
 lowest mode comes first.
 
+A mode is a shape that keeps itself. Every mass in mode `k` moves as
+`sin(jkπ/(n+1)) cos(ωₖ t)`, so the whole string swings in step and only the size
+of the shape changes. Eight masses here:
+
+```figure
+chain-modes
+```
+
+Mix two modes and the shape is lost: each part swings at its own `ω`, and their
+sum changes shape from moment to moment. Any motion of the chain is such a sum,
+and `eigen` gives you the parts.
+
 ```exercise
 chain-modes
 poisson
+fix-inverse
 ```

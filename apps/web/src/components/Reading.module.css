@@ -324,7 +324,7 @@
   fill: color-mix(in oklab, var(--leapfrog) 16%, transparent);
   stroke: var(--leapfrog);
 }
-[data-figure] :global(.dot) {
+[data-figure] circle:global(.dot) {
   fill: currentColor;
   stroke: none;
 }
