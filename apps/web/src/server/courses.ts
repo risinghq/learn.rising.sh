@@ -52,11 +52,15 @@ const exercises = lastRevision(PACK_MANIFEST, async (object) =>
   (await object.json<Pack>()).exercises.map((item) => item.name),
 );
 
-export async function searchIndex(): Promise<Hit[]> {
+export async function outlines(): Promise<Outline[]> {
   const found = await Promise.all(
     (await cards()).map((item) => liveOutline(item.slug)),
   );
-  return searchEntries(found.filter((item) => item !== undefined));
+  return found.filter((item) => item !== undefined);
+}
+
+export async function searchIndex(): Promise<Hit[]> {
+  return searchEntries(await outlines());
 }
 
 /** Undefined when no course has that slug. */

@@ -18,6 +18,7 @@ export type {
   TaskRef,
 } from "@learn/course";
 export { outline } from "@learn/course";
+export { courseHref, exerciseHref, lessonHref } from "@learn/course/addresses";
 
 export type Credit = { role: string; people: Outline["authors"] };
 
@@ -27,22 +28,6 @@ export function credits(authors: Outline["authors"]): Credit[] {
   for (const author of authors)
     found.set(author.role, [...(found.get(author.role) ?? []), author]);
   return [...found].map(([role, people]) => ({ role, people }));
-}
-
-export function courseHref(slug: string): string {
-  return `/${slug}/`;
-}
-
-export function lessonHref(slug: string, id: string): string {
-  return `/${slug}/${id}`;
-}
-
-export function exerciseHref(
-  slug: string,
-  lessonId: string,
-  name: string,
-): string {
-  return `/${slug}/${lessonId}/${name}`;
 }
 
 /**
