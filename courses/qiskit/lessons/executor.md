@@ -148,6 +148,70 @@ four bits.
 
 </details>
 
+## How many randomizations?
+
+Suppose that each `cx` also turns the state by a small angle of 0.1, always in
+the same direction. One gate gives an error probability of $sin^2(0.05) =
+0.0025$. After 20 gates the angles have added up:
+
+```python
+gates, angle = 20, 0.1
+print(f"{np.sin(gates * angle / 2) ** 2:.3f}")
+```
+
+```text
+0.708
+```
+
+The random Paulis of the twirling flip the sign of each turn at random. The
+angles now mostly cancel. Each randomization is a different random walk, so each
+one has its own error:
+
+```python
+rng = np.random.default_rng(0)
+signs = rng.choice([-1, 1], size=(10_000, gates))
+errors = np.sin(signs.sum(axis=1) * angle / 2) ** 2
+print("five of them:", errors[:5].round(3))
+print(f"mean {errors.mean():.3f}, spread {errors.std():.3f}")
+```
+
+```text
+five of them: [0.152 0.01  0.01  0.039 0.   ]
+mean 0.047, spread 0.062
+```
+
+The mean is 20 times 0.0025, a little less: the errors add as probabilities and
+no longer as angles. But the spread is larger than the mean. One randomization
+tells you almost nothing, however many shots you give it. Take a fixed budget of
+4096 shots and split it:
+
+```python
+for randomizations in (1, 16, 64, 1024):
+    shots = 4096 // randomizations
+    walks = rng.choice([-1, 1], size=(1000, randomizations, gates)).sum(axis=2)
+    ones = rng.binomial(shots, np.sin(walks * angle / 2) ** 2)
+    estimates = ones.mean(axis=1) / shots
+    print(f"{randomizations:5d} x {shots:4d}: {estimates.mean():.3f} ± {estimates.std():.3f}")
+```
+
+```text
+    1 x 4096: 0.048 ± 0.067
+   16 x  256: 0.047 ± 0.016
+   64 x   64: 0.048 ± 0.008
+ 1024 x    4: 0.048 ± 0.004
+```
+
+The variance has two parts. With $R$ randomizations of $S$ shots,
+
+$$
+sigma^2 = sigma_"between"^2 / R + (p (1 - p)) / (R S)
+$$
+
+The second part depends only on the total. The first part depends only on $R$.
+So for the same total, more randomizations are always better in precision. The
+limit is time: each randomization is another set of parameters to load. Between
+32 and 128 randomizations, with the shots split among them, is a good start.
+
 ## Example: PEC with Executor
 
 The advanced example in the guide does probabilistic error cancellation on a
@@ -202,18 +266,76 @@ with `result[0]["measurement_flips.meas"]` before you count.
 
 </details>
 
+## What goes wrong
+
+**Counting before the XOR.** Nothing fails. The array has the right shape and
+type. Only the physics is wrong:
+
+```python
+def ghz_fraction(bits):
+    return (bits.all(axis=-1) | ~bits.any(axis=-1)).mean()
+
+
+print(ghz_fraction(result[1]["meas"]) < 0.5, ghz_fraction(unflipped) > 0.75)
+```
+
+```text
+True True
+```
+
+In one run the two fractions were 0.24 and 0.84. With random flips, each
+randomization gives either a good fraction or almost zero. If a result of
+`Executor` looks like noise, check the flips first.
+
+**Multiplying the shots.** `shots` is the number for each configuration and each
+randomization. The program above looks like 1024 shots:
+
+```python
+print(result[1]["meas"].size // 3)
+```
+
+```text
+286720
+```
+
+When you add randomizations, divide the shots by the same number.
+
+**Putting the randomizations on the right.** The new axes go on the left of the
+sweep. The other order does not match the ten sets of parameters:
+
+```python
+wrong = QuantumProgram(shots=16)
+try:
+    wrong.append_samplex_item(
+        template,
+        samplex=samplex,
+        samplex_arguments={"parameter_values": np.random.rand(10, 2)},
+        shape=(10, 28),
+    )
+except ValueError as error:
+    print(type(error).__name__)
+```
+
+```text
+ValueError
+```
+
+With `shape=(10, 10)` there is no error, whichever axis you meant. Name the axes
+in your code before you average over one.
+
 ```exercise
 circuit-item-arguments
 more-randomizations
 undo-flips
+randomization-error
 ```
 
 ## To think about
 
 - `Executor` does not decide for you: whatever is corrected, you correct. What
   advantage does that give over `Sampler` in a reproducible experiment?
-- With an empty `shape` you get a single randomized run per configuration. Why
-  does averaging several randomizations improve the result?
+- Twirling turned an error of 0.71 into one of 0.05. With a single gate the two
+  errors are equal. Why does the gain grow with the depth?
 
 ## Summary
 
@@ -223,6 +345,8 @@ undo-flips
   samplex.
 - Shapes combine extrinsic axes (sweeps, randomizations) and intrinsic ones
   (shots, bits).
+- Twirling makes coherent errors add as probabilities. For a fixed number of
+  shots, spread them over many randomizations.
 - The results are NumPy arrays that you post-process yourself, including undoing
   the twirling with an XOR.
 
