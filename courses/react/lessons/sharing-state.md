@@ -1,0 +1,165 @@
+# Sharing state
+
+Each component keeps its own state. When two components must agree on a value,
+one of them has to own it and the other has to read it. This lesson covers where
+state should live: high enough that every reader sees it, low enough that a
+change renders only what depends on it.
+
+## Lifting state up
+
+An accordion shows one open panel at a time. Give each panel its own state and
+they cannot agree:
+
+```jsx
+function Panel({ title, children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section>
+      <button onClick={() => setOpen(!open)}>{title}</button>
+      {open && <p>{children}</p>}
+    </section>
+  );
+}
+```
+
+Opening the second panel leaves the first one open, because neither knows the
+other exists. A panel cannot read or set another panel's state.
+
+Move the state to the closest component that renders both, and pass it down. The
+parent keeps which panel is open, and each panel gets `open` and a function to
+call:
+
+```jsx
+function Panel({ title, open, onToggle, children }) {
+  return (
+    <section>
+      <button onClick={onToggle}>{title}</button>
+      {open && <p>{children}</p>}
+    </section>
+  );
+}
+
+function Faq() {
+  const [openIndex, setOpenIndex] = useState(0);
+  return (
+    <>
+      <Panel
+        title="Shipping"
+        open={openIndex === 0}
+        onToggle={() => setOpenIndex(0)}
+      >
+        Orders ship in two days.
+      </Panel>
+      <Panel
+        title="Returns"
+        open={openIndex === 1}
+        onToggle={() => setOpenIndex(1)}
+      >
+        Returns are free for 30 days.
+      </Panel>
+    </>
+  );
+}
+```
+
+`Panel` now holds no state. Its parent decides, and the props describe the
+result. One number replaces two booleans, so the two panels cannot both be open:
+the bad state cannot be written down.
+
+The data flows down as props, and the changes flow up as calls. The child does
+not set the parent's state itself. It calls the function it was given, and the
+parent decides what the call means.
+
+```exercise
+accordion
+```
+
+## Pushing state down
+
+Lifting has a cost. When state changes, React renders the component that owns it
+and every component inside it. State kept high renders a lot.
+
+Take a page with an email field and a list of 10,000 products. If `App` holds
+the email, each keystroke renders `App`, so it renders `ProductList` and every
+row, even though none of them reads the email. Switch where the state lives and
+type in the field:
+
+```figure
+render-tree
+```
+
+On an i7-7700T with the production build, one keystroke with the state in `App`
+took 6.39 ms. With the state in `EmailField`, it took 0.03 ms. A 60 Hz frame is
+16.7 ms, so the first version spends more than a third of each frame on rows
+that did not change, and a slower phone drops keystrokes.
+
+Keep state in the lowest component that every reader sits inside. Here the only
+reader is the field:
+
+```jsx
+function EmailField() {
+  const [email, setEmail] = useState("");
+  return <input value={email} onChange={(e) => setEmail(e.target.value)} />;
+}
+
+function App() {
+  return (
+    <>
+      <EmailField />
+      <ProductList />
+    </>
+  );
+}
+```
+
+`React.memo` can also skip the rows. It wraps a component and skips its render
+when every prop is equal, by `Object.is`, to the last one. The comparison has a
+cost of its own. Rendering unchanged rows took these times on the same laptop:
+
+- 100 rows: 0.53 ms plain, 0.24 ms with `React.memo`.
+- 1,000 rows: 2.22 ms plain, 0.92 ms with `React.memo`.
+- 10,000 rows: 9.77 ms plain, 5.57 ms with `React.memo`.
+
+Moving the state skipped all of the work. `React.memo` skipped about half of it,
+and it breaks as soon as a parent passes a new object or function on each
+render. Move the state first, and reach for `memo` when a measurement says a
+render is still too slow.
+
+## One source of truth
+
+Each value should have one owner. A copy of it in a second place is a second
+owner, and the two drift apart.
+
+The common copy is a prop moved into state:
+
+```jsx
+function Price({ usd, currency }) {
+  const [text] = useState(format(usd, currency));
+  return <span>{text}</span>;
+}
+```
+
+`useState` reads its argument on the first render only. Later renders return the
+stored value and ignore the argument. So the price shows the first currency
+forever, while the parent's select shows another.
+
+When a value can be computed from props or other state, compute it during the
+render. Keep no state for it:
+
+```jsx
+function Price({ usd, currency }) {
+  return <span>{format(usd, currency)}</span>;
+}
+```
+
+The same holds for anything derived: a count of the filtered items, the total of
+a cart, whether a form is valid. Each of those is a line in the render, and each
+copy in state needs code to keep it in sync, which is code that can be wrong.
+
+A prop copied into state is right in one case: the prop is a starting value, and
+the component is meant to ignore later changes. Name it to say so, as in
+`initialColor`, so the next reader does not expect it to follow the parent.
+
+```exercise
+fix-copied-prop
+```
