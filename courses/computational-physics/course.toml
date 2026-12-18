@@ -30,6 +30,12 @@ summary = "We iterate one line of algebra and watch a steady value split into cy
 lessons = ["logistic-map", "bifurcation", "driven-pendulum"]
 
 [[units]]
+title = "Fourier"
+art = "fourier"
+summary = "We build a sawtooth from sine waves and find each weight with an integral. We turn samples into frequencies with the discrete transform, learn its limits, speed it up with the FFT, and use it to filter noise out of a signal."
+lessons = ["fourier-series", "dft", "fft-filter"]
+
+[[units]]
 title = "Project: three bodies"
 art = "three-bodies"
 summary = "We build a simulator for any number of bodies with NumPy, check it against the quantities gravity keeps, and close the figure-eight orbit of three equal stars."
