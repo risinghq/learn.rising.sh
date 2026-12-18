@@ -103,6 +103,96 @@ Each measurement shows its physical qubit, its start in `dt` and its duration,
 also in `dt`. The order depends on each qubit's schedule. Here qubit 1 starts
 earlier and lasts longer.
 
+## What waiting costs
+
+A schedule shows more than the total time. It shows when each qubit waits, and a
+qubit that waits in superposition loses its phase at the rate of its T2.
+
+Take a GHZ state of 12 qubits on a line. You can spread the entanglement from
+one end or from the middle. Both circuits have 11 `cz`. The scheduler also has
+two methods: `asap` starts each gate as soon as it can, and `alap` as late as it
+can. For each qubit, count the time between its first gate and its measurement,
+and subtract its gates:
+
+```python
+from math import exp
+
+from qiskit_ibm_runtime.fake_provider import FakeFez
+
+fez = FakeFez()
+
+
+def ghz(n, first):
+    qc = QuantumCircuit(n)
+    qc.h(first)
+    for q in range(first, n - 1):
+        qc.cx(q, q + 1)
+    for q in range(first, 0, -1):
+        qc.cx(q, q - 1)
+    qc.measure_all()
+    return qc
+
+
+def waits(isa, target):
+    first, measured, busy = {}, {}, {}
+    for inst, start in zip(isa.data, isa.op_start_times):
+        name = inst.operation.name
+        if name in ("barrier", "delay"):
+            continue
+        qubits = tuple(isa.find_bit(q).index for q in inst.qubits)
+        for q in qubits:
+            first.setdefault(q, start)
+            if name == "measure":
+                measured[q] = start
+            else:
+                busy[q] = busy.get(q, 0) + target[name][qubits].duration
+    return {q: (measured[q] - first[q]) * target.dt - busy[q] for q in measured}
+
+
+for first in (0, 5):
+    for method in ("asap", "alap"):
+        pm = generate_preset_pass_manager(
+            1,
+            backend=fez,
+            scheduling_method=method,
+            initial_layout=list(range(12)),
+            seed_transpiler=1,
+        )
+        isa = pm.run(ghz(12, first))
+        idle = waits(isa, fez.target)
+        kept = 1.0
+        for q, seconds in idle.items():
+            kept *= exp(-seconds / fez.qubit_properties(q).t2)
+        total = isa.estimate_duration(fez.target, unit="s")
+        print(
+            first,
+            method,
+            f"{total * 1e6:.2f} µs, {sum(idle.values()) * 1e6:.2f} µs waiting, {1 - kept:.1%}",
+        )
+```
+
+```text
+0 asap 2.77 µs, 12.14 µs waiting, 13.7%
+0 alap 2.77 µs, 6.20 µs waiting, 6.5%
+5 asap 2.23 µs, 5.66 µs waiting, 6.7%
+5 alap 2.23 µs, 2.42 µs waiting, 2.6%
+```
+
+The waiting time adds up the 12 qubits. The last column is an estimate of the
+phase error: one minus the product of $e^(-t \/ T_2)$ over the qubits. Four
+circuits with the same gates go from 13.7 % to 2.6 %.
+
+- `alap` does not change the duration. It moves the first gate of each qubit
+  closer to its next gate. Before its first gate a qubit is in $lr(|0
+  chevron.r)$, and there it has no phase to lose.
+- Starting from the middle shortens the longest chain of gates from 11 `cz`
+  to 6. That chain is the **critical path**: the instructions that follow each
+  other with no gap and set the duration. A gate that is off the critical path
+  can become faster and the circuit lasts the same.
+
+The duration falls only from 2.77 to 2.23 µs, because the measurement takes 1.56
+of them in both circuits.
+
 ## Visualize the service data
 
 Since 0.43, `draw_circuit_schedule_timing` turns the raw data into an
@@ -142,13 +232,53 @@ starts at instant 1393, lasts 9 `dt` and is done with a `play` pulse.
 
 </details>
 
+## What goes wrong
+
+**The circuit has no schedule.** Transpiling does not schedule. Without
+`scheduling_method`, the start times do not exist:
+
+```python
+unscheduled = generate_preset_pass_manager(1, backend=fez).run(ghz(3, 0))
+try:
+    unscheduled.op_start_times
+except AttributeError as error:
+    print(str(error).split(".")[0])
+```
+
+```text
+This circuit is not scheduled
+```
+
+**You compare `dt` of two processors.** A `dt` is the clock step of one control
+system, not a unit of time:
+
+```python
+for name, device in (("generic", backend), ("fez", fez)):
+    print(name, f"{device.dt * 1e9:.3f} ns, 1000 dt = {1000 * device.dt * 1e6:.2f} µs")
+```
+
+```text
+generic 0.222 ns, 1000 dt = 0.22 µs
+fez 4.000 ns, 1000 dt = 4.00 µs
+```
+
+Convert to seconds before you compare.
+
+**You add up the durations.** The sum of all the durations counts gates that run
+at the same time more than once. The duration of a circuit is the end of its
+last instruction.
+
 ```exercise
 read-pulse-lines
 finish-in-nanoseconds
 isa-schedule
+critical-path
 ```
 
 ## To think about
+
+- A qubit waits 1 µs in the middle of your circuit, and no reordering removes
+  it. What could you run on that qubit during the wait, and what would it cost?
 
 - The reported time is not the billed time. What is the difference between the
   time your circuit takes on the schedule and the time the QPU is blocked for
@@ -165,6 +295,8 @@ isa-schedule
 - Each line has branch, instruction, channel, start, duration and pulse type.
   Everything is in `dt`, which `backend.dt` converts to seconds.
 - Locally, `isa.op_start_times` and the `Target` durations do the same job.
+- A qubit that waits after its first gate loses phase. `alap` scheduling and a
+  shorter critical path cut the wait without removing a gate.
 - `draw_circuit_schedule_timing` draws the interactive figure. The total time is
   not the billed time.
 
