@@ -60,6 +60,17 @@ setCount((c) => c + 1);
 
 That adds two.
 
+The difference is in what the queue holds. Step through one click of a button
+whose handler calls the setter three times, once for each form:
+
+```figure
+update-queue
+```
+
+`count + 1` is worked out while the handler runs, in a render where `count` is
+0, so all three items say "replace with 1". A function waits in the queue, and
+React runs it later with the value the item before it produced.
+
 Try it. Click the button and open the Console: the count goes up by one, and the
 log shows the count before the click. Change both calls to
 `setCount((c) => c + 1)` and click again.
@@ -83,4 +94,54 @@ export default function App() {
 ```exercise
 counter
 fix-add-three
+```
+
+## Objects and arrays in state
+
+State can hold an object or an array. Treat it as read-only. To change it, make
+a new one and pass that to the setter.
+
+React decides whether anything changed by comparing the old and new values with
+`Object.is`. For an object, that asks whether both are the same object, not
+whether they hold the same data. So this handler changes the array and still
+shows nothing:
+
+```jsx
+function add(text) {
+  todos.push({ id: crypto.randomUUID(), text, done: false });
+  setTodos(todos);
+}
+```
+
+`todos` is the array React already holds. `Object.is(todos, todos)` is true, so
+React skips the render, and the new item stays hidden until something else
+renders the component. Worse, the snapshot from the earlier render now holds the
+new item too, so code that compares before and after sees no difference.
+
+Build the next value instead. Each common change has a form that returns a new
+array and leaves the old one alone:
+
+- Add: `[...todos, item]`.
+- Remove: `todos.filter((t) => t.id !== id)`.
+- Sort: `todos.toSorted(byText)`.
+- Change one item: `map`, with a new object for that item and the old object for
+  every other one.
+
+```jsx
+setTodos(todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+```
+
+`push`, `splice`, `sort` and assignment to `todos[i]` all change the array in
+place. Use them only on a copy you made in the same handler.
+
+The spread copies one level. `{ ...t, done: true }` is a new todo, but if `t`
+held a nested object, the copy points at the same nested object. Copy each level
+you change.
+
+A playlist in state is one object with a title and an array of songs. Renaming
+it needs a new object with the same songs. Moving a song needs a new array and a
+new object around it.
+
+```exercise
+playlist
 ```
