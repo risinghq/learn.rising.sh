@@ -18,6 +18,12 @@ summary = "We time how fast two almost equal Lorenz trajectories part, then aver
 lessons = ["lorenz", "random-walk"]
 
 [[units]]
+title = "Forced motion"
+art = "forced"
+summary = "We push an oscillator at a chosen rhythm and watch the swing peak at resonance, and see how friction sets the height and the width of that peak. Then we add air drag to a thrown ball and find the angle that sends it farthest."
+lessons = ["resonance", "projectile"]
+
+[[units]]
 title = "Project: three bodies"
 art = "three-bodies"
 summary = "We build a simulator for any number of bodies with NumPy, check it against the quantities gravity keeps, and close the figure-eight orbit of three equal stars."
