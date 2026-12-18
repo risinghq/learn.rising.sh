@@ -65,9 +65,50 @@ Base 62 uses `0-9`, `a-z` and `A-Z`. Each character multiplies the space by 62:
 7 characters   62⁷ ≈ 3.5 × 10¹²
 ```
 
-With random IDs, keep the space far larger than the number of records: when it
-is one tenth full, one insert in ten collides and retries.
+## How full the space gets
+
+A random code collides when it lands on a code already taken. The chance is the
+share of the space in use: with n codes stored out of M, the next insert hits a
+taken one n/M of the time. Over all n inserts that adds up to about n²/2M
+collisions, so they grow with the square of the links stored.
+
+```figure
+code-collisions
+```
+
+The shortener stores 6 billion links. In six characters the space ends up 11%
+full: one new code in ten is taken by the fifth year, and the inserts along the
+way collide about 3.4 × 10⁸ times. In seven characters the space is 0.17% full,
+one insert in 590 collides, and the five years cost about 5 million retries.
+Each retry is one more conditional write, so that is cheap. The write has to be
+conditional all the same: at 40 inserts a second, seven characters still collide
+about once every 15 seconds by the fifth year.
+
+## Where keys go wrong
+
+- **A plain write instead of a conditional one.** A put that overwrites lets the
+  second link with a code replace the first, and nobody sees an error. The first
+  link now sends its readers somewhere else.
+- **A truncated hash.** Six characters of a hash collide like random codes, but
+  retrying gives the same code again, since the input has not changed. The fix
+  appends a counter or a salt to the input and hashes again.
+- **Guessable codes.** A counter hands out `x7Gq2`, then `x7Gq3`. Anyone can
+  walk the space and read every link, private ones included. Random codes, or a
+  counter passed through a keyed permutation, close that.
+- **Characters that look alike.** `0` and `O`, `1`, `l` and `I` are misread when
+  a code is printed or read aloud. Dropping those five leaves 57 characters;
+  seven of them still give 57⁷ ≈ 1.95 × 10¹², 0.3% full after five years.
+- **Sequential keys in a range-partitioned store.** A store that splits keys
+  into ranges sends every new counter value to the last range, so one machine
+  takes all the writes. A hash-partitioned store, or random codes, spreads them.
 
 ```exercise
 shortener-api
+```
+
+The next exercise is a design someone else wrote. Find what breaks, with the
+numbers, then fix it.
+
+```exercise
+code-review
 ```
