@@ -146,6 +146,32 @@ export function AlertIcon() {
   );
 }
 
+export function NoteIcon(props: { size?: number }) {
+  return (
+    <svg
+      width={props.size ?? 18}
+      height={props.size ?? 18}
+      viewBox="0 0 24 24"
+      {...stroke}
+    >
+      <path d="M5 4h14v12l-5 5H5ZM14 21v-5h5M9 9h6M9 13h3" />
+    </svg>
+  );
+}
+
+export function HighlightIcon(props: { size?: number }) {
+  return (
+    <svg
+      width={props.size ?? 18}
+      height={props.size ?? 18}
+      viewBox="0 0 24 24"
+      {...stroke}
+    >
+      <path d="m9 15 7.5-7.5 3 3L12 18ZM9 15l-1.5 4.5L12 18M4 21h6" />
+    </svg>
+  );
+}
+
 export function CopyIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" {...stroke}>

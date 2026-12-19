@@ -15,7 +15,7 @@ import { PageHead } from "../../components/PageHead";
 import { SiteHeader } from "../../components/SiteHeader";
 import { Ticks } from "../../components/Ticks";
 import { Track } from "../../components/Track";
-import { useBookmark, type Place } from "../../lib/bookmark";
+import { useShelf, type Bookmark } from "../../lib/library";
 import {
   courseHref,
   exerciseHref,
@@ -59,7 +59,7 @@ type Resume = { href: string; title: string };
 /** The bookmark's page, when it still names a lesson of this course. */
 function bookmarked(
   course: Outline,
-  at: Place | undefined,
+  at: Bookmark | undefined,
 ): Resume | undefined {
   const found = at && lesson(course, at.lesson);
   if (!found) return undefined;
@@ -78,9 +78,17 @@ export default function CourseHome() {
   const count = createMemo(() => tally(course.outline, solved()));
   const next = createMemo(() => nextUnsolved(course.outline, solved()));
   const complete = () => count().total > 0 && count().done === count().total;
-  const bookmark = useBookmark(() => course.outline.slug);
+  const shelf = useShelf(() => course.outline.slug);
   const resume = createMemo((): Resume | undefined => {
-    const marked = bookmarked(course.outline, bookmark.at());
+    const marked = bookmarked(
+      course.outline,
+      shelf
+        .bookmarks()
+        .reduce<Bookmark | undefined>(
+          (latest, item) => (!latest || item.at > latest.at ? item : latest),
+          undefined,
+        ),
+    );
     if (marked) return marked;
     const spot = count().done > 0 ? next() : undefined;
     return (
