@@ -113,41 +113,5 @@ export function units(course: Outline): UnitView[] {
   }));
 }
 
-function position(course: Outline, id: string): number {
-  return course.lessons.findIndex((item) => item.id === id);
-}
-
-/**
- * What follows a page in reading order. A lesson page lists its own exercises, so the lesson
- * after it comes next; an exercise is followed by its sibling, then by the next lesson.
- * Undefined at the end of the course.
- */
-export function upNext(
-  course: Outline,
-  lessonId: string,
-  taskName?: string,
-): { task: TaskRef } | { lesson: LessonRef } | undefined {
-  const list = taskName ? (lesson(course, lessonId)?.tasks ?? []) : [];
-  const task = list[list.findIndex((item) => item.name === taskName) + 1];
-  if (task) return { task };
-  const after = course.lessons[position(course, lessonId) + 1];
-  return after ? { lesson: after } : undefined;
-}
-
-/**
- * What comes before a page in reading order. An exercise follows its earlier sibling, and the
- * first exercise follows its own lesson. Undefined on the first lesson.
- */
-export function previous(
-  course: Outline,
-  lessonId: string,
-  taskName?: string,
-): { task: TaskRef } | { lesson: LessonRef } | undefined {
-  const here = lesson(course, lessonId);
-  if (taskName && here) {
-    const i = here.tasks.findIndex((item) => item.name === taskName);
-    return i > 0 ? { task: here.tasks[i - 1]! } : { lesson: here };
-  }
-  const before = course.lessons[position(course, lessonId) - 1];
-  return before ? { lesson: before } : undefined;
-}
+export { previous, upNext } from "@learn/course/order";
+export type { Visit } from "@learn/course/order";

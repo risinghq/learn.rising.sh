@@ -15,6 +15,7 @@ import {
   lessonHref,
   previous,
   units,
+  type Visit,
   upNext,
   type LessonRef,
   type TaskRef,
@@ -104,9 +105,11 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
     ([node]) => {
       const current = node?.querySelector<HTMLElement>("[aria-current=page]");
       if (!node || !current) return;
-      const offset =
-        current.getBoundingClientRect().top - node.getBoundingClientRect().top;
-      node.scrollTop += offset - (node.clientHeight - current.offsetHeight) / 2;
+      const box = node.getBoundingClientRect();
+      const row = current.getBoundingClientRect();
+      if (row.top >= box.top && row.bottom <= box.bottom) return;
+      node.scrollTop +=
+        row.top - box.top - (node.clientHeight - current.offsetHeight) / 2;
     },
   );
   const signInHref = () =>
@@ -309,14 +312,13 @@ type Stop = { label: string; href: string; title: string };
 
 function stop(
   slug: string,
-  lessonId: string,
-  found: { task: TaskRef } | { lesson: LessonRef },
+  found: Visit,
   label: (kind: "exercise" | "lesson") => string,
 ): Stop {
   if ("task" in found)
     return {
       label: label("exercise"),
-      href: exerciseHref(slug, lessonId, found.task.name),
+      href: exerciseHref(slug, found.lessonId, found.task.name),
       title: found.task.title,
     };
   return {
@@ -335,7 +337,7 @@ function Pager(props: { here: Here }) {
       props.here.lesson.id,
       props.here.exercise,
     );
-    return found && stop(slug(), props.here.lesson.id, found, () => "Previous");
+    return found && stop(slug(), found, () => "Previous");
   });
   const ahead = createMemo((): Stop => {
     const found = upNext(
@@ -349,7 +351,7 @@ function Pager(props: { here: Here }) {
         href: courseHref(slug()),
         title: course.outline.title,
       };
-    return stop(slug(), props.here.lesson.id, found, (kind) => `Next ${kind}`);
+    return stop(slug(), found, (kind) => `Next ${kind}`);
   });
   return (
     <nav class={styles.pager} aria-label="Pages">
