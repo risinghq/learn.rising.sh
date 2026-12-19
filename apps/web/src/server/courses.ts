@@ -15,7 +15,22 @@ import {
 import { searchEntries, type Hit } from "@learn/course/search";
 import type { Pack } from "@learn/course/types";
 
-export async function cards(): Promise<Card[]> {
+const INDEX_TTL_MS = 30_000;
+let index: { at: number; read: Promise<Card[]> } | undefined;
+
+/** Every page reads the index, so a warm isolate reuses it for a short while after a publish. */
+export function cards(): Promise<Card[]> {
+  const now = Date.now();
+  if (index && now - index.at < INDEX_TTL_MS) return index.read;
+  const read = readIndex();
+  index = { at: now, read };
+  read.catch(() => {
+    if (index?.read === read) index = undefined;
+  });
+  return read;
+}
+
+async function readIndex(): Promise<Card[]> {
   const object = await env.COURSES.get(INDEX_KEY);
   return object ? object.json<Card[]>() : [];
 }
