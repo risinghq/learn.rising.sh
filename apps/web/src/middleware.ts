@@ -21,7 +21,26 @@ const oldAddresses: StartMiddleware = async (event, next) => {
   return Response.redirect(new URL(to, url), 301);
 };
 
+/** Worker time for the whole request, so a slow first byte can be split into Worker and network. */
+const serverTiming: StartMiddleware = async (event, next) => {
+  const start = performance.now();
+  const response = await next();
+  if (!(response instanceof Response) || response.status === 101)
+    return response;
+  const headers = new Headers(response.headers);
+  headers.append(
+    "Server-Timing",
+    `worker;dur=${Math.round(performance.now() - start)}`,
+  );
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+};
+
 export default [
+  serverTiming,
   oldAddresses,
   authRoutes,
   createAPIHandler(routes),
