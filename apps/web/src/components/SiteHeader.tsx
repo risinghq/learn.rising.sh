@@ -9,7 +9,7 @@ import {
 } from "../lib/account";
 import { toggleTheme } from "../lib/preferences";
 import { Search } from "./Search";
-import { BrandMark, ChevronIcon, MoonIcon, SunIcon } from "./Icons";
+import { BrandMark, ChevronIcon, MoonIcon, NoteIcon, SunIcon } from "./Icons";
 import styles from "./SiteHeader.module.css";
 
 export function SiteHeader(props: { wide?: boolean; account?: boolean }) {
@@ -22,6 +22,14 @@ export function SiteHeader(props: { wide?: boolean; account?: boolean }) {
         </a>
         <div class={styles.tools}>
           <Search />
+          <a
+            class="icon-button"
+            href="/library"
+            aria-label="Library"
+            title="Library"
+          >
+            <NoteIcon />
+          </a>
           <ThemeButton />
           <Show when={props.account ?? true}>
             <Loading fallback={<span class={styles.accountSlot} />}>

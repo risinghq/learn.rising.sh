@@ -9,7 +9,11 @@ import { mountGuess } from "./Guess";
 import styles from "./Reading.module.css";
 
 export function Article(props: { children: JSX.Element }) {
-  return <article class={styles.read}>{props.children}</article>;
+  return (
+    <article class={styles.read} data-annotatable>
+      {props.children}
+    </article>
+  );
 }
 
 export function Html(props: { html: string; lede?: boolean; class?: string }) {

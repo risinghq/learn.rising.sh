@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./addresses": "./src/addresses.ts",
+    "./anchor": "./src/anchor.ts",
     "./build": "./src/build.ts",
     "./bundle": "./src/bundle.ts",
     "./compile": "./src/compile.ts",

@@ -95,6 +95,12 @@ function Signed(props: { profile: Profile }) {
           </Show>
         </section>
         <section class={styles.section}>
+          <h2>Library</h2>
+          <p class={styles.quiet}>
+            Your bookmarks and notes. <a href="/library">Open library</a>
+          </p>
+        </section>
+        <section class={styles.section}>
           <h2>Certificates</h2>
           <Show
             when={props.profile.credentials.length > 0}

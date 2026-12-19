@@ -8,7 +8,7 @@ import {
   createSignal,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { samePlace, useBookmark, type Place } from "../lib/bookmark";
+import { samePlace, useShelf, type Place } from "../lib/library";
 import {
   courseHref,
   exerciseHref,
@@ -42,7 +42,7 @@ export function Shell(props: {
   children: JSX.Element;
 }) {
   const course = useCourse();
-  const bookmark = useBookmark(() => course.outline.slug);
+  const shelf = useShelf(() => course.outline.slug);
   const seen = useSeen(
     () => course.outline,
     () => props.here.lesson.id,
@@ -60,15 +60,15 @@ export function Shell(props: {
       <div class={["page wide", styles.reading]}>
         <Contents
           here={props.here}
-          bookmark={bookmark.at()}
+          bookmarks={shelf.bookmarks()}
           added={seen.additions()}
         />
         <main class={styles.main}>
           <div class={styles.sheet}>
             <Ribbon
-              on={samePlace(bookmark.at(), place())}
+              on={shelf.bookmarks().some((item) => samePlace(item, place()))}
               page={props.here.exercise ? "exercise" : "lesson"}
-              onToggle={() => bookmark.toggle(place())}
+              onToggle={() => shelf.toggleBookmark(place())}
             />
             <Show when={seen.additions().length > 0}>
               <Notice added={seen.additions()} onDismiss={seen.dismiss} />
@@ -83,7 +83,11 @@ export function Shell(props: {
   );
 }
 
-function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
+function Contents(props: {
+  here: Here;
+  bookmarks: Place[];
+  added: Addition[];
+}) {
   const course = useCourse();
   const location = useLocation();
   const [open, setOpen] = createSignal(false);
@@ -148,7 +152,7 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
               <ContentsLesson
                 lesson={item}
                 here={item.id === props.here.lesson.id ? props.here : undefined}
-                marked={props.bookmark?.lesson === item.id}
+                marked={props.bookmarks.some((mark) => mark.lesson === item.id)}
                 added={props.added.some(
                   (entry) => entry.lesson.id === item.id && !entry.task,
                 )}
@@ -247,7 +251,7 @@ function ContentsLesson(props: {
   );
 }
 
-/** A ribbon hanging from the top of the sheet; one bookmark per course. */
+/** A ribbon hanging from the top of the sheet. */
 function Ribbon(props: {
   on: boolean;
   page: "lesson" | "exercise";

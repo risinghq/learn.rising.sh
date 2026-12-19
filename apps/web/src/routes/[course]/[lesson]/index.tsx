@@ -14,6 +14,7 @@ import { useCourse } from "../../../lib/course-context";
 import { nextUnsolved } from "../../../lib/progress";
 import { Complete } from "../../../components/Complete";
 import { GetStartedLink } from "../../../components/GetStarted";
+import { Highlights } from "../../../components/Highlights";
 import { Mark, type MarkState } from "../../../components/Mark";
 import { Missing, MissingText } from "../../../components/Missing";
 import { OnThisPage, type Heading } from "../../../components/OnThisPage";
@@ -98,27 +99,32 @@ function LessonView(props: { lesson: Lesson }) {
         unit.lessons.length > 1 && unit.lessons.at(-1) === props.lesson.id,
     );
   return (
-    <Article>
-      <h1>{props.lesson.title}</h1>
-      <Show when={page().intro}>{(intro) => <Html lede html={intro()} />}</Show>
-      <For each={page().sections}>
-        {(item) => (
-          <section>
-            <h2 id={item.id}>
-              <Ticks text={item.title} />
-            </h2>
-            <Html html={item.html} />
-          </section>
-        )}
-      </For>
-      <Show when={page().tasks.length > 0}>
-        <Practice lesson={props.lesson} tasks={page().tasks} />
-      </Show>
-      <Show when={page().tasks.length === 0}>
-        <Complete lessonId={props.lesson.id} />
-      </Show>
-      <Show when={endedUnit()}>{(unit) => <Recap unit={unit()} />}</Show>
-    </Article>
+    <>
+      <Highlights lesson={props.lesson.id} />
+      <Article>
+        <h1>{props.lesson.title}</h1>
+        <Show when={page().intro}>
+          {(intro) => <Html lede html={intro()} />}
+        </Show>
+        <For each={page().sections}>
+          {(item) => (
+            <section>
+              <h2 id={item.id}>
+                <Ticks text={item.title} />
+              </h2>
+              <Html html={item.html} />
+            </section>
+          )}
+        </For>
+        <Show when={page().tasks.length > 0}>
+          <Practice lesson={props.lesson} tasks={page().tasks} />
+        </Show>
+        <Show when={page().tasks.length === 0}>
+          <Complete lessonId={props.lesson.id} />
+        </Show>
+        <Show when={endedUnit()}>{(unit) => <Recap unit={unit()} />}</Show>
+      </Article>
+    </>
   );
 }
 
