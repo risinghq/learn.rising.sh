@@ -6,8 +6,13 @@ import { accountProgress } from "../lib/progress";
 import { NotFound } from "../components/Missing";
 
 export const route = {
-  preload: ({ params }) => void getOutline(params.course!),
+  preload: ({ params }) => void preloadCourse(params.course!, params.lesson),
 } satisfies RouteDefinition;
+
+async function preloadCourse(course: string, lesson?: string) {
+  const outline = await getOutline(course);
+  if (outline && lesson) void getLesson(outline.slug, outline.revision, lesson);
+}
 
 export default function CourseLayout(
   props: ParentProps<RouteProps<"/:course">>,

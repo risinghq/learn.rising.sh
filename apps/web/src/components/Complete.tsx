@@ -1,5 +1,5 @@
 import { useLocation } from "@solidjs/router";
-import { Show, createSignal } from "solid-js";
+import { Show } from "solid-js";
 import { readKey } from "../lib/course";
 import { useCourse } from "../lib/course-context";
 import { CheckIcon } from "./Icons";
@@ -9,17 +9,9 @@ import styles from "./Complete.module.css";
 export function Complete(props: { lessonId: string }) {
   const course = useCourse();
   const location = useLocation();
-  const [busy, setBusy] = createSignal(false);
   const done = () =>
     course.progress?.solved().has(readKey(props.lessonId)) ?? false;
-  const toggle = async () => {
-    setBusy(true);
-    try {
-      await course.progress?.read(props.lessonId, !done());
-    } finally {
-      setBusy(false);
-    }
-  };
+  const toggle = () => void course.progress?.read(props.lessonId, !done());
   return (
     <div class={styles.complete}>
       <Show
@@ -37,7 +29,6 @@ export function Complete(props: { lessonId: string }) {
           type="button"
           class={["button", { primary: !done() }]}
           aria-pressed={done() ? "true" : "false"}
-          disabled={busy()}
           onClick={toggle}
         >
           <Show when={done()}>

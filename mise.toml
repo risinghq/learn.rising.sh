@@ -64,6 +64,18 @@ description = "Check the TypeScript of the app, its build scripts, the Worker co
 # cloudflare:workers and the Worker's bindings.
 run = ["cd apps/web && cf workers types", "tsc -p apps/web", "tsc -p packages/course", "tsc -p apps/cli", "tsc -p apps/verify"]
 
+[tasks."build:font"]
+description = "Cut the STIX Two Math font to the glyphs the courses use (403 KB to 176 KB)"
+run = "uvx --with fonttools --with brotli python -I -m fontTools.subset apps/web/node_modules/@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff2 --unicodes='U+0020-007E,U+00A0-00FF,U+02B0-02FF,U+0300-036F,U+0370-03FF,U+2010-2027,U+2030-205F,U+2070-209F,U+20D0-20DC,U+2100-214F,U+2190-21FF,U+2200-22FF,U+2300-23FF,U+25A0-25CF,U+27C0-27EF,U+2980-29FF,U+2A00-2AFF,U+FE00-FE0F,U+1D400-1D7FF' --layout-features='*' --no-hinting --flavor=woff2 --output-file=apps/web/src/styles/fonts/stix-two-math-subset.woff2"
+
+[tasks."perf:budget"]
+description = "Build the site and fail when a client asset outgrows its size budget"
+run = ["cd apps/web && bunx vite build", "bun apps/web/scripts/budget.ts"]
+
+[tasks.perf]
+description = "Profile a page with Lighthouse: mise run perf -- https://learn.rising.sh/computational-physics/adaptive-step"
+run = '''bunx lighthouse {{arg(name="url", default="https://learn.rising.sh")}} --only-categories=performance --preset=desktop --chrome-flags='--headless=new' --quiet --output=html --output-path=.cache/lighthouse.html'''
+
 [tasks.typecheck]
 description = "Run every type check"
 depends = ["typecheck:*"]
