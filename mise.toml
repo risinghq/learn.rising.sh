@@ -72,6 +72,11 @@ run = "uvx --with fonttools --with brotli python -I -m fontTools.subset apps/web
 description = "Build the site and fail when a client asset outgrows its size budget"
 run = ["cd apps/web && bunx vite build", "bun apps/web/scripts/budget.ts"]
 
+[tasks."perf:load"]
+description = "Break down where a page's first load spends time: mise run perf:load -- https://learn.rising.sh/"
+dir = "apps/web"
+run = "bun scripts/load.ts {{arg(name='url', default='https://learn.rising.sh/')}}"
+
 [tasks.perf]
 description = "Profile a page with Lighthouse: mise run perf -- https://learn.rising.sh/computational-physics/adaptive-step"
 run = '''bunx lighthouse {{arg(name="url", default="https://learn.rising.sh")}} --only-categories=performance --preset=desktop --chrome-flags='--headless=new' --quiet --output=html --output-path=.cache/lighthouse.html'''

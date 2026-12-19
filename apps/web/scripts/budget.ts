@@ -22,7 +22,7 @@ const budgets: { name: string; match: RegExp; limit: number; gzip: boolean }[] =
       gzip: true,
     },
     {
-      name: "account (lazy)",
+      name: "shared runtime (account)",
       match: /^account-.*\.js$/,
       limit: 60 * KB,
       gzip: true,
