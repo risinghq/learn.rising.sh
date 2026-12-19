@@ -1,6 +1,6 @@
 import { query } from "@solidjs/router";
 import { getRequestEvent } from "@solidjs/web";
-import { auth, sessionOf } from "../server/auth";
+import { authOf, sessionOf } from "../server/session";
 import { credentialsOf, type Credential } from "../server/credentials";
 import { PROVIDER_NAMES, type Provider } from "./account";
 
@@ -20,7 +20,7 @@ export const getProfile = query(async (): Promise<Profile | null> => {
   const session = await sessionOf(headers);
   if (!session) return null;
   const [accounts, credentials] = await Promise.all([
-    auth.api.listUserAccounts({ headers }),
+    authOf().then((auth) => auth.api.listUserAccounts({ headers })),
     credentialsOf(session.user.id),
   ]);
   const linked = accounts

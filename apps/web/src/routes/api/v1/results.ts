@@ -1,6 +1,6 @@
 import { isName } from "@learn/course/layout";
 import type { APIHandler } from "filesystem-routing/api";
-import { sessionOf } from "../../../server/auth";
+import { sessionOf } from "../../../server/session";
 import { hasExercise } from "../../../server/courses";
 import { refuseResult } from "../../../server/limits";
 import { recordSolve } from "../../../server/progress";

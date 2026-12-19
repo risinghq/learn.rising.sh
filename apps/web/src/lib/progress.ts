@@ -14,7 +14,7 @@ import {
   type Outline,
   type TaskRef,
 } from "./course";
-import { sessionOf } from "../server/auth";
+import { sessionOf } from "../server/session";
 import { cards, liveOutline } from "../server/courses";
 import {
   forgetSolve,

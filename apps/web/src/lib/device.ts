@@ -1,7 +1,8 @@
 import { query } from "@solidjs/router";
 import { getRequestEvent } from "@solidjs/web";
 import { APIError } from "better-auth/api";
-import { auth, providers, sessionOf, type Provider } from "../server/auth";
+import { providers, type Provider } from "../server/providers";
+import { authOf, sessionOf } from "../server/session";
 
 export type DeviceState =
   | { kind: "signed-out"; providers: Provider[] }
@@ -23,7 +24,9 @@ export const getDevice = query(async (code: string): Promise<DeviceState> => {
   const name = session.user.name || session.user.email;
   if (!code) return { kind: "ask", name };
   try {
-    const found = await auth.api.deviceVerify({
+    const found = await (
+      await authOf()
+    ).api.deviceVerify({
       query: { user_code: code },
       headers,
     });

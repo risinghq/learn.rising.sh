@@ -1,6 +1,7 @@
 import { query } from "@solidjs/router";
 import { getRequestEvent } from "@solidjs/web";
-import { auth, providers, sessionOf, type Provider } from "../server/auth";
+import { providers, type Provider } from "../server/providers";
+import { authOf, sessionOf } from "../server/session";
 
 export type { Provider };
 
@@ -22,7 +23,7 @@ export const getAccount = query(async (): Promise<Account> => {
   const headers = getRequestEvent()?.request.headers ?? new Headers();
   const session = await sessionOf(headers);
   if (!session) return { learner: null, providers };
-  const accounts = await auth.api.listUserAccounts({ headers });
+  const accounts = await (await authOf()).api.listUserAccounts({ headers });
   const linked = accounts
     .map((account) => account.providerId)
     .find((id): id is Provider => id in PROVIDER_NAMES);
