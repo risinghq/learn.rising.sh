@@ -224,11 +224,15 @@ of deciding.
 main,sx_0,Qubit 0,1393,9,play
 ```
 
-<details>
+<details data-kind="written" data-id="hub-line">
 <summary>Answer</summary>
 
 On the main branch, the `sx` of qubit 0 uses the control channel `Qubit 0`,
 starts at instant 1393, lasts 9 `dt` and is done with a `play` pulse.
+
+- Reads the branch, the instruction and the qubit: main, `sx`, qubit 0.
+- Reads the channel and the start: `Qubit 0`, instant 1393.
+- Reads the duration of 9 `dt` and the `play` pulse.
 
 </details>
 

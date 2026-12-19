@@ -236,11 +236,15 @@ threads, so it does not saturate the CPU; `QISKIT_FORCE_THREADS` forces it.
 **Think.** You want Qiskit to use at most 4 threads in its multithreaded
 functions. Which variable do you set?
 
-<details>
+<details data-kind="written" data-id="thread-limit">
 <summary>Answer</summary>
 
 `RAYON_NUM_THREADS=4`. `QISKIT_NUM_PROCS` limits processes, which are something
 else, and `QISKIT_PARALLEL` is only switched on or off.
+
+- Names `RAYON_NUM_THREADS` set to 4.
+- Says `QISKIT_NUM_PROCS` limits processes, not threads.
+- Says `QISKIT_PARALLEL` only switches parallelism on or off.
 
 </details>
 
@@ -319,12 +323,16 @@ call when the number matters.
 **Think.** You installed Qiskit in your `.venv`, but you opened Jupyter from
 Anaconda Navigator and `import qiskit` fails. What is the most likely cause?
 
-<details>
+<details data-kind="written" data-id="wrong-environment">
 <summary>Answer</summary>
 
 Jupyter is using another environment, one without Qiskit. Pick the right
 environment or launch Jupyter from it. It is not a problem with the operating
 system or with compiling.
+
+- Says Jupyter runs in a different environment from `.venv`.
+- Says that environment has no Qiskit.
+- Gives the fix: pick the right environment or launch Jupyter from it.
 
 </details>
 

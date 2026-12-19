@@ -248,12 +248,16 @@ and the real error is usually much smaller.
 **Think.** Your time evolution circuit is too deep for the QPU and you only need
 an expectation value of one observable. Which addon shortens it?
 
-<details>
+<details data-kind="written" data-id="shorten-evolution">
 <summary>Answer</summary>
 
 OBP. It moves the last layers of the circuit into the observable, without
 changing the expectation value. Circuit cutting would split the circuit, but it
 helps when the circuit does not fit in width, not only in depth.
+
+- OBP (operator backpropagation) is the addon that shortens it.
+- It moves the last layers into the observable and keeps the expectation value.
+- Circuit cutting helps with width, not only with depth.
 
 </details>
 

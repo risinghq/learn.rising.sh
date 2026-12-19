@@ -210,12 +210,16 @@ An important rule: what you set by hand, the transpiler does not change.
 generate_preset_pass_manager(1, backend=backend, coupling_map=[[0, 1], [1, 2]])
 ```
 
-<details>
+<details data-kind="written" data-id="explicit-coupling-map">
 <summary>Answer</summary>
 
 The line 0-1-2 that you gave. An explicit argument such as `coupling_map`
 overrides what the backend carries, and Qiskit warns you with a `UserWarning`:
 the backend's durations and errors are lost.
+
+- Says it uses the line 0-1-2 you passed.
+- Says an explicit argument overrides the backend's map.
+- Mentions the `UserWarning` and the lost durations and errors.
 
 </details>
 
@@ -286,13 +290,17 @@ inspect the transpiled circuits before you spend hardware time.
 **Think.** Approximating the synthesis removes one ECR, but the fidelity of the
 synthesis drops to $0.992$. When is it worth it?
 
-<details>
+<details data-kind="written" data-id="approximation-worth">
 <summary>Answer</summary>
 
 When the error of an ECR on the hardware is larger than the approximation error.
 If removing a noisy gate saves more error than the approximation adds, the net
 result improves. In an ideal simulator, approximating makes no sense: there is
 no noise to save.
+
+- Says it pays when the hardware ECR error exceeds the approximation error.
+- Explains the net result: the noise saved is more than the error added.
+- Notes that in an ideal simulator there is no noise to save.
 
 </details>
 

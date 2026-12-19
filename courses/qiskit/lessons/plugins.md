@@ -189,12 +189,17 @@ as an untouched `clifford`. With `greedy` behind it, both are synthesized.
 **Think.** Your algorithm receives a Clifford operator and returns a short
 circuit. Which kind of plugin do you write?
 
-<details>
+<details data-kind="written" data-id="clifford-plugin">
 <summary>Answer</summary>
 
 High-level synthesis. Cliffords are high-level objects, and your plugin
 registers as `clifford.<name>` in `qiskit.synthesis`. A stage plugin replaces a
 whole stage, and unitary synthesis receives a matrix, not a `Clifford`.
+
+- Picks a high-level synthesis plugin.
+- Says a Clifford is a high-level object.
+- Rules out a stage plugin, which replaces a whole stage.
+- Rules out unitary synthesis, which receives a matrix.
 
 </details>
 
@@ -260,12 +265,17 @@ The passes use several threads. You adjust that with `max_threads` or the
 **Think.** Your circuit must run on physical qubits 10 to 15, which you already
 fixed. Which `layout_mode` do you use in `AIRouting`?
 
-<details>
+<details data-kind="written" data-id="layout-mode-keep">
 <summary>Answer</summary>
 
 `keep`: it respects the given layout. It usually gives worse results because it
 has less freedom, but it is what you need. `improve` can move the qubits and
 `optimize` ignores your layout.
+
+- Picks `keep`.
+- Says it respects the layout you fixed.
+- Admits the cost: less freedom, usually a worse result.
+- Notes that `improve` and `optimize` can move the qubits.
 
 </details>
 

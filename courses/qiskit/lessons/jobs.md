@@ -72,11 +72,15 @@ service.jobs(job_tags=["experiment-2025", "sampler-example"])
 **Think.** A job has the tags `["a", "b"]` and you call
 `job.update_tags(["c"])`. Which tags does it end up with?
 
-<details>
+<details data-kind="written" data-id="update-tags">
 <summary>Answer</summary>
 
 Only `["c"]`. `update_tags` replaces the whole list. To add one, pass the
 current tags followed by the new one.
+
+- Gives `["c"]` as the result.
+- Says `update_tags` replaces the whole list.
+- Says how to add a tag: pass the current tags plus the new one.
 
 </details>
 

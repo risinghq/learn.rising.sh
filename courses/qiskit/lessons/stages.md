@@ -224,12 +224,16 @@ The `delay` instructions are the wait times that were inserted.
 **Think.** You transpile the same circuit twice, without fixing a seed, and you
 get different depths. Why?
 
-<details>
+<details data-kind="written" data-id="random-depth">
 <summary>Answer</summary>
 
 Because `SabreLayout` and `SabreSwap` use randomness. The translation to basis
 gates is deterministic. The variation comes from layout and routing. Fix
 `seed_transpiler` to reproduce a result.
+
+- Names `SabreLayout` and `SabreSwap` as random.
+- Locates the variation in layout and routing, not in translation.
+- Fixes it with `seed_transpiler`.
 
 </details>
 

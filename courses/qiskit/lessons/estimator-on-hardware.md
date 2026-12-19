@@ -152,7 +152,7 @@ time.
 **Think.** With `default_precision = 0.05` in the options, which precision does
 `estimator.run([(qc1, obs1), (qc2, obs2)], precision=0.02)` use?
 
-<details>
+<details data-kind="number" data-answer="0.02">
 <summary>Answer</summary>
 
 0.02, for both PUBs. The `run` argument takes priority over the options, and the
@@ -186,11 +186,15 @@ you research your own techniques. 1 is the default.
 **Think.** You are testing your own mitigation technique and you want the data
 with no IBM correction at all. Which option do you change?
 
-<details>
+<details data-kind="written" data-id="no-correction">
 <summary>Answer</summary>
 
 `resilience_level = 0`. It is the level that turns off mitigation and
 suppression, so the circuit is measured as it is.
+
+- Names `resilience_level` and the value 0.
+- Says level 0 turns off both mitigation and suppression.
+- Notes that the default is 1, so you must set it yourself.
 
 </details>
 

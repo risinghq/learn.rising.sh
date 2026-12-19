@@ -227,11 +227,15 @@ measurement twirling does not work with the `store` instruction.
 
 **Think.** What does `sampler.options.resilience_level = 1` do?
 
-<details>
+<details data-kind="written" data-id="sampler-resilience">
 <summary>Answer</summary>
 
 It fails: `Sampler` has no `resilience_level`. That option belongs to
 `Estimator`. In `Sampler` each technique is configured separately.
+
+- Says it fails.
+- Says `resilience_level` belongs to `Estimator`.
+- Says `Sampler` sets each technique on its own.
 
 </details>
 

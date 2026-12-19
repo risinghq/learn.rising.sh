@@ -155,13 +155,18 @@ with coin.switch(c0) as case:
 coin.measure(q0, c0)
 ```
 
-<details>
+<details data-kind="written" data-id="switch-coin">
 <summary>Answer</summary>
 
 1 comes out more often. If the first bit was 0, the second Hadamard leaves the
 qubit in $| + chevron.r$ and the measurement is random. If it was 1, the `z`
 only changes the phase and the second measurement gives 1 for sure. In total, 1
 comes out about three times in four.
+
+- 1 comes out more often.
+- After a first 0, the second measurement is random.
+- After a first 1, the second measurement gives 1 for sure.
+- In total, 1 comes out about three times in four.
 
 </details>
 

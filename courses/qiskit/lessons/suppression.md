@@ -266,7 +266,7 @@ estimator.options.twirling.enable_gates = True
 **Think.** Your circuit has long gaps in which several qubits sit idle. Which
 technique would you try first?
 
-<details>
+<details data-kind="written" data-id="idle-gaps">
 <summary>Answer</summary>
 
 Dynamical decoupling, which is designed to protect qubits during waits. Raising
@@ -274,16 +274,25 @@ the transpiler's optimization level can help, but it does not fill the waits
 with pulses; and ZNE extrapolates expectation values measured at several noise
 levels, which is a different mechanism.
 
+- Picks dynamical decoupling.
+- Says it protects qubits during waits with pulses.
+- Says a higher optimization level does not fill the waits.
+- Says ZNE extrapolates over noise levels, which is a different mechanism.
+
 </details>
 
 **Think.** When you average the twirled circuits, what mainly changes?
 
-<details>
+<details data-kind="written" data-id="twirl-average">
 <summary>Answer</summary>
 
 The structure of the noise channel: the variants preserve the ideal operation
 and reshape how the error is distributed. The ideal target, the width of the
 circuit and the number of qubits do not change.
+
+- Says the structure of the noise channel changes.
+- Says each variant keeps the ideal operation.
+- Notes that the ideal target, the width and the qubit count stay the same.
 
 </details>
 

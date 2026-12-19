@@ -110,10 +110,14 @@ qubit 0 is in superposition and qubit 1 is 0.
 **Think.** A three-qubit vector has its only nonzero amplitude at index 6. Which
 qubits are 1?
 
-<details>
+<details data-kind="written" data-id="index-six">
 <summary>Answer</summary>
 
 $q_2$ and $q_1$: $6 = 110_2$, so $q_2 = 1$, $q_1 = 1$ and $q_0 = 0$.
+
+- $q_2$ and $q_1$ are 1.
+- $6 = 110_2$.
+- $q_0$ is the last bit, so it is 0.
 
 </details>
 

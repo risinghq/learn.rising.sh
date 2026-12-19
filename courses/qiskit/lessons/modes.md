@@ -69,12 +69,16 @@ and classical preprocessing accepts up to five jobs in parallel.
 **Think.** You want to compare six mitigation settings on the same circuit, and
 you have everything ready from the start. Which mode?
 
-<details>
+<details data-kind="written" data-id="six-settings-mode">
 <summary>Answer</summary>
 
 `batch`: several independent jobs with all inputs ready. A session only adds
 exclusivity that this workload does not need, and it may be better to merge the
 six short jobs.
+
+- Names `batch`.
+- Gives the reason: independent jobs with every input ready.
+- Says a session adds exclusivity the workload does not need.
 
 </details>
 
@@ -178,11 +182,15 @@ and tags.
 **Think.** You finish sending jobs to a session and call `session.close()`. What
 happens to the ones still in the queue?
 
-<details>
+<details data-kind="written" data-id="session-close">
 <summary>Answer</summary>
 
 They run with priority. Closing stops new jobs from entering, but the jobs
 already sent finish. `cancel()`, in contrast, cancels them.
+
+- Says the queued jobs still run.
+- Says `close()` only stops new jobs from entering.
+- Contrasts with `cancel()`, which cancels them.
 
 </details>
 

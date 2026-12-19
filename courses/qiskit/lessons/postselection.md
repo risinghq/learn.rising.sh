@@ -232,21 +232,28 @@ About 13,300, because $4000 \/ 0.301 approx 13300$.
 
 **Think.** `mask[i]` is `True` for one of your shots. What does it mean?
 
-<details>
+<details data-kind="written" data-id="mask-true">
 <summary>Answer</summary>
 
 That the shot passed the checks and is kept. The mask does not correct the bit
 or rerun anything: the shot already happened.
 
+- Says `True` means the shot passed the checks and is kept.
+- Says the mask corrects nothing and reruns nothing.
+
 </details>
 
 **Think.** Of the two strategies, which keeps more samples?
 
-<details>
+<details data-kind="written" data-id="edge-vs-node">
 <summary>Answer</summary>
 
 `edge`, because it is more permissive: `node` discards for any qubit that fails,
 and every shot that passes `node` also passes `edge`.
+
+- Picks `edge`.
+- Says `node` discards a shot when any qubit fails.
+- Says every shot that passes `node` also passes `edge`.
 
 </details>
 

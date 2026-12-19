@@ -181,11 +181,15 @@ And if you send OpenQASM 3, only instructions that Qiskit can load are valid.
 **Think.** An `if_test` on a two-bit register `cr`, with condition `(cr, 0b11)`,
 and an `x` inside. Does it run on the hardware?
 
-<details>
+<details data-kind="written" data-id="simple-if">
 <summary>Answer</summary>
 
 Yes: it is a simple `if`, the operand has 2 bits (fewer than 32) and there is
 only one gate inside.
+
+- Yes, it runs on the hardware.
+- It is a simple `if`.
+- The operand has 2 bits, fewer than 32, and there is one gate inside.
 
 </details>
 

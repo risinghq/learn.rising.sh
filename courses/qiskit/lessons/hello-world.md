@@ -153,12 +153,16 @@ sum is above the limit, measured in its own error.
 **Think.** A two-qubit state gives $chevron.l Z_0 chevron.r = 0$, $chevron.l Z_1
 chevron.r = 0$ and $chevron.l Z_1 Z_0 chevron.r = 0$. Is it entangled?
 
-<details>
+<details data-kind="written" data-id="zero-correlation">
 <summary>Answer</summary>
 
 It does not have to be: $| + + chevron.r$ gives exactly that, because each qubit
 is $+ 1$ or $- 1$ with equal probability and independently. With zero
 correlation, the two results share no information.
+
+- Says it is not necessarily entangled.
+- Gives a counterexample, such as $| + + chevron.r$.
+- Explains that zero correlation means the results are independent.
 
 </details>
 

@@ -137,24 +137,32 @@ factors for PEA, and the one with the smallest difference, in that case
 **Think.** NEAT prepares a simulable version of the circuit. What does it keep
 when it converts it?
 
-<details>
+<details data-kind="written" data-id="neat-keeps">
 <summary>Answer</summary>
 
 The two-qubit gates, the width and the depth. Some single-qubit gates are
 replaced, and the QPU result is not predicted: it is an approximation for
 analysis.
 
+- Lists what it keeps: the two-qubit gates, the width and the depth.
+- Says some single-qubit gates are replaced.
+- Says the result is an approximation for analysis, not a QPU prediction.
+
 </details>
 
 **Think.** The Aer noise model gives a small difference between ideal and noisy.
 What conclusion is valid?
 
-<details>
+<details data-kind="written" data-id="small-difference">
 <summary>Answer</summary>
 
 That the model suggests little deviation and is useful to compare options. The
 QPU can have noise the model does not include, and the simulation only considers
 the modeled errors.
+
+- Concludes the model suggests little deviation and helps compare options.
+- Warns the QPU can have noise the model leaves out.
+- Says the simulation covers only the modeled errors.
 
 </details>
 

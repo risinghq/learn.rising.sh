@@ -121,12 +121,16 @@ one call: this is how huge sweeps are done efficiently.
 **Think.** The parameter values have shape `(10, 2)`, ten sets of two
 parameters, and the observables `(3, 1)`. What shape does `evs` have?
 
-<details>
+<details data-kind="written" data-id="evs-shape">
 <summary>Answer</summary>
 
 `(3, 10)`. The last dimension of the parameters runs over the parameters of the
 circuit, so their broadcast shape is `(10,)`. And `(3, 1)` with `(10,)` gives
 `(3, 10)`.
+
+- Gives the shape `(3, 10)`.
+- Drops the last parameter dimension, leaving `(10,)`.
+- Broadcasts `(3, 1)` with `(10,)`.
 
 </details>
 
@@ -207,11 +211,15 @@ example.
 **Think.** You run a circuit made with `QuantumCircuit(2, 2)`, without
 `measure_all`. How do you read the counts?
 
-<details>
+<details data-kind="written" data-id="register-name">
 <summary>Answer</summary>
 
 `result[0].data.c.get_counts()`. The two-bit classical register is called `c`.
 `meas` only exists if you used `measure_all`.
+
+- Reads the counts from `data.c`.
+- Says the default register is called `c`.
+- Notes that `meas` exists only after `measure_all`.
 
 </details>
 

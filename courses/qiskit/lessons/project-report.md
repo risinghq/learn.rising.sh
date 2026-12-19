@@ -23,11 +23,15 @@ depth budget then fits more time steps.
 **Think.** `backpropagate` returns the layers it could not absorb within the
 budget. What happens to the expectation value if you drop them?
 
-<details>
+<details data-kind="written" data-id="dropped-layers">
 <summary>Answer</summary>
 
 It changes. Those layers still act on the state, so they go back at the end of
 the short circuit. Only absorbed layers can leave it.
+
+- Says the expectation value changes.
+- Says the returned layers still act on the state.
+- Says only absorbed layers can leave the circuit.
 
 </details>
 
