@@ -200,22 +200,31 @@ propagated.
 **Think.** You want an estimate that is unbiased on average, even if it needs
 many more shots. Which technique matches that description?
 
-<details>
+<details data-kind="written" data-id="unbiased-technique">
 <summary>Answer</summary>
 
 PEC: it aims for an unbiased estimate, with a sampling overhead that can be
 large. TREX focuses on readout bias and twirling only changes the structure of
 the noise.
 
+- Names PEC.
+- Says it aims for an unbiased estimate at the cost of a large sampling
+  overhead.
+- Says TREX targets readout bias and twirling only reshapes the noise.
+
 </details>
 
 **Think.** In ZNE, is noise factor 0 measured directly on the QPU?
 
-<details>
+<details data-kind="written" data-id="zero-noise-factor">
 <summary>Answer</summary>
 
 No: there is no physical run without noise. Factor 0 is estimated by
 extrapolating from results measured at several noise factors.
+
+- Answers no.
+- Says no physical run is free of noise.
+- Says factor 0 is extrapolated from several measured noise factors.
 
 </details>
 

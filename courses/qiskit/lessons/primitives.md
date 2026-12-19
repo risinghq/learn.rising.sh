@@ -146,11 +146,14 @@ something the reference primitives did not ask for.
 **Think.** A manufacturer gives you a backend that only offers `backend.run()`.
 How do you use primitive-style code on it?
 
-<details>
+<details data-kind="written" data-id="backend-primitives">
 <summary>Answer</summary>
 
 With `BackendSamplerV2(backend=...)` or `BackendEstimatorV2(backend=...)`: they
 give the primitive interface over any `BackendV2`.
+
+- Names `BackendSamplerV2` or `BackendEstimatorV2`.
+- Says they wrap any `BackendV2` in the primitive interface.
 
 </details>
 

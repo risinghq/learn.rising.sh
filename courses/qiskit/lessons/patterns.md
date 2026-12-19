@@ -164,23 +164,30 @@ centre. Mitigation, later in the course, does.
 **Think.** You take a circuit and rewrite it with the basis gates of the chip
 and its connectivity. In which step of the pattern does that happen?
 
-<details>
+<details data-kind="written" data-id="isa-step">
 <summary>Answer</summary>
 
 In optimize. Translating to basis gates and respecting the coupling map is what
 produces an ISA circuit.
+
+- Names the optimize step.
+- Links basis gates and the coupling map to an ISA circuit.
 
 </details>
 
 **Think.** You want the expectation value of an observable on your circuit.
 Which primitive do you use?
 
-<details>
+<details data-kind="written" data-id="estimator-choice">
 <summary>Answer</summary>
 
 Estimator. It returns expectation values of observables directly, and it offers
 more mitigation options. With Sampler you would have to rebuild the value from
 samples.
+
+- Picks Estimator.
+- Says it returns expectation values directly.
+- Notes that Sampler would need the value rebuilt from samples.
 
 </details>
 

@@ -114,12 +114,16 @@ common stages.
 computed. Which attribute do you assign: `pre_scheduling`, `post_scheduling`,
 `post_init` or `pre_init`?
 
-<details>
+<details data-kind="written" data-id="post-scheduling">
 <summary>Answer</summary>
 
 `post_scheduling`. It runs after the scheduling stage, when the delays already
 exist. `pre_scheduling` goes before the timings are computed, and the `init`
 ones are much earlier.
+
+- Picks `post_scheduling`.
+- Says the delays and timings already exist at that point.
+- Places the `init` attributes much earlier in the flow.
 
 </details>
 
@@ -206,12 +210,16 @@ True False
 **Think.** You apply `PadDynamicalDecoupling` to an abstract circuit, before
 transpiling. What is the problem?
 
-<details>
+<details data-kind="written" data-id="dd-abstract-circuit">
 <summary>Answer</summary>
 
 It is not yet known how long each qubit will wait. The waits depend on the
 layout, the routing and the real duration of each gate. That is why DD goes at
 the end.
+
+- Says the idle times are not known before transpiling.
+- Names layout, routing or gate durations as what sets the waits.
+- Concludes DD belongs at the end of the flow.
 
 </details>
 

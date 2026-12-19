@@ -47,11 +47,15 @@ Which passes are chained, and in what order, changes the result a lot.
 physical qubits 0 and 4 of a T-shaped chip, where 4 is only a neighbor of 3.
 Which stage makes it possible?
 
-<details>
+<details data-kind="written" data-id="routing-swaps">
 <summary>Answer</summary>
 
 Routing. Qubits 0 and 4 are not neighbors, so routing inserts SWAPs to bring
 their states closer along the path 0-1-3-4.
+
+- Names routing.
+- Says the qubits are not neighbors.
+- Says routing inserts SWAPs along the path.
 
 </details>
 
@@ -106,10 +110,14 @@ Only basis gates of the chip are left.
 **Think.** You have to transpile 10,000 small circuits as fast as possible and
 quality is not critical. Which level do you pick?
 
-<details>
+<details data-kind="written" data-id="fast-level">
 <summary>Answer</summary>
 
 0 or 1. Low levels transpile fast. Level 3 gains quality in exchange for time.
+
+- Picks level 0 or 1.
+- Says low levels are fast.
+- Says level 3 trades time for quality.
 
 </details>
 

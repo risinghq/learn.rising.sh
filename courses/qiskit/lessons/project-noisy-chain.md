@@ -96,12 +96,16 @@ and 5 and read the intercept.
 **Think.** You fold the circuit but transpile it without barriers. What do the
 three factors measure?
 
-<details>
+<details data-kind="written" data-id="fold-no-barriers">
 <summary>Answer</summary>
 
 The same thing. The transpiler cancels each $U^(dagger) U$ against itself, so
 all three circuits end up with the original gates and the fit has nothing to
 extrapolate.
+
+- Says the three factors measure the same thing.
+- Says the transpiler cancels each $U^(dagger) U$ pair.
+- Says the fit then has nothing to extrapolate.
 
 </details>
 

@@ -208,22 +208,30 @@ the current situation: learn again when what matters changes.
 layers for the client-side `Estimator`. What do you pass to
 `NoiseLearnerV3.run()`?
 
-<details>
+<details data-kind="written" data-id="learner-input">
 <summary>Answer</summary>
 
 A list of annotated boxes with ISA instructions: V3 works with twirled `BoxOp`
 instructions and gates from the device's instruction set. The abstract circuit
 or a Pauli string is not its input.
 
+- Says it takes a list of annotated boxes.
+- Says the boxes hold ISA instructions, from the device's instruction set.
+- Rules out the abstract circuit and a Pauli string as input.
+
 </details>
 
 **Think.** Does noise learning reduce the error directly?
 
-<details>
+<details data-kind="written" data-id="learning-not-mitigation">
 <summary>Answer</summary>
 
 No: it hands a model to another technique. Learning characterizes the noise; PEA
 or PEC use that model to mitigate.
+
+- Answers no.
+- Says learning only characterizes the noise.
+- Names PEA or PEC as the techniques that use the model to mitigate.
 
 </details>
 

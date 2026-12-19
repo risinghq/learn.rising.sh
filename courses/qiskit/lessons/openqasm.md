@@ -200,11 +200,15 @@ such as an `if` inside another `if`, cannot run on hardware.
 **Think.** Your circuit has an `if` inside another `if`. Can it run on IBM
 hardware?
 
-<details>
+<details data-kind="written" data-id="nested-if">
 <summary>Answer</summary>
 
 No: nested flow control, including `else if`, can be represented in Qiskit but
 not run on hardware.
+
+- Answers no.
+- Says nested flow control, including `else if`, is not supported on hardware.
+- Notes Qiskit can still represent it.
 
 </details>
 
@@ -254,11 +258,16 @@ The answer of `load` is always a list: that confirms your bet.
 **Think.** You want to save a circuit with parameters and flow control to keep
 working with Qiskit tomorrow. Which format keeps everything most faithfully?
 
-<details>
+<details data-kind="written" data-id="save-format">
 <summary>Answer</summary>
 
 QPY: it saves the complete Qiskit object. OpenQASM is ideal for exchanging with
 other tools, but not everything round-trips the same.
+
+- Names QPY.
+- Says it saves the complete Qiskit object.
+- Says OpenQASM suits exchange with other tools but may not round-trip
+  everything.
 
 </details>
 

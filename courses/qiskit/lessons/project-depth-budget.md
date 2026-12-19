@@ -53,11 +53,15 @@ measures at level 2, whose depths repeat on every machine.
 **Think.** You transpile the same circuit twice at level 3 and get different
 depths. What do you fix to repeat the result?
 
-<details>
+<details data-kind="written" data-id="fix-seed">
 <summary>Answer</summary>
 
 `seed_transpiler`. The Sabre layout and routing are stochastic, and the seed
 fixes their randomness. Every depth in this lesson uses `seed_transpiler=1`.
+
+- Names `seed_transpiler`.
+- Says Sabre layout and routing are stochastic.
+- Says the seed fixes that randomness.
 
 </details>
 
@@ -65,12 +69,16 @@ fixes their randomness. Every depth in this lesson uses `seed_transpiler=1`.
 on the chip. Which stage inserts SWAPs to bring them closer: `init`, `layout`,
 `routing` or `scheduling`?
 
-<details>
+<details data-kind="written" data-id="swap-stage">
 <summary>Answer</summary>
 
 Routing. It inserts SWAPs until the two qubits are neighbors. `init` only
 reduces gates to one- or two-qubit gates, `layout` chooses where each qubit
 starts and `scheduling` computes timings.
+
+- Picks routing.
+- Says it inserts SWAPs until the qubits are neighbors.
+- Says what `init`, `layout` and `scheduling` do instead.
 
 </details>
 

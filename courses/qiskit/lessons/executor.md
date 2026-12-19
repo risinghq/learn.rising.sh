@@ -139,12 +139,16 @@ right.
 `shape=(2, 14, 10)`, 1024 shots and a register of four bits. What shape is the
 output?
 
-<details>
+<details data-kind="written" data-id="output-shape">
 <summary>Answer</summary>
 
 `(2, 14, 10, 1024, 4)`: the extrinsic axes `(2, 14, 10)` combine the `shape`
 with the sweep of ten configurations, and the intrinsic ones are 1024 shots by
 four bits.
+
+- Gives the shape `(2, 14, 10, 1024, 4)`.
+- Puts the extrinsic axes `(2, 14, 10)` first.
+- Ends with the intrinsic axes: 1024 shots, then four bits.
 
 </details>
 
@@ -258,11 +262,15 @@ program = QuantumProgram(shots=1024, meas_level="both")
 **Think.** You run a `SamplexItem` with measurement twirling and compute the
 counts straight from `result[0]["meas"]`. What is missing?
 
-<details>
+<details data-kind="written" data-id="undo-flips">
 <summary>Answer</summary>
 
 Undoing the flips. The bits come with the twirling flips applied. You must XOR
 with `result[0]["measurement_flips.meas"]` before you count.
+
+- Says the measurement flips must be undone.
+- Names the operation: XOR with `measurement_flips.meas`.
+- Says this happens before counting.
 
 </details>
 

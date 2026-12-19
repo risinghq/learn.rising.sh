@@ -147,10 +147,13 @@ job leaves:
 **Think.** The usage guard adds 2 seconds per circuit, while a single job with
 all the circuits adds 2 seconds once. Why does the guard pay it each time?
 
-<details>
+<details data-kind="written" data-id="guard-overhead">
 <summary>Answer</summary>
 
 The batch sends one job per time step, and each job pays its own overhead.
+
+- Says the batch sends one job per time step.
+- Says each job pays the 2 second overhead on its own.
 
 </details>
 

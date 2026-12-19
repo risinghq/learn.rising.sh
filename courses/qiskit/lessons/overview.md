@@ -43,11 +43,15 @@ time: a calibration describes a moment, not a permanent truth.
 **Think.** You want to turn coherent errors, which are hard to model, into a
 simpler Pauli channel. Which technique fits that idea?
 
-<details>
+<details data-kind="written" data-id="coherent-to-pauli">
 <summary>Answer</summary>
 
 Pauli twirling: it randomizes the gates and reshapes the structure of the noise.
 It does not remove every source of error.
+
+- Names Pauli twirling.
+- Says it randomizes the gates and turns the noise into a Pauli channel.
+- Notes that it reshapes the noise and does not remove errors.
 
 </details>
 

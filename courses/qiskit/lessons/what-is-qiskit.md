@@ -95,12 +95,16 @@ contrast, gives 0 for $Z$: its result is random.
 **Think.** You want the exact expectation value of an observable on a state,
 without simulating measurements. Which module computes it?
 
-<details>
+<details data-kind="written" data-id="exact-expectation">
 <summary>Answer</summary>
 
 `qiskit.quantum_info`. The transpiler transforms circuits, the library builds
 them and `qiskit-ibm-runtime` sends jobs to IBM hardware. None of the three
 computes with states.
+
+- Names `qiskit.quantum_info`.
+- Says the transpiler, the circuit library and the IBM client do not compute
+  with states.
 
 </details>
 
@@ -162,12 +166,16 @@ Premium, Flex and On-Prem plans.
 **Think.** You only want to simulate small circuits on your computer, with no
 IBM account. What is the minimum you need to install?
 
-<details>
+<details data-kind="written" data-id="minimum-install">
 <summary>Answer</summary>
 
 Only `qiskit`. The SDK ships primitives that compute the exact state and sample
 from it. The IBM client is only needed to use its QPUs, and the catalog or
 Serverless are for workloads in the cloud.
+
+- Names `qiskit` alone.
+- Says its primitives compute the exact state and sample from it.
+- Says the IBM client is needed only for QPUs.
 
 </details>
 

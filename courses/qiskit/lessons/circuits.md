@@ -148,7 +148,7 @@ q_3: ───┤ Z ├─────┤ H ├───────────
 **Think.** `a = QuantumCircuit(2)`, `b.h(0)`, `c = a.compose(b)`. How many
 instructions does `a` have?
 
-<details>
+<details data-kind="number" data-answer="0">
 <summary>Answer</summary>
 
 Zero. `compose` returns a new circuit, `c`, that carries the H. `a` is not

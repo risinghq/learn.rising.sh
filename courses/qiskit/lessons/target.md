@@ -100,12 +100,18 @@ copy the errors of another into it.
 **Think.** You give the transpiler only the `coupling_map`, with no basis gates.
 Is the result an ISA circuit for Sherbrooke?
 
-<details>
+<details data-kind="written" data-id="coupling-map-only">
 <summary>Answer</summary>
 
 No. It respects the connectivity, which is what the map is for, but it can carry
 gates that the chip does not run, such as `cx` or `h`. With no basis gates there
 is no translation. The simplest fix is to pass `backend` or `target`.
+
+- Answers no.
+- Says the circuit respects connectivity but may keep gates the chip does not
+  run.
+- Says no basis gates means no translation.
+- Fixes it by passing `backend` or `target`.
 
 </details>
 
@@ -216,11 +222,15 @@ geometry, such as a 20 × 20 torus.
 **Think.** A backend is a `Target` plus the way to run circuits. Which part of
 the backend cannot change the transpiled circuit?
 
-<details>
+<details data-kind="written" data-id="run-method">
 <summary>Answer</summary>
 
 The `run` method. It only sends jobs to the device. The transpiler reads the
 `Target`, not `run`.
+
+- Picks the `run` method.
+- Says it only sends jobs to the device.
+- Says the transpiler reads the `Target`.
 
 </details>
 

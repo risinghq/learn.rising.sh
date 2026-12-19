@@ -191,12 +191,16 @@ edges, and it is only a partial view of the `Target`.
 `rate = backend.properties().readout_error(3)`. What is the equivalent in
 `BackendV2`?
 
-<details>
+<details data-kind="written" data-id="readout-error-v2">
 <summary>Answer</summary>
 
 `backend.target["measure"][(3,)].error`: the readout error is the error of the
 `measure` instruction on that qubit, inside the `Target`. `QubitProperties` only
 has `t1`, `t2` and `frequency`.
+
+- Reads the error from `backend.target["measure"][(3,)]`.
+- Says readout error is a property of the `measure` instruction.
+- Notes that `QubitProperties` holds only `t1`, `t2` and `frequency`.
 
 </details>
 

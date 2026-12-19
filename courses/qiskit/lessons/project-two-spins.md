@@ -109,11 +109,15 @@ chain of ten spins pays in full.
 **Think.** You put an X on qubits 0 and 2 of a three-qubit circuit and measure
 everything. Which string does Qiskit return?
 
-<details>
+<details data-kind="written" data-id="bit-string">
 <summary>Answer</summary>
 
 `'101'`: bits 0 and 2 are 1, and bit 0 is written on the right. The project
 reads the magnetization of each spin from these strings, so the order matters.
+
+- Gives `'101'`.
+- Says bit 0 is written on the right.
+- Says the project reads each spin from these strings, so order matters.
 
 </details>
 
@@ -129,11 +133,15 @@ pattern, and the project follows it to the end.
 the chip to run it. In which step do you adapt it to its gates and its
 connectivity?
 
-<details>
+<details data-kind="written" data-id="adapt-step">
 <summary>Answer</summary>
 
 In optimize, which produces the ISA circuit. Run receives a circuit that must
 already be ISA.
+
+- Picks the optimize step.
+- Says it produces the ISA circuit.
+- Says run needs a circuit that is already ISA.
 
 </details>
 

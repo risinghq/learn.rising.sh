@@ -122,11 +122,15 @@ Other properties change with each calibration:
 **Think.** You compiled a circuit for version 1.3.37 of a QPU. Now the QPU is at
 version 1.3.40. Is your circuit still guaranteed?
 
-<details>
+<details data-kind="written" data-id="revision-change">
 <summary>Answer</summary>
 
 Yes: only the revision changed, which does not break compiled circuits. The
 minor is still 3 and the major is still 1.
+
+- Answers yes.
+- Says only the revision changed.
+- Notes that major and minor are unchanged.
 
 </details>
 
@@ -173,12 +177,17 @@ no guarantee about the order in which the circuits of different PUBs run.
 **Think.** You want to finish sooner and lower `rep_delay` to the minimum. What
 price do you pay?
 
-<details>
+<details data-kind="written" data-id="short-rep-delay">
 <summary>Answer</summary>
 
 More preparation error of the initial state: with less waiting, the reset has
 less time to leave the qubit in $| 0 chevron.r$. It affects the preparation, not
 the gates.
+
+- Says the initial state is prepared worse.
+- Explains that the reset gets less time to settle the qubit in the ground
+  state.
+- Notes it hits preparation, not the gates.
 
 </details>
 

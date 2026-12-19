@@ -242,11 +242,15 @@ model, only 481 do.
 `add_quantum_error(..., [0, 1])`. Does it affect a CX with control 1 and target
 0?
 
-<details>
+<details data-kind="written" data-id="cx-order">
 <summary>Answer</summary>
 
 No: the order of the qubits matters. `[0, 1]` and `[1, 0]` are different
 entries. To cover every case use `add_all_qubit_quantum_error` or add both.
+
+- No, it does not affect it.
+- `[0, 1]` and `[1, 0]` are different entries.
+- `add_all_qubit_quantum_error`, or adding both, covers every case.
 
 </details>
 

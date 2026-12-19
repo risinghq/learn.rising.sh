@@ -191,12 +191,16 @@ locally, run on hardware.
 **Think.** You want to check how your circuit transpiles and how much noise it
 suffers on a specific IBM QPU, without spending hardware time. What do you use?
 
-<details>
+<details data-kind="written" data-id="fake-backend">
 <summary>Answer</summary>
 
 A fake backend of that QPU: it reproduces the coupling map, the basis gates and
 the noise of the snapshot. `AerSimulator(method="stabilizer")` does not imitate
 a specific QPU, and `StatevectorSampler` is ideal, with no map and no noise.
+
+- Names a fake backend of that QPU.
+- Says it reproduces the coupling map, basis gates and noise.
+- Rules out the stabilizer simulator and `StatevectorSampler`.
 
 </details>
 
@@ -204,11 +208,15 @@ a specific QPU, and `StatevectorSampler` is ideal, with no map and no noise.
 `measure_mitigation` in an `Estimator` with a fake backend. Does it have an
 effect?
 
-<details>
+<details data-kind="written" data-id="local-mitigation">
 <summary>Answer</summary>
 
 Yes: the client-side primitives apply it locally. Only the server applying it
 was how the old primitives, before 0.50, worked.
+
+- Answers yes.
+- Says the client-side primitives apply the mitigation locally.
+- Contrasts with the old primitives, where only the server applied it.
 
 </details>
 

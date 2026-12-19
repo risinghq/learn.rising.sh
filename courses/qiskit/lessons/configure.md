@@ -204,22 +204,28 @@ real backend requires credentials.
 **Think.** You want to reduce the readout bias of a $Z$ expectation value
 measured with `Estimator`. What configuration would you use?
 
-<details>
+<details data-kind="written" data-id="readout-bias">
 <summary>Answer</summary>
 
 `Estimator` with TREX. `Sampler` does not use the resilience levels of
 `Estimator`, and ZNE is an expectation value technique, not a `Sampler` one.
+
+- Use `Estimator` with TREX.
+- `Sampler` does not use the resilience levels of `Estimator`.
 
 </details>
 
 **Think.** You set a base level and also turn on an individual option. Can that
 option change the level's base value?
 
-<details>
+<details data-kind="written" data-id="option-over-level">
 <summary>Answer</summary>
 
 Yes: explicit options are applied on top of the level's base configuration and
 can replace its values, with any compatible level.
+
+- Yes, it can change the base value.
+- Explicit options are applied on top of the level's base configuration.
 
 </details>
 

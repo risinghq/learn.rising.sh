@@ -160,7 +160,7 @@ indicate nothing, you get 1024.
 **Think.** In `sampler.run([(qc1, None, 100), (qc2, None, 300)], shots=50)`, how
 many shots does `qc2` get?
 
-<details>
+<details data-kind="number" data-answer="300">
 <summary>Answer</summary>
 
 300. What the PUB specifies takes priority over the global `shots`.

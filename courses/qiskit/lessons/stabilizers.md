@@ -23,12 +23,16 @@ They are central circuits in quantum error correction.
 **Think.** A circuit has `h(0)`, `rz(π/4, 0)` and `cx(0, 1)`. Can you simulate
 it with the `stabilizer` method?
 
-<details>
+<details data-kind="written" data-id="rz-not-clifford">
 <summary>Answer</summary>
 
 No: $pi / 4$ is not a multiple of $pi / 2$, so `rz(π/4)`, like the `t` gate, is
 not Clifford and the simulator rejects it. For a few `t` gates there is the
 `extended_stabilizer` method, which is approximate.
+
+- Answers no.
+- Says `rz(π/4)` is not Clifford because the angle is not a multiple of π/2.
+- Names `extended_stabilizer` as the approximate option for a few `t` gates.
 
 </details>
 

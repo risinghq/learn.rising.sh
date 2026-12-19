@@ -165,7 +165,7 @@ estimator = Estimator(mode=backend, options=opts)
 opts["resilience_level"] = 2
 ```
 
-<details>
+<details data-kind="number" data-answer="1">
 <summary>Answer</summary>
 
 1. The primitive copies the dictionary when it is created, so the later change
@@ -194,11 +194,15 @@ If needed, `NoiseLearnerV3` first learns the noise model of each layer
 **Think.** You want to decide exactly which layers of the circuit are mitigated
 and with how much injected noise. Which tool do you use?
 
-<details>
+<details data-kind="written" data-id="directed-execution">
 <summary>Answer</summary>
 
 The directed execution model: boxes annotated with Samplomatic, a samplex and
 `Executor`. `Sampler` and `Estimator` choose the mitigation for you.
+
+- Names the directed execution model.
+- Lists its parts: annotated boxes, a samplex and `Executor`.
+- Says `Sampler` and `Estimator` choose the mitigation for you.
 
 </details>
 

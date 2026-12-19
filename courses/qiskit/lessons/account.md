@@ -130,10 +130,13 @@ repository. If it leaks, revoke it at once.
 **Think.** Which credentials does
 `QiskitRuntimeService(token="token_B", name="account_A")` use?
 
-<details>
+<details data-kind="written" data-id="name-wins">
 <summary>Answer</summary>
 
 The ones saved as `account_A`: when `name` is present, the `token` is ignored.
+
+- It uses the credentials saved as `account_A`.
+- The `token` argument is ignored when `name` is present.
 
 </details>
 

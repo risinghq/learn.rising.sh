@@ -196,12 +196,16 @@ ecosystem.
 **Think.** You want to run a VQE with many `rx` and `rzz` and mitigate it with
 PEC. Do you turn on fractional gates?
 
-<details>
+<details data-kind="written" data-id="vqe-pec">
 <summary>Answer</summary>
 
 No: PEC is incompatible with fractional gates. You choose between the shorter
 circuit that fractional gates give and the mitigation that PEC gives; you cannot
 have both.
+
+- Answers no.
+- Gives the reason: PEC and fractional gates are incompatible.
+- Names the trade: a shorter circuit against PEC's mitigation.
 
 </details>
 

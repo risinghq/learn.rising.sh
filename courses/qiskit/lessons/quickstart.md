@@ -156,11 +156,15 @@ Add a second CNOT, from qubit 1 to qubit 2.
 
 **Think.** Which strings will appear now?
 
-<details>
+<details data-kind="written" data-id="ghz-strings">
 <summary>Answer</summary>
 
 Only `000` and `111`. The second CNOT copies the value of qubit 1 into qubit 2,
 so all three agree. This is a GHZ state.
+
+- Lists `000` and `111` only.
+- Says the second CNOT copies qubit 1 into qubit 2, so all three agree.
+- Names the state as GHZ.
 
 </details>
 
