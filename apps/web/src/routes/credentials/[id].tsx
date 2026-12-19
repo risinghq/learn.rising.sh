@@ -12,7 +12,8 @@ import { courseHref } from "../../lib/course";
 import styles from "./credential.module.css";
 
 export const route = {
-  preload: ({ params }) => void getVerification(params.id!),
+  preload: async ({ params }) =>
+    void (await import("../../lib/certificate")).getVerification(params.id!),
 } satisfies RouteDefinition;
 
 export default function CredentialRoute(props: RouteProps<"/credentials/:id">) {

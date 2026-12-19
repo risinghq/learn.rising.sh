@@ -12,10 +12,15 @@ import { getStandings } from "../lib/progress";
 import styles from "./profile.module.css";
 
 export const route = {
-  preload: () => {
-    void getProfile();
-    void getCards();
-    void getStandings();
+  preload: async () => {
+    const [profile, courses, progress] = await Promise.all([
+      import("../lib/profile"),
+      import("../lib/courses"),
+      import("../lib/progress"),
+    ]);
+    void profile.getProfile();
+    void courses.getCards();
+    void progress.getStandings();
   },
 } satisfies RouteDefinition;
 
