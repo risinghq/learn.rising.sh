@@ -83,6 +83,27 @@ export function Shell(props: {
   );
 }
 
+/** Each lesson route mounts its own Shell, so the list's scroll position lives here. */
+let kept: { slug: string; unit: number; top: number } | undefined;
+
+const EDGE = 24;
+
+/** Scrolls the list the least that shows the row; a first visit centres it. */
+function bringIntoView(box: HTMLElement, row: HTMLElement, revisit: boolean) {
+  const outer = box.getBoundingClientRect();
+  const inner = row.getBoundingClientRect();
+  if (!revisit) {
+    box.scrollTop +=
+      inner.top - outer.top - (box.clientHeight - row.offsetHeight) / 2;
+    return;
+  }
+  if (inner.top < outer.top + EDGE) {
+    box.scrollTop += inner.top - outer.top - EDGE;
+  } else if (inner.bottom > outer.bottom - EDGE) {
+    box.scrollTop += inner.bottom - outer.bottom + EDGE;
+  }
+}
+
 function Contents(props: {
   here: Here;
   bookmarks: Place[];
@@ -107,13 +128,14 @@ function Contents(props: {
   createEffect(
     () => [list(), props.here.lesson.id] as const,
     ([node]) => {
-      const current = node?.querySelector<HTMLElement>("[aria-current=page]");
-      if (!node || !current) return;
-      const box = node.getBoundingClientRect();
-      const row = current.getBoundingClientRect();
-      if (row.top >= box.top && row.bottom <= box.bottom) return;
-      node.scrollTop +=
-        row.top - box.top - (node.clientHeight - current.offsetHeight) / 2;
+      if (!node) return;
+      const slug = course.outline.slug;
+      if (kept?.slug === slug && kept.unit === unit().n) {
+        node.scrollTop = kept.top;
+      }
+      const current = node.querySelector<HTMLElement>("[aria-current=page]");
+      if (current) bringIntoView(node, current, kept?.slug === slug);
+      kept = { slug, unit: unit().n, top: node.scrollTop };
     },
   );
   const signInHref = () =>
@@ -146,7 +168,13 @@ function Contents(props: {
           </Show>
           <span class={styles.unitTitle}>{unit().title}</span>
         </div>
-        <ol class={styles.lessons} ref={setList}>
+        <ol
+          class={styles.lessons}
+          ref={setList}
+          onScroll={(event) => {
+            if (kept) kept.top = event.currentTarget.scrollTop;
+          }}
+        >
           <For each={unit().lessons}>
             {(item) => (
               <ContentsLesson
