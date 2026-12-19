@@ -17,7 +17,12 @@ const shortcut = () =>
 
 /** A Python playground's output. Python runs in a worker, only when the learner asks: on the
  * Run button or on each `runs` tick. */
-export function PythonConsole(props: { files: Files; runs: number }) {
+export function PythonConsole(props: {
+  files: Files;
+  runs: number;
+  /** What the lesson says the program prints; shown until the first run. */
+  expected?: string;
+}) {
   const [entries, setEntries] = createSignal<Entry[]>([]);
   const [status, setStatus] = createSignal<string>();
   const [ran, setRan] = createSignal(false);
@@ -90,14 +95,28 @@ export function PythonConsole(props: { files: Files; runs: number }) {
           <For
             each={entries()}
             fallback={
-              <p class={styles.empty}>
-                <Show
-                  when={ran()}
-                  fallback={`Press Run or ${shortcut()} to run ${FILE}.`}
-                >
-                  <Show when={!status()}>The program printed nothing.</Show>
-                </Show>
-              </p>
+              <Show
+                when={!ran() && props.expected}
+                fallback={
+                  <p class={styles.empty}>
+                    <Show
+                      when={ran()}
+                      fallback={`Press Run or ${shortcut()} to run ${FILE}.`}
+                    >
+                      <Show when={!status()}>The program printed nothing.</Show>
+                    </Show>
+                  </p>
+                }
+              >
+                {(text) => (
+                  <>
+                    <p class={styles.empty}>
+                      Expected output. Press Run or {shortcut()} to see yours.
+                    </p>
+                    <pre data-stream="expected">{text()}</pre>
+                  </>
+                )}
+              </Show>
             }
           >
             {(entry) =>

@@ -28,11 +28,13 @@ export function mountPlayground(root: HTMLElement, index: number): () => void {
       pre.textContent ?? "",
     ]),
   );
+  const claim = claimedOutput(root);
   let dispose: (() => void) | undefined;
   let gone = false;
   void opening(index, original).then((start) => {
     if (gone) return;
     root.textContent = "";
+    if (claim) claim.block.hidden = true;
     dispose = render(
       () => (
         <Playground
@@ -40,6 +42,7 @@ export function mountPlayground(root: HTMLElement, index: number): () => void {
           index={index}
           original={original}
           start={start}
+          expected={claim?.text}
         />
       ),
       root,
@@ -48,7 +51,17 @@ export function mountPlayground(root: HTMLElement, index: number): () => void {
   return () => {
     gone = true;
     dispose?.();
+    if (claim) claim.block.hidden = false;
   };
+}
+
+/** The `text` block a lesson puts right after a playground. It stays as static markup until
+ * the playground mounts, then the output pane shows its text before the first run. */
+function claimedOutput(root: HTMLElement) {
+  const block = root.nextElementSibling;
+  if (!(block instanceof HTMLElement) || block.dataset.code !== "plain")
+    return undefined;
+  return { block, text: block.querySelector("pre")?.textContent ?? "" };
 }
 
 function Playground(props: {
@@ -56,6 +69,7 @@ function Playground(props: {
   index: number;
   original: Files;
   start: Files;
+  expected?: string;
 }) {
   const names = () => Object.keys(props.original);
   const fileTabs = createMemo(() =>
@@ -188,7 +202,11 @@ function Playground(props: {
             when={props.kind === "python"}
             fallback={<Preview files={files()} runs={runs()} />}
           >
-            <PythonConsole files={files()} runs={runs()} />
+            <PythonConsole
+              files={files()}
+              runs={runs()}
+              expected={props.expected}
+            />
           </Show>
         </div>
       </div>
