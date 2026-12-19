@@ -197,7 +197,7 @@
    vertical axis is clipped. */
 .prose math[display="block"] {
   display: block math;
-  margin: 12px 0;
+  margin-block: 12px;
   padding-block: 8px;
   overflow: auto hidden;
   font-size: 22px;

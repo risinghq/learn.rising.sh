@@ -99,6 +99,9 @@
   grid-template-rows: minmax(0, 1fr);
   height: 380px;
 }
+.body:has(.expected) {
+  height: 480px;
+}
 
 .editor {
   min-width: 0;
@@ -145,8 +148,37 @@
 
 .panes {
   position: relative;
+  flex: 3 1 0;
+  min-height: 0;
+}
+
+.expected {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+  background: color-mix(in oklab, var(--surface), var(--text) 3%);
+  border-radius: 0 0 var(--r-sm) 0;
+}
+.expectedLabel {
+  margin: 0;
+  padding: 8px 12px 0;
+  color: var(--text3);
+  font: 500 11px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.expected pre {
   flex: 1;
   min-height: 0;
+  margin: 0;
+  padding: 2px 12px 10px;
+  overflow: auto;
+  color: var(--text2);
+  font: 400 12.5px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .slot {
@@ -236,18 +268,15 @@
   margin: 0;
   color: var(--text3);
 }
-.terminal .empty:has(+ pre[data-stream="expected"]) {
-  margin-bottom: 10px;
-}
-.terminal pre[data-stream="expected"] {
-  color: var(--text3);
-}
 
 @container (width < 640px) {
   .body {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     height: 560px;
+  }
+  .body:has(.expected) {
+    height: 680px;
   }
   .divider {
     display: none;

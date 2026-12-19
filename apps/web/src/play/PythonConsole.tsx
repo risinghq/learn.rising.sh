@@ -20,7 +20,7 @@ const shortcut = () =>
 export function PythonConsole(props: {
   files: Files;
   runs: number;
-  /** What the lesson says the program prints; shown until the first run. */
+  /** What the lesson says the program prints; it stays beside the learner's own output. */
   expected?: string;
 }) {
   const [entries, setEntries] = createSignal<Entry[]>([]);
@@ -95,28 +95,14 @@ export function PythonConsole(props: {
           <For
             each={entries()}
             fallback={
-              <Show
-                when={!ran() && props.expected}
-                fallback={
-                  <p class={styles.empty}>
-                    <Show
-                      when={ran()}
-                      fallback={`Press Run or ${shortcut()} to run ${FILE}.`}
-                    >
-                      <Show when={!status()}>The program printed nothing.</Show>
-                    </Show>
-                  </p>
-                }
-              >
-                {(text) => (
-                  <>
-                    <p class={styles.empty}>
-                      Expected output. Press Run or {shortcut()} to see yours.
-                    </p>
-                    <pre data-stream="expected">{text()}</pre>
-                  </>
-                )}
-              </Show>
+              <p class={styles.empty}>
+                <Show
+                  when={ran()}
+                  fallback={`Press Run or ${shortcut()} to run ${FILE}.`}
+                >
+                  <Show when={!status()}>The program printed nothing.</Show>
+                </Show>
+              </p>
             }
           >
             {(entry) =>
@@ -129,6 +115,14 @@ export function PythonConsole(props: {
           </For>
         </div>
       </div>
+      <Show when={props.expected}>
+        {(text) => (
+          <section class={styles.expected} aria-label="Expected output">
+            <h4 class={styles.expectedLabel}>Expected</h4>
+            <pre tabindex="0">{text()}</pre>
+          </section>
+        )}
+      </Show>
     </>
   );
 }
