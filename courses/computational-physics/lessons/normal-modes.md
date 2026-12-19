@@ -158,7 +158,7 @@ sqrt(k/m)$. The next lesson follows this to the limit of a crystal.
 **Think.** You pluck mass 1 of the three-mass chain. Which modes do you excite,
 and what does that say about how the energy moves?
 
-<details>
+<details data-kind="written" data-id="pluck-mass-1">
 <summary>Answer</summary>
 
 All three, with weights $-0.50$, $-0.71$ and $0.50$. Because the three
@@ -166,6 +166,10 @@ frequencies are not multiples of one another, the modes drift in and out of
 phase. The energy does not stay on mass 1. It moves along the chain and comes
 back only approximately. If the frequencies were exact multiples, the motion
 would repeat exactly.
+
+- All three modes are excited.
+- The frequencies are not multiples, so the modes drift out of phase.
+- The energy travels along the chain and returns only approximately.
 
 </details>
 

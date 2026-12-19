@@ -117,13 +117,17 @@ roundoff error larger.
 **Think.** A leapfrog run adds $v thin Delta t$ to $x$ a billion times. Which of
 the two problems does it face, and what would you do?
 
-<details>
+<details data-kind="written" data-id="billion-adds">
 <summary>Answer</summary>
 
 The first. $x$ grows large while each increment $v thin Delta t$ stays small, so
 low digits fall off every step. Keep $x$ as a sum with a compensation term, or
 work in `float64` and keep the run short enough that the loss stays below the
 error of the method.
+
+- It faces the first problem: small increments lost against a large $x$.
+- Compensated summation keeps the lost low digits.
+- Or keep the run short enough that the loss stays below the method's error.
 
 </details>
 

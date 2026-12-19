@@ -116,7 +116,7 @@ energy, moves a little farther out on every lap, and the ellipse opens up.
 **Think.** Leapfrog's error in $L$ is not small: it is zero, up to rounding.
 Why? Look at what changes in each sub-step.
 
-<details>
+<details data-kind="written" data-id="l-zero">
 <summary>Answer</summary>
 
 The angular momentum is $arrow(r) times arrow(v)$. The kick adds to $arrow(v)$ a
@@ -124,6 +124,10 @@ vector parallel to $arrow(r)$, so $arrow(r) times Delta arrow(v) = 0$. The drift
 adds to $arrow(r)$ a vector parallel to $arrow(v)$, so $Delta arrow(r) times
 arrow(v) = 0$. Euler changes both at once with old values and leaves a term
 $Delta t^2 thin arrow(v) times arrow(a) != 0$.
+
+- The kick changes $arrow(v)$ along $arrow(r)$, so it adds no angular momentum.
+- The drift changes $arrow(r)$ along $arrow(v)$, so it adds none either.
+- Euler changes both at once and leaves a term of order $Delta t^2$.
 
 </details>
 

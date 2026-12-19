@@ -131,13 +131,17 @@ chain.
 **Think.** A real crystal has about $10^23$ atoms. Why can we study one unit
 cell and one value of $q$ at a time?
 
-<details>
+<details data-kind="written" data-id="one-cell">
 <summary>Answer</summary>
 
 The lattice repeats, so a mode is a wave times a pattern that repeats every
 cell. Every cell moves the same way up to a phase $e^(i q n)$. That reduces an
 $N times N$ problem to many small ones, one per $q$, each of the size of the
 unit cell. Here it is $2 times 2$, however long the chain.
+
+- The lattice repeats, so each cell moves the same way up to a phase.
+- The $N times N$ problem splits into one small problem per $q$.
+- Each small problem has the size of the unit cell.
 
 </details>
 
