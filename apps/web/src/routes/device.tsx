@@ -11,9 +11,15 @@ import { Avatar } from "../components/SiteHeader";
 import styles from "./device.module.css";
 
 export const route = {
-  preload: ({ location }) => {
-    void getAccount();
-    void getDevice(cleanCode(location.query.user_code?.toString() ?? ""));
+  preload: async ({ location }) => {
+    const [account, device] = await Promise.all([
+      import("../lib/account"),
+      import("../lib/device"),
+    ]);
+    void account.getAccount();
+    void device.getDevice(
+      device.cleanCode(location.query.user_code?.toString() ?? ""),
+    );
   },
 } satisfies RouteDefinition;
 

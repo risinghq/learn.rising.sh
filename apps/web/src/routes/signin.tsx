@@ -6,7 +6,7 @@ import { PrivateHead } from "../components/PageHead";
 import { ProviderButtons } from "../components/ProviderButtons";
 
 export const route = {
-  preload: () => void getAccount(),
+  preload: async () => void (await import("../lib/account")).getAccount(),
 } satisfies RouteDefinition;
 
 /** Only a path on this site, so the link cannot send a learner elsewhere after sign-in. */

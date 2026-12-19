@@ -18,7 +18,8 @@ import { useCourse } from "../../lib/course-context";
 import styles from "./certificate.module.css";
 
 export const route = {
-  preload: ({ params }) => void getCertificate(params.course!),
+  preload: async ({ params }) =>
+    void (await import("../../lib/certificate")).getCertificate(params.course!),
 } satisfies RouteDefinition;
 
 export default function CertificateRoute(

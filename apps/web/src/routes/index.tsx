@@ -10,9 +10,13 @@ const DESCRIPTION =
   "Programming courses you do on your machine: read the lesson in the browser and solve the exercises in your editor.";
 
 export const route = {
-  preload: () => {
-    void getCards();
-    void getStandings();
+  preload: async () => {
+    const [courses, progress] = await Promise.all([
+      import("../lib/courses"),
+      import("../lib/progress"),
+    ]);
+    void courses.getCards();
+    void progress.getStandings();
   },
 } satisfies RouteDefinition;
 

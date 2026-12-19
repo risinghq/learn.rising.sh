@@ -10,8 +10,10 @@ export const route = {
 } satisfies RouteDefinition;
 
 async function preloadCourse(course: string, lesson?: string) {
-  const outline = await getOutline(course);
-  if (outline && lesson) void getLesson(outline.slug, outline.revision, lesson);
+  const courses = await import("../lib/courses");
+  const outline = await courses.getOutline(course);
+  if (outline && lesson)
+    void courses.getLesson(outline.slug, outline.revision, lesson);
 }
 
 export default function CourseLayout(
