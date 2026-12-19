@@ -100,7 +100,7 @@ itself apart, so it is longer than a plain walk, but it is not a straight rod
 **Calculate.** A plain walk has $n$ steps and $R^2 = n$. For $n = 11$ the table
 gives $R^2 approx 30$. By what factor is the chain stretched in length?
 
-<details>
+<details data-kind="number" data-answer="1.65" data-rel=".02">
 <summary>Answer</summary>
 
 The length scales as $R = sqrt(R^2)$. The ratio is $sqrt(30 slash 11) approx

@@ -92,9 +92,9 @@ data halves the error.
 **Calculate.** A slope error comes from $s slash sqrt(sum (x_i -
 overline(x))^2)$. You can shrink it with a wider range of $x$ instead of more
 points. If the range doubles and $N$ stays fixed, how much does the slope error
-change?
+change? Give the factor.
 
-<details>
+<details data-kind="number" data-answer="0.5">
 <summary>Answer</summary>
 
 $sum (x_i - overline(x))^2$ grows by a factor of 4, so its square root doubles

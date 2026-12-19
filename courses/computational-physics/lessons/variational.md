@@ -152,7 +152,7 @@ Each one is an upper bound of the true level of the same number.
 chevron.r = 1 slash (4 alpha)$ and kinetic energy $alpha slash 2$. For the
 oscillator $V = x^2 slash 2$, find the best $alpha$.
 
-<details>
+<details data-kind="number" data-answer="0.5">
 <summary>Answer</summary>
 $E = alpha slash 2 + 1 slash (8 alpha)$. Setting the derivative to zero gives
 $1/2 = 1 slash (8 alpha^2)$, so $alpha = 1/2$ and $E = 1/2$. The trial function

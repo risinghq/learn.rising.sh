@@ -126,9 +126,9 @@ over by single flips, many steps must go the wrong way first. The system forgets
 its past slowly. This is critical slowing down.
 
 **Calculate.** A grid has 16 by 16 spins and is at $k T = 1.5 J$. What is the
-largest $Delta E$ a single flip can cost?
+largest $Delta E$ a single flip can cost, in units of $J$?
 
-<details>
+<details data-kind="number" data-answer="8">
 <summary>Answer</summary>
 
 A spin surrounded by four equal spins costs $2 J times 4 = 8 J$ to flip. The

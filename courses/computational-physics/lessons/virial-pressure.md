@@ -159,7 +159,7 @@ $rho^2$, as the formula says. At high density, the cutoff matters more.
 **Calculate.** What is the tail pressure at $rho = 0.8$ and $r_c = 2.5$? Use the
 formula above.
 
-<details>
+<details data-kind="number" data-answer="-0.68" data-rel=".02">
 <summary>Answer</summary>
 $r_c^(-9) = 2.5^(-9) = 2.6 times 10^(-4)$ and $r_c^(-3) = 0.064$. The bracket is
 $2/3 (2.6 times 10^(-4)) - 0.064 = -0.0638$. The prefactor is

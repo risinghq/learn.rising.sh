@@ -97,7 +97,7 @@ narrows it.
 **Calculate.** With $lambda = 0.9$, in how many time units does a gap multiply
 by $10^6$?
 
-<details>
+<details data-kind="number" data-answer="15" data-rel=".05">
 <summary>Answer</summary>
 
 $ln(10^6) / 0.9 = 13.8 / 0.9 approx 15$ time units. That matches the table in

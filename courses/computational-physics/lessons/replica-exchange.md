@@ -104,7 +104,7 @@ ladder must be dense enough that neighbours still overlap.
 so the temperatures should be about $Delta beta tilde 1 slash sqrt(N)$ apart.
 For a system of $N = 100$ particles, how many copies cover $beta$ from 1 to 2?
 
-<details>
+<details data-kind="number" data-answer="10">
 <summary>Answer</summary>
 
 $Delta beta tilde 1 slash sqrt(100) = 0.1$. Covering 1 to 2 takes about $1 slash

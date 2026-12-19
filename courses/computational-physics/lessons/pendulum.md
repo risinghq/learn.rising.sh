@@ -107,7 +107,7 @@ $$
 
 **Calculate.** By this formula, what is $T / 2 pi$ for $theta_0 = 1$ rad?
 
-<details>
+<details data-kind="number" data-answer="1.0625" data-rel=".005">
 <summary>Answer</summary>
 
 $1 + 1 / 16 = 1.0625$. The integration gives 1.0663: the correction is off by

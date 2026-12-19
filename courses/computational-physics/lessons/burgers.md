@@ -160,7 +160,7 @@ the formula. It follows from conservation.
 **Calculate.** A shock has $u_L = 5$ on the left and $u_R = 1$ on the right. How
 far does it move in a time of 2?
 
-<details>
+<details data-kind="number" data-answer="6">
 <summary>Answer</summary>
 
 Its speed is $(5 + 1) / 2 = 3$, so it moves a distance of 6.

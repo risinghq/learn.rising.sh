@@ -138,7 +138,7 @@ $chi^2$ of 0.74 or lower is large. The spread of $chi^2$ is $sqrt(2 nu)$, with
 $nu$ the degrees of freedom. How wide is the reduced value's scatter for $nu =
 12$?
 
-<details>
+<details data-kind="number" data-answer="0.41" data-rel=".05">
 <summary>Answer</summary>
 
 $sqrt(2 nu) slash nu = sqrt(2 slash nu) = sqrt(2 slash 12) approx 0.41$. A

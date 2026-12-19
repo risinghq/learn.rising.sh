@@ -91,7 +91,7 @@ empty.
 **Calculate.** The estimate at one cell of the table comes from 200 trials. The
 spanning fraction is about 0.5. What is its standard error?
 
-<details>
+<details data-kind="number" data-answer="0.035" data-rel=".05">
 <summary>Answer</summary>
 
 $sqrt(p(1-p) slash N) = sqrt(0.25 slash 200) approx 0.035$. The three entries

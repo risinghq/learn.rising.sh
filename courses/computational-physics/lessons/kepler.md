@@ -141,7 +141,7 @@ $$
 
 **Calculate.** With $v_0 = 0.8$, how long does one lap take?
 
-<details>
+<details data-kind="number" data-answer="3.96" data-rel=".01">
 <summary>Answer</summary>
 
 $a = 1 / ( 2 - 0.64 ) = 0.7353$ and $T = 2 pi thin a^(3 / 2) = 3.96$. With

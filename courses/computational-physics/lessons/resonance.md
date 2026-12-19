@@ -181,12 +181,17 @@ time plot.
 **Calculate.** The peak is at $omega = sqrt(1 - b^2 / 2)$. Is it exactly at the
 natural frequency?
 
-<details>
+<details data-kind="written" data-id="peak-vs-natural">
 <summary>Answer</summary>
 
 No. For $b = 0.2$ it is $0.990$, a little below 1. Friction pulls the peak down.
 For the small $b$ in a clock or a string this is below any measurement, so
 people say the peak is at the natural frequency.
+
+- No, the peak sits below the natural frequency.
+- For $b = 0.2$ it is at $0.990$.
+- For small $b$ the shift is too small to measure, so it is called the natural
+  frequency.
 
 </details>
 

@@ -82,7 +82,7 @@ repeats, apart from the windows.
 **Calculate.** Predict the next split from the last two gaps and $delta =
 4.669$.
 
-<details>
+<details data-kind="number" data-answer="3.5687" data-abs=".0003">
 <summary>Answer</summary>
 
 The last gap is $3.5644 - 3.5441 = 0.0203$. The next gap is about $0.0203 /

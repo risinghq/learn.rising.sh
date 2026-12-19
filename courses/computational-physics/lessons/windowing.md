@@ -156,9 +156,9 @@ number depends on the window, but the fixed product does not. This is the
 uncertainty relation: a signal short in time is wide in frequency.
 
 **Calculate.** You need to separate two tones $0.5$ Hz apart, with a Hann window
-whose width is $2 / T$. How long must the record be?
+whose width is $2 / T$. How long must the record be, in seconds?
 
-<details>
+<details data-kind="number" data-answer="4">
 <summary>Answer</summary>
 
 The width must be below $0.5$ Hz, so $2 / T < 0.5$, and $T > 4$ s.

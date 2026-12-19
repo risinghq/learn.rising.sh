@@ -86,7 +86,7 @@ At 0.26 the checkerboard mode grows by a factor $|1 - 8 r|$ each step, which is
 **Calculate.** In $d$ dimensions the cell keeps $1 - 2 d r$ of itself. What is
 the largest $r$ in three dimensions?
 
-<details>
+<details data-kind="number" data-answer="0.16667" data-rel=".01">
 <summary>Answer</summary>
 
 $1 - 6 r \ge 0$ gives $r \le 1/6$. Each added dimension makes the time step

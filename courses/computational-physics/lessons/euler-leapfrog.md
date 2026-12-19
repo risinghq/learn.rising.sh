@@ -106,7 +106,7 @@ It is not a rounding error or a badly chosen step. It is the method.
 **Calculate.** With $Delta t = 0.1$, by what number is the energy multiplied
 after 100 steps?
 
-<details>
+<details data-kind="number" data-answer="2.70" data-rel=".02">
 <summary>Answer</summary>
 
 $( 1 + 0.1^2 )^100 = 1.01^100 approx 2.70$. After 200 steps the factor is 7.32,

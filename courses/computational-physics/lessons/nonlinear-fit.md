@@ -177,12 +177,16 @@ moves when you change the start.
 **Calculate.** The decay has a half-life of $ln 2 slash k$. With $k = 0.798
 plus.minus 0.013$, what are the half-life and its error?
 
-<details>
+<details data-kind="written" data-id="half-life-error">
 <summary>Answer</summary>
 
 $ln 2 slash 0.798 = 0.869$. The relative error of $k$ is 0.013 over 0.798, or
 1.6 percent, and the half-life inherits it: $0.869 times 0.016 approx 0.014$.
 The next lesson does this in general.
+
+- The half-life is $ln 2 slash k approx 0.869$.
+- The relative error of $k$ is about 1.6 percent.
+- The half-life has the same relative error, so its error is about 0.014.
 
 </details>
 

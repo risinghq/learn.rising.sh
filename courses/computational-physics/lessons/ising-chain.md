@@ -105,7 +105,7 @@ metropolis-steps
 **Calculate.** At $k T = J$, what is the chance of accepting a flip that costs
 $Delta E = 4 J$?
 
-<details>
+<details data-kind="number" data-answer="0.018" data-rel=".05">
 <summary>Answer</summary>
 
 $e^(-4) = 0.018$, about 1.8 percent. At $k T = 4 J$ the same flip passes with

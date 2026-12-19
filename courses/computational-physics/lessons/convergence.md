@@ -86,11 +86,11 @@ Euler's $p$ settles toward 1 and leapfrog's sits at 2. The order only shows up
 for steps small enough: with a large $Delta t$ the higher terms of the error
 still matter, and $p$ is off.
 
-**Calculate.** Euler's error with $Delta t = 0.1$ is $3.05 times 10^(- 2)$. How
-small must the step be for Euler to reach leapfrog's error with $Delta t = 0.1$,
-$3.51 times 10^(- 4)$?
+**Calculate.** Euler's error with $Delta t = 0.1$ is $3.05 times 10^(- 2)$. By
+what factor must Euler's step shrink to reach leapfrog's error with $Delta t =
+0.1$, $3.51 times 10^(- 4)$?
 
-<details>
+<details data-kind="number" data-answer="87" data-rel=".05">
 <summary>Answer</summary>
 
 The error is proportional to $Delta t$, so you need a step $3.05 times 10^(- 2)

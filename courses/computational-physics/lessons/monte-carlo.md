@@ -120,7 +120,7 @@ mc-error
 **Calculate.** A run of $N = 10 000$ gives an error bar of 0.01. How many points
 give an error bar of 0.001?
 
-<details>
+<details data-kind="number" data-answer="1000000" data-rel=".01">
 <summary>Answer</summary>
 
 The error scales as $1 / sqrt(N)$. A factor of 10 less error needs a factor of

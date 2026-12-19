@@ -182,10 +182,16 @@ tunnelling time of this well: about 323 time units to cross from left to right.
 **Calculate.** The ground-state energy of this well is 1.338 and the barrier top
 is $V_0 = 4$. Does a classical particle with that energy cross?
 
-<details>
+<details data-kind="written" data-id="classical-crossing">
 <summary>Answer</summary>
+
 No. It has less than the 4 needed to climb over the barrier. Only tunnelling
 takes it across, and the long crossing time is the price.
+
+- No, the energy 1.338 is below the barrier top 4.
+- A classical particle cannot climb the barrier.
+- Only tunnelling takes it across, and that is slow.
+
 </details>
 
 ## What the lessons show

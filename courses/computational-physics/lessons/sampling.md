@@ -52,11 +52,15 @@ $e^(-3 slash tau)$.
 **Calculate.** $1 - u$ is also uniform on $(0, 1)$. So $t = -tau ln u$ works.
 Why do many codes write $ln(1 - u)$ anyway?
 
-<details>
+<details data-kind="written" data-id="why-log-one-minus-u">
 <summary>Answer</summary>
 
 `rng.random()` returns values in $[0, 1)$, which can be exactly 0. The log of 0
 is minus infinity. $1 - u$ lies in $(0, 1]$, and its log is always finite.
+
+- The generator can return exactly 0.
+- The log of 0 is minus infinity.
+- $1 - u$ lies in $(0, 1]$, so its log is always finite.
 
 </details>
 
