@@ -173,7 +173,7 @@ $sin^2 delta$ is zero there.
 
 **Calculate.** A well gives $a_s = 3$ at low energy. What is the cross section?
 
-<details>
+<details data-kind="number" data-answer="113" data-rel=".02">
 <summary>Answer</summary>
 $sigma = 4 pi a_s^2 = 36 pi approx 113$.
 </details>

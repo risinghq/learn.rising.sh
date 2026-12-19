@@ -133,7 +133,7 @@ property.
 **Calculate.** Take the first run, with $Delta t = 0.02$. Predict the drift for
 $Delta t = 0.01$.
 
-<details>
+<details data-kind="number" data-answer="0.00106" data-rel=".05">
 <summary>Answer</summary>
 
 Second order means the drift scales as $Delta t^2$. Halving the step divides the

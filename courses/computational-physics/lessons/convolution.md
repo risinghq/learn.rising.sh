@@ -121,7 +121,7 @@ for power in (8, 10, 12, 14, 16, 18):
 record. Using the table, about how many times fewer operations does the FFT
 route need?
 
-<details>
+<details data-kind="number" data-answer="105" data-rel=".05">
 <summary>Answer</summary>
 
 About 105 times fewer. The table's row for $N = 4096$ gives $1.68 times 10^7$

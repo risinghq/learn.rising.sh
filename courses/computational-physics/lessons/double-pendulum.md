@@ -284,7 +284,7 @@ than the Lorenz value of $0.9$. A gap grows by a factor $e$ in under a second.
 **Calculate.** With $lambda = 1.3$, how many seconds does it take for a gap of
 $10^(-8)$ to reach order one?
 
-<details>
+<details data-kind="number" data-answer="14" data-rel=".05">
 <summary>Answer</summary>
 
 $ln(10^8) / 1.3 = 18.4 / 1.3 approx 14$ s. A pendulum you set swinging and watch

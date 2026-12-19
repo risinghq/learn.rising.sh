@@ -242,12 +242,16 @@ from neutron and X-ray scattering.
 
 **Calculate.** In which column is $g(1.1) / g(1.3)$ largest?
 
-<details>
+<details data-kind="written" data-id="rdf-largest-ratio">
 <summary>Answer</summary>
 
 The solid: $3.15 / 0.02 approx 150$. For the liquid it is $2.23 / 1.18 = 1.9$
 and for the gas $1.68 / 1.51 = 1.1$. A large ratio means a deep gap between
 shells.
+
+- The solid has the largest ratio, about 150.
+- The liquid is about 1.9 and the gas about 1.1.
+- A large ratio means a deep gap between shells.
 
 </details>
 

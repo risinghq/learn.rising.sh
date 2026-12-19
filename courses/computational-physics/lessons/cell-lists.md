@@ -230,7 +230,7 @@ percent of all pairs.
 units. With $Delta t = 0.005$ and a skin of 0.4, about how many steps pass
 before one atom has moved $"skin" slash 2$?
 
-<details>
+<details data-kind="number" data-answer="24" data-rel=".1">
 <summary>Answer</summary>
 The distance per step is $1.7 times 0.005 = 0.0085$. The limit is $0.2$. That is
 $0.2 slash 0.0085 approx 24$ steps, if the atom moves in a straight line. Atoms

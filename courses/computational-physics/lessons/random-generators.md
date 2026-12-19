@@ -82,12 +82,16 @@ random.
 **Calculate.** A generator has $m = 2^(31)$. About how many numbers can it give
 before it repeats? Is that enough for $10^(12)$ walkers with $10^3$ steps each?
 
-<details>
+<details data-kind="written" data-id="generator-period">
 <summary>Answer</summary>
 
 At most $2^(31) approx 2 times 10^9$. A run needs $10^(15)$ numbers, so the
 stream would repeat half a million times over. Large runs need a longer period.
 NumPy's default generator has a period near $2^(19937)$.
+
+- The period is at most $2^(31)$, about $2 times 10^9$.
+- The run needs $10^(15)$ numbers, far more than the period.
+- So it is not enough: the stream repeats and a longer period is needed.
 
 </details>
 

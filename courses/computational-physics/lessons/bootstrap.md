@@ -80,7 +80,7 @@ repair a sample that is biased or too small to cover the distribution.
 error of the error is about $1 slash sqrt(2 B)$ for $B$ resamples. What is it
 for $B = 4000$?
 
-<details>
+<details data-kind="number" data-answer="0.011" data-rel=".05">
 <summary>Answer</summary>
 
 $1 slash sqrt(8000) approx 0.011$, about 1 percent. The 0.261 is good to the

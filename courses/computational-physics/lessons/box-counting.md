@@ -196,7 +196,7 @@ points was not measured yet.
 holds $13607$ boxes. About how many boxes would a filled region of the same
 extent, $2.5$ wide and $0.8$ tall, need?
 
-<details>
+<details data-kind="number" data-answer="800000" data-rel=".1">
 <summary>Answer</summary>
 
 $2.5 times 0.8 / (0.00156)^2 approx 8 times 10^5$ boxes. The attractor needs

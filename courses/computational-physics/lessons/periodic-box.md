@@ -217,7 +217,7 @@ $r_c$ the force jumps by a small amount.
 **Calculate.** The box holds 32 atoms. Using $T = 0.52$ at step 400, how much
 kinetic energy does one atom carry on average?
 
-<details>
+<details data-kind="number" data-answer="0.78" data-rel=".01">
 <summary>Answer</summary>
 
 Each atom has three quadratic degrees of freedom, each worth $T / 2$. So $K /

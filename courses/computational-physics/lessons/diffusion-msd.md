@@ -199,7 +199,7 @@ plateau of both and check that they agree.
 **Calculate.** The mean squared displacement is 0.37 at $t = 1.0$. What is $D$
 from $chevron.l r^2 chevron.r = 6 D t$?
 
-<details>
+<details data-kind="number" data-answer="0.062" data-rel=".03">
 <summary>Answer</summary>
 $D = 0.37 slash (6 times 1.0) = 0.062$. This matches the integral of $C$ up to
 $t = 1$.

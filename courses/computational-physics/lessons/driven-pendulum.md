@@ -116,7 +116,7 @@ curve is the signature of a strange attractor.
 
 **Calculate.** How long is one push period at $omega = 0.666$?
 
-<details>
+<details data-kind="number" data-answer="9.43" data-rel=".01">
 <summary>Answer</summary>
 
 $2 pi / 0.666 approx 9.43$. So the section samples the pendulum about every 9.4

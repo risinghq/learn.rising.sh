@@ -137,7 +137,7 @@ the spiral does not close, and it winds onto a square, then a larger loop. At
 
 **Calculate.** What is the fixed point at $mu = 2.5$?
 
-<details>
+<details data-kind="number" data-answer="0.6">
 <summary>Answer</summary>
 
 $1 - 1 / 2.5 = 0.6$. The slope there is $2 - 2.5 = -0.5$, so errors halve and

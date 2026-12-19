@@ -126,7 +126,7 @@ steeper than the climb.
 **Calculate.** At $theta = 45$ with $c = 0$, the range is $v_0^2 / g$. What is
 it for $v_0 = 10$?
 
-<details>
+<details data-kind="number" data-answer="10.20" data-rel=".01">
 <summary>Answer</summary>
 
 $100 / 9.8 = 10.20$. It is the first row of the table at 45 degrees.

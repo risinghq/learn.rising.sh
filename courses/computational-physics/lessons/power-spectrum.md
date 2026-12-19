@@ -95,9 +95,9 @@ The shortest piece that still resolves both tones gives the smoothest floor.
 
 **Calculate.** The tones are 3 Hz apart. A Hann window of length $T$ has a main
 lobe about $2 / T$ wide, from the previous lesson. What is the longest piece
-that could not resolve them?
+that could not resolve them? Give the limit in seconds.
 
-<details>
+<details data-kind="number" data-answer="0.67" data-rel=".02">
 <summary>Answer</summary>
 
 Resolving needs $2 / T < 3$ Hz, so $T > 0.67$ s. A piece of 0.5 s fails and a

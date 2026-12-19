@@ -114,7 +114,7 @@ proof.
 **Calculate.** The geometric schedule multiplies $k T$ by a fixed factor each
 move. For 60000 moves from 0.5 to 0.005, what is the factor?
 
-<details>
+<details data-kind="number" data-answer="0.999923" data-abs=".00002">
 <summary>Answer</summary>
 
 The factor is $(0.005 slash 0.5)^(1 slash 60000) = 0.01^(1 slash 60000)$, which

@@ -75,12 +75,16 @@ statistical error of about $sqrt(2 / "walkers")$, here 1%.
 **Calculate.** The ratio at $n = 400$ is 0.987, 1.3% from the exact 1. Is that
 consistent with the noise?
 
-<details>
+<details data-kind="written" data-id="walk-ratio-noise">
 <summary>Answer</summary>
 
 The walkers' squared distances are spread by about the same size as their mean,
 so the error of the mean is about $sqrt(2 / 20000) approx 1 %$. A 1.3%
 difference is about 1.3 standard errors, which happens often. It is not a bug.
+
+- Yes, it is consistent with the noise.
+- The error of the mean is about 1 percent.
+- A 1.3 percent gap is about 1.3 standard errors, which is common.
 
 </details>
 

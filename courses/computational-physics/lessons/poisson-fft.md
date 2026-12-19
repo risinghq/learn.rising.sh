@@ -183,7 +183,7 @@ ln(2) / (2 pi) = 0.1103
 **Calculate.** The potential at the charge is 0.6556 on the 32-point grid. What
 does the pattern predict for a 1024-point grid?
 
-<details>
+<details data-kind="number" data-answer="1.207" data-rel=".01">
 <summary>Answer</summary>
 
 Going from 32 to 1024 is five doublings, so add $5 times 0.1103 = 0.5515$. The

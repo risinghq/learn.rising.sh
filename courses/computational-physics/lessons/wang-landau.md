@@ -240,7 +240,7 @@ walker crosses the gap. This is why it is used for first-order transitions.
 **Calculate.** The ground state is $g = 2$ and the total is $2^16$. What is the
 entropy per spin $S slash N$ at infinite temperature, in units of $k$?
 
-<details>
+<details data-kind="number" data-answer="0.693" data-rel=".01">
 <summary>Answer</summary>
 
 At infinite temperature all $2^16$ states are equally likely, so $S = k

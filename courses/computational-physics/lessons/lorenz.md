@@ -92,7 +92,7 @@ $lambda$ is the Lyapunov exponent. For these parameters it is about 0.9.
 **Calculate.** With $lambda = 0.9$, how much longer does the horizon get when
 you make the start gap a thousand times smaller?
 
-<details>
+<details data-kind="number" data-answer="7.7" data-rel=".05">
 <summary>Answer</summary>
 
 The gap needs to grow by a thousand times more, which takes $ln ( 1000 ) / 0.9

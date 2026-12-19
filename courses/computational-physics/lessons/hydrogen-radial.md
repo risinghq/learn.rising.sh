@@ -124,7 +124,7 @@ $-0.125$ to $-0.113$.
 **Calculate.** Use the virial theorem to find the kinetic energy of the 2p
 state.
 
-<details>
+<details data-kind="number" data-answer="0.125" data-rel=".01">
 <summary>Answer</summary>
 $E = -1/8$ and $V = 2E = -1/4$, so $T = E - V = 1/8$. The kinetic energy equals
 minus the total energy.

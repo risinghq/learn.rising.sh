@@ -107,7 +107,7 @@ which a single $sigma_f$ cannot.
 **Calculate.** A resistance $R = V slash I$ has $V = 5.00 plus.minus 0.05$ V and
 $I = 0.250 plus.minus 0.005$ A. What is the error of $R$?
 
-<details>
+<details data-kind="number" data-answer="0.45" data-rel=".05">
 <summary>Answer</summary>
 
 $R = 20.0$ ohm. The relative errors are 1 percent and 2 percent. In quadrature

@@ -135,7 +135,7 @@ rate. Unitarity means stable. It does not mean correct.
 **Calculate.** The explicit step multiplies the norm by $sqrt(1 + Delta t^2
 E^2)$. For $E = 100$ and $Delta t = 0.01$, what is the growth per step?
 
-<details>
+<details data-kind="number" data-answer="1.41" data-rel=".02">
 <summary>Answer</summary>
 $Delta t E = 1$, so the factor is $sqrt(2) approx 1.41$ per step. After ten steps
 the norm has grown by a factor of about 32.

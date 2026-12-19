@@ -156,7 +156,7 @@ the grid spacing.
 0.0032 to 0.0042. What would the grid need to be for the growth to fall to
 0.0002?
 
-<details>
+<details data-kind="number" data-answer="1000" data-rel=".01">
 <summary>Answer</summary>
 
 The growth is $Delta x (1 - C)$ over one revolution, so it is 0.001 at 200
