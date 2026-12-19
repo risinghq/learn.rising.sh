@@ -126,7 +126,7 @@ split costs two calls. That is the exercise.
 **Think.** The rule gives each half `tol / 2`. Why not give each half the full
 `tol`?
 
-<details>
+<details data-kind="written" data-id="half-tolerance">
 <summary>Answer</summary>
 
 The errors of the pieces add. If each of two halves may be off by `tol`, their
@@ -134,6 +134,11 @@ sum may be off by `2 tol`, and after $k$ levels of splitting by $2^k$ times the
 tolerance. Halving the tolerance at each split keeps the total under `tol`. In
 practice the errors partly cancel and the $d / 15$ correction removes most of
 each one, which is why the result above landed far inside the tolerance.
+
+- The errors of the two halves add.
+- Full `tol` on each half would allow a total of `2 tol`, and $2^k$ times `tol`
+  after $k$ splits.
+- Halving at each split keeps the total under `tol`.
 
 </details>
 

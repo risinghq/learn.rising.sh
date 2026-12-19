@@ -111,13 +111,18 @@ $x$.
 **Think.** A forward difference with $h = 10^(- 8)$ and a central difference
 with $h = 10^(- 8)$ give the same error in the table. Why?
 
-<details>
+<details data-kind="written" data-id="same-error">
 <summary>Answer</summary>
 
 At $h = 10^(- 8)$ the forward difference sits at its best step and the central
 difference is far past its own. Rounding sets the error of both, and rounding
 does not care about the order of the method: every difference quotient loses the
 same digits to cancellation, near $epsilon / h$.
+
+- At this step rounding sets the error of both methods.
+- Rounding does not depend on the order of the method.
+- Every difference quotient loses the same digits to cancellation, near $epsilon
+  / h$.
 
 </details>
 

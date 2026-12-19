@@ -121,7 +121,7 @@ than $n !$ breaks this, and the next lesson has one.
 **Think.** Four points taken from $x^3 - 2 x$. What is the error of the
 interpolant at 1.5?
 
-<details>
+<details data-kind="number" data-answer="0" data-abs="0.001">
 <summary>Answer</summary>
 
 Zero, up to rounding. The fourth derivative of a cubic is zero, so the error

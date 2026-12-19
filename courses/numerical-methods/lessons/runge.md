@@ -137,7 +137,7 @@ runge
 **Think.** Could another choice of points make the largest $| omega |$ smaller
 than $2^(1 - n)$?
 
-<details>
+<details data-kind="written" data-id="better-points">
 <summary>Answer</summary>
 
 No. Suppose some points gave a polynomial $q$ with leading term $x^n$ and $| q |
@@ -146,6 +146,12 @@ No. Suppose some points gave a polynomial $q$ with leading term $x^n$ and $| q |
 q$ has the sign of $omega$, so it changes sign $n$ times and has $n$ roots. But
 both start with $x^n$, so $omega - q$ has degree below $n$. It must be zero, and
 $q = omega$, which contradicts $| q | < 2^(1 - n)$.
+
+- No, the Chebyshev points are optimal.
+- A better $q$ would make $omega - q$ change sign $n$ times, so it has $n$
+  roots.
+- But $omega - q$ has degree below $n$, so it must be zero, which is a
+  contradiction.
 
 </details>
 

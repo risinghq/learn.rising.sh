@@ -158,13 +158,17 @@ wastes calls.
 **Think.** Halving $h$ everywhere doubles the calls but only divides the error
 by 2.8. What would a better strategy refine?
 
-<details>
+<details data-kind="written" data-id="refine-where">
 <summary>Answer</summary>
 
 Only the slices near 0, where the curve is steep and the parabola fits badly.
 Far from 0 the curve is smooth and the slices are already accurate. A method
 that estimates the error of each slice can split only the slices that need it.
 That is adaptive integration, the next lesson.
+
+- Refine only the slices near 0, where the curve is steep.
+- Far from 0 the slices are already accurate.
+- Estimate each slice's error and split only the slices that need it.
 
 </details>
 
