@@ -1,4 +1,12 @@
-import { For, Show, children, createMemo, createSignal } from "solid-js";
+import { useLocation } from "@solidjs/router";
+import {
+  For,
+  Show,
+  children,
+  createEffect,
+  createMemo,
+  createSignal,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { samePlace, useBookmark, type Place } from "../lib/bookmark";
 import {
@@ -76,6 +84,7 @@ export function Shell(props: {
 
 function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
   const course = useCourse();
+  const location = useLocation();
   const [open, setOpen] = createSignal(false);
   const all = createMemo(() => units(course.outline));
   const unit = createMemo(
@@ -89,6 +98,19 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
       ? tally(course.outline, course.progress.solved())
       : undefined,
   );
+  const [list, setList] = createSignal<HTMLElement>();
+  createEffect(
+    () => [list(), props.here.lesson.id] as const,
+    ([node]) => {
+      const current = node?.querySelector<HTMLElement>("[aria-current=page]");
+      if (!node || !current) return;
+      const offset =
+        current.getBoundingClientRect().top - node.getBoundingClientRect().top;
+      node.scrollTop += offset - (node.clientHeight - current.offsetHeight) / 2;
+    },
+  );
+  const signInHref = () =>
+    `/signin?return=${encodeURIComponent(location.pathname)}`;
   return (
     <aside class={styles.contents} data-open={open() ? "" : undefined}>
       <button
@@ -117,7 +139,7 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
           </Show>
           <span class={styles.unitTitle}>{unit().title}</span>
         </div>
-        <ol class={styles.lessons}>
+        <ol class={styles.lessons} ref={setList}>
           <For each={unit().lessons}>
             {(item) => (
               <ContentsLesson
@@ -131,7 +153,16 @@ function Contents(props: { here: Here; bookmark?: Place; added: Addition[] }) {
             )}
           </For>
         </ol>
-        <Show when={count()}>
+        <Show
+          when={count()}
+          fallback={
+            <div class={styles.progress}>
+              <a class={styles.signIn} href={signInHref()}>
+                Sign in to track your progress
+              </a>
+            </div>
+          }
+        >
           {(value) => (
             <div class={styles.progress}>
               <span class={styles.count}>{value().percent}% complete</span>

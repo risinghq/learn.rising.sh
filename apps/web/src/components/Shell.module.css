@@ -119,6 +119,16 @@
   height: 8px;
 }
 
+.signIn {
+  font-size: 14px;
+  color: var(--text2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.signIn:hover {
+  color: var(--text);
+}
+
 .count {
   font-size: 16px;
   font-weight: 500;
@@ -158,6 +168,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  padding-right: 12px;
 }
 
 /* One trunk runs down the list through the centre of every mark (--c is a mark's centre from its
