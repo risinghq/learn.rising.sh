@@ -195,7 +195,7 @@ frequency to match, and an anharmonic oscillator does not have one.
 **Think.** A pendulum clock keeps good time as its swing decays slowly. The
 clock's swing is small. Why does a clock maker care about this?
 
-<details>
+<details data-kind="written" data-id="clock-swing">
 <summary>Answer</summary>
 
 For a small swing the period of a pendulum grows by about $theta_0^2 slash 16$
@@ -203,6 +203,10 @@ of its value. A swing of $0.1$ rad gives 0.06%, and when the swing decays to
 half, the period changes by only 0.05%. A swing of $1$ rad would shift the
 period by 6% and the clock would run at a different speed as the swing died.
 Small swings keep the period constant.
+
+- The period of a pendulum depends on its amplitude.
+- For a small swing the shift is about $theta_0^2 slash 16$.
+- A small swing keeps the period constant while the swing decays.
 
 </details>
 

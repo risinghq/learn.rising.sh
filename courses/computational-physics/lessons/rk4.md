@@ -93,13 +93,17 @@ on falling: 0.499931 at $t = 1000$ and 0.499307 at $t = 10000$.
 never grows. RK4's is tiny and does not stop growing. Which would you pick for a
 planet that must stay in orbit for a billion years?
 
-<details>
+<details data-kind="written" data-id="billion-years">
 <summary>Answer</summary>
 
 Leapfrog. For a short, precise run RK4 wins. For a long run of a system that
 conserves energy, a bounded error beats a small one that accumulates. Leapfrog
 is symplectic: it follows a nearby system exactly, and that system's energy does
 not drift. RK4 has no such property.
+
+- Leapfrog.
+- Its energy error stays bounded because it is symplectic.
+- RK4's error accumulates, however small it starts.
 
 </details>
 

@@ -87,12 +87,16 @@ simulation.
 **Think.** The potential sum runs over $i < j$. What goes wrong if you sum every
 entry of the matrix $m_i m_j / r_(i j)$?
 
-<details>
+<details data-kind="written" data-id="double-count">
 <summary>Answer</summary>
 
 Each pair appears twice, as $( i , j )$ and $( j , i )$, so the potential energy
 doubles. The diagonal adds $m_i^2 / 0$ as well. Sum the upper triangle, or sum
 everything without the diagonal and halve it.
+
+- Each pair appears twice, so the potential doubles.
+- The diagonal adds a division by zero.
+- Sum the upper triangle, or drop the diagonal and halve.
 
 </details>
 

@@ -117,7 +117,7 @@ and $0.5 dot 7.32 = 3.66$, what the code printed.
 **Think.** You halve $Delta t$ and simulate to the same final time. Does Euler's
 energy stop growing, grow more slowly, or grow the same?
 
-<details>
+<details data-kind="written" data-id="euler-halve">
 <summary>Answer</summary>
 
 It grows more slowly, but it does not stop. With $n = t / Delta t$ steps,
@@ -128,6 +128,10 @@ $$
 
 Half the step halves the exponent: at $t = 20$ the energy drops from 3.7 to 1.4.
 It costs twice the steps and the problem is still there.
+
+- It grows more slowly, not the same.
+- It does not stop: the factor $(1 + Delta t^2)^n$ still compounds.
+- Half the step costs twice the steps for half the exponent.
 
 </details>
 

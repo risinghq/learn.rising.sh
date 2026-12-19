@@ -84,12 +84,16 @@ for degrees in (5, 30, 90, 150, 175):
 **Think.** What happens to the period as the amplitude approaches 180°? Does it
 approach a finite value?
 
-<details>
+<details data-kind="written" data-id="period-180">
 <summary>Answer</summary>
 
 It grows without bound. At 180° the pendulum is in unstable equilibrium: the
 force is $- sin pi = 0$. The closer to the top you release it, the longer it
 takes to get going. The period grows like a logarithm and diverges.
+
+- The period grows without bound; it has no finite limit.
+- At 180° the force is zero: an unstable equilibrium.
+- The growth is logarithmic.
 
 </details>
 
