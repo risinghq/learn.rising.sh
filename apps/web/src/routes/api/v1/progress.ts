@@ -1,6 +1,6 @@
 import type { APIHandler } from "filesystem-routing/api";
 import { readKey } from "../../../lib/course";
-import { sessionOf } from "../../../server/auth";
+import { sessionOf } from "../../../server/session";
 import { solvedIn } from "../../../server/progress";
 
 export const GET: APIHandler = async ({ request }) => {

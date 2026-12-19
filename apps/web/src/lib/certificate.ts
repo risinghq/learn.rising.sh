@@ -1,7 +1,7 @@
 import { query, revalidate } from "@solidjs/router";
 import { getRequestEvent } from "@solidjs/web";
 import { ORIGIN } from "@learn/course/site";
-import { sessionOf } from "../server/auth";
+import { sessionOf } from "../server/session";
 import {
   credentialOf,
   issueCredential,

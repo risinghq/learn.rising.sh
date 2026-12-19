@@ -2,28 +2,9 @@ import { env } from "cloudflare:workers";
 import { betterAuth } from "better-auth";
 import { HOST, ORIGIN } from "@learn/course/site";
 import { plugins } from "./auth-schema";
+import { clients, providers } from "./providers";
 
 const DAY = 60 * 60 * 24;
-
-// Secrets that cloudflare.config.ts leaves undeclared, so the Worker may lack them.
-const optional = env as unknown as Partial<Record<string, string>>;
-
-const clients = {
-  github: {
-    clientId: env.GITHUB_CLIENT_ID,
-    clientSecret: env.GITHUB_CLIENT_SECRET,
-  },
-  google: {
-    clientId: optional.GOOGLE_CLIENT_ID ?? "",
-    clientSecret: optional.GOOGLE_CLIENT_SECRET ?? "",
-  },
-};
-
-export type Provider = keyof typeof clients;
-
-export const providers = (Object.keys(clients) as Provider[]).filter(
-  (name) => clients[name].clientId && clients[name].clientSecret,
-);
 
 export const auth = betterAuth({
   database: env.DB,
@@ -48,8 +29,3 @@ export const auth = betterAuth({
 export type Session = NonNullable<
   Awaited<ReturnType<typeof auth.api.getSession>>
 >;
-
-/** By cookie or bearer token. Null when nobody is signed in. */
-export function sessionOf(headers: Headers): Promise<Session | null> {
-  return auth.api.getSession({ headers });
-}
