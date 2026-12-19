@@ -155,7 +155,7 @@ With equally spaced points, 41 were enough to reach an error of $10^5$.
 **Think.** Near a point $x_i$, $x - x_i$ is tiny and both sums become huge. Does
 the rounding in $x - x_i$ spoil the answer?
 
-<details>
+<details data-kind="written" data-id="near-node">
 <summary>Answer</summary>
 
 No. The term $w_i / (x - x_i)$ dominates both sums, and it carries the same
@@ -165,6 +165,11 @@ $2 times 10^(- 15)$. Higham proved that the formula is this accurate for any
 points where interpolation itself is well behaved, such as Chebyshev points:
 [The numerical stability of barycentric Lagrange interpolation](https://doi.org/10.1093/imanum/24.4.547)
 (2004).
+
+- No, the rounding does not spoil the answer.
+- The term $w_i / (x - x_i)$ dominates both sums and carries the same rounding
+  error in each.
+- The error cancels in the ratio, which tends to $y_i$.
 
 </details>
 

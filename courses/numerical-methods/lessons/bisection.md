@@ -30,12 +30,16 @@ The signs differ, so a root of $x^2 - 2$ lies between 0 and 2.
 **Think.** $1 / x$ is $-1$ at $x = -1$ and $1$ at $x = 1$. Does it have a root
 in $[ -1 , 1 ]$?
 
-<details>
+<details data-kind="written" data-id="one-over-x">
 <summary>Answer</summary>
 
 No. $1 / x$ is never zero. It changes sign by jumping through infinity at $x =
 0$, so it is not continuous on the interval and the argument does not apply.
 Bisection on it closes in on 0, the jump, and reports it as a root.
+
+- No, it has no root.
+- The sign change comes from a jump through infinity at $x = 0$.
+- The function is not continuous, so the sign argument does not apply.
 
 </details>
 

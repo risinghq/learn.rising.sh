@@ -92,13 +92,17 @@ for the exponents, and the ratio of Fibonacci numbers tends to the golden ratio.
 **Think.** The order is 1.618 against Newton's 2. Why can the secant method
 still win?
 
-<details>
+<details data-kind="written" data-id="secant-wins">
 <summary>Answer</summary>
 
 Each Newton step calls $f$ and $f '$. Each secant step calls $f$ once, because
 the value at the older point is kept from the step before. Two secant steps cost
 the same as one Newton step, and they raise the error to the power $1.618^2
 approx 2.6$, which beats 2.
+
+- A secant step calls $f$ once. A Newton step calls $f$ and $f '$.
+- Two secant steps cost the same as one Newton step.
+- Two secant steps give order $1.618^2 approx 2.6$, which beats 2.
 
 </details>
 

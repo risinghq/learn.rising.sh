@@ -104,7 +104,7 @@ of $f$, and the smallest step was 0.05.
 **Think.** The best plain central difference used $h = 10^(- 5)$. Why does the
 table start from a step as large as 0.4?
 
-<details>
+<details data-kind="written" data-id="large-first-step">
 <summary>Answer</summary>
 
 Rounding adds an error near $epsilon / h$. With steps between 0.4 and 0.05 that
@@ -112,6 +112,12 @@ is below $10^(- 14)$, so every entry in the first column is accurate to the
 digits its formula allows. The extrapolation removes the formula error, which
 large steps make smooth and predictable. Starting from a tiny step would mix
 rounding noise into the first column, and the combinations would amplify it.
+
+- Rounding error near $epsilon / h$ is tiny for these large steps.
+- The formula error of a large step is smooth and predictable, so extrapolation
+  removes it.
+- A tiny first step would put rounding noise in the first column, and the
+  combinations would amplify it.
 
 </details>
 

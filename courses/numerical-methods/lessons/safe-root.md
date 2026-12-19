@@ -176,7 +176,7 @@ the result is $3.6 times 10^(- 12)$ from the root, not within $10^(- 12)$.
 
 **Think.** What rule would catch this, without slowing the simple roots?
 
-<details>
+<details data-kind="written" data-id="catch-rule">
 <summary>Answer</summary>
 
 Halve when the Newton step is longer than half the step before it. On a simple
@@ -185,6 +185,11 @@ each step is four fifths of the last, so the rule halves every other step, and
 the call count falls from 232 to 132. A rule that forces the bracket to halve
 every two steps fails the other way: Newton's method often closes in from one
 side, so it would halve on simple roots too and lose their speed.
+
+- Compare each Newton step with the one before it, and halve the bracket when it
+  is longer than half.
+- On a simple root the steps shrink much faster, so the rule never fires.
+- Halving on a fixed schedule would slow the simple roots.
 
 </details>
 

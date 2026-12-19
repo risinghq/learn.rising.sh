@@ -108,13 +108,18 @@ $-1.769$ is never reached.
 **Think.** The slider starts at $-2$, where the method works. Try the starts
 0.8, 1.0, 1.2, 1.8 and 2.0. Which of them reach the root?
 
-<details>
+<details data-kind="written" data-id="which-starts">
 <summary>Answer</summary>
 
 0.8, 1.2 and 2.0 reach it; 1.0 and 1.8 fall into the cycle. Starts that work and
 starts that fail sit side by side, a twentieth apart. The cycle pulls in every
 start whose guesses come near 0 or 1, and which ones do depends on the whole
 path, not on how close the start is to the root.
+
+- 0.8, 1.2 and 2.0 reach the root.
+- 1.0 and 1.8 fall into the cycle.
+- Working and failing starts sit side by side, so closeness to the root does not
+  decide.
 
 </details>
 
