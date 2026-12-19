@@ -117,10 +117,14 @@ export function PythonConsole(props: {
       </div>
       <Show when={props.expected}>
         {(text) => (
-          <section class={styles.expected} aria-label="Expected output">
+          <div
+            class={styles.expected}
+            role="group"
+            aria-label="Expected output"
+          >
             <h4 class={styles.expectedLabel}>Expected</h4>
             <pre tabindex="0">{text()}</pre>
-          </section>
+          </div>
         )}
       </Show>
     </>
