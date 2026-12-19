@@ -1,6 +1,12 @@
 import { query, revalidate } from "@solidjs/router";
 import { getRequestEvent } from "@solidjs/web";
-import { createMemo, onSettled, type Accessor } from "solid-js";
+import {
+  action,
+  createMemo,
+  createOptimistic,
+  onSettled,
+  type Accessor,
+} from "solid-js";
 import {
   lesson,
   readKey,
@@ -63,12 +69,23 @@ export function accountProgress(
   slug: Accessor<string>,
 ): Accessor<Progress | undefined> {
   const names = createMemo(() => getSolved(slug()));
-  const solved = createMemo<ReadonlySet<string>>(() => new Set(names() ?? []));
+  const [marked, setMarked] = createOptimistic<ReadonlyMap<string, boolean>>(
+    new Map(),
+  );
+  const solved = createMemo<ReadonlySet<string>>(() => {
+    const set = new Set(names() ?? []);
+    for (const [key, done] of marked()) {
+      if (done) set.add(key);
+      else set.delete(key);
+    }
+    return set;
+  });
   const refresh = () => revalidate(getSolved.keyFor(slug()), true);
-  const read = async (lessonId: string, done: boolean) => {
-    await setRead(slug(), lessonId, done);
-    refresh();
-  };
+  const read = action(function* (lessonId: string, done: boolean) {
+    setMarked((current) => new Map(current).set(readKey(lessonId), done));
+    yield setRead(slug(), lessonId, done);
+    yield refresh();
+  });
   const progress: Progress = { solved, refresh, read };
   const onVisible = () => {
     if (document.visibilityState === "visible") refresh();

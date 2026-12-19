@@ -1,6 +1,6 @@
 .playground {
   container-type: inline-size;
-  margin: 0 0 20px;
+  margin-block: 36px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--sunk);
