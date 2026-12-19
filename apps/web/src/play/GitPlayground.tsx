@@ -173,7 +173,7 @@ function GitPlayground(props: { scene: Scene }) {
           name="command"
           autocomplete="off"
           autocapitalize="off"
-          spellcheck={false}
+          spellcheck="false"
           aria-label="Git command"
           placeholder="git commit"
           onKeyDown={browse}
