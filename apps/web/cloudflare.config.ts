@@ -7,6 +7,8 @@ export default defineConfig({
     name: "learn",
     domains: ["learn.rising.sh"],
     workersDev: false,
+    placement: { mode: "smart" },
+    observability: { enabled: true },
     compatibilityDate: "2026-10-01",
     entrypoint: "./src/worker.ts",
     env: {
