@@ -3,6 +3,7 @@ import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 import { PrivateHead } from "../components/PageHead";
 import { SiteHeader } from "../components/SiteHeader";
 import { exerciseHref, lessonHref } from "../lib/course";
+import { readAnswers, removeAnswer } from "../lib/answers";
 import { getOutline } from "../lib/courses";
 import {
   readBookmarks,
@@ -24,7 +25,11 @@ export default function LibraryPage() {
   onSettled(() => {
     setSlugs(
       savedCourses().filter(
-        (slug) => readBookmarks(slug).length + readNotes(slug).length > 0,
+        (slug) =>
+          readBookmarks(slug).length +
+            readNotes(slug).length +
+            Object.keys(readAnswers(slug)).length >
+          0,
       ),
     );
   });
@@ -66,10 +71,46 @@ function Shelf(props: { slug: string }) {
       : lessonHref(props.slug, place.lesson);
   const bookmarks = () => shelf.bookmarks().toSorted((a, b) => b.at - a.at);
   const notes = () => shelf.notes().toSorted((a, b) => b.at - a.at);
+  const [answers, setAnswers] = createSignal(
+    [] as [string, ReturnType<typeof readAnswers>[string]][],
+  );
+  const loadAnswers = () => {
+    setAnswers(
+      Object.entries(readAnswers(props.slug)).toSorted(
+        (a, b) => b[1].at - a[1].at,
+      ),
+    );
+  };
+  onSettled(loadAnswers);
   return (
-    <Show when={bookmarks().length + notes().length > 0}>
+    <Show when={bookmarks().length + notes().length + answers().length > 0}>
       <section class={styles.course}>
         <h2>{outline()?.title ?? props.slug}</h2>
+        <Show when={answers().length > 0}>
+          <h3>Your answers</h3>
+          <ul class={styles.list}>
+            <For each={answers()}>
+              {([key, answer]) => (
+                <li class={styles.note}>
+                  <a href={lessonHref(props.slug, key.split("/")[0]!)}>
+                    <span>{title(key.split("/")[0]!)}</span>
+                  </a>
+                  <p>{answer.text}</p>
+                  <button
+                    type="button"
+                    class={styles.remove}
+                    onClick={() => {
+                      removeAnswer(props.slug, key);
+                      loadAnswers();
+                    }}
+                  >
+                    Delete
+                  </button>
+                </li>
+              )}
+            </For>
+          </ul>
+        </Show>
         <Show when={bookmarks().length > 0}>
           <h3>Bookmarks</h3>
           <ul class={styles.list}>

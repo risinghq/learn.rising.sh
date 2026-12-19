@@ -1,4 +1,5 @@
 import { createSignal, onSettled, type Accessor } from "solid-js";
+import { ANSWERS } from "./answers";
 import { readJson, write } from "./preferences";
 
 export type Place = { lesson: string; exercise?: string };
@@ -76,7 +77,7 @@ export function savedCourses(): string[] {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const name = localStorage.key(i) ?? "";
-      for (const prefix of [BOOKMARKS, NOTES, SINGLE])
+      for (const prefix of [BOOKMARKS, NOTES, SINGLE, ANSWERS])
         if (name.startsWith(prefix)) slugs.add(name.slice(prefix.length));
     }
   } catch {}
