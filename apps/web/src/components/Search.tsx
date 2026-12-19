@@ -103,7 +103,7 @@ function Panel(props: { close: () => void }) {
           aria-activedescendant={`search-hit-${active()}`}
           placeholder="Search courses, lessons and exercises"
           autocomplete="off"
-          spellcheck={false}
+          spellcheck="false"
           autofocus
           value={query()}
           onInput={(event) => setQuery(event.currentTarget.value)}
@@ -112,7 +112,7 @@ function Panel(props: { close: () => void }) {
           type="button"
           class={["icon-button", styles.close]}
           aria-label="Close search"
-          onClick={props.close}
+          onClick={() => props.close()}
         >
           <CloseIcon />
         </button>

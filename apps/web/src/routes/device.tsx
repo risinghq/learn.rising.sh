@@ -188,7 +188,7 @@ function CodeForm() {
         name="user_code"
         autocomplete="off"
         autocapitalize="characters"
-        spellcheck={false}
+        spellcheck="false"
         placeholder="ABCD-2345"
         required
       />

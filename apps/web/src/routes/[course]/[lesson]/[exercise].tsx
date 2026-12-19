@@ -62,8 +62,9 @@ export default function ExerciseRoute(
 function ExerciseText(props: { lesson: LessonRef; task: TaskRef }) {
   const course = useCourse();
   const text = createMemo(async () => {
+    const name = props.task.name;
     const item = await course.lesson(props.lesson.id);
-    return item && findExercise(item, props.task.name)?.exercise;
+    return item && findExercise(item, name)?.exercise;
   });
   const back = () => ({
     href: courseHref(course.outline.slug),
