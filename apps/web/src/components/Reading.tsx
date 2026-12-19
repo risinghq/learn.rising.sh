@@ -5,6 +5,7 @@ import { useCourse } from "../lib/course-context";
 import { mountGit } from "../play/GitPlayground";
 import { mountPlayground } from "../play/Playground";
 import { CopyButton } from "./Copy";
+import { mountAnswer } from "./Answer";
 import { mountGuess } from "./Guess";
 import styles from "./Reading.module.css";
 
@@ -37,8 +38,13 @@ export function Html(props: { html: string; lede?: boolean; class?: string }) {
         ...[...node.querySelectorAll<HTMLElement>("[data-git]")].map((root) =>
           runWithOwner(owner, () => mountGit(root)),
         ),
-        ...[...node.querySelectorAll<HTMLElement>("details[data-answer]")].map(
-          (root) => runWithOwner(owner, () => mountGuess(root)),
+        ...[
+          ...node.querySelectorAll<HTMLElement>(
+            "details[data-answer]:not([data-kind])",
+          ),
+        ].map((root) => runWithOwner(owner, () => mountGuess(root))),
+        ...[...node.querySelectorAll<HTMLElement>("details[data-kind]")].map(
+          (root) => runWithOwner(owner, () => mountAnswer(root, slug)),
         ),
       ];
       for (const figure of node.querySelectorAll<HTMLElement>(

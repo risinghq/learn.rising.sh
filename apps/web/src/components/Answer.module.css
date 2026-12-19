@@ -1,0 +1,132 @@
+.answer {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+}
+.input,
+.area {
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.input {
+  flex: 1;
+  max-width: 280px;
+  font-family: var(--mono);
+}
+.area {
+  width: 100%;
+  resize: vertical;
+  line-height: 1.5;
+}
+.input:focus-visible,
+.area:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.area:disabled {
+  opacity: 0.75;
+}
+.check,
+.again {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+.check:hover:not(:disabled),
+.again:hover {
+  background: var(--accent-soft);
+}
+.check:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.check:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.again {
+  min-height: 0;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+.verdict {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  animation: arrive 200ms var(--ease);
+}
+.verdict[data-right="true"] {
+  border-color: var(--ok);
+}
+.verdict[data-right="true"] strong {
+  color: var(--ok);
+}
+.verdict[data-right="false"] {
+  border-color: var(--bad);
+}
+.verdict[data-right="false"] strong {
+  color: var(--bad);
+}
+.why > :first-child {
+  margin-top: 0;
+}
+.why > :last-child {
+  margin-bottom: 0;
+}
+.ask {
+  margin: 4px 0 0;
+  color: var(--text3);
+  font-size: 14px;
+}
+.rubric {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.point {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  cursor: pointer;
+}
+.point input {
+  flex: none;
+  accent-color: var(--accent);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verdict {
+    animation: none;
+  }
+  .check {
+    transition: none;
+  }
+}

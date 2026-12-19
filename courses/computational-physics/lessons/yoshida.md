@@ -146,21 +146,74 @@ between. For a stiff force that is a limit on $h$.
 **Think.** Yoshida's rule can be applied again to Yoshida's own step to reach
 sixth order. What would you expect to pay in force evaluations per step?
 
-<details>
+<details data-kind="number" data-answer="9">
 <summary>Answer</summary>
 
-Three times as many: nine leapfrog steps, so 9 force evaluations per sixth-order
-step instead of 3. Each level of the recursion multiplies the cost by three.
+Nine: three times as many as the fourth-order step. Each level of the recursion
+multiplies the cost by three, so the sixth-order step takes nine leapfrog steps
+and 9 force evaluations instead of 3. Schemes designed for sixth order from the
+start use fewer stages, but the recursion is the easy one to derive.
 
 </details>
 
 ## To think about
 
-- Why can leapfrog not be used for a force that depends on the velocity, such as
-  drag? What does Yoshida change about that?
-- The energy of RK4 and Yoshida both drift in principle at some order. Which one
-  would you trust for a solar-system run over a billion years?
-- A negative step reverses time. Would that be allowed for a heat equation?
+Write your answer first. Then compare it with the reference and tick the points
+you made.
+
+**Drag.** Why can leapfrog not be used for a force that depends on the velocity,
+such as drag? Does Yoshida change that?
+
+<details data-kind="written" data-id="drag">
+<summary>Answer</summary>
+
+Leapfrog alternates a kick that needs only the position with a drift that needs
+only the velocity. A force that depends on the velocity breaks that split, so
+the kick is no longer a simple update. Yoshida only composes leapfrog steps, so
+it keeps the same limit. Drag also loses energy, so there is no conserved energy
+for a symplectic method to protect.
+
+- The force must depend on position only, so the kick and the drift stay
+  separate.
+- Yoshida is a composition of leapfrog steps and inherits the same limit.
+- Drag dissipates energy, so symplectic structure has nothing to preserve.
+
+</details>
+
+**A billion years.** RK4 and Yoshida are both fourth order. Which would you
+trust for a solar-system run over a billion years?
+
+<details data-kind="written" data-id="long-run">
+<summary>Answer</summary>
+
+Yoshida. At equal order the first orbits look alike. Over many orbits RK4's
+energy error grows steadily in one direction, while a symplectic step keeps the
+energy error bounded and oscillating. The position still picks up a phase error
+that grows with time, so a long run asks for a small step either way.
+
+- Names Yoshida, the symplectic method.
+- RK4's energy error drifts one way and keeps growing.
+- The symplectic energy error stays bounded.
+- Both are fourth order, so the short-run error is similar.
+
+</details>
+
+**Backwards in time.** A negative step reverses time. Would that be allowed for
+a heat equation?
+
+<details data-kind="written" data-id="heat">
+<summary>Answer</summary>
+
+No. Run backwards, the heat equation amplifies fine detail: a mode with
+wavenumber $k$ grows like $e^(D k^2 t)$, so rounding error explodes. Yoshida's
+middle weight $w_0$ is negative, so the method takes a backward sub-step and
+would be unstable for diffusion. It suits time-reversible dynamics.
+
+- Backward diffusion amplifies short wavelengths, so it is ill-posed.
+- Yoshida's middle weight is negative, so it contains a backward sub-step.
+- The method needs time-reversible dynamics, which diffusion lacks.
+
+</details>
 
 ## Summary
 

@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./addresses": "./src/addresses.ts",
+    "./answer": "./src/answer.ts",
     "./anchor": "./src/anchor.ts",
     "./build": "./src/build.ts",
     "./bundle": "./src/bundle.ts",
