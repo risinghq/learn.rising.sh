@@ -94,14 +94,6 @@
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.mark-menu {
-  width: 224px;
-}
-.menu-count {
-  margin-left: auto;
-  color: var(--text3);
-  font-size: 13px;
-}
 .menu-head {
   display: flex;
   align-items: center;

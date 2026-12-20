@@ -27,8 +27,7 @@ import styles from "./SiteHeader.module.css";
 
 export type Mark = {
   on: boolean;
-  page: "lesson" | "exercise";
-  notes: number;
+  open: boolean;
   toggle: () => void;
 };
 
@@ -82,7 +81,18 @@ export function SiteHeader(props: {
               </a>
             }
           >
-            {(mark) => <BookmarkMenu mark={mark()} />}
+            {(mark) => (
+              <button
+                type="button"
+                class="icon-button"
+                aria-label="Your notes"
+                title="Your notes"
+                aria-expanded={mark().open ? "true" : "false"}
+                onClick={() => mark().toggle()}
+              >
+                <BookmarkIcon filled={mark().on} />
+              </button>
+            )}
           </Show>
           <Show when={props.account ?? true}>
             <Errored
@@ -155,49 +165,6 @@ export function Avatar(props: { learner: Learner; size?: number }) {
         {(image) => <img src={image()} alt="" referrerpolicy="no-referrer" />}
       </Show>
     </span>
-  );
-}
-
-function BookmarkMenu(props: { mark: Mark }) {
-  const [open, setOpen] = createSignal(false);
-  const [root, setRoot] = createSignal<HTMLElement>();
-  dismissOutside(root, () => setOpen(false));
-  return (
-    <div class={styles.account} ref={setRoot}>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Your library"
-        title="Your library"
-        aria-expanded={open() ? "true" : "false"}
-        onClick={() => setOpen(!open())}
-      >
-        <BookmarkIcon filled={props.mark.on} />
-      </button>
-      <Show when={open()}>
-        <div class={[styles.menu, styles.markMenu]} role="menu">
-          <button
-            type="button"
-            class={styles.menuItem}
-            role="menuitem"
-            onClick={() => props.mark.toggle()}
-          >
-            {props.mark.on
-              ? "Remove the bookmark"
-              : `Bookmark this ${props.mark.page}`}
-          </button>
-          <a class={styles.menuItem} role="menuitem" href="/library">
-            Library
-            <Show when={props.mark.notes > 0}>
-              <span class={styles.menuCount}>
-                {props.mark.notes} {props.mark.notes === 1 ? "note" : "notes"}{" "}
-                here
-              </span>
-            </Show>
-          </a>
-        </div>
-      </Show>
-    </div>
   );
 }
 
