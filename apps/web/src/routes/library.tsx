@@ -48,7 +48,7 @@ export default function LibraryPage() {
           fallback={
             <p class={styles.empty}>
               Nothing saved yet. Open a lesson, select a sentence and choose
-              Note, or press the ribbon to bookmark a page.{" "}
+              Note, or use the bookmark in the header to save a page.{" "}
               <a href="/">Browse courses</a>
             </p>
           }

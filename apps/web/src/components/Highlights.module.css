@@ -2,36 +2,6 @@
   display: contents;
 }
 
-.toggle {
-  position: absolute;
-  top: 14px;
-  right: calc(clamp(10px, 2.4vw, 30px) + 52px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: none;
-  color: var(--text3);
-  transition:
-    background-color 150ms var(--ease),
-    color 150ms var(--ease);
-}
-.toggle[aria-expanded="true"] {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.count {
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  color: var(--text2);
-}
-
-.panel,
 .editor,
 .popover {
   border-radius: var(--r-md);
@@ -41,67 +11,6 @@
     0 12px 32px rgb(22 22 40 / 0.14);
 }
 
-.panel {
-  position: absolute;
-  z-index: 5;
-  top: 62px;
-  right: clamp(10px, 2.4vw, 30px);
-  width: min(340px, calc(100% - 20px));
-  max-height: min(70vh, 520px);
-  display: flex;
-  flex-direction: column;
-  padding: 6px;
-  transform-origin: top right;
-  animation: drop 160ms var(--ease);
-}
-.panelHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 10px 4px;
-}
-.panelHead h2 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 650;
-}
-.plain {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: none;
-  color: var(--text3);
-}
-.empty {
-  margin: 0;
-  padding: 8px 10px 12px;
-  font-size: 14px;
-  color: var(--text2);
-}
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.entry {
-  display: grid;
-  gap: 4px;
-  width: 100%;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: none;
-  color: var(--text);
-  text-align: start;
-  font-size: 14px;
-  line-height: 1.4;
-}
-.entry q,
 .quote {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -111,14 +20,6 @@
   color: var(--text2);
   border-inline-start: 3px solid var(--accent);
   padding-inline-start: 8px;
-}
-.entryNote {
-  overflow-wrap: anywhere;
-}
-.all {
-  padding: 10px;
-  font-size: 14px;
-  color: var(--accent);
 }
 
 .popover {
@@ -192,21 +93,12 @@
 }
 
 @media (hover: hover) {
-  .toggle:hover,
-  .plain:hover,
-  .entry:hover,
   .popover button:hover,
   .danger:hover {
     background: var(--accent-soft);
   }
 }
 
-@keyframes drop {
-  from {
-    opacity: 0;
-    transform: scale(0.96) translateY(-4px);
-  }
-}
 @keyframes pop {
   from {
     opacity: 0;
@@ -214,7 +106,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .panel,
   .popover,
   .editor {
     animation: none;
