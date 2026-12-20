@@ -6,6 +6,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onSettled,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { samePlace, useShelf, type Place } from "../lib/library";
@@ -25,6 +26,7 @@ import { finished, tally } from "../lib/progress";
 import { useSeen, type Addition } from "../lib/seen";
 import { ArrowIcon, BookmarkIcon, ChevronIcon, CloseIcon } from "./Icons";
 import { Mark, type MarkState } from "./Mark";
+import { NotesDrawer } from "./NotesDrawer";
 import { SiteHeader } from "./SiteHeader";
 import { Ticks } from "./Ticks";
 import { Track } from "./Track";
@@ -52,21 +54,40 @@ export function Shell(props: {
     lesson: props.here.lesson.id,
     exercise: props.here.exercise,
   });
+  const marked = () =>
+    shelf.bookmarks().some((item) => samePlace(item, place()));
+  const [notesOpen, setNotesOpen] = createSignal(false);
+  const close = (event: KeyboardEvent) => {
+    if (event.key === "Escape") setNotesOpen(false);
+  };
+  onSettled(() => {
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  });
   return (
     <div class={styles.desk}>
       <div class={styles.top}>
         <SiteHeader
           wide
           mark={{
-            on: shelf.bookmarks().some((item) => samePlace(item, place())),
-            page: props.here.exercise ? "exercise" : "lesson",
-            notes: shelf
-              .notes()
-              .filter((note) => note.lesson === props.here.lesson.id).length,
-            toggle: () => shelf.toggleBookmark(place()),
+            on: marked(),
+            open: notesOpen(),
+            toggle: () => setNotesOpen(!notesOpen()),
           }}
         />
       </div>
+      <NotesDrawer
+        open={notesOpen()}
+        onClose={() => setNotesOpen(false)}
+        notes={shelf
+          .notes()
+          .filter((note) => note.lesson === props.here.lesson.id)}
+        bookmark={{
+          on: marked(),
+          page: props.here.exercise ? "exercise" : "lesson",
+          toggle: () => shelf.toggleBookmark(place()),
+        }}
+      />
       <div class={["page wide", styles.reading]}>
         <Contents
           here={props.here}

@@ -68,6 +68,22 @@ function floatAt(x: number, y: number, width: number) {
  * The highlights use the CSS Custom Highlight API, which paints over text without changing
  * the markup the server rendered.
  */
+/** Scrolls the lesson to a saved quote. */
+export function reveal(item: Note) {
+  const root = document.querySelector<HTMLElement>("[data-annotatable]");
+  if (!root) return;
+  const flat = flatten(root);
+  const start = locate(flat.text, item);
+  const range =
+    start === undefined
+      ? undefined
+      : rangeOf(flat, start, start + item.quote.length);
+  range?.startContainer.parentElement?.scrollIntoView({
+    block: "center",
+    behavior: "smooth",
+  });
+}
+
 export function Highlights(props: { lesson: string }) {
   const course = useCourse();
   const shelf = useShelf(() => course.outline.slug);
