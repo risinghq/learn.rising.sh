@@ -1,8 +1,8 @@
 import { anchorAt, locate } from "@learn/course/anchor";
-import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
+import { Show, createEffect, createMemo, createSignal } from "solid-js";
 import { useCourse } from "../lib/course-context";
 import { useShelf, type Note } from "../lib/library";
-import { CloseIcon, HighlightIcon, NoteIcon } from "./Icons";
+import { HighlightIcon, NoteIcon } from "./Icons";
 import styles from "./Highlights.module.css";
 
 const SKIP =
@@ -77,7 +77,6 @@ export function Highlights(props: { lesson: string }) {
   const [anchor, setAnchor] = createSignal<HTMLElement>();
   const [pick, setPick] = createSignal<Pick>();
   const [editing, setEditing] = createSignal<Editing>();
-  const [open, setOpen] = createSignal(false);
   const [spans, setSpans] = createSignal<Span[]>([]);
   const article = () =>
     anchor()?.parentElement?.querySelector<HTMLElement>("[data-annotatable]") ??
@@ -184,82 +183,8 @@ export function Highlights(props: { lesson: string }) {
 
   const current = () => mine().find((item) => item.id === editing()?.id);
 
-  const reveal = (item: Note) => {
-    const root = article();
-    if (!root) return;
-    const flat = flatten(root);
-    const start = locate(flat.text, item);
-    const range =
-      start === undefined
-        ? undefined
-        : rangeOf(flat, start, start + item.quote.length);
-    range?.startContainer.parentElement?.scrollIntoView({
-      block: "center",
-      behavior: "smooth",
-    });
-    setOpen(false);
-  };
-
   return (
     <div ref={setAnchor} class={styles.root} data-no-notes>
-      <button
-        type="button"
-        class={styles.toggle}
-        aria-expanded={open() ? "true" : "false"}
-        title="Notes on this lesson"
-        onClick={() => setOpen(!open())}
-      >
-        <NoteIcon />
-        <Show when={mine().length > 0}>
-          <span class={styles.count}>{mine().length}</span>
-        </Show>
-        <span class="visually-hidden">Notes on this lesson</span>
-      </button>
-      <Show when={open()}>
-        <section class={styles.panel} aria-label="Your notes">
-          <header class={styles.panelHead}>
-            <h2>Your notes</h2>
-            <button
-              type="button"
-              class={styles.plain}
-              onClick={() => setOpen(false)}
-            >
-              <CloseIcon />
-              <span class="visually-hidden">Close</span>
-            </button>
-          </header>
-          <Show
-            when={mine().length > 0}
-            fallback={
-              <p class={styles.empty}>
-                Select any text in the lesson to highlight it or add a note.
-              </p>
-            }
-          >
-            <ul class={styles.list}>
-              <For each={mine()}>
-                {(item) => (
-                  <li>
-                    <button
-                      type="button"
-                      class={styles.entry}
-                      onClick={() => reveal(item)}
-                    >
-                      <q>{item.quote}</q>
-                      <Show when={item.text}>
-                        <span class={styles.entryNote}>{item.text}</span>
-                      </Show>
-                    </button>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </Show>
-          <a class={styles.all} href="/library">
-            All notes and bookmarks
-          </a>
-        </section>
-      </Show>
       <Show when={pick()}>
         {(chosen) => (
           <div

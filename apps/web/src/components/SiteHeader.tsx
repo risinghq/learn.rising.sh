@@ -25,7 +25,38 @@ import {
 } from "./Icons";
 import styles from "./SiteHeader.module.css";
 
-export function SiteHeader(props: { wide?: boolean; account?: boolean }) {
+export type Mark = {
+  on: boolean;
+  page: "lesson" | "exercise";
+  notes: number;
+  toggle: () => void;
+};
+
+/** Closes a menu on a press outside `root` or on Escape. */
+function dismissOutside(
+  root: () => HTMLElement | undefined,
+  close: () => void,
+) {
+  const handle = (event: Event) => {
+    if (event instanceof KeyboardEvent && event.key !== "Escape") return;
+    if (event.target instanceof Node && root()?.contains(event.target)) return;
+    close();
+  };
+  onSettled(() => {
+    document.addEventListener("pointerdown", handle);
+    document.addEventListener("keydown", handle);
+    return () => {
+      document.removeEventListener("pointerdown", handle);
+      document.removeEventListener("keydown", handle);
+    };
+  });
+}
+
+export function SiteHeader(props: {
+  wide?: boolean;
+  account?: boolean;
+  mark?: Mark;
+}) {
   return (
     <header class={styles.siteHeader}>
       <div class={["page", styles.row, { wide: props.wide }]}>
@@ -38,14 +69,21 @@ export function SiteHeader(props: { wide?: boolean; account?: boolean }) {
             <Search />
           </Errored>
           <ThemeButton />
-          <a
-            class="icon-button"
-            href="/library"
-            aria-label="Your library"
-            title="Your library"
+          <Show
+            when={props.mark}
+            fallback={
+              <a
+                class="icon-button"
+                href="/library"
+                aria-label="Your library"
+                title="Your library"
+              >
+                <BookmarkIcon />
+              </a>
+            }
           >
-            <BookmarkIcon />
-          </a>
+            {(mark) => <BookmarkMenu mark={mark()} />}
+          </Show>
           <Show when={props.account ?? true}>
             <Errored
               fallback={
@@ -120,22 +158,53 @@ export function Avatar(props: { learner: Learner; size?: number }) {
   );
 }
 
+function BookmarkMenu(props: { mark: Mark }) {
+  const [open, setOpen] = createSignal(false);
+  const [root, setRoot] = createSignal<HTMLElement>();
+  dismissOutside(root, () => setOpen(false));
+  return (
+    <div class={styles.account} ref={setRoot}>
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Your library"
+        title="Your library"
+        aria-expanded={open() ? "true" : "false"}
+        onClick={() => setOpen(!open())}
+      >
+        <BookmarkIcon filled={props.mark.on} />
+      </button>
+      <Show when={open()}>
+        <div class={[styles.menu, styles.markMenu]} role="menu">
+          <button
+            type="button"
+            class={styles.menuItem}
+            role="menuitem"
+            onClick={() => props.mark.toggle()}
+          >
+            {props.mark.on
+              ? "Remove the bookmark"
+              : `Bookmark this ${props.mark.page}`}
+          </button>
+          <a class={styles.menuItem} role="menuitem" href="/library">
+            Library
+            <Show when={props.mark.notes > 0}>
+              <span class={styles.menuCount}>
+                {props.mark.notes} {props.mark.notes === 1 ? "note" : "notes"}{" "}
+                here
+              </span>
+            </Show>
+          </a>
+        </div>
+      </Show>
+    </div>
+  );
+}
+
 function AccountMenu(props: { learner: Learner }) {
   const [open, setOpen] = createSignal(false);
   const [root, setRoot] = createSignal<HTMLElement>();
-  const close = (event: Event) => {
-    if (event instanceof KeyboardEvent && event.key !== "Escape") return;
-    if (event.target instanceof Node && root()?.contains(event.target)) return;
-    setOpen(false);
-  };
-  onSettled(() => {
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", close);
-    };
-  });
+  dismissOutside(root, () => setOpen(false));
   return (
     <div class={styles.account} ref={setRoot}>
       <button

@@ -55,7 +55,17 @@ export function Shell(props: {
   return (
     <div class={styles.desk}>
       <div class={styles.top}>
-        <SiteHeader wide />
+        <SiteHeader
+          wide
+          mark={{
+            on: shelf.bookmarks().some((item) => samePlace(item, place())),
+            page: props.here.exercise ? "exercise" : "lesson",
+            notes: shelf
+              .notes()
+              .filter((note) => note.lesson === props.here.lesson.id).length,
+            toggle: () => shelf.toggleBookmark(place()),
+          }}
+        />
       </div>
       <div class={["page wide", styles.reading]}>
         <Contents
@@ -65,11 +75,6 @@ export function Shell(props: {
         />
         <main class={styles.main}>
           <div class={styles.sheet}>
-            <Ribbon
-              on={shelf.bookmarks().some((item) => samePlace(item, place()))}
-              page={props.here.exercise ? "exercise" : "lesson"}
-              onToggle={() => shelf.toggleBookmark(place())}
-            />
             <Show when={seen.additions().length > 0}>
               <Notice added={seen.additions()} onDismiss={seen.dismiss} />
             </Show>
@@ -276,26 +281,6 @@ function ContentsLesson(props: {
         </ul>
       </Show>
     </li>
-  );
-}
-
-/** A ribbon hanging from the top of the sheet. */
-function Ribbon(props: {
-  on: boolean;
-  page: "lesson" | "exercise";
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      class={styles.ribbon}
-      aria-pressed={props.on ? "true" : "false"}
-      title={props.on ? "Remove the bookmark" : `Bookmark this ${props.page}`}
-      onClick={() => props.onToggle()}
-    >
-      <span class={styles.ribbonShape} />
-      <span class="visually-hidden">Bookmark</span>
-    </button>
   );
 }
 

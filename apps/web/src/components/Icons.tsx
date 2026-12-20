@@ -96,13 +96,14 @@ export function BookIcon() {
   );
 }
 
-export function BookmarkIcon(props: { size?: number }) {
+export function BookmarkIcon(props: { size?: number; filled?: boolean }) {
   return (
     <svg
       width={props.size ?? 16}
       height={props.size ?? 16}
       viewBox="0 0 24 24"
       {...stroke}
+      fill={props.filled ? "currentColor" : "none"}
     >
       <path d="M6 3h12v18l-6-4.5L6 21Z" />
     </svg>
