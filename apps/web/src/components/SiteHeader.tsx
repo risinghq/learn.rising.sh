@@ -1,5 +1,12 @@
 import { useLocation } from "@solidjs/router";
-import { createMemo, createSignal, Loading, onSettled, Show } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  Errored,
+  Loading,
+  onSettled,
+  Show,
+} from "solid-js";
 import {
   getAccount,
   initials,
@@ -27,7 +34,9 @@ export function SiteHeader(props: { wide?: boolean; account?: boolean }) {
           rising.sh <span>/ Learn</span>
         </a>
         <div class={styles.tools}>
-          <Search />
+          <Errored fallback={null}>
+            <Search />
+          </Errored>
           <ThemeButton />
           <a
             class="icon-button"
@@ -38,9 +47,17 @@ export function SiteHeader(props: { wide?: boolean; account?: boolean }) {
             <BookmarkIcon />
           </a>
           <Show when={props.account ?? true}>
-            <Loading fallback={<span class={styles.accountSlot} />}>
-              <AccountEntry />
-            </Loading>
+            <Errored
+              fallback={
+                <a class={["button", styles.signIn]} href="/signin">
+                  Sign in
+                </a>
+              }
+            >
+              <Loading fallback={<span class={styles.accountSlot} />}>
+                <AccountEntry />
+              </Loading>
+            </Errored>
           </Show>
         </div>
       </div>
