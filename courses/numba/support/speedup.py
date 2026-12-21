@@ -1,4 +1,4 @@
-"""Helpers the numba course's tests share to time a learner's function and count the cores it uses."""
+"""Helpers the numba course's tests share to time a learner's function and see its threads."""
 
 import time
 from math import inf
@@ -24,14 +24,27 @@ def speedup(reference, candidate, *args, repeat=5):
     return slow / fast
 
 
-def cores(function, *args, enough, seconds=3):
+def own_share(function, *args):
+    """The part of the CPU time of `function(*args)` that the calling thread spends.
+
+    A loop on one thread gives 1, and a `prange` loop on two gives about 0.5. Other
+    programs slow every thread of this one alike, so the share holds on a busy machine
+    where a speedup or a count of busy cores would not. The function runs once untimed,
+    so the compile does not count."""
+    function(*args)
+    everyone, own = time.process_time(), time.thread_time()
+    function(*args)
+    everyone, own = time.process_time() - everyone, time.thread_time() - own
+    return own / everyone
+
+
+def cores(function, *args, enough, seconds=10):
     """How many cores `function` keeps busy on average while it runs on `args`.
 
-    It is CPU time over wall time for the whole process. A loop on one thread gives
-    about 1. Other programs on the machine lower the number for a parallel loop but
-    cannot raise it for a serial one, so a floor above 1 tells the two apart where a
-    speed ratio would not. The function runs once untimed, then again until a run keeps
-    `enough` cores busy or `seconds` pass, and the best run counts."""
+    It is CPU time over wall time for the whole process, so it is above 1 only when
+    threads ran at the same moment. Other programs lower it. The function runs once
+    untimed, then again until a run keeps `enough` cores busy or `seconds` pass, and
+    the best run counts."""
     function(*args)
     best = 0.0
     deadline = time.perf_counter() + seconds

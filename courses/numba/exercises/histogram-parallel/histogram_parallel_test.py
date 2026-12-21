@@ -4,11 +4,11 @@ from numba import get_num_threads
 from numba.core.dispatcher import Dispatcher
 
 from histogram_parallel import counts
-from speedup import cores
+from speedup import cores, own_share
 
-FLOOR = 1.25
-"""On an idle machine with 8 threads, per-thread counts keep all 8 busy, and still 1.9 with seven
-other programs running. A loop on one thread stays at 1."""
+LIMIT = 0.8
+"""With two threads the calling one does about half the work, busy machine or not. A loop on one
+thread does all of it."""
 
 
 def test_five_values_in_two_bins():
@@ -36,8 +36,13 @@ def test_fewer_values_than_threads():
 
 def test_two_million_values_match_numpy():
     values = np.random.default_rng(10).random(2_000_000)
-    got = counts(values, 0.0, 1.0, 8)
     expected, _ = np.histogram(values, 8, (0.0, 1.0))
+    # Two threads lose a count only while they overlap, and the system can keep both on one core
+    # for seconds, so call until two cores are busy.
+    results = []
+    busy = 1.25 if get_num_threads() > 1 else 0
+    cores(lambda: results.append(counts(values, 0.0, 1.0, 8)), enough=busy)
+    got = next((r for r in results if not np.array_equal(r, expected)), results[-1])
     missing = int(expected.sum() - np.sum(got))
     assert np.array_equal(got, expected), (
         f"2,000,000 values in 8 bins give {expected.tolist()}. counts returns "
@@ -56,9 +61,9 @@ def test_stays_compiled():
 @pytest.mark.skipif(get_num_threads() < 2, reason="Numba has one thread here.")
 def test_uses_more_than_one_core():
     values = np.random.default_rng(11).random(10_000_000)
-    busy = cores(counts, values, 0.0, 1.0, 10, enough=FLOOR)
-    assert busy >= FLOOR, (
-        f"counts keeps {busy:.2f} cores busy on average on 10,000,000 values; it "
-        f"needs {FLOOR}. Write @njit(parallel=True) and split the values over a "
+    share = own_share(counts, values, 0.0, 1.0, 10)
+    assert share <= LIMIT, (
+        f"One thread does {share:.0%} of the work on 10,000,000 values; it may do "
+        f"{LIMIT:.0%} at most. Write @njit(parallel=True) and split the values over a "
         f"prange loop."
     )
