@@ -9,7 +9,8 @@ import {
   onSettled,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { samePlace, useShelf, type Place } from "../lib/library";
+import { samePlace, type Place } from "../lib/saved";
+import { useShelf } from "../lib/shelf";
 import {
   courseHref,
   exerciseHref,

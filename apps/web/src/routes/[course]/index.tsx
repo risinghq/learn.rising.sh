@@ -15,7 +15,8 @@ import { PageHead } from "../../components/PageHead";
 import { SiteHeader } from "../../components/SiteHeader";
 import { Ticks } from "../../components/Ticks";
 import { Track } from "../../components/Track";
-import { useShelf, type Bookmark } from "../../lib/library";
+import type { Bookmark } from "../../lib/saved";
+import { useShelf } from "../../lib/shelf";
 import {
   courseHref,
   exerciseHref,

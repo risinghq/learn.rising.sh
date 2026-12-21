@@ -1,7 +1,7 @@
 import { createSignal, For, Show } from "solid-js";
 import { render, type JSX } from "@solidjs/web";
 import { isCloseTo } from "@learn/course/answer";
-import { readAnswers, saveAnswer } from "../lib/answers";
+import { useShelf } from "../lib/shelf";
 import styles from "./Answer.module.css";
 
 type Common = { reference: string };
@@ -115,21 +115,17 @@ function Checked(props: Numeric) {
 }
 
 function Written(props: Rubric) {
-  const earlier = () => readAnswers(props.slug)[props.key];
-  const [text, setText] = createSignal(earlier()?.text ?? "");
-  const [shown, setShown] = createSignal(earlier() !== undefined);
-  const [ticks, setTicks] = createSignal(earlier()?.ticks ?? []);
-  const persist = (next: number[]) => {
-    setTicks(next);
-    saveAnswer(props.slug, props.key, {
-      text: text(),
-      ticks: next,
-      at: Date.now(),
-    });
-  };
+  const shelf = useShelf(() => props.slug);
+  const saved = () => shelf.answers().get(props.key);
+  const [draft, setDraft] = createSignal<string>();
+  const text = () => draft() ?? saved()?.text ?? "";
+  const shown = () => draft() === undefined && saved() !== undefined;
+  const ticks = () => saved()?.ticks ?? [];
+  const persist = (next: number[]) =>
+    shelf.saveAnswer(props.key, { text: text(), ticks: next });
   const reveal = () => {
-    setShown(true);
     persist(ticks());
+    setDraft(undefined);
   };
   return (
     <div class={styles.answer}>
@@ -140,7 +136,7 @@ function Written(props: Rubric) {
         placeholder="Write your answer, then compare it with the reference."
         value={text()}
         disabled={shown()}
-        onInput={(event) => setText(event.currentTarget.value)}
+        onInput={(event) => setDraft(event.currentTarget.value)}
       />
       <Show
         when={shown()}
@@ -184,7 +180,7 @@ function Written(props: Rubric) {
           <button
             type="button"
             class={styles.again}
-            onClick={() => setShown(false)}
+            onClick={() => setDraft(text())}
           >
             Edit my answer
           </button>

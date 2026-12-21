@@ -26,6 +26,10 @@ export default defineConfig({
         namespace: "7102",
         simple: { limit: 60, period: 60 },
       }),
+      SAVED_LIMIT: bindings.rateLimit({
+        namespace: "7103",
+        simple: { limit: 60, period: 60 },
+      }),
       // A declared secret blocks the deploy until it is set, so the optional GOOGLE_* pair
       // stays undeclared.
       BETTER_AUTH_SECRET: bindings.secret(),
