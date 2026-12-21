@@ -12,7 +12,7 @@
 .read > :not(section, .prose),
 .read section > :not(.prose),
 .read .prose > * {
-  max-width: var(--measure);
+  max-width: min(var(--measure), 100%);
   margin-inline: auto;
 }
 .read .prose > :is([data-playground], [data-git], [data-figure]) {
@@ -186,6 +186,9 @@
 }
 .prose td {
   border-top: 1px solid var(--line);
+}
+.prose :is(th, td) code {
+  overflow-wrap: normal;
 }
 
 .prose math {
