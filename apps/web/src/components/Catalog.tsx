@@ -1,6 +1,7 @@
 import { fileUrl } from "@learn/course/layout";
 import { For, Show } from "solid-js";
 import { courseHref, exerciseHref, type Card } from "../lib/course";
+import { plural } from "../lib/plural";
 import type { Standing } from "../lib/progress";
 import { GetStarted } from "./GetStarted";
 import { ArrowIcon } from "./Icons";
@@ -70,10 +71,6 @@ export function Catalog(props: {
       </p>
     </main>
   );
-}
-
-function plural(n: number, noun: string): string {
-  return `${n} ${noun}${n === 1 ? "" : "s"}`;
 }
 
 function CourseGrid(props: { title: string; cards: Card[] }) {

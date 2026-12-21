@@ -8,6 +8,7 @@ import { PROVIDER_NAMES } from "../lib/account";
 import { signOut } from "../lib/shelf";
 import { certificateHref } from "../lib/certificate";
 import { getCards } from "../lib/courses";
+import { plural } from "../lib/plural";
 import { getProfile, type Profile } from "../lib/profile";
 import { getStandings } from "../lib/progress";
 import styles from "./profile.module.css";
@@ -30,10 +31,6 @@ const MONTH = new Intl.DateTimeFormat("en", {
   year: "numeric",
   timeZone: "UTC",
 });
-
-function plural(n: number, noun: string): string {
-  return `${n} ${noun}${n === 1 ? "" : "s"}`;
-}
 
 export default function ProfilePage() {
   const profile = createMemo(() => getProfile());
