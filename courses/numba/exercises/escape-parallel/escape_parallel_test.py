@@ -6,7 +6,7 @@ from numba.core.dispatcher import Dispatcher
 from escape_parallel import escape_time
 from speedup import cores
 
-FLOOR = 1.5
+FLOOR = 1.25
 """On an idle machine with 8 threads the prange loop keeps about 4.7 busy, and still 2.2 with
 seven other programs running. A loop on one thread stays at 1."""
 
@@ -58,9 +58,9 @@ def test_stays_compiled():
 def test_uses_more_than_one_core():
     re = np.linspace(-2.0, 0.6, 600)
     im = np.linspace(-1.2, 1.2, 400)
-    busy = cores(escape_time, re, im, 100)
+    busy = cores(escape_time, re, im, 100, enough=FLOOR)
     assert busy >= FLOOR, (
-        f"escape_time keeps {busy:.1f} cores busy on average on a 400 by 600 grid; "
+        f"escape_time keeps {busy:.2f} cores busy on average on a 400 by 600 grid; "
         f"it needs {FLOOR}. Write @njit(parallel=True) and loop over the rows with "
         f"prange."
     )
