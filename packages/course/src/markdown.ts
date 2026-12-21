@@ -18,7 +18,7 @@ function math(content: string, display: boolean): string {
   return cache.get(key(formula))!;
 }
 
-type Token = ReturnType<MarkdownIt["parse"]>[number];
+export type Token = ReturnType<MarkdownIt["parse"]>[number];
 
 const kinds = Object.entries(PLAYGROUNDS) as [
   PlaygroundKind,
@@ -64,6 +64,11 @@ function parser(): MarkdownIt {
 }
 
 const md = parser();
+
+export const parse = (text: string): Token[] => md.parse(text, {});
+
+export const renderTokens = (tokens: Token[]): string =>
+  md.renderer.render(tokens, md.options, {});
 
 export function render(text: string): string {
   return md.render(text);

@@ -160,10 +160,11 @@ line at its speed. How does the mean squared displacement grow there?
 
 <details data-answer="2">
 <summary>Result</summary>
+
 The answer is 2. A free atom has $|bold(r)(t) - bold(r)(0)| = v t$, so the
-squared distance is $v^2 t^2$, with $chevron.l v^2 chevron.r = 3 k T$. After a few
-collisions the direction is lost and the growth turns into the straight
-line $6 D t$. That is why the fit uses lags from $t = 0.5$ on.
+squared distance is $v^2 t^2$, with $chevron.l v^2 chevron.r = 3 k T$. After a
+few collisions the direction is lost and the growth turns into the straight line
+$6 D t$. That is why the fit uses lags from $t = 0.5$ on.
 </details>
 
 ## Green and Kubo: the velocity autocorrelation
@@ -201,6 +202,7 @@ from $chevron.l r^2 chevron.r = 6 D t$?
 
 <details data-kind="number" data-answer="0.062" data-rel=".03">
 <summary>Answer</summary>
+
 $D = 0.37 slash (6 times 1.0) = 0.062$. This matches the integral of $C$ up to
 $t = 1$.
 </details>

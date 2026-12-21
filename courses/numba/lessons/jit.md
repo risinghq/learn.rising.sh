@@ -54,16 +54,16 @@ interpreter, so it runs as a C loop would.
 Time three calls of `fast(x)` in a row. How does the first one compare with the
 plain Python loop?
 
-1. About a hundred times faster, like the others.
-2. A few times faster.
-3. About as slow as plain Python, or slower.
-
 ```python
 for call in range(3):
     start = time.perf_counter()
     fast(x)
     print(f"call {call + 1}: {time.perf_counter() - start:.4f} s")
 ```
+
+1. About a hundred times faster, like the others.
+2. A few times faster.
+3. About as slow as plain Python, or slower.
 
 <details data-answer="3">
 <summary>Result</summary>

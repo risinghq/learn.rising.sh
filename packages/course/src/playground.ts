@@ -10,6 +10,12 @@ export const PLAYGROUNDS = {
 
 export type PlaygroundKind = keyof typeof PLAYGROUNDS;
 
+/** The playground whose main file this fence opens. */
+export const playgroundOf = (fence = ""): PlaygroundKind | undefined =>
+  (Object.keys(PLAYGROUNDS) as PlaygroundKind[]).find(
+    (kind) => PLAYGROUNDS[kind][0].fence === fence,
+  );
+
 /** The fence of a commit graph that git commands rewrite; `git.ts` reads its body. */
 export const GIT_PLAYGROUND = "git playground";
 

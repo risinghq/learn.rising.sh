@@ -154,9 +154,10 @@ correction change?
 
 <details data-answer="2">
 <summary>Result</summary>
-The answer is 2. Each atom sees twice as many neighbours beyond the cutoff,
-and there are twice as many atoms to sum over. The tail enters through
-$rho^2$, as the formula says. At high density, the cutoff matters more.
+
+The answer is 2. Each atom sees twice as many neighbours beyond the cutoff, and
+there are twice as many atoms to sum over. The tail enters through $rho^2$, as
+the formula says. At high density, the cutoff matters more.
 </details>
 
 **Calculate.** What is the tail pressure at $rho = 0.8$ and $r_c = 2.5$? Use the
@@ -164,9 +165,10 @@ formula above.
 
 <details data-kind="number" data-answer="-0.68" data-rel=".02">
 <summary>Answer</summary>
+
 $r_c^(-9) = 2.5^(-9) = 2.6 times 10^(-4)$ and $r_c^(-3) = 0.064$. The bracket is
-$2/3 (2.6 times 10^(-4)) - 0.064 = -0.0638$. The prefactor is
-$16 pi slash 3 times 0.64 = 10.72$. The product is $-0.68$, as in the table.
+$2/3 (2.6 times 10^(-4)) - 0.064 = -0.0638$. The prefactor is $16 pi slash 3
+times 0.64 = 10.72$. The product is $-0.68$, as in the table.
 </details>
 
 ## What the table shows

@@ -1,3 +1,4 @@
+import type { Block } from "./blocks";
 import type { Language } from "./languages";
 import type { Level } from "./syllabus";
 
@@ -8,7 +9,12 @@ export type Exercise = {
 };
 
 export type Step =
-  | { title: string; html: string }
+  | {
+      title: string;
+      /** The whole text in one string, for a site older than `blocks`. */
+      html: string;
+      blocks: Block[];
+    }
   | { title: string; exercise: Exercise };
 
 export type Lesson = { id: string; title: string; steps: Step[] };

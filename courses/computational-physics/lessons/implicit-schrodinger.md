@@ -128,6 +128,7 @@ Does the packet stay at $x = -2$?
 
 <details data-answer="2">
 <summary>Result</summary>
+
 The answer is 2. The step is unitary for every $Delta t$, so the norm holds. The
 phase error grows as $Delta t^2$ and a large step moves the packet at the wrong
 rate. Unitarity means stable. It does not mean correct.
@@ -138,8 +139,9 @@ E^2)$. For $E = 100$ and $Delta t = 0.01$, what is the growth per step?
 
 <details data-kind="number" data-answer="1.41" data-rel=".02">
 <summary>Answer</summary>
-$Delta t E = 1$, so the factor is $sqrt(2) approx 1.41$ per step. After ten steps
-the norm has grown by a factor of about 32.
+
+$Delta t E = 1$, so the factor is $sqrt(2) approx 1.41$ per step. After ten
+steps the norm has grown by a factor of about 32.
 </details>
 
 ## What the lessons show
