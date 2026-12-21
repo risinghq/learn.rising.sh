@@ -1,8 +1,9 @@
 # Quantum: an implicit time step
 
-The `wave-packet` lesson steps the wave function forward with a simple rule.
-That rule needs a tiny time step. Here we see why, and we replace it with one
-that keeps the norm exact for any step.
+The `wave-packet` lesson steps the wave function forward with Fourier
+transforms, which need a periodic box. Here we step on the grid itself. The
+simplest rule fails even for a tiny time step. We see why, and we replace it
+with one that keeps the norm exact for any step.
 
 You need the matrix lesson. We use $ħ = m = 1$ and a grid of spacing $h$.
 

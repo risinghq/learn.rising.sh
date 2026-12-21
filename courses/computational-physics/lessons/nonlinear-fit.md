@@ -11,7 +11,9 @@ You need the chi-squared lesson. We use `np.linalg.solve`.
 Start from guesses $(a, k)$. Change the parameters by a small $delta$. To first
 order the model moves by $J delta$, with $J$ the matrix of derivatives:
 
-$ J_(i 1) = e^(-k t_i), quad J_(i 2) = -a t_i e^(-k t_i) $
+$$
+J_(i 1) = e^(-k t_i), quad J_(i 2) = -a t_i e^(-k t_i)
+$$
 
 We want $J delta$ to cancel the residual $r = y - f$. That is a linear least
 squares problem with the normal equations $J^T J delta = J^T r$. We add $delta$

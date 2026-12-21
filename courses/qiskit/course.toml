@@ -16,6 +16,13 @@ lessons = [
   "bit-order",
   "project-two-spins",
 ]
+remember = [
+  "Qiskit writes qubit 0 on the right of a bit string, so qubit `k` of a string `s` is `s[-1 - k]`. A wrong order raises no error.",
+  "`compose` and `assign_parameters` return a new circuit and leave the original as it was. `compose` changes it only with `inplace=True`.",
+  "A circuit for `Sampler` must include measurements. A circuit for `Estimator` must not include them.",
+  "The error of a measured fraction falls as one over the square root of the shots. Ten times sharper costs a hundred times the shots.",
+  "On a device, routing adds SWAPs. Transpile first, then read `depth()` and `count_ops()`, and judge the cost by the two-qubit gate count.",
+]
 
 [[units]]
 title = "Operators and observables"
@@ -29,6 +36,13 @@ lessons = [
   "visualize",
   "project-spin-chain",
 ]
+remember = [
+  "IBM hardware runs only ISA circuits, which use only the chip's basis gates and put two-qubit gates only where the coupling map allows.",
+  "After transpiling, move the observable with `obs.apply_layout(isa.layout)`. Padding it by hand can measure the wrong qubits with no error.",
+  "Pauli terms share one circuit and its shots when, qubit by qubit, their letters agree or one is `I`. Count groups, not terms.",
+  "`rzz` and `rx` halve the angle you pass, so evolving under a coefficient `J` for a time `dt` needs the angle `2*J*dt`.",
+  "A library block counts as one box in `depth()` and `count_ops()`. Transpile it before you compare costs.",
+]
 
 [[units]]
 title = "Simulate"
@@ -40,6 +54,13 @@ lessons = [
   "simulate-exactly",
   "stabilizers",
   "project-exact-evolution",
+]
+remember = [
+  "Observables that commute qubit by qubit share shots on a backend only inside one PUB. Split across PUBs, each pays for its own.",
+  "In a PUB, a list of observables pairs one to one with the parameter values. A column, `[[o] for o in obs]`, gives every pair.",
+  "A state vector of `n` qubits holds `2^n` amplitudes of 16 bytes each, so 28 qubits fill 4 GB.",
+  "Aer's `stabilizer` method needs a circuit transpiled to Clifford gates, with rotation angles that are exact multiples of `pi/2`, and only Pauli noise.",
+  "A Trotter error that does not shrink when you halve `dt` is a bug, such as a missing factor of 2 in the angles.",
 ]
 
 [[units]]
@@ -55,6 +76,13 @@ lessons = [
   "custom-passes",
   "plugins",
   "project-depth-budget",
+]
+remember = [
+  "After routing, read the two-qubit gate count first. Each SWAP costs 3 CNOTs.",
+  "Give the transpiler the `backend` or `target`, not only the `coupling_map`, so that the device errors decide which qubits to use.",
+  "A hand-set `initial_layout` skips the error-aware search. If you pin one, check the edges it uses against the target.",
+  "Compare optimization levels or passes over many seeds, never one. Fix `seed_transpiler` to reproduce a result.",
+  "Dynamical decoupling undoes only noise that stays put during a wait, so a simulator that models idle noise as T1 and T2 decay cannot show its gain.",
 ]
 
 [[units]]
@@ -72,6 +100,13 @@ lessons = [
   "postselection",
   "neat",
   "project-noisy-chain",
+]
+remember = [
+  "An Aer noise model fires only on the instruction names it lists. A model on `cx` adds nothing to a circuit that uses `cz`, and nothing warns you.",
+  "The transpiler cancels gate pairs added to amplify noise unless barriers or another guard stop it. Count the gates after compiling.",
+  "`Estimator` defaults to `resilience_level` 1, which mitigates readout error. For one circuit, level 2 costs four times the shots of level 0.",
+  "Twirling stops coherent errors from adding up across gates. It changes nothing for noise that is already Pauli, such as depolarizing noise.",
+  "The error bar of one `resilience_level` 2 run can be far too small. Repeat the job before you quote it.",
 ]
 
 [[units]]
@@ -92,6 +127,13 @@ lessons = [
   "jobs",
   "project-real-run",
 ]
+remember = [
+  "More shots shrink `stds` but not the bias from gate and readout noise, which `stds` does not include. Only mitigation or a better circuit reduces that bias.",
+  "At `resilience_level` 1, setting ZNE noise factors does not turn ZNE on, and nothing warns you. Check `finalize_options()` before you spend time on hardware.",
+  "IBM QPUs run only `if` with `else`, for now. Fake backends do not check the hardware limits, so a clean local run does not mean the job is accepted.",
+  "`Executor` corrects nothing. With measurement twirling, XOR `meas` with `measurement_flips.meas` before you count.",
+  "A session also charges the waits between jobs, and a batch does not. Use a batch unless your jobs do not have all their inputs at the start.",
+]
 
 [[units]]
 title = "Finish the project"
@@ -100,6 +142,13 @@ summary = "Deep circuits need help to fit a real processor. We shorten the spin 
 lessons = [
   "addons",
   "project-report",
+]
+remember = [
+  "`backpropagate` returns the layers it could not absorb. Put them back at the end of the short circuit, or the expectation value changes with no error.",
+  "Each absorbed layer makes the circuit shallower and the observable bigger. Measurement groups set the cost, not terms.",
+  "The best number of layers to absorb depends on the shots, so choose the shots first. With too few shots, absorbing more makes the total error worse.",
+  "The standard error is the spread of the shots divided by the square root of their number. It sets how many decimals to report and does not include the noise bias.",
+  "An average magnetization is the same with the bits read backwards. Test bit order with a single `x` on qubit 0.",
 ]
 
 [[units]]

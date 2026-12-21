@@ -15,15 +15,36 @@ title = "Roots"
 art = "roots"
 summary = "We solve f(x) = 0 by halving an interval, following tangents and drawing secants, then join the safest with the fastest."
 lessons = ["bisection", "newton", "secant", "safe-root"]
+remember = [
+  "A sign change traps a root only when the function is continuous. `1/x` changes sign at 0 and has no root there.",
+  "Stop bisection when the midpoint is no longer strictly inside the interval. With a tolerance below the gap between floats, a width test alone loops forever.",
+  "Near a simple root Newton's method doubles the correct digits each step. Far from it the guesses can cycle or run away, so cap the number of steps.",
+  "The secant method needs no derivative and calls `f` once per step. Per call it is usually faster than Newton's method.",
+  "Keep a bracket, try a Newton step, and halve when the step leaves the bracket. In practice, use `scipy.optimize.brentq` when `f` changes sign on a known interval.",
+]
 
 [[units]]
 title = "Slopes and areas"
 art = "slopes"
 summary = "We estimate a derivative from nearby values and an integral from slices of the area, find the step where rounding wins, cancel the leading error with Richardson, and let the error estimate decide where to sample."
 lessons = ["derivatives", "richardson", "trapezoid", "simpson", "adaptive"]
+remember = [
+  "A smaller step is not always better for a difference quotient. For values near 1, use about `6e-6` for a central difference and `1e-8` for a forward one.",
+  "`(4*D(h/2) - D(h))/3` cancels the `h^2` error of a central difference `D`. The result is fourth order.",
+  "Over a full period of a smooth periodic function, use the plain trapezoid rule. It converges faster than any power of `h` there and beats Simpson's rule.",
+  "Simpson's rule needs an even number of slices and is fourth order on smooth functions. For `sqrt(x)` from 0, its order drops to 1.5.",
+  "Simpson on an interval and on its two halves differ by `d`, and `d/15` estimates the error. Adaptive Simpson splits only where `d` is too large.",
+]
 
 [[units]]
 title = "Curves through points"
 art = "curves"
 summary = "We build the one polynomial that passes through a set of measured points, see why equally spaced points make it swing wildly, and place a thousand points so the curve stays accurate and fast to evaluate."
 lessons = ["interpolation", "runge", "barycentric"]
+remember = [
+  "Exactly one polynomial of degree below `n` passes through `n` points with different `x`. Moving one point changes the whole curve.",
+  "More equally spaced points can make the interpolant worse. On Runge's smooth bump, 41 points give an error of `1e5`.",
+  "When you can choose where to measure, use Chebyshev points. For equally spaced data, fit low-degree pieces instead of one high-degree curve.",
+  "The barycentric formula computes the weights once in about `n^2` operations. Each `x` then costs about `n`; at a data point, return its `y` to avoid dividing by zero.",
+  "The weight products underflow to 0 at 1000 points. Only the ratios of the weights matter, so for Chebyshev points use the closed form with alternating sines.",
+]

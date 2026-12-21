@@ -117,9 +117,13 @@ $$
 $$
 
 The matrix is tridiagonal, so the solve is cheap. A solver like numpy's does the
-job in the code below. This is Crank-Nicolson. Its amplification factor is $(1 -
-eta (1 - cos k Delta x)) / (1 + eta (1 - cos k Delta x))$, which never exceeds 1
-in size, for any $eta$.
+job in the code below. This is Crank-Nicolson. Its amplification factor is
+
+$$
+xi(k) = (1 - eta (1 - cos(k Delta x))) / (1 + eta (1 - cos(k Delta x)))
+$$
+
+which never exceeds 1 in size, for any $eta$.
 
 ```python playground
 import numpy as np

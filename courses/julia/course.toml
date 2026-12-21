@@ -13,9 +13,23 @@ julia = "1.13"
 title = "Thinking in Julia"
 summary = "We integrate with the trapezoid rule using ranges and broadcasting, build dual numbers that take exact derivatives through multiple dispatch, and write in-place, type-stable loops that allocate nothing."
 lessons = ["broadcasting", "dispatch", "fast-code"]
+remember = [
+  "A dot applies a function or operator to every element, as in `f.(x)` and `x .^ 2`. Without the dot, `^` on an array is the matrix power.",
+  "Dots in one expression fuse into one loop. In a repeated computation, allocate `out` once and use `@. out = ...` to allocate nothing more.",
+  "Simpson's rule needs an even number of intervals. With an odd `n` the sum is wrong and nothing warns you.",
+  "Julia picks a method from the types of all arguments. If two methods match and neither is more specific, the call throws; add a method for the tied case.",
+  "`Vector{Any}`, `Vector{Real}` and untyped struct fields box their values and slow hot loops. Use a concrete type or a type parameter such as `struct Item{T}`.",
+]
 
 [[units]]
 title = "Numerics in practice"
 art = "numerics"
 summary = "We find the vibration modes of a chain of masses, solve a Poisson equation a thousand times faster by declaring its structure, and replace an inverse with a solve. We step differential equations with Runge–Kutta, watch a stiff one blow up and tame it with backward Euler. We estimate π and the volume of a 6-d ball by Monte Carlo with an error bar, and find the integrand where that bar lies."
 lessons = ["linear-algebra", "ode", "monte-carlo"]
+remember = [
+  "Solve with `A \\ b`, not `inv(A) * b`. On an ill-conditioned matrix the inverse loses far more residual digits, and it costs about three times the work.",
+  "A `Tridiagonal` matrix solves in time proportional to `n`, not `n^3`. `Matrix(T)` turns it into the full square, which may not fit in memory.",
+  "On `y' = -k*y`, Euler is stable only while `k*dt < 2`, and RK4 while `k*dt < 2.79`. Backward Euler decays at every step size.",
+  "`push!` stores the array itself, not a copy of its numbers. To keep a history, make a new array each step with `y = ...`, not `y .= ...`.",
+  "A Monte Carlo error bar is `std(values)/sqrt(n)`, so one more digit costs 100 times the draws. It can mislead when the integral of `f(x)^2` is not finite.",
+]

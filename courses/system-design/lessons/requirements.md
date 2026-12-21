@@ -80,9 +80,9 @@ tenfold:
 A request that must pass through several parts works only when all of them work,
 so their availabilities multiply. Five parts at 99.9% each give 0.999⁵ ≈ 99.5%,
 five times the downtime of any one of them. Two copies of a part, either of
-which can answer, fail together with chance (1 − a)²: two servers at 99.9% give
-99.9999%. That is the whole reason to run replicas: a chain loses nines and
-redundancy wins them back.
+which can answer, fail together with chance (1 − a)² if their failures are
+independent: two servers at 99.9% give 99.9999%. That is the whole reason to run
+replicas: a chain loses nines and redundancy wins them back.
 
 A part is in the chain only if its failure fails the request. A cache that the
 server skips when it does not answer, reading the database instead, is not in
@@ -117,7 +117,7 @@ cuts the fan-out.
   billion. Write the unit on every line of the arithmetic, so a slip shows.
 - **Data without its copies.** Three replicas, indexes and backups can make 3 TB
   of records into 15 TB of disks.
-- **A latency target with no percentile.** "Under 100 ms" on average lets 10% of
+- **A latency target with no percentile.** "Under 100 ms" on average lets 5% of
   users wait a second. State the percentile and where it is measured.
 - **A chain counted as one part.** An availability target belongs to the whole
   path. Multiply the parts before you promise it.

@@ -93,7 +93,8 @@ stiff-steps
 ```
 
 The product `λ·dt` decides it. Euler is stable while `λ·dt < 2`, and RK4 while
-`λ·dt < 2.79`. Below that edge both are accurate, and past it neither is:
+`λ·dt < 2.79`. Below that edge both decay to zero as the true solution does, and
+past it both blow up:
 
 | dt   | λ·dt | Euler at t = 1 | RK4 at t = 1 |
 | ---- | ---- | -------------- | ------------ |

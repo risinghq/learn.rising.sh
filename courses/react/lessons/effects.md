@@ -113,10 +113,10 @@ the page title. If you can compute it from what you already have, compute it.
 
 In Strict Mode, React runs every effect, its cleanup and the effect again when
 the component first appears. It does this only in development, to show you a
-missing cleanup. A timer without one ticks at double speed; a request without
-the `current` guard fires twice and both answers land. If an effect breaks when
-React runs it twice, the cleanup is wrong, and users would hit the same bug the
-first time the component leaves and comes back.
+missing cleanup. A timer without one ticks at double speed; a request fires
+twice, and without the `current` guard both answers land. If an effect breaks
+when React runs it twice, the cleanup is wrong, and users would hit the same bug
+the first time the component leaves and comes back.
 
 ## Dependencies that change every render
 

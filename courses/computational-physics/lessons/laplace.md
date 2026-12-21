@@ -95,8 +95,8 @@ T_(i,j) <- T_(i,j) + omega (overline(T) - T_(i,j))
 $$
 
 where $overline(T)$ is the mean of the four neighbours. With $omega = 1$ this is
-Gauss-Seidel. The method converges only for $0 < omega < 2$, and the best value
-lies close to 2.
+Gauss-Seidel. The method converges only for $0 < omega < 2$. The best value lies
+between 1 and 2, and moves toward 2 as the grid gets finer.
 
 ```python playground
 def plate(size):

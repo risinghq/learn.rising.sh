@@ -93,7 +93,9 @@ call it.
 A stencil updates each grid point from its neighbours. One step of heat
 spreading on a grid `u` sets each interior point to
 
-$ u_(i j) + k (u_(i+1, j) + u_(i-1, j) + u_(i, j+1) + u_(i, j-1) - 4 u_(i j)) $
+$$
+u_(i j) + k (u_(i+1, j) + u_(i-1, j) + u_(i, j+1) + u_(i, j-1) - 4 u_(i j))
+$$
 
 and keeps the edges fixed. The new values must come from the old grid, so the
 step writes into a new array. Updating `u` in place would mix new values into

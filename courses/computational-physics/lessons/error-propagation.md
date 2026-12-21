@@ -12,7 +12,9 @@ Let $f(x_1, dots.h, x_n)$ depend on independent measurements with errors
 $sigma_i$. To first order $f$ changes by $sum_i (partial f slash partial x_i)
 delta_i$. Independent errors add in quadrature:
 
-$ sigma_f = sqrt(sum_i ((partial f) / (partial x_i) sigma_i)^2) $
+$$
+sigma_f = sqrt(sum_i ((partial f) / (partial x_i) sigma_i)^2)
+$$
 
 We do not need the partial derivatives by hand. A central difference gives them
 for any $f$ we can call.

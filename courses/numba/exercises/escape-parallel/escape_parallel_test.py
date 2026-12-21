@@ -4,11 +4,11 @@ from numba import get_num_threads, njit
 from numba.core.dispatcher import Dispatcher
 
 from escape_parallel import escape_time
-from speedup import cores
+from speedup import own_share
 
-FLOOR = 1.25
-"""On an idle machine with 8 threads the prange loop keeps about 4.7 busy, and still 2.2 with
-seven other programs running. A loop on one thread stays at 1."""
+LIMIT = 0.8
+"""With two threads the calling one does about half the work, busy machine or not. A loop on one
+thread does all of it."""
 
 
 @njit
@@ -58,9 +58,9 @@ def test_stays_compiled():
 def test_uses_more_than_one_core():
     re = np.linspace(-2.0, 0.6, 600)
     im = np.linspace(-1.2, 1.2, 400)
-    busy = cores(escape_time, re, im, 100, enough=FLOOR)
-    assert busy >= FLOOR, (
-        f"escape_time keeps {busy:.2f} cores busy on average on a 400 by 600 grid; "
-        f"it needs {FLOOR}. Write @njit(parallel=True) and loop over the rows with "
+    share = own_share(escape_time, re, im, 100)
+    assert share <= LIMIT, (
+        f"One thread does {share:.0%} of the work on a 400 by 600 grid; it may do "
+        f"{LIMIT:.0%} at most. Write @njit(parallel=True) and loop over the rows with "
         f"prange."
     )

@@ -109,7 +109,8 @@ The length scales as $R = sqrt(R^2)$. The ratio is $sqrt(30 slash 11) approx
 </details>
 
 Short chains drift from the asymptotic exponent, so the fit sits a little below
-1.50. Longer chains need sampling, since enumeration doubles in cost every step.
+1.50. Longer chains need sampling, since each step makes enumeration about 2.7
+times more expensive.
 
 ## What the tables show
 

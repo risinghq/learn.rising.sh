@@ -177,8 +177,10 @@ q_1: ┤ X ├
      └───┘
 ```
 
-A note on the IBM primitives: the bit results of `Sampler` and `Estimator` come
-in big endian order by default, while `Executor` uses little endian.
+The same trap waits when you ask for arrays of bits. On a `Sampler` result,
+`to_bool_array()` puts qubit 0 last by default, like the string. `Executor`
+returns arrays with qubit 0 first. Pass `order="little"` to the first one to
+make them match.
 
 ## What goes wrong
 

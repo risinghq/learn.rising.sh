@@ -188,7 +188,9 @@ for precision in [0.1, 0.015625, 0.005]:
 Each shot measures a Pauli and gets $+ 1$ or $- 1$. The average of $N$ such
 shots has standard deviation
 
-$ sigma = sqrt(1 - chevron.l P chevron.r^2) / sqrt(N) $
+$$
+sigma = sqrt(1 - chevron.l P chevron.r^2) / sqrt(N)
+$$
 
 At $chevron.l P chevron.r = 0$ the shots are a fair coin and $sigma = 1 /
 sqrt(N)$: that is exactly the precision you asked for. `ZI` sits there, so its

@@ -10,63 +10,139 @@ title = "Integrating motion"
 art = "integrating"
 summary = "We start by comparing Euler with leapfrog to see why the energy drifts. Then we use leapfrog to measure a pendulum's period and trace a Kepler orbit. Then we measure how fast each method converges and meet Runge-Kutta."
 lessons = ["euler-leapfrog", "pendulum", "kepler", "convergence", "roundoff", "rk4", "adaptive-step", "yoshida"]
+remember = [
+  "Euler grows an oscillator's energy at every step, so it grows without end. A smaller step slows the growth but does not stop it.",
+  "Measure a method's order from the errors at `dt` and `dt/2`. A wrong order is a sign of a bug, even when the output looks right.",
+  "For long orbits, use a symplectic method such as leapfrog, which keeps the energy error bounded. For short, accurate runs, use RK4 or an adaptive method.",
+  "Subtracting two nearly equal numbers leaves few correct digits. Rewrite the formula so it does not subtract.",
+  "An adaptive step's tolerance bounds the error of one step only. Check the final answer by changing `tol`.",
+]
 
 [[units]]
 title = "Oscillators"
 art = "forced"
 summary = "We add friction and a nonlinear spring to an oscillator and measure what each does to the period. Then we push it at a chosen rhythm and watch the swing peak at resonance. We couple masses and find their normal modes by diagonalising a matrix, follow the modes into a crystal's phonon bands, and end with a thrown ball under air drag."
 lessons = ["damped-oscillator", "resonance", "normal-modes", "phonon-chain", "projectile"]
+remember = [
+  "A nonlinear spring has a period that depends on the amplitude: shorter for a hard spring, longer for a soft one.",
+  "With natural frequency 1, drive force 1 and friction `b`, the resonance peak has height `1/b` and width about `b`.",
+  "Normal mode frequencies are the square roots of the eigenvalues of `K`. A symmetric `K` gives real frequencies and orthogonal modes.",
+  "A chain with two atoms per cell has two branches of frequencies with a gap between them.",
+  "With air drag, a projectile's range falls and the best launch angle drops below 45 degrees.",
+]
 
 [[units]]
 title = "Order to chaos"
 art = "order-chaos"
 summary = "We time how fast two almost equal Lorenz trajectories part. Then we iterate one line of algebra and watch a steady value split into cycles and then into chaos. We find where the cycles split, measure how fast nearby starts part, and then see the same road in a pushed pendulum. A section through the Hénon–Heiles orbits separates order from chaos at one energy. We turn the gap growth into a rate that works on any flow, test it on a double pendulum, and give the shape that chaos leaves behind a dimension."
 lessons = ["lorenz", "logistic-map", "bifurcation", "driven-pendulum", "henon-heiles", "lyapunov-flow", "double-pendulum", "box-counting"]
+remember = [
+  "In a chaotic system, the prediction horizon grows only as the logarithm of the precision. Better initial data buys little extra time.",
+  "A positive Lyapunov exponent means chaos. A negative one means nearby starts come together.",
+  "To measure a Lyapunov exponent from two orbits, reset their gap after each short interval. Without the reset, the estimate stops at the size of the attractor.",
+  "Order and chaos can share one energy. The starting point decides which one an orbit lives in.",
+  "A box count needs many more points than boxes. A dimension that keeps changing as you add points is not measured yet.",
+]
 
 [[units]]
 title = "Fourier"
 art = "fourier"
 summary = "We build a sawtooth from sine waves and find each weight with an integral. We turn samples into frequencies with the discrete transform, learn its limits, tame leakage with a window, speed it up with the FFT, and use it to filter noise out of a signal. Convolution gives the filter its shortcut and finds a delay in noise. Averaging pieces turns a noisy record into a power spectrum."
 lessons = ["fourier-series", "dft", "windowing", "fft-filter", "convolution", "power-spectrum"]
+remember = [
+  "With `R` samples a second, the highest frequency the samples hold is `R/2`. Filter out higher frequencies before sampling, because afterwards it is too late.",
+  "Frequency bins are `1/T` apart for a recording of length `T`. Adding zeros to the end adds no information.",
+  "A window reduces leakage but makes each line wider. A record with a whole number of cycles needs no window.",
+  "The FFT gives a circular convolution. To get the linear one of lengths `N` and `M`, pad to `N + M - 1`.",
+  "A longer record does not smooth a single periodogram's noise floor. Averaging `K` pieces cuts the scatter by about the square root of `K`, at the cost of resolution.",
+]
 
 [[units]]
 title = "Fields"
 art = "fields"
 summary = "We relax a grid until it solves Laplace's equation, speed it up with Gauss-Seidel and over-relaxation, then solve Poisson's equation exactly with the FFT. We spread heat along a rod and across a plate, and find the step size where the simple method blows up and the implicit one does not. We pluck a string, carry a pulse along a current with three schemes, and watch a shock form in Burgers' equation."
 lessons = ["laplace", "poisson-fft", "heat", "diffusion-2d", "waves", "advection", "burgers"]
+remember = [
+  "The explicit heat step in one dimension is stable only when `eta`, which is `K dt / (C rho dx^2)`, is at most 1/2. Halving `dx` then costs 8 times the work.",
+  "In the explicit wave scheme, the Courant number `c dt / dx` must stay at or below 1.",
+  "The forward-time, centred-space scheme is unstable for advection at every Courant number. Upwind is stable up to 1 but it diffuses.",
+  "Write a shock-forming equation in the form that conserves the quantity. Two forms that agree for smooth solutions disagree at a shock.",
+  "On a periodic grid, the Poisson equation has no solution unless the net charge is zero. An FFT solver subtracts the mean first.",
+]
 
 [[units]]
 title = "Random numbers"
 art = "random-numbers"
 summary = "We write a linear congruential generator and see the planes that hide in its output. We turn uniform numbers into Gaussian ones with the Box–Muller transform. We average many random walkers to see diffusion, then forbid a walker from crossing its own path and measure the exponent that follows. We close with percolation, where a spanning cluster appears at a sharp threshold."
 lessons = ["random-generators", "sampling", "random-walk", "self-avoiding-walk", "percolation"]
+remember = [
+  "A good mean and a good lag-1 correlation do not prove a generator is random. Use a modern generator and a seed.",
+  "Check a sampler by comparing its mean, variance and one tail probability with exact values.",
+  "A random walk of `n` unit steps has mean squared displacement `n`, so the typical distance is the square root of `n`.",
+  "A statistic from `N` walkers has an error of about 1 over the square root of `N`.",
+  "Site percolation on an infinite square lattice has its threshold near 0.5927. Finite lattices smooth the jump.",
+]
 
 [[units]]
 title = "Data and fitting"
 art = "data-fitting"
 summary = "We fit a line by least squares and read its error bars. We use chi-squared to judge a model and to catch a wrong error estimate. We fit a decay with Gauss–Newton and see a bad start fail. We propagate errors through a formula and check it by simulation. We close with the bootstrap, which gives an error for any statistic."
 lessons = ["least-squares", "chi-squared", "nonlinear-fit", "error-propagation", "bootstrap"]
+remember = [
+  "To estimate the noise variance, divide the residual sum of squares by the number of points minus the number of fitted parameters.",
+  "A reduced chi-squared should be near 1. A value far from 1 can mean a wrong model, wrong errors, or both.",
+  "A nonlinear fit can depend on its starting point. Keep the answer with the lowest chi-squared, and distrust a fit that moves when you change the start.",
+  "Independent errors combine in quadrature, weighted by the partial derivatives. The formula is first order, so check large errors with a Monte Carlo run.",
+  "A bootstrap resample has as many points as the data, drawn with replacement. It cannot see what the sample missed.",
+]
 
 [[units]]
 title = "Statistical mechanics"
 art = "stat-mech"
 summary = "We estimate an integral with random points and watch the error fall as one over the square root of N, then sharpen it by sampling where the function is large. We build the Metropolis rule on a chain of spins, check it against the exact answer, and carry it to a 2-D lattice where a magnet appears at a critical temperature. We add the error bars that correlated samples need. We then use the same rule to optimise: simulated annealing finds a short tour through random cities, replica exchange carries a trapped walker across a barrier, and Wang–Landau counts the states at each energy so one run gives every temperature."
 lessons = ["monte-carlo", "ising-chain", "ising-2d", "simulated-annealing", "replica-exchange", "wang-landau"]
+remember = [
+  "A Monte Carlo average has an error that falls as 1 over the square root of `N`, in any number of dimensions. Ten times less error needs 100 times more points.",
+  "Metropolis always accepts a flip that lowers the energy. It accepts one that raises it by `dE` with probability `exp(-dE / (k T))`.",
+  "Near the critical temperature, samples stay correlated and the naive error bar is too small. Use blocks longer than the correlation time.",
+  "Simulated annealing gives a good answer, not a proof that it is the best. Slower cooling helps but is never certain.",
+  "In replica exchange, neighbouring temperatures must be close enough for their energy distributions to overlap.",
+]
 
 [[units]]
 title = "Molecular dynamics"
 art = "molecular-dynamics"
 summary = "We write the Lennard-Jones force between two atoms and integrate their motion with velocity Verlet, checking that the energy holds. We put the atoms in a periodic box with the minimum image, a lattice start and a temperature, and run it with energy conserved. We set the temperature by rescaling, measure the radial distribution function, and tell a solid, a liquid and a gas apart by their structure. We then measure the pressure from the virial and add the tail correction that makes it independent of the cutoff. We cut the cost of the force loop from N squared to N with cell lists and Verlet neighbour lists. We unwrap the paths and measure the diffusion constant two ways, from the mean squared displacement and from the velocity autocorrelation."
 lessons = ["lennard-jones", "periodic-box", "thermostat-rdf", "virial-pressure", "cell-lists", "diffusion-msd"]
+remember = [
+  "With periodic boundaries, use the nearest image of each neighbour. This is valid only when the force cutoff is below half the box length.",
+  "Use a velocity-rescaling thermostat only while equilibrating. Then measure at constant energy.",
+  "A pressure depends on the force cutoff. Report it with the cutoff, or add the tail correction and check that the result no longer depends on the cutoff.",
+  "Rebuild a neighbour list when an atom has moved half the skin. A list that is too short gives a wrong force with no error, so test it against all pairs.",
+  "Unwrap atom paths before you measure displacement. At long times the mean squared displacement in three dimensions is `6 D t`.",
+]
 
 [[units]]
 title = "Quantum"
 art = "quantum"
 summary = "We find the energy levels of a particle in a box by shooting with the Numerov method and bisecting on the mismatch at the far wall. We repeat it for a finite well, using parity and node counts to label the levels and checking them against the exact equations. We then evolve a wave packet with the split-step Fourier method, watch a free packet spread by the exact law, and see it tunnel through a barrier. We also build the Hamiltonian as a matrix, with a double well and its tunnelling time, and use the variational principle and the radial hydrogen atom. We step in time with the implicit Crank-Nicolson scheme, and extract phase shifts, scattering lengths and the transparent Ramsauer-Townsend well."
 lessons = ["shooting", "finite-well", "schrodinger-matrix", "variational", "hydrogen-radial", "wave-packet", "implicit-schrodinger", "phase-shift"]
+remember = [
+  "The energy levels are the values of `E` for which the wave function meets the far boundary condition. Scan for a sign change of the mismatch, then bisect.",
+  "The ground state has no node, and each level above gains one. Count the nodes to catch a missed level.",
+  "A normalised trial wave function never gives an energy below the ground state energy.",
+  "Crank-Nicolson keeps the norm exact for any time step, but a large step still gives a wrong answer. Choose the step for accuracy.",
+  "At low energy, the cross section tends to 4 pi times the scattering length squared. A deeper well does not always scatter more.",
+]
 
 [[units]]
 title = "Project: three bodies"
 art = "three-bodies"
 summary = "We build a simulator for any number of bodies with NumPy, check it against the quantities gravity keeps, and close the figure-eight orbit of three equal stars."
 lessons = ["three-bodies"]
+remember = [
+  "A body exerts no force on itself. Leave the diagonal out of the pair sum, or `0 / 0` puts `nan` into every body.",
+  "Momentum, energy and angular momentum stay fixed for any number of bodies. Each one checks the simulation.",
+  "The potential energy counts each pair of bodies once.",
+  "Leapfrog closes the figure-eight orbit after one period. Euler with the same steps throws the bodies apart.",
+]

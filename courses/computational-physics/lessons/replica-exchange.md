@@ -83,7 +83,7 @@ answer for a symmetric potential.
 
 ### Before you run it, guess
 
-We space the temperatures twice as far apart in $beta$, with three copies at $k
+We drop every other copy, so each temperature is 4 times the last and not 2: $k
 T = 0.04, 0.16, 0.64$. What happens to the swap acceptance?
 
 1. It rises, because the copies differ more.

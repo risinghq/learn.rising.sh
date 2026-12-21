@@ -81,6 +81,8 @@ export function highlight(code: string, info: string): string {
     lang: grammar,
     theme: "rising",
     includeExplanation: "scopeName",
+    // The default stops a line after 500 ms, so a busy machine changes the output.
+    tokenizeTimeLimit: 0,
   });
   const lines = tokens.map((line) =>
     line

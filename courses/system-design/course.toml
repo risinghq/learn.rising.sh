@@ -9,9 +9,23 @@ summary = "A hands-on start in system design for people who already build web ap
 title = "Design a URL shortener"
 summary = "We size a URL shortener from its brief, design its API, storage and short codes, then cache its reads and plan for the cache failing."
 lessons = ["requirements", "api-and-data", "caching"]
+remember = [
+  "Availabilities multiply along a chain: five required parts at 99.9% give about 99.5%. Redundant copies, where either can answer, win nines back.",
+  "Store a new code with a conditional write and retry on a collision. A plain write can replace another link, and nobody sees an error.",
+  "A `301` redirect can be cached, so clients may skip your server next time. Use `302` when you need to change, count or remove the target later.",
+  "When a record changes, delete its cache key rather than overwrite it. Add a TTL to catch a delete that gets lost.",
+  "A restarted cache is empty, so every read reaches the database at first. The database must survive the full rate, or the service must limit the misses.",
+]
 
 [[units]]
 title = "Protect and scale the shortener"
 art = "protect"
 summary = "We limit how fast one client can create links, count clicks through a queue without slowing redirects, and split the link store across nodes."
 lessons = ["rate-limiting", "queues", "replicas-and-shards"]
+remember = [
+  "Per-client rate limits do not cap the total. Protect a shared resource with its own global limit, sized below what it takes.",
+  "Servers behind a load balancer need their rate counters in one shared store. Check and update a counter in one atomic step.",
+  "Queues often deliver an event more than once. Make the work idempotent or drop repeats by event id: set a total, do not add one.",
+  "With random arrivals at one worker, time in the system is 2 times the service time at 50% busy and 10 times at 90%. Size for the peak at 50% to 70% busy.",
+  "Replicas add read capacity and availability, not write capacity or storage. Shards add those, and `hash mod N` moves almost every record when `N` changes.",
+]
