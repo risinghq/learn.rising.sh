@@ -59,10 +59,10 @@ run = [
 ]
 
 [tasks."typecheck:ts"]
-description = "Check the TypeScript of the app, its build scripts, the Worker config, the course compiler, the CLI and the verifier with tsc"
+description = "Check the TypeScript of the app, its tests, its build scripts, the Worker config, the course compiler, the CLI and the verifier with tsc"
 # cf workers types writes the ignored apps/web/.cloudflare/types that declare
 # cloudflare:workers and the Worker's bindings.
-run = ["cd apps/web && cf workers types", "tsc -p apps/web", "tsc -p packages/course", "tsc -p apps/cli", "tsc -p apps/verify"]
+run = ["cd apps/web && cf workers types", "tsc -p apps/web", "tsc -p apps/web/e2e", "tsc -p packages/course", "tsc -p apps/cli", "tsc -p apps/verify"]
 
 [tasks."build:font"]
 description = "Cut the STIX Two Math font to the glyphs the courses use (403 KB to 176 KB)"
@@ -86,9 +86,9 @@ description = "Run every type check"
 depends = ["typecheck:*"]
 
 [tasks."test:ts"]
-description = "Compile every course with packages/course and check its lessons, units, figures and archive, and drive the CLI's app on the built courses, with bun test"
+description = "Compile every course with packages/course and check its lessons, units, figures and archive, test how saved items merge, and drive the CLI's app on the built courses, with bun test"
 wait_for = ["lint", "typecheck"]
-run = ["bun test packages", "cd apps/cli && bun test --timeout 60000"]
+run = ["bun test packages apps/web/src", "cd apps/cli && bun test --timeout 60000"]
 
 [tasks."test:courses"]
 description = "Grade every exercise's starter, solution and mutants with the built `rising` binary, and run every lesson's code against the output it shows"
@@ -145,7 +145,7 @@ dir = "apps/web"
 run = ["bun scripts/seed.ts", "bun scripts/migrate.ts --local", "vite"]
 
 [tasks."test:e2e"]
-description = "Drive the site in Chrome: the notes drawer, the sidebar, questions and the playground"
+description = "Drive the site in Chrome: the notes drawer, the sidebar, questions, saved work and the playground"
 depends = ["build:play"]
 dir = "apps/web"
 run = ["bun scripts/seed.ts", "bun scripts/migrate.ts --local", "bun scripts/e2e.ts"]

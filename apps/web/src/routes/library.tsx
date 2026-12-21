@@ -1,17 +1,12 @@
 import type { RouteDefinition } from "@solidjs/router";
-import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
+import { For, Loading, Show, createMemo } from "solid-js";
 import { PrivateHead } from "../components/PageHead";
 import { SiteHeader } from "../components/SiteHeader";
 import { exerciseHref, lessonHref } from "../lib/course";
-import { readAnswers, removeAnswer } from "../lib/answers";
+import { getAccount } from "../lib/account";
 import { getOutline } from "../lib/courses";
-import {
-  readBookmarks,
-  readNotes,
-  savedCourses,
-  useShelf,
-  type Place,
-} from "../lib/library";
+import type { Place } from "../lib/saved";
+import { savedCourses, useShelf } from "../lib/shelf";
 import styles from "./library.module.css";
 
 export const route = {
@@ -21,18 +16,7 @@ export const route = {
 } satisfies RouteDefinition;
 
 export default function LibraryPage() {
-  const [slugs, setSlugs] = createSignal<string[]>([]);
-  onSettled(() => {
-    setSlugs(
-      savedCourses().filter(
-        (slug) =>
-          readBookmarks(slug).length +
-            readNotes(slug).length +
-            Object.keys(readAnswers(slug)).length >
-          0,
-      ),
-    );
-  });
+  const account = createMemo(() => getAccount());
   return (
     <>
       <PrivateHead title="Library" />
@@ -40,11 +24,15 @@ export default function LibraryPage() {
       <main class={["page", styles.library]}>
         <h1>Your library</h1>
         <p class={styles.lead}>
-          Bookmarks and notes stay on this device. Select text in a lesson to
-          highlight it or write a note.
+          <Loading>
+            {account().learner
+              ? "What you save here follows your account to every device."
+              : "What you save here stays on this device until you sign in."}
+          </Loading>{" "}
+          Select text in a lesson to highlight it or write a note.
         </p>
         <Show
-          when={slugs().length > 0}
+          when={savedCourses().length > 0}
           fallback={
             <p class={styles.empty}>
               Nothing saved yet. Open a lesson, select a sentence and choose
@@ -53,7 +41,7 @@ export default function LibraryPage() {
             </p>
           }
         >
-          <For each={slugs()}>{(slug) => <Shelf slug={slug} />}</For>
+          <For each={savedCourses()}>{(slug) => <Shelf slug={slug} />}</For>
         </Show>
       </main>
     </>
@@ -71,17 +59,8 @@ function Shelf(props: { slug: string }) {
       : lessonHref(props.slug, place.lesson);
   const bookmarks = () => shelf.bookmarks().toSorted((a, b) => b.at - a.at);
   const notes = () => shelf.notes().toSorted((a, b) => b.at - a.at);
-  const [answers, setAnswers] = createSignal(
-    [] as [string, ReturnType<typeof readAnswers>[string]][],
-  );
-  const loadAnswers = () => {
-    setAnswers(
-      Object.entries(readAnswers(props.slug)).toSorted(
-        (a, b) => b[1].at - a[1].at,
-      ),
-    );
-  };
-  onSettled(loadAnswers);
+  const answers = () =>
+    [...shelf.answers()].toSorted(([, a], [, b]) => b.at - a.at);
   return (
     <Show when={bookmarks().length + notes().length + answers().length > 0}>
       <section class={styles.course}>
@@ -99,10 +78,7 @@ function Shelf(props: { slug: string }) {
                   <button
                     type="button"
                     class={styles.remove}
-                    onClick={() => {
-                      removeAnswer(props.slug, key);
-                      loadAnswers();
-                    }}
+                    onClick={() => shelf.removeAnswer(key)}
                   >
                     Delete
                   </button>

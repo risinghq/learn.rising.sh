@@ -266,6 +266,16 @@ Better Auth paces per code. Result posts are counted per learner, 60 a minute.
 Past a limit the answer is 429 with `Retry-After: 60`. A binding counts per
 Cloudflare location, so it is no exact quota.
 
+Bookmarks, notes and written answers are saved in the browser first
+([`shelf`](../apps/web/src/lib/shelf.ts)), so a guest can use them. The local
+copy sends its changes to the table `saved` a second after an edit and fetches
+what other devices sent when a page opens or its tab becomes visible. Each item
+carries the time of its last change, and the later change wins on both sides
+([`saved`](../apps/web/src/lib/saved.ts)). A deletion is a change with an empty
+value, so it reaches the other devices too. Signing in moves what a guest saved
+into the account. Signing out sends what is unsent, then removes the account's
+copy from the browser.
+
 A credential is the one record a learner keeps apart from progress
 ([`credentials`](../apps/web/src/server/credentials.ts), table `credential`). It
 is issued the first time every step of a course is done, dated by the last
@@ -291,6 +301,8 @@ the local database with learners in each certificate state (`fx-new`, `fx-half`,
 signed session cookie for each. It writes the miniflare sqlite file directly,
 refuses to run without `--local`, and adds no route or login path to the Worker.
 Set a printed cookie in the browser to open the page as that learner.
+`mise run test:e2e` signs in the same way, and writes a random
+`BETTER_AUTH_SECRET` when `.dev.vars` is missing.
 
 `mise run deploy` publishes the courses, then deploys the Worker. After a deploy
 on master, CI checks that `/api/v1/courses` lists the commit's revisions and

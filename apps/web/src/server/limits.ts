@@ -1,11 +1,15 @@
 import { env } from "cloudflare:workers";
 
+async function allows(limiter: RateLimit, key: string): Promise<boolean> {
+  const { success } = await limiter.limit({ key });
+  return success;
+}
+
 async function refuse(
   limiter: RateLimit,
   key: string,
 ): Promise<Response | undefined> {
-  const { success } = await limiter.limit({ key });
-  if (success) return undefined;
+  if (await allows(limiter, key)) return undefined;
   return Response.json(
     { error: "too many requests" },
     { status: 429, headers: { "retry-after": "60" } },
@@ -24,4 +28,8 @@ export function refuseSignIn(request: Request): Promise<Response | undefined> {
 
 export function refuseResult(userId: string): Promise<Response | undefined> {
   return refuse(env.RESULTS_LIMIT, userId);
+}
+
+export function allowSync(userId: string): Promise<boolean> {
+  return allows(env.SAVED_LIMIT, userId);
 }

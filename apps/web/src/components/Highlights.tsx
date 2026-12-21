@@ -1,7 +1,8 @@
 import { anchorAt, locate } from "@learn/course/anchor";
 import { Show, createEffect, createMemo, createSignal } from "solid-js";
 import { useCourse } from "../lib/course-context";
-import { useShelf, type Note } from "../lib/library";
+import type { Note } from "../lib/saved";
+import { useShelf } from "../lib/shelf";
 import { HighlightIcon, NoteIcon } from "./Icons";
 import styles from "./Highlights.module.css";
 

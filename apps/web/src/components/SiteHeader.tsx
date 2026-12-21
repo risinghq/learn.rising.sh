@@ -11,10 +11,10 @@ import {
   getAccount,
   initials,
   PROVIDER_NAMES,
-  signOut,
   type Learner,
 } from "../lib/account";
 import { toggleTheme } from "../lib/preferences";
+import { followAccount, signOut } from "../lib/shelf";
 import { Search } from "./Search";
 import {
   BookmarkIcon,
@@ -130,6 +130,7 @@ function ThemeButton() {
 
 function AccountEntry() {
   const account = createMemo(() => getAccount());
+  followAccount(account);
   const location = useLocation();
   const signInHref = () =>
     `/signin?return=${encodeURIComponent(location.pathname)}`;
@@ -147,7 +148,7 @@ function AccountEntry() {
   );
 }
 
-export function Avatar(props: { learner: Learner; size?: number }) {
+export function Avatar(props: { learner: Omit<Learner, "id">; size?: number }) {
   return (
     <span
       class={styles.avatar}

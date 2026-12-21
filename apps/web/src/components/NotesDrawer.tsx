@@ -1,7 +1,7 @@
 import { For, Show } from "solid-js";
 import { reveal } from "./Highlights";
 import { BookmarkIcon, CloseIcon } from "./Icons";
-import type { Note } from "../lib/library";
+import type { Note } from "../lib/saved";
 import styles from "./NotesDrawer.module.css";
 
 export type Bookmarking = {

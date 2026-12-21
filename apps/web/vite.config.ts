@@ -17,4 +17,13 @@ export default defineConfig({
     }),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
   ],
+  // Only a signed-in request imports these. Vite would find them then and reload the Worker while
+  // it answers.
+  environments: {
+    ssr: {
+      optimizeDeps: {
+        include: ["better-auth", "better-auth/api", "better-auth/plugins"],
+      },
+    },
+  },
 });
