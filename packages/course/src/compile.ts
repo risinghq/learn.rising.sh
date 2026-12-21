@@ -1,12 +1,17 @@
+import { blocks } from "./blocks";
 import { runtimeRevision } from "./bundle";
 import { PACK_FORMAT } from "./layout";
 import { plain, prime, render } from "./markdown";
 import { Syllabus, type Step as Source } from "./syllabus";
-import type { Card, Course, Pack, Step } from "./types";
+import type { Card, Course, Lesson, Pack, Step } from "./types";
 
 function step(course: Syllabus, item: Source): Step {
   if (!("exercise" in item))
-    return { title: item.title, html: render(item.text) };
+    return {
+      title: item.title,
+      html: render(item.text),
+      blocks: blocks(item.text),
+    };
   const name = item.exercise;
   return {
     title: item.title,
@@ -66,13 +71,30 @@ export function compile(found: Syllabus, revision: string): Course {
       remember: remember ?? [],
       lessons,
     })),
-    lessons: [...found.plan].map(([stem, steps]) => ({
-      id: stem,
-      title: found.lessonTitle(stem),
-      steps: steps.map((item) => step(found, item)),
-    })),
+    lessons: [...found.plan].map(([stem, items]) => lesson(found, stem, items)),
     figures: found.figures,
   };
+}
+
+/** A reader's written answer is saved under its id, so a lesson uses each once. */
+function requireUniqueIds(steps: Step[]) {
+  const ids = steps
+    .flatMap((item) => ("blocks" in item ? item.blocks : []))
+    .flatMap((block) => (block.kind === "written" ? [block.id] : []));
+  const twice = ids.find((id, index) => ids.indexOf(id) !== index);
+  if (twice) throw new Error(`two written questions share the id ${twice}`);
+}
+
+/** Compiles a lesson. An error names the file it came from. */
+function lesson(found: Syllabus, stem: string, items: Source[]): Lesson {
+  try {
+    const steps = items.map((item) => step(found, item));
+    requireUniqueIds(steps);
+    return { id: stem, title: found.lessonTitle(stem), steps };
+  } catch (error) {
+    const where = `${found.slug}/lessons/${stem}.md`;
+    throw new Error(`${where}: ${(error as Error).message}`, { cause: error });
+  }
 }
 
 export function compilePack(found: Syllabus, revision: string): Pack {

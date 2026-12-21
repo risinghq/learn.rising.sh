@@ -164,17 +164,19 @@ or larger? How many bound states does the 2.52 well have?
 
 <details data-answer="2">
 <summary>Result</summary>
-The answer is 2. A bound state exists when $kappa_0 a > pi slash 2$, and a second
-one when $kappa_0 a > 3 pi slash 2$. For $V_0 = 2.52$, $kappa_0 a approx 4.49$,
-which is below $3 pi slash 2 approx 4.71$. So there is one bound state. The cross
-section drops because the phase shift passes through $pi$ at low $k$, and
-$sin^2 delta$ is zero there.
+
+The answer is 2. A bound state exists when $kappa_0 a > pi slash 2$, and a
+second one when $kappa_0 a > 3 pi slash 2$. For $V_0 = 2.52$, $kappa_0 a approx
+4.49$, which is below $3 pi slash 2 approx 4.71$. So there is one bound state.
+The cross section drops because the phase shift passes through $pi$ at low $k$,
+and $sin^2 delta$ is zero there.
 </details>
 
 **Calculate.** A well gives $a_s = 3$ at low energy. What is the cross section?
 
 <details data-kind="number" data-answer="113" data-rel=".02">
 <summary>Answer</summary>
+
 $sigma = 4 pi a_s^2 = 36 pi approx 113$.
 </details>
 

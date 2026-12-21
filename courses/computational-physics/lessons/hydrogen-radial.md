@@ -115,6 +115,7 @@ levels?
 
 <details data-answer="2">
 <summary>Result</summary>
+
 The answer is 2. The 1s function has fallen to zero by $r = 10$. The 3s function
 extends far beyond $r = 10$, so the wall squeezes it. With $r_"max" = 10$ the 3s
 level rises from $-0.056$ to above zero, and even the 2s level rises from
@@ -126,6 +127,7 @@ state.
 
 <details data-kind="number" data-answer="0.125" data-rel=".01">
 <summary>Answer</summary>
+
 $E = -1/8$ and $V = 2E = -1/4$, so $T = E - V = 1/8$. The kinetic energy equals
 minus the total energy.
 </details>

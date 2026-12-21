@@ -220,10 +220,11 @@ We raise the skin from 0.4 to 0.8. What happens?
 
 <details data-answer="1">
 <summary>Result</summary>
+
 The answer is 1. A larger skin means that atoms need to move farther before the
 list expires. The list also holds more pairs outside the cutoff, which each step
-computes and discards. The best skin balances the two. In the run above, a skin of 0.8 rebuilds 10 times in 300 steps and lists 90
-percent of all pairs.
+computes and discards. The best skin balances the two. In the run above, a skin
+of 0.8 rebuilds 10 times in 300 steps and lists 90 percent of all pairs.
 </details>
 
 **Calculate.** An atom at $k T = 1$ has a typical speed of about 1.7 in reduced
@@ -232,6 +233,7 @@ before one atom has moved $"skin" slash 2$?
 
 <details data-kind="number" data-answer="24" data-rel=".1">
 <summary>Answer</summary>
+
 The distance per step is $1.7 times 0.005 = 0.0085$. The limit is $0.2$. That is
 $0.2 slash 0.0085 approx 24$ steps, if the atom moves in a straight line. Atoms
 collide and change direction, so the fastest atom takes longer. The run above

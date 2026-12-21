@@ -42,18 +42,19 @@ for (const name of folders) {
       for (const lesson of course.lessons) {
         expect(lesson.steps.length).toBeGreaterThan(0);
         for (const step of lesson.steps) {
-          const body = "exercise" in step ? step.exercise.task : step.html;
-          expect(body.trim(), `${lesson.id}: ${step.title}`).not.toBe("");
+          const body =
+            "exercise" in step ? step.exercise.task.trim() : step.blocks;
+          expect(body.length, `${lesson.id}: ${step.title}`).toBeGreaterThan(0);
         }
       }
     });
 
     test("every figure a lesson draws exists", () => {
       for (const lesson of course.lessons) {
-        const html = lesson.steps
-          .map((step) => ("html" in step ? step.html : ""))
-          .join("");
-        for (const [, figure] of html.matchAll(/data-figure="([^"]+)"/g)) {
+        const drawn = lesson.steps
+          .flatMap((step) => ("blocks" in step ? step.blocks : []))
+          .flatMap((block) => (block.kind === "figure" ? [block.name] : []));
+        for (const figure of drawn) {
           expect(course.figures, lesson.id).toContain(figure);
           expect(
             existsSync(join(folder, "figures", `${figure}.js`)),
