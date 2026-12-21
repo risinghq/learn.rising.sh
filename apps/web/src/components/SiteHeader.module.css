@@ -52,7 +52,7 @@
   }
 }
 
-.sign-in {
+.tools .sign-in {
   white-space: nowrap;
   min-height: 40px;
   padding: 0 14px;
@@ -61,6 +61,22 @@
 .account-slot {
   width: 78px;
   height: 40px;
+}
+
+@media (max-width: 480px) {
+  .row {
+    gap: 8px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .brand span {
+    display: none;
+  }
+  .tools .sign-in {
+    margin-left: 4px;
+    padding: 0 10px;
+  }
 }
 
 .account {
