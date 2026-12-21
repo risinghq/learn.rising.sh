@@ -34,6 +34,10 @@ staged once can still be found, and a version you never added cannot.
 three-places
 ```
 
+```exercise
+three-places
+```
+
 ## What `git status` costs
 
 The index holds more than the staged content. For every file it keeps the size
@@ -89,6 +93,11 @@ git push
 `git add -p` asks about each block of changes. That way a commit holds one idea,
 even when you touched three things in the same file.
 
+```exercise
+commit-part-of-a-file
+read-the-log
+```
+
 ## Commit messages
 
 The first line says what the commit does, in the imperative and under 72
@@ -104,6 +113,11 @@ spectrum came out 2% too high.
 A year from now, `git log` and `git blame` are your lab notebook. "changes" and
 "wip" tell nobody anything.
 
+```exercise
+commit-message
+split-commits
+```
+
 ## Working with others
 
 ```sh
@@ -113,7 +127,8 @@ git push                  # upload your branch
 ```
 
 On GitHub the flow is: branch, commits, push, pull request, review, merge. The
-`main` branch always works.
+`main` branch always works. Try it once: push a repository of your own to GitHub
+as private, and open a pull request from a branch.
 
 ## What stays out of the repository
 
@@ -132,24 +147,6 @@ results/
 Anything the code generates stays out. So does large data. "Git in a research
 group" explains where it goes.
 
-## Exercises
-
-Each exercise is one short task that `rising test` checks. `rising next git`
-creates the first one you have not solved.
-
 ```exercise
-three-places
-commit-part-of-a-file
-read-the-log
-commit-message
 gitignore
-```
-
-Then push a repository of your own to GitHub as private, and open a pull request
-from a branch.
-
-## Going further
-
-```exercise
-split-commits
 ```

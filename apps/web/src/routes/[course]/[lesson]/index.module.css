@@ -1,7 +1,21 @@
-/* The exercises at the end of a lesson, and the recap that closes a unit. */
-.practice > p,
+.how,
 .recap > p {
   color: var(--text2);
+}
+.how a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.practice {
+  margin: 28px 0 0;
+}
+.practice h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.practice .list {
+  margin-top: 10px;
 }
 
 .list {

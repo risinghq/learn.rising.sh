@@ -21,10 +21,10 @@ This guide is for whoever runs the course. Participants read the lessons and run
 ## Timetable
 
 Two sessions of 4 hours. Each theory block ends with its exercises, then a
-harder one from the lesson's "Going further" section. The Material column names
-a lesson or an exercise by its slug. The last slide of each deck lists them.
-Participants start with `rising pull git/three-places` and move on with
-`rising next git`. Exercises not done in class become homework.
+harder one. The Material column names a lesson or an exercise by its slug. The
+last slide of each deck lists them. Participants start with
+`rising pull git/three-places` and move on with `rising next git`. Exercises not
+done in class become homework.
 
 ### Session 1
 
@@ -36,7 +36,7 @@ Participants start with `rising pull git/three-places` and move on with
 | 1:10 | Open `.git`: blob, tree, commit, refs, with live Python                                      | inside-git                      |
 | 1:55 | Break                                                                                        |                                 |
 | 2:05 | Exercises                                                                                    | read-objects to branch-by-hand  |
-| 2:20 | Going further: commit-by-hand in pairs                                                       | commit-by-hand                  |
+| 2:20 | Harder one: commit-by-hand in pairs                                                          | commit-by-hand                  |
 | 2:50 | Branches as files, merge, conflicts with zdiff3                                              | branches-and-merge              |
 | 3:25 | Exercises                                                                                    | fast-forward to rebase-a-branch |
 | 3:50 | Wrap-up; homework: split-commits, object-in-python, conflict, clean-rebase and shared-remote |                                 |
@@ -48,13 +48,13 @@ Participants start with `rising pull git/three-places` and move on with
 | 0:00 | Review conflict, clean-rebase and shared-remote; rebase and force-with-lease | branches-and-merge                  |
 | 0:30 | reset read in `builtin/reset.c`, reflog, fsck, bisect                        | undo-and-rescue                     |
 | 1:10 | Exercises                                                                    | squash-with-reset to restore-a-file |
-| 1:30 | Going further: reflog-rescue                                                 | reflog-rescue                       |
+| 1:30 | Harder one: reflog-rescue                                                    | reflog-rescue                       |
 | 1:55 | Break                                                                        |                                     |
 | 2:05 | Large data, notebooks, tags for papers                                       | git-in-a-research-group             |
 | 2:35 | Exercises                                                                    | tag-a-release and which-version     |
-| 2:45 | Going further: large-data                                                    | large-data                          |
+| 2:45 | Harder one: large-data                                                       | large-data                          |
 | 3:10 | From a command to its C function, GIT_TRACE, git grep                        | reading-git-source                  |
-| 3:35 | Going further: read-the-source, trace-a-pull                                 | read-the-source and trace-a-pull    |
+| 3:35 | Harder one: read-the-source, trace-a-pull                                    | read-the-source and trace-a-pull    |
 | 3:55 | Wrap-up; homework: bisect                                                    |                                     |
 
 ## In the room
@@ -70,7 +70,7 @@ Participants start with `rising pull git/three-places` and move on with
 - `rising test` prints one line per condition. Ask the participant to read the
   failing line aloud before you look at their screen.
 
-## Going further
+## The harder exercises
 
 Each section lists the mistakes participants make most often and a question that
 moves them forward without giving the answer away.

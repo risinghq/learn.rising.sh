@@ -123,11 +123,12 @@ block.
   module whose default export takes the figure's element and draws into it. Use
   one only where moving something teaches.
 - The reader cuts a lesson at its `##` headings. Each section is one step, a
-  short page to read. Keep a section to one idea. The lesson's exercises follow
-  as one step each, so the learner reads a little, then does a task.
-- A lesson names its exercises in an `exercise` block that holds one slug per
-  line. The block shows nothing. This block is the only place an exercise is
-  named. The exercise step shows the task (`readme.md`), the `rising pull` and
+  short page to read. Keep a section to one idea. The exercises a section names
+  follow it, so the learner reads a little, then does a task.
+- A section names its exercises in an `exercise` block that holds one slug per
+  line. The block shows nothing where it stands: its exercises come at the end
+  of the section. Name an exercise in the section that teaches it, and only
+  there. The exercise step shows the task (`readme.md`), the `rising pull` and
   `rising test` commands, the hints (`hints.md`) and, to a signed-in learner,
   whether it is solved.
 - In a course with a runtime, the verifier runs a lesson's code blocks in the

@@ -16,6 +16,10 @@ lesson teaches you to undo without fear and to rescue what you thought was gone.
 | keep half-done changes while you switch branches         | `git stash`                 |
 | bring one commit over from another branch                | `git cherry-pick COMMIT`    |
 
+```exercise
+restore-a-file
+```
+
 ## The reset modes
 
 `git reset COMMIT` moves the current branch to `COMMIT`. The mode decides what
@@ -52,6 +56,11 @@ solution: git reset --soft HEAD~2; git commit
 hint: Step the branch back two commits, then commit once.
 ```
 
+```exercise
+squash-with-reset
+move-a-commit
+```
+
 ## ORIG_HEAD
 
 Before a reset, a merge or a rebase, git saves the old tip in `.git/ORIG_HEAD`.
@@ -85,6 +94,10 @@ Two details matter in a rescue:
   or older than 30 if the commit is no longer reachable from any branch
   (`gc.reflogExpire` and `gc.reflogExpireUnreachable`).
 
+```exercise
+reflog-rescue
+```
+
 ## fsck
 
 If the commit never passed through `HEAD`, for example a stash you dropped, the
@@ -116,6 +129,10 @@ solution: git revert main~1
 ```
 
 The history stays complete: the mistake and its fix.
+
+```exercise
+revert
+```
 
 ## Stash
 
@@ -168,6 +185,10 @@ with probability 0.95⁶ = 0.74. A quarter of those searches name the wrong
 commit. Fix the seed, or make the script run the test three times and exit with
 the majority, before you hand it to `bisect run`.
 
+```exercise
+bisect
+```
+
 ## Where a rescue fails
 
 Git can rescue anything that became an object. Everything else is gone.
@@ -192,19 +213,3 @@ Git can rescue anything that became an object. Everything else is gone.
   figure above shows why a wrong answer cannot be noticed from the result. If a
   commit cannot be built at all, exit with 125 so bisect skips it instead of
   calling it bad.
-
-## Exercises
-
-```exercise
-squash-with-reset
-move-a-commit
-revert
-restore-a-file
-```
-
-## Going further
-
-```exercise
-reflog-rescue
-bisect
-```

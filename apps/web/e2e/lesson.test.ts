@@ -69,3 +69,15 @@ test("the next lesson keeps the sidebar in place and its current item in view", 
   expect(visible).toBe(true);
   await context.close();
 });
+
+test("an exercise is offered inside the section that teaches it", async () => {
+  const { page, context } = await open("/git/everyday-git");
+  const offered = (title: string) =>
+    page
+      .locator("section", { has: page.getByRole("heading", { name: title }) })
+      .locator('a[href$="/gitignore"]')
+      .count();
+  expect(await offered("Working with others")).toBe(0);
+  expect(await offered("What stays out of the repository")).toBe(1);
+  await context.close();
+});

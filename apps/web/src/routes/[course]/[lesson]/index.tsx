@@ -5,11 +5,11 @@ import {
   exerciseHref,
   lesson,
   lessonHref,
-  lessonPage,
   type Lesson,
   type LessonRef,
   type TaskRef,
 } from "../../../lib/course";
+import { lessonPage } from "../../../lib/lesson-page";
 import { useCourse } from "../../../lib/course-context";
 import { nextUnsolved } from "../../../lib/progress";
 import { Complete } from "../../../components/Complete";
@@ -54,20 +54,12 @@ export default function LessonRoute(props: RouteProps<"/:course/:lesson">) {
   );
 }
 
-const PRACTICE_ID = "your-turn";
-
 function Headings(props: { lesson: LessonRef }) {
   const course = useCourse();
   const headings = createMemo(async (): Promise<Heading[]> => {
     const item = await course.lesson(props.lesson.id);
     if (!item) return [];
-    const page = lessonPage(item);
-    const practice =
-      page.tasks.length > 0 ? [{ id: PRACTICE_ID, title: "Your turn" }] : [];
-    return [
-      ...page.sections.map(({ id, title }) => ({ id, title })),
-      ...practice,
-    ];
+    return lessonPage(item).sections.map(({ id, title }) => ({ id, title }));
   });
   return (
     <Show when={headings().length > 1}>
@@ -93,6 +85,8 @@ function LessonText(props: { lesson: LessonRef }) {
 function LessonView(props: { lesson: Lesson }) {
   const course = useCourse();
   const page = createMemo(() => lessonPage(props.lesson));
+  const first = () =>
+    [page().opening, ...page().sections.map((item) => item.tasks)].flat()[0];
   const endedUnit = () =>
     course.outline.units.find(
       (unit) =>
@@ -106,6 +100,18 @@ function LessonView(props: { lesson: Lesson }) {
         <Show when={page().intro}>
           {(intro) => <Html lede html={intro()} />}
         </Show>
+        <Show when={first()}>
+          {(task) => (
+            <HowToPractise
+              href={exerciseHref(
+                course.outline.slug,
+                props.lesson.id,
+                task().name,
+              )}
+            />
+          )}
+        </Show>
+        <Practice lesson={props.lesson.id} tasks={page().opening} />
         <For each={page().sections}>
           {(item) => (
             <section>
@@ -113,13 +119,11 @@ function LessonView(props: { lesson: Lesson }) {
                 <Ticks text={item.title} />
               </h2>
               <Html html={item.html} />
+              <Practice lesson={props.lesson.id} tasks={item.tasks} />
             </section>
           )}
         </For>
-        <Show when={page().tasks.length > 0}>
-          <Practice lesson={props.lesson} tasks={page().tasks} />
-        </Show>
-        <Show when={page().tasks.length === 0}>
+        <Show when={!first()}>
           <Complete lessonId={props.lesson.id} />
         </Show>
         <Show when={endedUnit()}>{(unit) => <Recap unit={unit()} />}</Show>
@@ -128,7 +132,22 @@ function LessonView(props: { lesson: Lesson }) {
   );
 }
 
-function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
+/** Says once, before the first section, how the exercises below work and how to skip to them. */
+function HowToPractise(props: { href: string }) {
+  const course = useCourse();
+  return (
+    <p class={styles.how}>
+      Know this already? <a href={props.href}>Start with the first exercise</a>.
+      Exercises run on your machine, and rising checks them after every save.
+      <Show when={!course.progress}>
+        {" "}
+        <GetStartedLink page={courseHref(course.outline.slug)} />
+      </Show>
+    </p>
+  );
+}
+
+function Practice(props: { lesson: string; tasks: TaskRef[] }) {
   const course = useCourse();
   const next = createMemo(() =>
     course.progress
@@ -139,41 +158,35 @@ function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
     course.progress?.solved().has(task.name) ? "done" : "todo";
   const isNext = (task: TaskRef) => task.name === next();
   return (
-    <section class={styles.practice}>
-      <h2 id={PRACTICE_ID}>Your turn</h2>
-      <p>
-        Each exercise runs on your machine. rising creates it, checks it after
-        every save, and tells you when it works.
-        <Show when={!course.progress}>
-          {" "}
-          <GetStartedLink page={courseHref(course.outline.slug)} />
-        </Show>
-      </p>
-      <ul class={styles.list}>
-        <For each={props.tasks}>
-          {(task) => (
-            <li>
-              <a
-                class={styles.row}
-                href={exerciseHref(
-                  course.outline.slug,
-                  props.lesson.id,
-                  task.name,
-                )}
-              >
-                <Mark state={state(task)} current={isNext(task)} />
-                <span class={styles.title}>
-                  <Ticks text={task.title} />
-                </span>
-                <Show when={isNext(task)}>
-                  <span class="pill next">Next</span>
-                </Show>
-              </a>
-            </li>
-          )}
-        </For>
-      </ul>
-    </section>
+    <Show when={props.tasks.length > 0}>
+      <div class={styles.practice}>
+        <h3>Your turn</h3>
+        <ul class={styles.list}>
+          <For each={props.tasks}>
+            {(task) => (
+              <li>
+                <a
+                  class={styles.row}
+                  href={exerciseHref(
+                    course.outline.slug,
+                    props.lesson,
+                    task.name,
+                  )}
+                >
+                  <Mark state={state(task)} current={isNext(task)} />
+                  <span class={styles.title}>
+                    <Ticks text={task.title} />
+                  </span>
+                  <Show when={isNext(task)}>
+                    <span class="pill next">Next</span>
+                  </Show>
+                </a>
+              </li>
+            )}
+          </For>
+        </ul>
+      </div>
+    </Show>
   );
 }
 

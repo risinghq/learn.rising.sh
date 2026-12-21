@@ -1,0 +1,50 @@
+import { exercise, type Lesson, type TaskRef } from "@learn/course";
+
+type Section = {
+  id: string;
+  title: string;
+  html: string;
+  tasks: TaskRef[];
+};
+
+/** The first step is the intro when it has the lesson's title or none. */
+export type LessonPage = {
+  intro?: string;
+  /** Exercises named before the first section. */
+  opening: TaskRef[];
+  sections: Section[];
+};
+
+export function lessonPage(item: Lesson): LessonPage {
+  const page: LessonPage = { opening: [], sections: [] };
+  const taken = new Set<string>();
+  for (const [i, step] of item.steps.entries()) {
+    if ("html" in step) {
+      const { title, html } = step;
+      if (i === 0 && (title === "" || title === item.title)) page.intro = html;
+      else {
+        const id = anchor(title, page.sections.length + 1, taken);
+        page.sections.push({ id, title, html, tasks: [] });
+      }
+      continue;
+    }
+    const found = exercise(step);
+    const tasks = page.sections.at(-1)?.tasks ?? page.opening;
+    if (found) tasks.push({ name: found.name, title: step.title });
+  }
+  return page;
+}
+
+function anchor(title: string, n: number, taken: Set<string>): string {
+  const base =
+    title
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || `s${n}`;
+  let id = base;
+  for (let i = 2; taken.has(id); i++) id = `${base}-${i}`;
+  taken.add(id);
+  return id;
+}

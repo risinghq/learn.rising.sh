@@ -76,6 +76,10 @@ Where large data goes wrong:
   checkout holds a text file of about 130 bytes in place of the data. The
   analysis code then fails to parse it, or worse, reads it as an empty dataset.
 
+```exercise
+large-data
+```
+
 ## Notebooks
 
 An `.ipynb` file is JSON holding the code, the outputs and the images in base64.
@@ -129,6 +133,11 @@ version = subprocess.run(
 commits after the tag, at commit `1a2b3c4`, with uncommitted changes. If you see
 `-dirty` on a final result, nobody can reproduce that result.
 
+```exercise
+tag-a-release
+which-version
+```
+
 ## Code shared between groups
 
 - A library that several projects use goes in its own repository, with versions
@@ -172,16 +181,3 @@ As the author:
 
 As the reviewer, ask instead of ordering: "why do we divide by `N-1` here?"
 opens a conversation that "this is wrong" closes.
-
-## Exercises
-
-```exercise
-tag-a-release
-which-version
-```
-
-## Challenge
-
-```exercise
-large-data
-```
