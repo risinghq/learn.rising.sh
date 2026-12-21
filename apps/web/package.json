@@ -34,6 +34,7 @@
     "cf": "1.1.0",
     "filesystem-routing": "0.5.0",
     "lighthouse": "^13.9.1",
+    "playwright-core": "^1.66.1",
     "pyodide": "314.0.8",
     "react": "19.3.1",
     "react-dom": "19.3.1",

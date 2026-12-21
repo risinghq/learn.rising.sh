@@ -30,6 +30,25 @@ jobs:
       # The courses job builds the CLI, and fails the run when it does not build.
       - run: "mise run --continue-on-error lint ::: typecheck ::: test:ts"
 
+  # The runner's Chrome drives the site, so no browser downloads.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
+        with:
+          install_args: bun node
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.bun/install/cache
+          key: check-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
+          restore-keys: check-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - run: mise run test:e2e
+
   # Compiling the four download binaries takes longer than any gate, so they build beside the
   # gates and deploy only picks them up.
   binaries:
