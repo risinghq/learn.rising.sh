@@ -2,7 +2,7 @@ import { tex } from "@mdit/plugin-tex";
 import markdownIt, { type MarkdownIt } from "markdown-it";
 import { highlight } from "./highlight";
 import { flatten, typst, type Formula } from "./math";
-import { GIT_PLAYGROUND, PLAYGROUNDS, type PlaygroundKind } from "./playground";
+import { GIT_PLAYGROUND, PLAYGROUNDS } from "./playground";
 
 /** Typst MathML by formula, so a build runs `typst` once for all the text it renders. */
 const cache = new Map<string, string>();
@@ -20,45 +20,25 @@ function math(content: string, display: boolean): string {
 
 export type Token = ReturnType<MarkdownIt["parse"]>[number];
 
-const kinds = Object.entries(PLAYGROUNDS) as [
-  PlaygroundKind,
-  (typeof PLAYGROUNDS)[PlaygroundKind],
-][];
+/** Fences that `blocks` turns into something other than prose. */
+const LIVE = new Set<string>([
+  "figure",
+  GIT_PLAYGROUND,
+  ...Object.values(PLAYGROUNDS).flatMap((files) =>
+    files.map((part) => part.fence),
+  ),
+]);
 
 function parser(): MarkdownIt {
   const md = markdownIt("commonmark").enable("table");
   md.use(tex, { render: math, allowInlineWithSpace: true });
-  const file = (content: string, name: string) =>
-    `<pre tabindex="0" data-file="${name}"><code>${md.utils.escapeHtml(content)}</code></pre>`;
-  /** A playground's main fence renders the files that follow it, and marks their tokens
-   * as joined so they render nothing themselves. */
-  const playground = (tokens: Token[], index: number): string | undefined => {
-    const info = tokens[index]!.info.trim();
-    const found = kinds.find(([, files]) => files[0].fence === info);
-    if (!found) return undefined;
-    const [kind, [main, ...rest]] = found;
-    const parts = [file(tokens[index]!.content, main.file)];
-    let at = index + 1;
-    for (const part of rest) {
-      const next = tokens[at];
-      if (next?.type !== "fence" || next.info.trim() !== part.fence) break;
-      next.meta = { joined: true };
-      parts.push(file(next.content, part.file));
-      at += 1;
-    }
-    return `<div data-playground="${kind}">${parts.join("")}</div>\n`;
-  };
   md.renderer.rules.fence = (tokens, index) => {
-    const token = tokens[index]!;
-    const kind = token.info.trim();
-    if (kind === "figure") {
-      const name = md.utils.escapeHtml(token.content.trim());
-      return `<div data-figure="${name}"></div>`;
-    }
-    if (kind === GIT_PLAYGROUND)
-      return `<div data-git>${file(token.content, "scene")}</div>\n`;
-    if (kind === "exercise" || token.meta?.joined) return "";
-    return playground(tokens, index) ?? highlight(token.content, kind);
+    const { content, info } = tokens[index]!;
+    const kind = info.trim();
+    if (kind === "exercise") return "";
+    if (LIVE.has(kind))
+      throw new Error(`a ${kind} block that is not at the top level of a step`);
+    return highlight(content, kind);
   };
   return md;
 }
@@ -192,12 +172,6 @@ export function fences(text: string): Fence[] {
 
 /** Fences that render as code blocks, at any depth, such as inside a list item. */
 export function codeFences(text: string): { info: string; line: number }[] {
-  const special = new Set([
-    "figure",
-    "exercise",
-    GIT_PLAYGROUND,
-    ...kinds.flatMap(([, files]) => files.map((part) => part.fence)),
-  ]);
   return md
     .parse(text, {})
     .filter((token) => token.type === "fence")
@@ -205,7 +179,7 @@ export function codeFences(text: string): { info: string; line: number }[] {
       info: token.info.trim(),
       line: (token.map?.[0] ?? 0) + 1,
     }))
-    .filter(({ info }) => !special.has(info));
+    .filter(({ info }) => info !== "exercise" && !LIVE.has(info));
 }
 
 /** The Markdown of each item of the top-level lists, markers removed. */

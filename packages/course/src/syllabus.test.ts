@@ -168,12 +168,9 @@ test("a Python playground renders as one and must import only what a browser loa
     new Syllabus(course(playgroundCourse("import numpy"))),
     "rev",
   );
-  expect(built.lessons[0]!.steps[0]).toHaveProperty(
-    "html",
-    expect.stringContaining(
-      '<div data-playground="python"><pre tabindex="0" data-file="main.py"><code>import numpy',
-    ),
-  );
+  expect(built.lessons[0]!.steps[0]).toMatchObject({
+    blocks: [{ kind: "prose" }, { kind: "playground", runs: "python" }],
+  });
   rmSync(folder, { recursive: true, force: true });
   expect(
     () =>
@@ -201,12 +198,9 @@ test("a git playground whose solution fails breaks the build at its line", () =>
     ),
     "rev",
   );
-  expect(built.lessons[0]!.steps[0]).toHaveProperty(
-    "html",
-    expect.stringContaining(
-      '<div data-git><pre tabindex="0" data-file="scene">',
-    ),
-  );
+  expect(built.lessons[0]!.steps[0]).toMatchObject({
+    blocks: [{ kind: "prose" }, { kind: "git" }],
+  });
   rmSync(folder, { recursive: true, force: true });
   expect(
     () =>
