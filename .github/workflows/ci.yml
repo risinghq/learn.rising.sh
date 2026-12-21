@@ -33,13 +33,17 @@ jobs:
   # The runner's Chrome drives the site, so no browser downloads.
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # `mise run` would otherwise install every course's language.
+      MISE_TASK_RUN_AUTO_INSTALL: "false"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
         with:
-          install_args: bun node
+          install_args: bun node typst
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -216,7 +220,7 @@ jobs:
     if: >-
       !cancelled() && !contains(needs.*.result, 'failure') && github.event_name
       == 'push' && github.ref == 'refs/heads/master'
-    needs: [check, verify, binaries]
+    needs: [check, e2e, verify, binaries]
     runs-on: ubuntu-latest
     environment: production
     permissions:
