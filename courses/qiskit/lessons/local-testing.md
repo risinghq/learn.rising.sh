@@ -239,7 +239,7 @@ except ValueError as error:
 
 **A circuit that was never transpiled.** Passing `qc` straight to a `Sampler`
 with a fake backend raises `AerError: 'unknown instruction: h'`. The fake
-backend accepts only its basis gates (`ecr`, `rz`, `sx`, `x`), as the real QPU
+backend accepts only its basis gates (`cx`, `rz`, `sx`, `x`), as the real QPU
 does.
 
 **A method that fails without an exception.** `stabilizer` refuses a T gate, but

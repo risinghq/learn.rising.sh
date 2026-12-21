@@ -238,10 +238,11 @@ kT = 3.5: autocorrelation at lags 1, 10, 50: 0.68 0.07 0.09
          error bar naive 0.0015, blocks of 200 0.0049
 ```
 
-Away from $T_c$ the two error bars agree, because memory is short. At $k T =
-2.27 J$ the autocorrelation is still 0.63 after 10 sweeps. The naive bar of
-0.0026 is five times too small. The blocked bar of 0.014 is the real one. A run
-that quotes the naive bar claims a precision it does not have.
+At $k T = 1.5 J$ the two error bars almost agree, because memory is short. At $k
+T = 3.5 J$ one sweep still remembers the last, and the naive bar is three times
+too small. At $k T = 2.27 J$ the autocorrelation is still 0.63 after 10 sweeps.
+The naive bar of 0.0026 is five times too small. The blocked bar of 0.014 is the
+real one. A run that quotes the naive bar claims a precision it does not have.
 
 ```exercise
 block-error

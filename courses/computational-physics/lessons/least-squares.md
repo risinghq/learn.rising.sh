@@ -11,13 +11,17 @@ You need the random numbers lesson. We add noise from `np.random.default_rng`.
 We have points $(x_i, y_i)$ and the line $y = m x + b$. The error of one point
 is the vertical gap $r_i = y_i - m x_i - b$. We minimise the sum of the squares:
 
-$ S(m, b) = sum_i (y_i - m x_i - b)^2 $
+$$
+S(m, b) = sum_i (y_i - m x_i - b)^2
+$$
 
 At the minimum both derivatives vanish. That gives two linear equations, the
 normal equations. Their solution is
 
-$ m = (sum_i (x_i - overline(x))(y_i - overline(y))) / (sum_i (x_i -
-overline(x))^2), quad b = overline(y) - m overline(x) $
+$$
+m = (sum_i (x_i - overline(x))(y_i - overline(y))) / (sum_i (x_i -
+overline(x))^2), quad b = overline(y) - m overline(x)
+$$
 
 The line passes through the mean point $(overline(x), overline(y))$. We square
 the gaps for two reasons. The square is smooth, so the derivative exists. And
@@ -69,7 +73,8 @@ matches polyfit: True
 
 The true slope 0.5 lies within one error bar of the fitted 0.519. The residual
 scatter 0.49 is larger than the 0.3 we put in. With 12 points and two fitted
-parameters, the scatter itself carries an error near 20 percent.
+parameters, the scatter itself carries an error near 20 percent, so 0.49 is an
+unlucky draw: fewer than one set in a hundred scatters this much.
 
 ### Before you run it, guess
 
@@ -110,8 +115,9 @@ $S = sum w_i$, $S_x = sum w_i x_i$, $S_y = sum w_i y_i$, $S_(x x) = sum w_i
 x_i^2$ and $S_(x y) = sum w_i x_i y_i$. With $Delta = S S_(x x) - S_x^2$ the fit
 is
 
-$ b = (S_(x x) S_y - S_x S_(x y)) / Delta, quad m = (S S_(x y) - S_x S_y) /
-Delta $
+$$
+b = (S_(x x) S_y - S_x S_(x y)) / Delta, quad m = (S S_(x y) - S_x S_y) / Delta
+$$
 
 and the errors follow from the same sums, $sigma_m^2 = S slash Delta$ and
 $sigma_b^2 = S_(x x) slash Delta$. This is the form in Landau and Páez. When all

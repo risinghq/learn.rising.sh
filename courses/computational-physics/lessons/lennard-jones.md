@@ -126,9 +126,10 @@ dt = 0.005   E = -0.65702   largest drift = 2.63e-04
 
 The energy stays within 1% of its start value, and the drift falls by a factor
 of 16 when the step is 4 times smaller. The error is second order in $Delta t$,
-as the method promises. A method with first-order error, such as Euler, would
-drift steadily and heat the system. Long runs of $10^5$ steps and more need this
-property.
+as the method promises. It also stays bounded, because the method runs the same
+backward in time and preserves volume in phase space. Euler does neither, so its
+energy climbs steadily and heats the system. Long runs of $10^5$ steps and more
+need this property.
 
 **Calculate.** Take the first run, with $Delta t = 0.02$. Predict the drift for
 $Delta t = 0.01$.

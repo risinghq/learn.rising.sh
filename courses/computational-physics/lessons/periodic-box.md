@@ -102,7 +102,7 @@ def temperature(v):
     return (v**2).sum() / (3 * len(v))
 
 
-pos, L = fcc(2, 0.8)
+pos, L = fcc(3, 0.8)
 v = maxwell(len(pos), 1.0, 7)
 print(f"atoms = {len(pos)}   box L = {L:.4f}")
 print(f"T = {temperature(v):.4f}")
@@ -112,13 +112,13 @@ print(f"nearest neighbour in the lattice = {math.sqrt((d @ d)):.4f}")
 ```
 
 ```text
-atoms = 32   box L = 3.4200
+atoms = 108   box L = 5.1299
 T = 1.0000
 total momentum = [0. 0. 0.]
 nearest neighbour in the lattice = 1.2091
 ```
 
-The 32 atoms sit in a box of length 3.42. The distance to the nearest neighbour
+The 108 atoms sit in a box of length 5.13. The distance to the nearest neighbour
 is 1.21, close to the minimum of the potential at 1.12, as it should for a
 crystal at this density.
 
@@ -186,7 +186,7 @@ def temperature(v):
     return (v**2).sum() / (3 * len(v))
 
 
-pos, L = fcc(2, 0.8)
+pos, L = fcc(3, 0.8)
 v = maxwell(len(pos), 1.0, 7)
 rc, dt = 2.5, 0.005
 force, pot = forces(pos, L, rc)
@@ -201,10 +201,10 @@ for n in range(1, 401):
 
 ```text
 step    T       U        E
- 100  0.650   -5.243  -4.2671
- 200  0.532   -5.068  -4.2701
- 300  0.590   -5.155  -4.2695
- 400  0.519   -5.048  -4.2700
+ 100  0.537   -5.655  -4.8489
+ 200  0.513   -5.620  -4.8502
+ 300  0.570   -5.707  -4.8529
+ 400  0.521   -5.635  -4.8536
 ```
 
 The temperature drops from its starting value of 1 to about 0.5 because the
@@ -214,7 +214,7 @@ in the fourth digit, about 0.1%. It does not drift, which is what a good
 integrator gives. The small wobble comes from the cutoff: when a pair crosses
 $r_c$ the force jumps by a small amount.
 
-**Calculate.** The box holds 32 atoms. Using $T = 0.52$ at step 400, how much
+**Calculate.** The box holds 108 atoms. Using $T = 0.52$ at step 400, how much
 kinetic energy does one atom carry on average?
 
 <details data-kind="number" data-answer="0.78" data-rel=".01">
@@ -231,7 +231,8 @@ N = 3 T / 2 = 0.78$ in units of $epsilon$.
   pressure and to the energy, and how could we repair it?
 - We removed the mean velocity. Which quantity is then conserved, and why would
   an extra drift hide a failure of the code?
-- The box here has 32 atoms. What would change if it had 4?
+- The box here has 108 atoms and $L / 2 = 2.56$. With 32 atoms at the same
+  density $L / 2 = 1.71$. What goes wrong with $r_c = 2.5$?
 
 ## Summary
 

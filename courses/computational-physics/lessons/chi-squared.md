@@ -11,7 +11,9 @@ You need the least squares lesson. We fit with `np.polyfit`.
 Measurements differ in quality. A point with a small error $sigma_i$ should pull
 the fit harder than a noisy one. We divide each residual by its own $sigma_i$:
 
-$ chi^2 = sum_i ((y_i - f(x_i)) / sigma_i)^2 $
+$$
+chi^2 = sum_i ((y_i - f(x_i)) / sigma_i)^2
+$$
 
 If the model is right and the errors are Gaussian, each term is the square of a
 unit Gaussian, so it averages 1. The sum has mean $N - p$, where $p$ is the

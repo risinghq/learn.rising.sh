@@ -167,8 +167,8 @@ kT = 1.0: E/N = -0.760, exact -0.762
 kT = 2.0: E/N = -0.457, exact -0.462
 ```
 
-The averages sit within a percent of the formula. The cold chain has the largest
-error: its spins rarely flip, so it gains few new states per sweep.
+The averages sit within 1.5 percent of the formula. The cold chain has the
+largest error: its spins rarely flip, so it gains few new states per sweep.
 
 ## Heat capacity from fluctuations
 

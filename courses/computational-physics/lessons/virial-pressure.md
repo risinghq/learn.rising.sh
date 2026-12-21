@@ -12,8 +12,9 @@ For ideal gas atoms, the pressure is $P = rho k T$. Forces between atoms add a
 second term. A pair that repels pushes on the walls, and a pair that attracts
 pulls the walls in. The virial equation collects both:
 
-$ P = rho k T + W / (3 V), quad W = sum_(i < j) bold(r)_(i j) dot bold(f)_(i j)
-$
+$$
+P = rho k T + W / (3 V), quad W = sum_(i < j) bold(r)_(i j) dot bold(f)_(i j)
+$$
 
 $W$ is the sum over pairs of the separation times the force. In reduced units, a
 pair at distance $r$ adds $r f(r) = 24 (2 r^(-12) - r^(-6))$. It is positive for
@@ -34,7 +35,9 @@ small, because the number of atoms at distance $r$ grows as $r^2$.
 If we assume that the pair distribution is $g(r) = 1$ beyond $r_c$, the sum
 becomes an integral. For the Lennard-Jones potential it has a closed form:
 
-$ P_"tail" = 16/3 pi rho^2 (2/3 r_c^(-9) - r_c^(-3)) $
+$$
+P_"tail" = 16/3 pi rho^2 (2/3 r_c^(-9) - r_c^(-3))
+$$
 
 ```exercise
 tail-pressure

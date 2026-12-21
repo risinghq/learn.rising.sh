@@ -77,9 +77,9 @@ turns up near full too.
 ## Batch the writes
 
 A worker that writes each event to the database makes 12,000 writes a second at
-peak. A worker that adds up 1,000 events in memory and writes one total per link
-makes 12 writes a second. Batching trades a delay of a few seconds for a load a
-thousand times lower.
+peak. A worker that adds up 1,000 events in memory and saves the totals in one
+batch makes 12 batch writes a second. Batching trades a delay of a few seconds
+for a load a thousand times lower.
 
 ## At least once
 
