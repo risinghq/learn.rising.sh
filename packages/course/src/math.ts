@@ -9,14 +9,16 @@ const MATH = /<math\b[\s\S]*?<\/math>/g;
 // part keeps the parentheses Typst dropped when it parsed `(b - a)/n`.
 // Typst's `inline(...)` asks for a text-size fraction, which a browser draws
 // with tiny numerals inside a display formula, so it passes its argument through.
-const INLINE_FRACTIONS = `#let inline(x) = x
+// MathML export drops `overline`, so it becomes an accent.
+const PREAMBLE = `#let inline(x) = x
 #show math.equation.where(block: false): it => {
   show math.frac: f => {
     let wrap(x) = if repr(x.func()) == "sequence" { $(#x)$ } else { x }
     $#wrap(f.num) slash #wrap(f.denom)$
   }
   it
-}`;
+}
+#show math.overline: it => math.accent(it.body, "\\u{0304}")`;
 
 // Typst writes an accent as a lone combining mark, which a browser draws beside or
 // below its base. MathML places the spacing form of the mark over the base.
@@ -39,7 +41,7 @@ const spaced = (markup: string) =>
 export function typst(formulas: Formula[]): string[] {
   if (formulas.length === 0) return [];
   const document = [
-    INLINE_FRACTIONS,
+    PREAMBLE,
     ...formulas.map(({ display, source }) =>
       display ? `$ ${source.trim()} $` : `$${source.trim()}$`,
     ),
@@ -55,6 +57,8 @@ export function typst(formulas: Formula[]): string[] {
     );
   if (run.status !== 0)
     throw new Error(`typst rejected a formula:\n${run.stderr}`);
+  if (run.stderr.includes("was ignored during MathML export"))
+    throw new Error(`typst left out part of a formula:\n${run.stderr}`);
   const found = run.stdout.match(MATH) ?? [];
   if (found.length !== formulas.length)
     throw new Error(

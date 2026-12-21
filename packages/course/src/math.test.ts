@@ -20,6 +20,12 @@ test("render emits MathML and rejects a broken formula", () => {
   expect(() => render("$nonsense_word$")).toThrow("typst rejected");
 });
 
+test("an overline is drawn, and a part Typst cannot export fails the build", () => {
+  expect(render("$overline(x)$")).toContain("<mo>¯</mo>");
+  expect(plain("$overline(x)$")).toBe("x̄");
+  expect(() => render("$cancel(x)$")).toThrow("left out part of a formula");
+});
+
 test("a display fraction written with inline() stays a full fraction", () => {
   const html = render("$$\nE = inline(1/2) v^2\n$$");
   expect(html).toContain("<mfrac>");
