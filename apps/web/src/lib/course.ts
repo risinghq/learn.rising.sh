@@ -36,6 +36,12 @@ export function readKey(lessonId: string): string {
   return `read:${lessonId}`;
 }
 
+/** The page the reader is on. */
+export type Here = {
+  lesson: LessonRef;
+  exercise?: string;
+};
+
 export function lesson(course: Outline, id: string): LessonRef | undefined {
   return course.lessons.find((item) => item.id === id);
 }
