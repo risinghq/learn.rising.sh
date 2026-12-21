@@ -1,3 +1,4 @@
+import { fileUrl } from "@learn/course/layout";
 import {
   exercise,
   type Exercise,
@@ -17,6 +18,10 @@ export type {
 } from "@learn/course";
 export { outline } from "@learn/course";
 export { courseHref, exerciseHref, lessonHref } from "@learn/course/addresses";
+
+export function artUrl(course: Outline, art: string): string {
+  return fileUrl(course.slug, course.revision, `art/${art}.webp`);
+}
 
 export type Credit = { role: string; people: Outline["authors"] };
 

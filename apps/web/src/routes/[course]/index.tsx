@@ -1,58 +1,34 @@
-import { fileUrl } from "@learn/course/layout";
-import {
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  onSettled,
-} from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 import { GetStarted } from "../../components/GetStarted";
-import { ArrowIcon, ChevronIcon } from "../../components/Icons";
+import { ArrowIcon } from "../../components/Icons";
 import { LanguageTag } from "../../components/LanguageTag";
-import { Mark, type MarkState } from "../../components/Mark";
 import { PageHead } from "../../components/PageHead";
 import { SiteHeader } from "../../components/SiteHeader";
 import { Ticks } from "../../components/Ticks";
 import { Track } from "../../components/Track";
+import { UnitCard } from "../../components/UnitCard";
 import type { Bookmark } from "../../lib/saved";
 import { useShelf } from "../../lib/shelf";
 import {
+  artUrl,
   courseHref,
   exerciseHref,
   lesson,
   lessonHref,
   units,
-  type LessonRef,
   type Outline,
-  type UnitView,
   credits,
 } from "../../lib/course";
 import { certificateHref } from "../../lib/certificate";
 import { useCourse } from "../../lib/course-context";
-import {
-  finished,
-  nextUnsolved,
-  tally,
-  tallyLessons,
-} from "../../lib/progress";
+import { plural } from "../../lib/plural";
+import { nextUnsolved, tally } from "../../lib/progress";
 import styles from "./index.module.css";
-
-/** A unit with more rows than fit its 500px window scrolls inside the card until expanded. */
-const FOLD_ROWS = 11;
-
-function plural(n: number, noun: string): string {
-  return `${n} ${noun}${n === 1 ? "" : "s"}`;
-}
 
 function duration(minutes: number): string {
   if (minutes < 90)
     return `${Math.max(5, Math.round(minutes / 5) * 5)} minutes`;
   return `About ${Math.round(minutes / 60)} hours`;
-}
-
-function artUrl(course: Outline, art: string): string {
-  return fileUrl(course.slug, course.revision, `art/${art}.webp`);
 }
 
 type Resume = { href: string; title: string };
@@ -286,180 +262,6 @@ export default function CourseHome() {
           </section>
         </Show>
       </main>
-    </>
-  );
-}
-
-function UnitCard(props: {
-  unit: UnitView;
-  head: boolean;
-  solved: ReadonlySet<string>;
-  next: string | undefined;
-}) {
-  const course = useCourse();
-  const listId = `unit-${props.unit.n}-lessons`;
-  const tasks = () => props.unit.lessons.flatMap((item) => item.tasks);
-  const steps = createMemo(() =>
-    tallyLessons(props.unit.lessons, props.solved),
-  );
-  const complete = () =>
-    !!course.progress && steps().total > 0 && steps().done === steps().total;
-  const rows = () =>
-    props.unit.lessons.reduce((sum, item) => sum + 1 + item.tasks.length, 0);
-  const long = () => rows() > FOLD_ROWS;
-  const [open, setOpen] = createSignal(false);
-  const folded = () => long() && !open();
-  const [list, setList] = createSignal<HTMLOListElement>();
-  onSettled(() => {
-    const ol = list();
-    const row = ol?.querySelector<HTMLElement>("[data-current]");
-    if (!ol || !row || !folded()) return;
-    ol.scrollTop =
-      row.getBoundingClientRect().top -
-      ol.getBoundingClientRect().top +
-      ol.scrollTop -
-      48;
-  });
-  const meta = () =>
-    [
-      plural(props.unit.lessons.length, "lesson"),
-      tasks().length > 0 ? plural(tasks().length, "exercise") : "Reading only",
-    ].join(" · ");
-  return (
-    <article class={[styles.unit, { [styles.complete]: complete() }]}>
-      <Show when={complete()}>
-        <div class={styles.sashClip}>
-          <span
-            class={styles.sash}
-            role="img"
-            aria-label="Every exercise in this unit is solved"
-          >
-            Done
-          </span>
-        </div>
-      </Show>
-      <Show when={props.head}>
-        <div class={styles.unitText}>
-          <Show when={props.unit.art}>
-            {(art) => (
-              <img
-                class={styles.unitArt}
-                src={artUrl(course.outline, art())}
-                alt=""
-                width="320"
-                height="320"
-                loading="lazy"
-              />
-            )}
-          </Show>
-          <span class={styles.unitN}>Unit {props.unit.n}</span>
-          <h3>{props.unit.title}</h3>
-          <Show when={props.unit.summary}>
-            <p>{props.unit.summary}</p>
-          </Show>
-          <div class={styles.unitFoot}>
-            <span class={styles.unitMeta}>{meta()}</span>
-            <Show when={course.progress && steps().total > 0}>
-              <div class={styles.unitProgress}>
-                <Track class={styles.unitTrack} percent={steps().percent} />
-                <span>
-                  {steps().done} of {steps().total} done
-                </span>
-              </div>
-            </Show>
-          </div>
-        </div>
-      </Show>
-      <div class={styles.fold} data-folded={folded() ? "" : undefined}>
-        <ol class={styles.lessons} id={listId} ref={setList}>
-          <For each={props.unit.lessons}>
-            {(item) => (
-              <LessonRow
-                lesson={item}
-                solved={props.solved}
-                next={props.next}
-              />
-            )}
-          </For>
-        </ol>
-        <Show when={long()}>
-          <button
-            type="button"
-            class={styles.more}
-            aria-expanded={open() ? "true" : "false"}
-            aria-controls={listId}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open()
-              ? "Show fewer lessons"
-              : `Show all ${props.unit.lessons.length} lessons`}
-            <ChevronIcon />
-          </button>
-        </Show>
-      </div>
-    </article>
-  );
-}
-
-function LessonRow(props: {
-  lesson: LessonRef;
-  solved: ReadonlySet<string>;
-  next: string | undefined;
-}) {
-  const course = useCourse();
-  const state = (): MarkState =>
-    finished(props.lesson, props.solved) ? "done" : "todo";
-  const current = () =>
-    props.lesson.tasks.some((task) => task.name === props.next);
-  const taskState = (name: string): MarkState =>
-    props.solved.has(name) ? "done" : "todo";
-  return (
-    <>
-      <li class={styles.lesson} data-current={current() ? "" : undefined}>
-        <Mark state={state()} current={current()} />
-        <div class={styles.rowText}>
-          <a href={lessonHref(course.outline.slug, props.lesson.id)}>
-            <Ticks text={props.lesson.title} />
-          </a>
-          <Show when={props.lesson.tasks.length === 0}>
-            <span class={styles.rowMeta}>Reading</span>
-          </Show>
-        </div>
-      </li>
-      <For each={props.lesson.tasks}>
-        {(task, i) => (
-          <li
-            class={[
-              styles.task,
-              {
-                [styles.taskFirst]: i() === 0,
-                [styles.taskLast]: i() === props.lesson.tasks.length - 1,
-              },
-            ]}
-          >
-            <Mark
-              state={taskState(task.name)}
-              current={task.name === props.next}
-            />
-            <div class={styles.rowText}>
-              <a
-                href={exerciseHref(
-                  course.outline.slug,
-                  props.lesson.id,
-                  task.name,
-                )}
-              >
-                <Ticks text={task.title} />
-              </a>
-              <Show when={task.name === props.next}>
-                <span class={styles.rowMeta}>
-                  <span class="pill next">Next</span>
-                </span>
-              </Show>
-            </div>
-          </li>
-        )}
-      </For>
     </>
   );
 }
