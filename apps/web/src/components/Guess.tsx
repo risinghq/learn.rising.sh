@@ -1,42 +1,9 @@
 import { createSignal, For, Show } from "solid-js";
-import { render } from "@solidjs/web";
 import styles from "./Guess.module.css";
 
-type Option = { html: string };
-
-/** Replaces a `<ol>` + `<details data-answer="N">` pair with a pick-one question. */
-export function mountGuess(details: HTMLElement): (() => void) | undefined {
-  let list = details.previousElementSibling;
-  while (list && !(list instanceof HTMLOListElement)) {
-    list = list.previousElementSibling;
-  }
-  const answer = Number(details.dataset.answer);
-  if (!(list instanceof HTMLOListElement) || !answer) return;
-  const options: Option[] = [...list.children].map((li) => ({
-    html: li.innerHTML,
-  }));
-  const explanation = [...details.children]
-    .filter((child) => child.tagName !== "SUMMARY")
-    .map((child) => child.outerHTML)
-    .join("");
-  const root = document.createElement("div");
-  list.parentNode?.insertBefore(root, list);
-  list.hidden = true;
-  details.hidden = true;
-  const dispose = render(
-    () => <Guess options={options} answer={answer} explanation={explanation} />,
-    root,
-  );
-  return () => {
-    dispose();
-    root.remove();
-    list.hidden = false;
-    details.hidden = false;
-  };
-}
-
-function Guess(props: {
-  options: Option[];
+/** `answer` counts from 1. The options and the explanation are HTML. */
+export function Guess(props: {
+  options: string[];
   answer: number;
   explanation: string;
 }) {
@@ -61,7 +28,7 @@ function Guess(props: {
               onClick={() => setPicked(index() + 1)}
             >
               <span class={styles.number}>{index() + 1}</span>
-              <span class={styles.text} innerHTML={option.html} />
+              <span class={styles.text} innerHTML={option} />
             </button>
           )}
         </For>

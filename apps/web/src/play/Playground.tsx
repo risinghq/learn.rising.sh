@@ -2,10 +2,10 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  For,
   onSettled,
   Show,
 } from "solid-js";
-import { render } from "@solidjs/web";
 import type { PlaygroundKind } from "@learn/course/playground";
 import { CheckIcon } from "../components/Icons";
 import type { Editor } from "./editor";
@@ -19,52 +19,52 @@ import styles from "./Playground.module.css";
 const SHOWN_MS = 1500;
 const SPLIT_STEP = 5;
 
-/** Replaces a `data-playground` block's static files with a live playground. */
-export function mountPlayground(root: HTMLElement, index: number): () => void {
-  const kind = root.dataset.playground as PlaygroundKind;
-  const original: Files = Object.fromEntries(
-    [...root.querySelectorAll<HTMLElement>("pre[data-file]")].map((pre) => [
-      pre.dataset.file!,
-      pre.textContent ?? "",
-    ]),
-  );
-  const claim = claimedOutput(root);
-  let dispose: (() => void) | undefined;
-  let gone = false;
-  void opening(index, original).then((start) => {
-    if (gone) return;
-    root.textContent = "";
-    if (claim) claim.block.hidden = true;
-    dispose = render(
-      () => (
-        <Playground
-          kind={kind}
-          index={index}
-          original={original}
-          start={start}
-          expected={claim?.text}
-        />
-      ),
-      root,
-    );
+/** Shows the files as plain code until it knows which edits to open with. `index` is the
+ * playground's place in its section, which a shared link names. */
+export function Playground(props: {
+  kind: PlaygroundKind;
+  index: number;
+  original: Files;
+  expected?: string;
+}) {
+  const [start, setStart] = createSignal<Files>();
+  onSettled(() => {
+    let gone = false;
+    void opening(props.index, props.original).then((files) => {
+      if (!gone) setStart(files);
+    });
+    return () => {
+      gone = true;
+    };
   });
-  return () => {
-    gone = true;
-    dispose?.();
-    if (claim) claim.block.hidden = false;
-  };
+  return (
+    <Show
+      when={start()}
+      fallback={
+        <>
+          <For each={Object.entries(props.original)}>
+            {([name, code]) => (
+              <pre tabindex="0" data-file={name}>
+                <code>{code}</code>
+              </pre>
+            )}
+          </For>
+          <Show when={props.expected}>
+            {(output) => (
+              <pre tabindex="0">
+                <code>{output()}</code>
+              </pre>
+            )}
+          </Show>
+        </>
+      }
+    >
+      {(files) => <Live {...props} start={files()} />}
+    </Show>
+  );
 }
 
-/** The `text` block a lesson puts right after a playground. It stays as static markup until
- * the playground mounts, then the output pane shows its text before the first run. */
-function claimedOutput(root: HTMLElement) {
-  const block = root.nextElementSibling;
-  if (!(block instanceof HTMLElement) || block.dataset.code !== "plain")
-    return undefined;
-  return { block, text: block.querySelector("pre")?.textContent ?? "" };
-}
-
-function Playground(props: {
+function Live(props: {
   kind: PlaygroundKind;
   index: number;
   original: Files;

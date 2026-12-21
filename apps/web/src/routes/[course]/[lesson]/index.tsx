@@ -19,7 +19,8 @@ import { Mark, type MarkState } from "../../../components/Mark";
 import { Missing, MissingText } from "../../../components/Missing";
 import { OnThisPage, type Heading } from "../../../components/OnThisPage";
 import { PageHead } from "../../../components/PageHead";
-import { Article, Html, Prose } from "../../../components/Reading";
+import { Blocks } from "../../../components/Blocks";
+import { Article, Prose } from "../../../components/Reading";
 import { Shell } from "../../../components/Shell";
 import { Ticks } from "../../../components/Ticks";
 import styles from "./index.module.css";
@@ -98,7 +99,7 @@ function LessonView(props: { lesson: Lesson }) {
       <Article>
         <h1>{props.lesson.title}</h1>
         <Show when={page().intro}>
-          {(intro) => <Html lede html={intro()} />}
+          {(intro) => <Blocks lede blocks={intro()} lesson={props.lesson.id} />}
         </Show>
         <Show when={first()}>
           {(task) => (
@@ -118,7 +119,7 @@ function LessonView(props: { lesson: Lesson }) {
               <h2 id={item.id}>
                 <Ticks text={item.title} />
               </h2>
-              <Html html={item.html} />
+              <Blocks blocks={item.blocks} lesson={props.lesson.id} />
               <Practice lesson={props.lesson.id} tasks={item.tasks} />
             </section>
           )}
