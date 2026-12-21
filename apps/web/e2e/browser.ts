@@ -18,6 +18,19 @@ function launch(): Promise<Browser> {
   return browser;
 }
 
+/** Signs a context in as one of the learners `scripts/fixtures.ts` seeds. */
+export async function signIn(
+  context: BrowserContext,
+  learner: string,
+): Promise<void> {
+  const line = process.env.E2E_LEARNERS?.split("\n").find((entry) =>
+    entry.startsWith(`${learner}\t`),
+  );
+  if (!line) throw new Error(`E2E_LEARNERS names no ${learner}`);
+  const [name, value] = line.split("\t")[1]!.split("=", 2);
+  await context.addCookies([{ name: name!, value: value!, url: BASE }]);
+}
+
 /** A fresh context has empty localStorage, so each test starts as a new learner. */
 export async function open(
   path = LESSON,

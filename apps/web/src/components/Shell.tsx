@@ -165,6 +165,8 @@ function Contents(props: {
       kept = { slug, unit: unit().n, top: node.scrollTop };
     },
   );
+  const hereIn = (item: LessonRef) =>
+    item.id === props.here.lesson.id ? props.here : undefined;
   const signInHref = () =>
     `/signin?return=${encodeURIComponent(location.pathname)}`;
   return (
@@ -206,7 +208,7 @@ function Contents(props: {
             {(item) => (
               <ContentsLesson
                 lesson={item}
-                here={item.id === props.here.lesson.id ? props.here : undefined}
+                here={hereIn(item)}
                 marked={props.bookmarks.some((mark) => mark.lesson === item.id)}
                 added={props.added.some(
                   (entry) => entry.lesson.id === item.id && !entry.task,
@@ -246,21 +248,18 @@ function ContentsLesson(props: {
   const course = useCourse();
   const done = () =>
     !!course.progress && finished(props.lesson, course.progress.solved());
-  const state = (task: TaskRef): MarkState => {
-    return course.progress?.solved().has(task.name) ? "done" : "todo";
-  };
+  const state = (): MarkState => (done() ? "done" : "todo");
+  const current = () => !!props.here && !props.here.exercise;
+  const taskState = (task: TaskRef): MarkState =>
+    course.progress?.solved().has(task.name) ? "done" : "todo";
   return (
     <li>
       <a
         class={styles.lesson}
         href={lessonHref(course.outline.slug, props.lesson.id)}
-        aria-current={props.here && !props.here.exercise ? "page" : undefined}
+        aria-current={current() ? "page" : undefined}
       >
-        <Mark
-          state={done() ? "done" : "todo"}
-          current={!!props.here && !props.here.exercise}
-          class={styles.lessonMark}
-        />
+        <Mark state={state()} current={current()} class={styles.lessonMark} />
         <span class={styles.lessonTitle}>{props.lesson.title}</span>
         <Show when={props.added}>
           <span class="pill next">New</span>
@@ -289,7 +288,7 @@ function ContentsLesson(props: {
                   }
                 >
                   <Mark
-                    state={state(task)}
+                    state={taskState(task)}
                     current={props.here?.exercise === task.name}
                     class={styles.exerciseMark}
                   />

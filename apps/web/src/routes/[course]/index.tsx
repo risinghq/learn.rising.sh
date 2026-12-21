@@ -78,6 +78,7 @@ export default function CourseHome() {
   const solved = () => course.progress?.solved() ?? new Set<string>();
   const count = createMemo(() => tally(course.outline, solved()));
   const next = createMemo(() => nextUnsolved(course.outline, solved()));
+  const nextTask = () => (course.progress ? next()?.task.name : undefined);
   const complete = () => count().total > 0 && count().done === count().total;
   const shelf = useShelf(() => course.outline.slug);
   const resume = createMemo((): Resume | undefined => {
@@ -277,7 +278,7 @@ export default function CourseHome() {
                     unit={unit}
                     head={sectioned()}
                     solved={solved()}
-                    next={course.progress ? next()?.task.name : undefined}
+                    next={nextTask()}
                   />
                 )}
               </For>
