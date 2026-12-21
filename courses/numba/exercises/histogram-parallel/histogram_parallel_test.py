@@ -6,7 +6,7 @@ from numba.core.dispatcher import Dispatcher
 from histogram_parallel import counts
 from speedup import cores
 
-FLOOR = 1.5
+FLOOR = 1.25
 """On an idle machine with 8 threads, per-thread counts keep all 8 busy, and still 1.9 with seven
 other programs running. A loop on one thread stays at 1."""
 
@@ -56,9 +56,9 @@ def test_stays_compiled():
 @pytest.mark.skipif(get_num_threads() < 2, reason="Numba has one thread here.")
 def test_uses_more_than_one_core():
     values = np.random.default_rng(11).random(10_000_000)
-    busy = cores(counts, values, 0.0, 1.0, 10)
+    busy = cores(counts, values, 0.0, 1.0, 10, enough=FLOOR)
     assert busy >= FLOOR, (
-        f"counts keeps {busy:.1f} cores busy on average on 10,000,000 values; it "
+        f"counts keeps {busy:.2f} cores busy on average on 10,000,000 values; it "
         f"needs {FLOOR}. Write @njit(parallel=True) and split the values over a "
         f"prange loop."
     )

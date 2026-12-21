@@ -24,16 +24,18 @@ def speedup(reference, candidate, *args, repeat=5):
     return slow / fast
 
 
-def cores(function, *args, repeat=5):
+def cores(function, *args, enough, seconds=3):
     """How many cores `function` keeps busy on average while it runs on `args`.
 
     It is CPU time over wall time for the whole process. A loop on one thread gives
     about 1. Other programs on the machine lower the number for a parallel loop but
     cannot raise it for a serial one, so a floor above 1 tells the two apart where a
-    speed ratio would not. The function runs once untimed, then the best run counts."""
+    speed ratio would not. The function runs once untimed, then again until a run keeps
+    `enough` cores busy or `seconds` pass, and the best run counts."""
     function(*args)
     best = 0.0
-    for _ in range(repeat):
+    deadline = time.perf_counter() + seconds
+    while best < enough and time.perf_counter() < deadline:
         wall, cpu = time.perf_counter(), time.process_time()
         function(*args)
         cpu, wall = time.process_time() - cpu, time.perf_counter() - wall

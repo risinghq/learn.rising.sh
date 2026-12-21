@@ -7,4 +7,4 @@ on one core.
 
 Make it run on all of Numba's threads and still return exactly the counts
 `np.histogram` gives. The grade checks 2,000,000 values and measures how many
-cores the function keeps busy: it needs more than 1.5 on average.
+cores the function keeps busy: it needs at least 1.25 on average.
