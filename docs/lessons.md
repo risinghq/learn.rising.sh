@@ -45,7 +45,12 @@ url = "https://example.org/ada"
 title = "Integrating motion"
 summary = "We start by comparing Euler with leapfrog."
 lessons = ["euler-leapfrog", "pendulum", "kepler"]
+# Optional. Three to five facts the unit's last lesson ends with.
+remember = ["Leapfrog keeps the energy bounded; Euler lets it grow."]
 ```
+
+A `remember` fact is one a learner needs again after the course, in words the
+unit already taught. Backticks mark code.
 
 `language` picks the language module: `python`, `julia`, `react`, `shell` or
 `design`. Each unit lists its lessons by slug, and that list is the course
@@ -198,8 +203,8 @@ folder.
 
 ## The site
 
-The last lesson of a unit with more than one lesson ends with a recap: the
-unit's summary and every exercise of the unit, solved or not.
+The last lesson of a unit ends with the unit's `remember` list. A unit without
+one ends with no recap.
 
 `mise run dev` compiles every course into the local bucket and runs the site on
 `vite`. A lesson is at `/<course>/<lesson>` and an exercise at

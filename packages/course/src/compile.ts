@@ -59,10 +59,11 @@ export function compile(found: Syllabus, revision: string): Course {
       role: role ?? "Written by",
       url: url ?? null,
     })),
-    units: manifest.units.map(({ title, summary, art, lessons }) => ({
+    units: manifest.units.map(({ title, summary, art, remember, lessons }) => ({
       title,
       summary: summary ?? "",
       art: art ?? null,
+      remember: remember ?? [],
       lessons,
     })),
     lessons: [...found.plan].map(([stem, steps]) => ({

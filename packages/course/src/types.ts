@@ -25,6 +25,8 @@ export type Unit = {
   title: string;
   summary: string;
   art: string | null;
+  /** What to keep from the unit, one fact each. Older revisions lack it. */
+  remember?: string[];
   lessons: string[];
 };
 

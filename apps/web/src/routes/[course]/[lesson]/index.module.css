@@ -1,5 +1,4 @@
-.how,
-.recap > p {
+.how {
   color: var(--text2);
 }
 .how a {

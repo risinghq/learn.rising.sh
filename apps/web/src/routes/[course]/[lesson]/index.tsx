@@ -19,7 +19,7 @@ import { Mark, type MarkState } from "../../../components/Mark";
 import { Missing, MissingText } from "../../../components/Missing";
 import { OnThisPage, type Heading } from "../../../components/OnThisPage";
 import { PageHead } from "../../../components/PageHead";
-import { Article, Html } from "../../../components/Reading";
+import { Article, Html, Prose } from "../../../components/Reading";
 import { Shell } from "../../../components/Shell";
 import { Ticks } from "../../../components/Ticks";
 import styles from "./index.module.css";
@@ -90,7 +90,7 @@ function LessonView(props: { lesson: Lesson }) {
   const endedUnit = () =>
     course.outline.units.find(
       (unit) =>
-        unit.lessons.length > 1 && unit.lessons.at(-1) === props.lesson.id,
+        unit.remember?.length && unit.lessons.at(-1) === props.lesson.id,
     );
   return (
     <>
@@ -126,7 +126,9 @@ function LessonView(props: { lesson: Lesson }) {
         <Show when={!first()}>
           <Complete lessonId={props.lesson.id} />
         </Show>
-        <Show when={endedUnit()}>{(unit) => <Recap unit={unit()} />}</Show>
+        <Show when={endedUnit()}>
+          {(unit) => <Recap title={unit().title} facts={unit().remember!} />}
+        </Show>
       </Article>
     </>
   );
@@ -190,47 +192,21 @@ function Practice(props: { lesson: string; tasks: TaskRef[] }) {
   );
 }
 
-type OutlineUnit = ReturnType<typeof useCourse>["outline"]["units"][number];
-
-/** The end of a unit: its summary and every exercise the unit asked for. */
-function Recap(props: { unit: OutlineUnit }) {
-  const course = useCourse();
-  const rows = createMemo(() =>
-    props.unit.lessons.flatMap((id) =>
-      (course.outline.lessons.find((item) => item.id === id)?.tasks ?? []).map(
-        (task) => ({ task, lesson: id }),
-      ),
-    ),
-  );
-  const state = (name: string): MarkState =>
-    course.progress?.solved().has(name) ? "done" : "todo";
+function Recap(props: { title: string; facts: string[] }) {
   return (
-    <Show when={rows().length > 0}>
-      <section class={styles.recap}>
-        <h2>Recap: {props.unit.title}</h2>
-        <p>{props.unit.summary}</p>
-        <ul class={styles.list}>
-          <For each={rows()}>
-            {(row) => (
+    <section class={styles.recap}>
+      <h2>What to remember: {props.title}</h2>
+      <Prose>
+        <ul>
+          <For each={props.facts}>
+            {(fact) => (
               <li>
-                <a
-                  class={styles.row}
-                  href={exerciseHref(
-                    course.outline.slug,
-                    row.lesson,
-                    row.task.name,
-                  )}
-                >
-                  <Mark state={state(row.task.name)} />
-                  <span class={styles.title}>
-                    <Ticks text={row.task.title} />
-                  </span>
-                </a>
+                <Ticks text={fact} />
               </li>
             )}
           </For>
         </ul>
-      </section>
-    </Show>
+      </Prose>
+    </section>
   );
 }
