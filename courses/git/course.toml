@@ -35,39 +35,83 @@ title = "Everyday git"
 art = "everyday"
 summary = "We start with the loop you'll repeat every day: stage, commit, read the log. Along the way we'll write good commit messages and keep junk out of the repository."
 lessons = ["setup", "everyday-git"]
+remember = [
+  "`git add` copies a change from your folder to the index. `git commit` saves the index as a commit.",
+  "`git diff` shows what you haven't staged, and `git diff --staged` shows what the next commit will hold.",
+  "Git can usually bring back what you staged or committed. It can't bring back a change it never saw.",
+  "`.gitignore` has no effect on a file Git already tracks. `git rm --cached` stops tracking it.",
+  "A password you pushed is public. Revoke it first, then clean the history.",
+]
 
 [[units]]
 title = "Inside git"
 art = "inside"
 summary = "Git stops being magic once you see its objects. We'll read blobs, trees and commits, then build a commit and a branch by hand."
 lessons = ["inside-git"]
+remember = [
+  "A blob holds a file's content, a tree holds names, and a commit points to one tree and to its parents.",
+  "Every commit is a full snapshot of the project, not a list of changes.",
+  "A branch is a small file with one commit hash in it. `HEAD` says which branch you're on.",
+  "A commit's hash covers its parents, so changing an old commit changes every commit after it.",
+]
 
 [[units]]
 title = "Branches and merge"
 art = "branches"
 summary = "A branch is just a pointer, and that makes it cheap. We'll merge, rebase, resolve a conflict and share work through a remote."
 lessons = ["branches-and-merge"]
+remember = [
+  "`git commit` moves only the branch `HEAD` points to.",
+  "A fast-forward moves a pointer. A real merge makes a commit with two parents.",
+  "A merge conflicts only where both sides changed the same lines since their merge base. `git merge --abort` takes you back.",
+  "Rebase copies your commits to new hashes, so don't rebase commits other people have.",
+  "A merge without conflicts can still break the code. Run the tests after every merge.",
+]
 
 [[units]]
 title = "Undo and rescue"
 art = "undo"
 summary = "Almost nothing in Git is lost for good. We'll squash, move and revert commits, restore files, dig work out of the reflog and find a bug with bisect."
 lessons = ["undo-and-rescue"]
+remember = [
+  "`git reset --soft` moves the branch, `--mixed` also resets the index, and `--hard` also overwrites your files.",
+  "The reflog lists every commit `HEAD` has been on. Look there first when a commit goes missing.",
+  "When others already have the commit, undo it with `git revert`, not with `git reset`.",
+  "`git bisect` halves the search with each test, so 40 commits take about 6.",
+]
 
 [[units]]
 title = "Git in a research group"
 art = "research-group"
 summary = "Research code needs to say which version made which result. We'll tag releases, trace a result back to its commit and keep large data out of history."
 lessons = ["git-in-a-research-group"]
+remember = [
+  "Git keeps every version. Deleting a large file in a new commit doesn't make the clone smaller.",
+  "Raw data belongs in storage made for data. The repository keeps the code and says where the data is.",
+  "Tag the version behind each paper with an annotated tag.",
+  "Write the output of `git describe --tags --dirty --always` into every result. If it ends in `-dirty`, nobody can reproduce that result.",
+]
 
 [[units]]
 title = "Project: rescue a lab's repository"
 art = "project-rescue"
 summary = "A lab's repository had a bad week. We'll recover a cleared stash, a staged file lost to a hard reset and undo a merge everyone has pulled."
 lessons = ["rescue-project"]
+remember = [
+  "A stash is a commit. After it's cleared, `git fsck` finds it and `git stash apply` takes its hash.",
+  "A staged file survives a hard reset as a blob without a name. `git fsck --lost-found` writes it to a file.",
+  "`git revert -m 1` undoes a merge everyone has pulled. To merge that branch again, revert the revert first.",
+  "`git gc --prune=now` deletes what you could still rescue. Don't run it while something is missing.",
+]
 
 [[units]]
 title = "Reading the git source"
 art = "source"
 summary = "To finish, we open Git itself. We'll find where a command lives in the C source and read how it does its work."
 lessons = ["reading-git-source"]
+remember = [
+  "Most commands start in a function called `cmd_NAME`, in a file under `builtin/`.",
+  "`GIT_TRACE=1` prints the commands Git runs behind the one you typed.",
+  "To find the code behind a message, search for a fixed part of it with `git grep -n`.",
+  "The tests in `t/` show how a command behaves in cases its manual page skips.",
+]

@@ -12,6 +12,8 @@ export type ManifestUnit = {
   summary?: string;
   /** The stem of a picture in `art/`, as `"loop"` for `art/loop.webp`. */
   art?: string;
+  /** What to keep from the unit, one fact each. */
+  remember?: string[];
   lessons: string[];
 };
 
@@ -233,11 +235,20 @@ export class Syllabus {
     const units = Array.isArray(data.units) ? data.units : [];
     if (units.length === 0) faults.push("course.toml has no [[units]]");
     units.forEach((unit, at) => {
-      const { title, lessons, art } = unit as Partial<ManifestUnit>;
+      const {
+        title,
+        lessons,
+        art,
+        remember = [],
+      } = unit as Partial<ManifestUnit>;
       if (typeof title !== "string" || !Array.isArray(lessons))
         faults.push(`unit ${at + 1} in course.toml needs a title and lessons`);
       if (!artName(art))
         faults.push(`unit ${at + 1} in course.toml names art ${String(art)}`);
+      if (!strings(remember))
+        faults.push(
+          `unit ${at + 1} in course.toml: remember is a list of strings`,
+        );
     });
     if (!artName(data.art))
       faults.push(`course.toml names art ${String(data.art)}`);

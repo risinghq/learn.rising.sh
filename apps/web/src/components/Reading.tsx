@@ -17,6 +17,11 @@ export function Article(props: { children: JSX.Element }) {
   );
 }
 
+/** Lesson text written as JSX, with the styles compiled Markdown gets. */
+export function Prose(props: { children: JSX.Element }) {
+  return <div class={styles.prose}>{props.children}</div>;
+}
+
 export function Html(props: { html: string; lede?: boolean; class?: string }) {
   const course = useCourse();
   const [el, setEl] = createSignal<HTMLElement>();

@@ -117,6 +117,24 @@ test("an exercise named twice, missing or never named fails the build", () => {
   );
 });
 
+const remembering = (facts: string) =>
+  course({
+    "course.toml": manifest(["one"]).replace(
+      "[[units]]\n",
+      `[[units]]\nremember = ${facts}\n`,
+    ),
+    "lessons/one.md": lesson("One"),
+  });
+
+test("a unit ships the facts it asks the learner to remember", () => {
+  const built = compile(new Syllabus(remembering('["`add` stages"]')), "rev");
+  expect(built.units[0]!.remember).toEqual(["`add` stages"]);
+  rmSync(folder, { recursive: true, force: true });
+  expect(() => new Syllabus(remembering('"one fact"'))).toThrow(
+    "unit 1 in course.toml: remember is a list of strings",
+  );
+});
+
 test("art named in course.toml ships with the site and must exist", () => {
   const files = {
     "course.toml":
