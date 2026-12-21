@@ -21,11 +21,8 @@ function bucketName(name: string | undefined): string {
 // cf's error code for a key the bucket does not hold.
 const NO_SUCH_KEY = "[10007]";
 
-const local = process.argv.includes("--local");
-
 function cf(args: string[]) {
   const command = ["r2", "objects", ...args, "--bucket-name", BUCKET];
-  if (local) command.push("--local");
   const result = spawnSync("cf", command, { cwd: APP, encoding: "utf8" });
   return {
     ok: result.status === 0,
@@ -61,7 +58,6 @@ function put(object: BucketObject, file: string): Promise<void> {
     "--content-type",
     object.type,
   ];
-  if (local) command.push("--local");
   return new Promise((resolve, reject) => {
     const child = spawn("cf", command, { cwd: APP });
     let stderr = "";
