@@ -9,9 +9,23 @@ summary = "A hands-on course in Numba. We compile plain Python loops to machine 
 title = "Compile a loop"
 summary = "We compile a loop with @njit and see why the first call is slow, read the error when types do not join, fill a grid where NumPy has no single array operation, and simulate with seeded random numbers."
 lessons = ["jit", "nopython", "grids", "random"]
+remember = [
+  "Numba compiles on the first call for each set of argument types. Make one untimed call before you time a function.",
+  "Each variable and the return value get one type in compiled code. Returning `0` on one path and an array on another raises `TypingError` at the first call.",
+  "Keep the `@njit` function to the numeric core, with arrays and numbers in and out. Read files and plot in plain Python around it.",
+  "NumPy cannot stop one element of an array early. When each element needs a different number of steps, write a Numba loop.",
+  "Seed with `np.random.seed` inside the compiled function. A seed set in plain Python does not reach Numba's generator.",
+]
 
 [[units]]
 title = "Faster loops"
 art = "faster"
 summary = "We make compiled loops faster three ways: do less work per step, visit memory in the order it is stored, and split the loop across cores without losing a count."
 lessons = ["less-work", "memory", "parallel"]
+remember = [
+  "A compiler does not fix your algorithm. A moving average with a running total does two operations per output, where the direct loop does `w`.",
+  "On a C-order 2D array, put the column index in the inner loop. Reading down columns can be several times slower.",
+  "When a library function fits the work, call it. `a @ b` runs far faster than your own matrix multiply loop.",
+  "In a `prange` loop, adding into a scalar is safe, but `result[b] += 1` on a shared array silently loses counts. Give each thread its own array.",
+  "`prange` gives each thread one block of iterations by default. When iterations cost unequal time, smaller chunks with `parallel_chunksize` balance the threads.",
+]

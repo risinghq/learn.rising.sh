@@ -9,9 +9,23 @@ summary = "A hands-on start in React for people who already write JavaScript. We
 title = "Components and state"
 summary = "We write a component that greets the reader from its props, a counter that keeps state between renders, a playlist that changes without mutating, a list that filters and sorts as you type, and an accordion whose panels share one state. We fix a render that is not pure, a button that reads stale state and a price copied from a prop."
 lessons = ["components", "state", "lists", "sharing-state"]
+remember = [
+  "A setter does not change the value in the current render. When the next state depends on the previous one, pass a function: `setCount((c) => c + 1)`.",
+  "Never change state in place. After `todos.push(item)`, `setTodos(todos)` renders nothing, so pass a new array such as `[...todos, item]`.",
+  "Give each list item a stable id as its `key`. An index key makes React reuse the wrong item's state after a removal or filter.",
+  "Do not store what you can compute from props or state. Compute it during the render, so it cannot fall out of step.",
+  "Keep state in the lowest component that contains every reader. A change renders the owner and every component inside it.",
+]
 
 [[units]]
 title = "Effects and shared state"
 art = "effects"
 summary = "We run a timer and a request inside effects that clean up after themselves, drop an effect that only copied state, and stop a chat from reconnecting on every render. We write the reducer of a todo list and of a request status, fix a cart that never updates, build a debounce hook, and stop a context from rendering every reader on each click."
 lessons = ["effects", "reducers", "hooks-and-context"]
+remember = [
+  "Whatever an effect starts, its cleanup stops. For a request, the cleanup makes the effect ignore an answer that arrives too late.",
+  "Use an effect only to reach outside React: a timer, a request, the page title. An object or function made during render, used as a dependency, reruns the effect every time.",
+  "Use one `status` field for a request, not separate loading and error flags. Flags allow states that mean nothing, such as a spinner beside an error.",
+  "A custom hook shares code, not state. Call hooks at the top level, never inside a condition or a loop.",
+  "When a context value changes, every reader renders, and `memo` does not stop it. Keep an object value stable with `useMemo`.",
+]
