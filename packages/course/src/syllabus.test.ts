@@ -44,6 +44,27 @@ test("units order the lessons and lessons order the exercises", () => {
   ]);
 });
 
+test("an exercise follows the section that names it", () => {
+  const source = course({
+    "course.toml": manifest(["one"]),
+    "lessons/one.md":
+      "# One\n\nIntro.\n\n" +
+      "## Add\n\n```exercise\nadd\n```\n\nText after the block.\n\n" +
+      "## Commit\n\nText.\n\n" +
+      "## Exercises\n\n```exercise\ncommit\n```\n",
+    "exercises/add/readme.md": "# Do add\n\nAdd.\n",
+    "exercises/commit/readme.md": "# Do commit\n\nCommit.\n",
+  });
+  const [built] = compile(new Syllabus(source), "rev").lessons;
+  expect(built!.steps.map((step) => step.title)).toEqual([
+    "One",
+    "Add",
+    "Do add",
+    "Commit",
+    "Do commit",
+  ]);
+});
+
 test("the pack carries each task and one hint per list item", () => {
   const source = course({
     "course.toml": manifest(["one"]),

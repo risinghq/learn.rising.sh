@@ -123,20 +123,16 @@ function heading(line: string): string {
   return line.replace(/^[#\s]+/, "").trim();
 }
 
-/** A section that holds only `exercise` blocks is dropped. */
-export function sections(text: string): { title: string; body: string }[] {
+type Section = { title: string; body: string; exercises: string[] };
+
+function sections(text: string): Section[] {
   const all = lines(text);
   const starts = h2Lines(text);
-  const begins = [0, ...starts];
-  const ends = [...starts, all.length];
-  const found = [];
-  for (const [i, begin] of begins.entries()) {
-    const chunk = all.slice(begin, ends[i]);
-    const body = chunk.slice(1).join("\n");
-    if (chunk.length === 0 || isBlank(body)) continue;
-    found.push({ title: heading(chunk[0]!), body });
-  }
-  return found;
+  return [0, ...starts].map((begin, i) => {
+    const [title = "", ...rest] = all.slice(begin, starts[i] ?? all.length);
+    const body = rest.join("\n");
+    return { title: heading(title), body, exercises: namedIn(body) };
+  });
 }
 
 export function namedIn(text: string): string[] {
@@ -349,17 +345,16 @@ export class Syllabus {
     throw new Error(`${this.slug}:\n  ${faults.join("\n  ")}`);
   }
 
+  /** Each section, then the exercises it names. A section that only names exercises has no text to show. */
   private steps(stem: string): Step[] {
-    const text = this.lessonText(stem);
-    const reading: Step[] = sections(text).map(({ title, body }) => ({
-      title,
-      text: body,
-    }));
-    const exercises = namedIn(text).map((name) => ({
-      title: this.exerciseTitle(name),
-      exercise: name,
-    }));
-    return [...reading, ...exercises];
+    const steps: Step[] = [];
+    for (const { title, body, exercises } of sections(this.lessonText(stem))) {
+      if (!isBlank(body)) steps.push({ title, text: body });
+      for (const name of exercises) {
+        steps.push({ title: this.exerciseTitle(name), exercise: name });
+      }
+    }
+    return steps;
   }
 }
 

@@ -53,6 +53,10 @@ That is the whole format: the type, a space, the size in bytes, a null byte and
 the content. The file name is the SHA-1 of those bytes. The name `hello.txt`
 does not appear. A blob stores only content.
 
+```exercise
+object-in-python
+```
+
 ## A tree and a commit
 
 ```sh
@@ -82,6 +86,10 @@ git cat-file -p 68aba62e
 A tree maps names to blobs and to other trees. A commit points to a tree and to
 its parents, and records the author, the date and the message. The fourth type,
 `tag`, points to a commit and gives it a name and a signature.
+
+```exercise
+read-objects
+```
 
 ## A commit is a full snapshot
 
@@ -134,6 +142,10 @@ That is also why git has no rename record: `git log --follow` and `git diff -M`
 find renames afterwards by matching blob hashes, then by content similarity (50%
 by default).
 
+```exercise
+snapshots-and-renames
+```
+
 ## Branches and HEAD
 
 ```sh
@@ -147,6 +159,10 @@ Creating a branch writes 41 bytes, which is why branches in git cost nothing.
 If `HEAD` holds a hash and not `ref: ...`, you are in "detached HEAD". No branch
 reaches the commits you make there.
 
+```exercise
+branch-by-hand
+```
+
 ## What git commit does
 
 `git commit` does three things, and each has its own plumbing command:
@@ -157,6 +173,10 @@ reaches the commits you make there.
 
 The commit-by-hand exercise asks you to make a commit this way, without
 `git add` or `git commit`.
+
+```exercise
+commit-by-hand
+```
 
 ## Read the code
 
@@ -235,19 +255,4 @@ When you clone, the objects arrive packed. To see them loose again:
 mkdir ../loose && cd ../loose && git init
 git unpack-objects < ../demo/.git/objects/pack/pack-*.pack
 find .git/objects -type f
-```
-
-## Exercises
-
-```exercise
-read-objects
-snapshots-and-renames
-branch-by-hand
-```
-
-## Going further
-
-```exercise
-commit-by-hand
-object-in-python
 ```

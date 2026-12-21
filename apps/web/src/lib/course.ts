@@ -1,11 +1,9 @@
 import {
   exercise,
-  lessonRef,
   type Exercise,
   type Lesson,
   type LessonRef,
   type Outline,
-  type TaskRef,
 } from "@learn/course";
 
 export type {
@@ -40,48 +38,6 @@ export function readKey(lessonId: string): string {
 
 export function lesson(course: Outline, id: string): LessonRef | undefined {
   return course.lessons.find((item) => item.id === id);
-}
-
-type Section = { id: string; title: string; html: string };
-
-/** The first step is the intro when it has the lesson's title or none. */
-export type LessonPage = {
-  intro?: string;
-  sections: Section[];
-  tasks: TaskRef[];
-};
-
-export function lessonPage(item: Lesson): LessonPage {
-  const readings = item.steps.flatMap((step) => ("html" in step ? [step] : []));
-  const first = readings[0];
-  const hasIntro =
-    first !== undefined &&
-    item.steps[0] === first &&
-    (first.title === "" || first.title === item.title);
-  const taken = new Set<string>();
-  return {
-    intro: hasIntro ? first.html : undefined,
-    sections: readings.slice(hasIntro ? 1 : 0).map((step, i) => ({
-      id: anchor(step.title, i + 1, taken),
-      title: step.title,
-      html: step.html,
-    })),
-    tasks: lessonRef(item).tasks,
-  };
-}
-
-function anchor(title: string, n: number, taken: Set<string>): string {
-  const base =
-    title
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "") || `s${n}`;
-  let id = base;
-  for (let i = 2; taken.has(id); i++) id = `${base}-${i}`;
-  taken.add(id);
-  return id;
 }
 
 export function findExercise(

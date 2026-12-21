@@ -45,6 +45,10 @@ solution: git switch --detach main~2; git commit; git switch -c experiment
 hint: main~2 names the commit two steps before main.
 ```
 
+```exercise
+detached-head
+```
+
 ## Fast-forward and a real merge
 
 If `main` has not moved since you created your branch, `git merge tuning` only
@@ -78,6 +82,11 @@ hint: The first merge only moves main. The second one needs a commit with two pa
 `git merge-base` is in `builtin/merge-base.c:147`. The real search for common
 ancestors lives in `commit-reach.c`. Look for `paint_down_to_common`: it paints
 the commits reachable from each side and stops where the colours meet.
+
+```exercise
+fast-forward
+merge-commit
+```
 
 ## Conflicts
 
@@ -117,6 +126,10 @@ If you get lost, `git merge --abort` returns to the state before the merge.
 same conflict comes back, for example when you repeat a rebase, git applies your
 resolution.
 
+```exercise
+conflict
+```
+
 ## Rebase
 
 `git rebase main` takes your commits that are not in `main` and applies them
@@ -145,6 +158,11 @@ messages or reorder them.
 The rule: do not rewrite commits that others already have. If the branch is
 yours alone, rewrite it as much as you like.
 
+```exercise
+rebase-a-branch
+clean-rebase
+```
+
 ## Push after a rebase
 
 After a rebase, your local branch and the remote one have diverged. A plain
@@ -166,6 +184,10 @@ lease passes. `push.useForceIfIncludes=true`, from the setup, adds
 from some entry in your branch's reflog, which means you integrated it at some
 point. It is in `remote.c:2596`, `is_reachable_in_reflog`.
 
+```exercise
+shared-remote
+```
+
 ## A second working tree
 
 You are halfway through a change when a colleague asks you to fix `main`. You
@@ -182,6 +204,10 @@ cd - && git worktree remove ../hotfix
 Git refuses to check out one branch in two working trees, so two folders can
 never move the same branch. `.git` in the new folder is a file that points back
 to the main repository.
+
+```exercise
+worktree
+```
 
 ## Merge or rebase
 
@@ -213,21 +239,3 @@ when the same conflict comes back with the same text.
   `git rebase --rebase-merges` to keep them.
 - **Rebasing shared commits.** Anyone who built on the old commits now has
   copies with other hashes. Their next pull brings both versions back.
-
-## Exercises
-
-```exercise
-fast-forward
-merge-commit
-detached-head
-rebase-a-branch
-```
-
-## Going further
-
-```exercise
-conflict
-clean-rebase
-shared-remote
-worktree
-```

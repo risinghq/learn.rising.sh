@@ -61,6 +61,10 @@ git stash apply HASH
 
 `git stash apply` takes any stash commit, not only `stash@{0}`.
 
+```exercise
+dropped-stash
+```
+
 ## A staged file that never became a commit
 
 `git add` writes the file's content as a blob right away. A blob has no name:
@@ -76,6 +80,10 @@ ls .git/lost-found/other
 hash, and each dangling commit to `.git/lost-found/commit/`. If you staged a
 file twice, both versions are there, so read the contents to tell them apart.
 `grep` across the folder is quicker than opening each file.
+
+```exercise
+lost-staged-file
+```
 
 ## Revert a merge
 
@@ -101,6 +109,10 @@ git revert REVERT
 git merge new-units
 ```
 
+```exercise
+revert-a-merge
+```
+
 ## Where the rescue fails
 
 - **Too many dangling objects.** Every version you staged and then changed again
@@ -121,11 +133,3 @@ git merge new-units
 - **The wrong `-m`.** `git revert -m 2` on a merge into `main` undoes `main`'s
   side and keeps the branch. Check the parents with
   `git log -1 --format=%p MERGE` first: parent 1 is the branch you merged into.
-
-## Exercises
-
-```exercise
-dropped-stash
-lost-staged-file
-revert-a-merge
-```

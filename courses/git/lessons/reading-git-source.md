@@ -83,6 +83,10 @@ Other useful variables:
 | `GIT_TRACE_PERFORMANCE=1` | how long each step takes                           |
 | `GIT_TRACE_SETUP=1`       | how it found the repository and the working tree   |
 
+```exercise
+trace-a-pull
+```
+
 ## Search the code
 
 `git grep` searches the files git tracks, and it is fast:
@@ -104,6 +108,10 @@ git blame -L 52,56 builtin/reset.c
 
 This works only in a full clone. With `--depth 1` you have a single commit. If
 you want the history, run `git fetch --unshallow` and wait a few minutes.
+
+```exercise
+read-the-source
+```
 
 ## Map of the files
 
@@ -165,10 +173,3 @@ leaves you reading the wrong half of it.
 - **The line numbers moved.** Each line number in this lesson is from v2.53.0.
   On another version, search the name of the function or the variable instead of
   jumping to a line.
-
-## Going further
-
-```exercise
-read-the-source
-trace-a-pull
-```
