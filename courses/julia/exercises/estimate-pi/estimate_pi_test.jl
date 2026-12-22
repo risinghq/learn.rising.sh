@@ -5,7 +5,9 @@ using Random
 end
 
 @testset "one seed gives one answer" begin
-    @test estimate_pi(1000, Xoshiro(3)) == estimate_pi(1000, Xoshiro(3))
+    # Two generators often agree on one hit count, but not on five in a row.
+    runs(rng) = [estimate_pi(1000, rng) for _ in 1:5]
+    @test runs(Xoshiro(3)) == runs(Xoshiro(3))
 end
 
 @testset "another seed gives another answer" begin

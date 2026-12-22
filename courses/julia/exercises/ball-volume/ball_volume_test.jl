@@ -23,5 +23,7 @@ end
 end
 
 @testset "the generator is the one passed in" begin
-    @test ball_volume(4, 500, Xoshiro(9)) == ball_volume(4, 500, Xoshiro(9))
+    # Two generators often agree on one hit count, but not on five in a row.
+    runs(rng) = [ball_volume(4, 500, rng) for _ in 1:5]
+    @test runs(Xoshiro(9)) == runs(Xoshiro(9))
 end
