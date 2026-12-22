@@ -1,6 +1,7 @@
 import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { Syllabus } from "@learn/course/syllabus";
 import { Ledger } from "./ledger";
 import { plan } from "./plan";
 import { Verifier, type Check, type Shard } from "./verify";
@@ -32,8 +33,12 @@ function shardOf(text: string): Shard {
   return { index: index! - 1, count: count! };
 }
 
+function onMacos(folder: string): boolean {
+  return new Syllabus(folder).manifest.verify?.macos === true;
+}
+
 async function main(args: string[]): Promise<number> {
-  const { values, positionals: folders } = parseArgs({
+  const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
     options: {
@@ -42,8 +47,11 @@ async function main(args: string[]): Promise<number> {
       ledger: { type: "string", default: join(cache(), "rising", "verified") },
       shard: { type: "string", default: "1/1" },
       rising: { type: "string", default: BINARY },
+      macos: { type: "boolean", default: false },
     },
   });
+  const folders = values.macos ? positionals.filter(onMacos) : positionals;
+  if (folders.length === 0) throw new Error("no course to verify");
   const verifier = new Verifier(
     resolve(values.rising),
     new Ledger(resolve(values.ledger)),

@@ -1,0 +1,59 @@
+name: macos
+
+# GitHub hands out Mac runners slowly or not at all, so pull requests and deploys do not wait
+# for one. A release does. Run it by hand after a change to how a course grades on a Mac.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  binary:
+    name: Build rising for macOS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
+        with:
+          install_args: bun zig
+      - run: bun install --frozen-lockfile
+      # Learners get a cross-built binary, so the check grades with one too.
+      - run: mise run build:cli
+        env:
+          SCRIPTC_TARGET: aarch64-macos
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rising-macos
+          path: apps/cli/dist/rising
+          retention-days: 1
+
+  verify:
+    name: Courses on macOS
+    needs: [binary]
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # The runner may put Homebrew's bash 5 first on PATH. A learner's Mac runs
+      # scripts with the system bash 3.2.
+      - run: |
+          mkdir "$RUNNER_TEMP/bin"
+          ln -s /bin/bash "$RUNNER_TEMP/bin/bash"
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
+        with:
+          install_args: bun typst
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rising-macos
+          path: apps/cli/dist
+      - run: chmod +x apps/cli/dist/rising
+      - run: bun apps/verify/src/main.ts --macos courses/*/

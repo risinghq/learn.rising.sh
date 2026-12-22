@@ -150,6 +150,11 @@ depends = ["build:play"]
 dir = "apps/web"
 run = ["bun scripts/seed.ts", "bun scripts/migrate.ts --local", "bun scripts/e2e.ts"]
 
+[tasks."test:live"]
+description = "Drive the live site in Chrome with the same tests, signed in as learners made for the run and deleted after it; cf uses the risinghq profile"
+dir = "apps/web"
+run = "bun scripts/live.ts"
+
 [tasks."dev:fixtures"]
 description = "Seed the local database with learners in every certificate state and print a session cookie for each"
 dir = "apps/web"

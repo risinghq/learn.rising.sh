@@ -1,5 +1,4 @@
 import { LANGUAGES } from "@learn/course/languages";
-import type { Platform } from "@learn/course/syllabus";
 import type { Pending } from "./verify";
 
 /** Keeps each course job to a few minutes. */
@@ -8,16 +7,8 @@ const UNITS_PER_SHARD = 30;
 type Environment = {
   /** Names the job, its artifact and its cache, so it holds no `:` or `/`. */
   on: string;
-  runner: string;
   /** A Linux container image the job runs in; empty on the runner itself. */
   image: string;
-  /** Which `rising` build the job grades with. */
-  binary: "linux" | "macos";
-};
-
-const RUNNERS: Record<Platform, Environment> = {
-  linux: { on: "linux", runner: "ubuntu-latest", image: "", binary: "linux" },
-  macos: { on: "macos", runner: "macos-latest", image: "", binary: "macos" },
 };
 
 /** One CI course job. `tools` are mise install arguments, `packages` the apt packages
@@ -36,17 +27,12 @@ export type Plan = { courses: string[]; jobs: Job[] };
 function environments({ checking }: Pending): Environment[] {
   const images = (checking.images ?? []).map((image) => ({
     on: image.replaceAll(/[^\w.-]+/g, "-"),
-    runner: "ubuntu-latest",
     image,
-    binary: "linux" as const,
   }));
-  return [
-    ...(checking.platforms ?? ["linux"]).map((p) => RUNNERS[p]),
-    ...images,
-  ];
+  return [{ on: "linux", image: "" }, ...images];
 }
 
-/** The pending count is Linux's. Another environment runs whenever Linux has work and
+/** The pending count is the runner's own. An image runs whenever the runner has work and
  * checks the units its own ledger keys lack. */
 export function plan(pending: Pending[]): Plan {
   const left = pending.filter(({ count }) => count > 0);
