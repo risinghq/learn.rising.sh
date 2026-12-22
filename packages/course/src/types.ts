@@ -68,7 +68,12 @@ export type Course = {
   figures: string[];
 };
 
-export type TaskRef = { name: string; title: string };
+export type TaskRef = {
+  name: string;
+  title: string;
+  /** The lesson section that teaches it. Absent when it comes before the first section. */
+  section?: string;
+};
 
 /** The task and hints in Markdown, which the terminal renders itself. */
 export type PackExercise = TaskRef & {

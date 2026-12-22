@@ -1,5 +1,5 @@
 import { home } from "@learn/course/home";
-import { For, Loading, Show, createMemo, onSettled } from "solid-js";
+import { Loading, Show, createMemo, onSettled } from "solid-js";
 import { useNavigate, type RouteProps } from "@solidjs/router";
 import { isServer } from "@solidjs/web";
 import {
@@ -12,13 +12,10 @@ import {
   type TaskRef,
 } from "../../../lib/course";
 import { useCourse } from "../../../lib/course-context";
-import type { Progress } from "../../../lib/progress";
-import { Command } from "../../../components/Copy";
-import { GetStartedLink } from "../../../components/GetStarted";
-import { CheckIcon, ChevronIcon } from "../../../components/Icons";
+import { ExerciseBody } from "../../../components/Exercise";
 import { Missing, MissingText } from "../../../components/Missing";
 import { PageHead } from "../../../components/PageHead";
-import { Article, Html } from "../../../components/Reading";
+import { Article } from "../../../components/Reading";
 import { Shell } from "../../../components/Shell";
 import { Ticks } from "../../../components/Ticks";
 import styles from "./[exercise].module.css";
@@ -113,80 +110,15 @@ function ExerciseText(props: { lesson: LessonRef; task: TaskRef }) {
 
 function ExerciseView(props: { task: TaskRef; exercise: Exercise }) {
   const course = useCourse();
-  const id = () => `${course.outline.slug}/${props.exercise.name}`;
   return (
     <Article>
       <h1>
         <Ticks text={props.task.title} />
       </h1>
-      <div class={styles.meta}>
-        <code>{id()}</code>
-        <Show when={course.progress}>
-          {(progress) => (
-            <Status name={props.exercise.name} progress={progress()} />
-          )}
-        </Show>
-      </div>
-      <Html html={props.exercise.task} />
-      <h2>In your terminal</h2>
-      <Command lines={[`rising pull ${id()}`, `rising watch ${id()}`]} />
-      <p class={styles.note}>
-        rising watch checks your work now and after every save, until it passes.
-        <Show when={!course.progress}>
-          {" "}
-          <GetStartedLink page={courseHref(course.outline.slug)} />
-        </Show>
+      <p class={styles.id}>
+        <code>{`${course.outline.slug}/${props.exercise.name}`}</code>
       </p>
-      <Show when={props.exercise.hints.length > 0}>
-        <h2>Hints</h2>
-        <div class={styles.hints}>
-          <For each={props.exercise.hints}>
-            {(hint, i) => (
-              <details class={styles.hint}>
-                <summary>
-                  Hint {i() + 1}
-                  <ChevronIcon />
-                </summary>
-                <Html html={hint} class={styles.hintText} />
-              </details>
-            )}
-          </For>
-        </div>
-      </Show>
+      <ExerciseBody exercise={props.exercise} />
     </Article>
-  );
-}
-
-const POLL_MS = 10_000;
-
-/** A solve arrives from the terminal, so the page asks again while it waits for one. */
-function Status(props: { name: string; progress: Progress }) {
-  const solved = () => props.progress.solved().has(props.name);
-  onSettled(() => {
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible" && !solved())
-        props.progress.refresh();
-    }, POLL_MS);
-    return () => clearInterval(timer);
-  });
-  return (
-    <span class={styles.status} role="status">
-      <Show
-        when={solved()}
-        fallback={
-          <>
-            <span class="pill idle">Not solved yet</span>
-            <span class={styles.statusNote}>
-              This page updates when the check passes.
-            </span>
-          </>
-        }
-      >
-        <span class="pill passed">
-          <CheckIcon size={12} />
-          Solved
-        </span>
-      </Show>
-    </span>
   );
 }

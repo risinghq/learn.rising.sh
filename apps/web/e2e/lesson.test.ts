@@ -99,7 +99,7 @@ test("the next lesson keeps the sidebar in place and its current item in view", 
   const list = page.locator("#contents-list");
   const before = await list.boundingBox();
   await page.locator('a[rel="next"]').first().click();
-  await page.waitForURL("**/kahan-sum");
+  await page.waitForURL("**/computational-physics/rk4");
   await page.waitForLoadState("networkidle");
   const after = await list.boundingBox();
   expect(after?.x).toBe(before?.x);
@@ -125,13 +125,19 @@ test("the next lesson keeps the sidebar in place and its current item in view", 
 
 test("Back returns to the place in the lesson the learner left", async () => {
   const { page, context } = await open("/git/branches-and-merge");
-  const exercise = page.locator("section h3 + ul a").first();
-  await exercise.scrollIntoViewIfNeeded();
+  await page
+    .locator("#exercise\\:merge-commit summary")
+    .first()
+    .scrollIntoViewIfNeeded();
   const place = await page.evaluate(() => scrollY);
   expect(place).toBeGreaterThan(1000);
-  await exercise.click();
-  await page.waitForURL("**/git/branches-and-merge/*");
-  await page.locator("h1 + div code").waitFor();
+  await page
+    .locator('#contents-list a[href$="/merge-commit"]')
+    .evaluate((link: HTMLElement) => link.click());
+  await page.waitForURL("**/git/branches-and-merge/merge-commit");
+  await page
+    .getByRole("heading", { level: 1, name: "A merge commit" })
+    .waitFor();
   await page.goBack();
   await page.waitForFunction((y) => Math.abs(scrollY - y) < 5, place);
   await context.close();
@@ -174,14 +180,44 @@ test("a link to a section that moved opens it in the lesson that holds it now", 
   await context.close();
 });
 
-test("an exercise is offered inside the section that teaches it", async () => {
+test("an exercise opens in place, inside the section that teaches it", async () => {
+  const { page, context, diagnostics } = await open("/git/everyday-git");
+  const section = page.locator("section", {
+    has: page.getByRole("heading", {
+      name: "What stays out of the repository",
+    }),
+  });
+  const command = section.getByText("rising pull git/gitignore");
+  expect(await command.isVisible()).toBe(false);
+  await section.getByText("Ignore generated files").click();
+  await command.waitFor();
+  expect(page.url()).toBe(`${BASE}/git/everyday-git`);
+  expect(diagnostics).toEqual([]);
+  await context.close();
+});
+
+test("the link to the first exercise opens it", async () => {
   const { page, context } = await open("/git/everyday-git");
-  const offered = (title: string) =>
-    page
-      .locator("section", { has: page.getByRole("heading", { name: title }) })
-      .locator('a[href$="/gitignore"]')
-      .count();
-  expect(await offered("Working with others")).toBe(0);
-  expect(await offered("What stays out of the repository")).toBe(1);
+  await page.getByRole("link", { name: "Start with the first" }).click();
+  await page.locator("details[open]").first().waitFor();
+  await page.waitForFunction(() => {
+    const top = document
+      .querySelector("details[open]")
+      ?.getBoundingClientRect().top;
+    return top !== undefined && top >= 0 && top < innerHeight / 2;
+  });
+  await context.close();
+});
+
+test("an exercise's page leads back to the lesson where the reading goes on", async () => {
+  const { page, context } = await open("/git/everyday-git/split-commits");
+  await page.getByRole("link", { name: "Continue the lesson" }).click();
+  await page.waitForURL("**/git/everyday-git#working-with-others");
+  await page.waitForFunction(() => {
+    const top = document
+      .getElementById(location.hash.slice(1))
+      ?.getBoundingClientRect().top;
+    return top !== undefined && top >= 0 && top < innerHeight / 2;
+  });
   await context.close();
 });
