@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, onSettled } from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
 import { lesson, type LessonRef, type Outline, type TaskRef } from "./course";
 import { readJson, write } from "./preferences";
 
@@ -13,6 +13,8 @@ function names(item: LessonRef): string[] {
     ...item.tasks.map((task) => `exercise:${task.name}`),
   ];
 }
+
+const everything = (course: Outline) => course.lessons.flatMap(names);
 
 export function additions(
   course: Outline,
@@ -38,26 +40,25 @@ function stored(value: unknown): Set<string> | undefined {
  */
 export function useSeen(course: () => Outline, here: () => string) {
   const [seen, setSeen] = createSignal<ReadonlySet<string>>();
-  const remember = (more: string[]) => {
-    const next = new Set([...(seen() ?? []), ...more]);
+  const remember = (slug: string, next: ReadonlySet<string>) => {
     setSeen(next);
-    write(key(course().slug), JSON.stringify([...next]));
+    write(key(slug), JSON.stringify([...next]));
   };
-  onSettled(() => {
-    const found = stored(readJson(key(course().slug)));
+  createEffect(course, (outline) => {
+    const found = stored(readJson(key(outline.slug)));
     if (found) setSeen(found);
-    else remember(course().lessons.flatMap(names));
+    else remember(outline.slug, new Set(everything(outline)));
   });
   createEffect(
-    (): string[] => {
+    () => {
       const known = seen();
       const item = lesson(course(), here());
-      return known && item
-        ? names(item).filter((name) => !known.has(name))
-        : [];
+      if (!known || !item) return undefined;
+      const next = new Set([...known, ...names(item)]);
+      return next.size > known.size ? { slug: course().slug, next } : undefined;
     },
-    (unseen) => {
-      if (unseen.length > 0) remember(unseen);
+    (update) => {
+      if (update) remember(update.slug, update.next);
     },
   );
   return {
@@ -65,6 +66,10 @@ export function useSeen(course: () => Outline, here: () => string) {
       const known = seen();
       return known ? additions(course(), known) : [];
     }),
-    dismiss: () => remember(course().lessons.flatMap(names)),
+    dismiss: () =>
+      remember(
+        course().slug,
+        new Set([...(seen() ?? []), ...everything(course())]),
+      ),
   };
 }

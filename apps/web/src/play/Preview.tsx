@@ -23,11 +23,14 @@ type Entry = { level: Level; text: string };
 type Output = "result" | "console";
 
 /** A React playground's output: it renders the files in a sandboxed frame shortly after each
- * edit, and on each `runs` tick. */
-export function Preview(props: { files: Files; runs: number }) {
+ * edit. `onReady` receives the function that renders them at once. */
+export function Preview(props: {
+  files: Files;
+  onReady: (run: () => void) => void;
+}) {
   const [output, setOutput] = createSignal<Output>("result");
   const [entries, setEntries] = createSignal<Entry[]>([]);
-  const [slot, setSlot] = createSignal<HTMLElement>();
+  let slot: HTMLElement | undefined;
   let frame: HTMLIFrameElement | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -35,15 +38,14 @@ export function Preview(props: { files: Files; runs: number }) {
   const run = () => {
     clearTimeout(timer);
     setEntries([]);
-    const parent = slot();
-    if (!parent) return;
+    if (!slot) return;
     const next = document.createElement("iframe");
     next.className = styles.frame!;
     next.title = "Result";
     next.setAttribute("sandbox", "allow-scripts");
     next.srcdoc = FRAME;
     frame?.remove();
-    parent.appendChild(next);
+    slot.appendChild(next);
     frame = next;
   };
 
@@ -63,6 +65,7 @@ export function Preview(props: { files: Files; runs: number }) {
   onSettled(() => {
     addEventListener("message", listen);
     run();
+    props.onReady(run);
     return () => {
       removeEventListener("message", listen);
       clearTimeout(timer);
@@ -77,8 +80,6 @@ export function Preview(props: { files: Files; runs: number }) {
     },
     { defer: true },
   );
-
-  createEffect(() => props.runs, run, { defer: true });
 
   const errors = () => entries().filter((entry) => entry.level === "error");
 
@@ -102,7 +103,11 @@ export function Preview(props: { files: Files; runs: number }) {
         </button>
       </div>
       <div class={styles.panes}>
-        <div ref={setSlot} class={styles.slot} hidden={output() !== "result"} />
+        <div
+          ref={(node) => (slot = node)}
+          class={styles.slot}
+          hidden={output() !== "result"}
+        />
         <Show when={output() === "result" && errors().length}>
           <p class={styles.error} role="alert">
             {errors().at(-1)?.text.split("\n")[0]}

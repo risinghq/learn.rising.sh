@@ -77,11 +77,14 @@ function Live(props: {
   );
   const [files, setFiles] = createSignal<Files>(() => ({ ...props.start }));
   const [file, setFile] = createSignal(() => names()[0]!);
-  const [runs, setRuns] = createSignal(0);
   const [split, setSplit] = createSignal(55);
   const [shared, setShared] = createSignal(false);
   const [editor, setEditor] = createSignal<Editor>();
   const [host, setHost] = createSignal<HTMLElement>();
+  let run: (() => void) | undefined;
+  const setRun = (next: () => void) => {
+    run = next;
+  };
 
   onSettled(() => {
     let gone = false;
@@ -94,7 +97,7 @@ function Live(props: {
         props.start,
         names()[0]!,
         (name, code) => setFiles((all) => ({ ...all, [name]: code })),
-        () => setRuns((count) => count + 1),
+        () => run?.(),
       );
       setEditor(made);
     });
@@ -200,11 +203,11 @@ function Live(props: {
         <div class={styles.output}>
           <Show
             when={props.kind === "python"}
-            fallback={<Preview files={files()} runs={runs()} />}
+            fallback={<Preview files={files()} onReady={setRun} />}
           >
             <PythonConsole
               files={files()}
-              runs={runs()}
+              onReady={setRun}
               expected={props.expected}
             />
           </Show>

@@ -31,15 +31,26 @@ export async function signIn(
   await context.addCookies([{ name: name!, value: value!, url: BASE }]);
 }
 
-/** A fresh context has empty localStorage, so each test starts as a new learner. */
+/** Solid's other warnings, such as SILENT_HOLD, depend on how long a request took. */
+const DIAGNOSTIC = /STRICT_READ|hydration/i;
+
+/**
+ * A fresh context has empty localStorage, so each test starts as a new learner.
+ * `diagnostics` collects what Solid warns about on any page of the context.
+ */
 export async function open(
   path = LESSON,
   viewport = { width: 1280, height: 800 },
-): Promise<{ page: Page; context: BrowserContext }> {
+): Promise<{ page: Page; context: BrowserContext; diagnostics: string[] }> {
   const context = await (await launch()).newContext({ viewport });
+  const diagnostics: string[] = [];
+  context.on("console", (message) => {
+    if (DIAGNOSTIC.test(message.text()))
+      diagnostics.push(`${message.page()?.url()}: ${message.text()}`);
+  });
   const page = await context.newPage();
   await page.goto(path.startsWith("http") ? path : `${BASE}${path}`, {
     waitUntil: "networkidle",
   });
-  return { page, context };
+  return { page, context, diagnostics };
 }
