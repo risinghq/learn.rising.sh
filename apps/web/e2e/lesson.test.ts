@@ -141,6 +141,13 @@ test("search opens a section of another lesson at its heading", async () => {
   await context.close();
 });
 
+test("an exercise that moved to another lesson opens from its old address", async () => {
+  const { page, context } = await open("/git/undo-and-rescue/bisect");
+  await page.waitForURL("**/git/bisect/bisect");
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  await context.close();
+});
+
 test("an exercise is offered inside the section that teaches it", async () => {
   const { page, context } = await open("/git/everyday-git");
   const offered = (title: string) =>
