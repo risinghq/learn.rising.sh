@@ -30,11 +30,16 @@ jobs:
       # The courses job builds the CLI, and fails the run when it does not build.
       - run: "mise run --continue-on-error lint ::: typecheck ::: test:ts"
 
-  # The runner's Chrome drives the site, so no browser downloads.
+  # The runner's Chrome drives the site; WebKit comes in Playwright's image.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, webkit]
     env:
+      E2E_BROWSER: ${{ matrix.browser }}
       # `mise run` would otherwise install every course's language.
       MISE_TASK_RUN_AUTO_INSTALL: "false"
     steps:

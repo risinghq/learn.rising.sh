@@ -342,6 +342,12 @@ shows. The verifier is a separate app because the course compiler's Markdown
 parser does not compile into the binary
 ([exercises.md](exercises.md#check-the-exercises)).
 
+`mise run test:e2e` drives the site in the installed Chrome.
+`E2E_BROWSER=webkit mise run test:e2e` runs the same tests in WebKit, the engine
+Safari uses, from Playwright's Docker image. CI runs both. WebKit on Linux is
+not an iPhone: it does not show the zoom on a focused field, the keyboard or the
+address bar.
+
 CI runs lint, types, `test:ts` and `build:cli` in one job, and `verify` in
 course jobs. The picker job builds `rising` once and hands it to the course jobs
 as an artifact. The verify ledger

@@ -145,7 +145,7 @@ dir = "apps/web"
 run = ["bun scripts/seed.ts", "bun scripts/migrate.ts --local", "vite"]
 
 [tasks."test:e2e"]
-description = "Drive the site in Chrome: the notes drawer, the sidebar, questions, saved work and the playground"
+description = "Drive the site in Chrome, or in WebKit with E2E_BROWSER=webkit: the notes drawer, the sidebar, questions, saved work and the playground"
 depends = ["build:play"]
 dir = "apps/web"
 run = ["bun scripts/seed.ts", "bun scripts/migrate.ts --local", "bun scripts/e2e.ts"]
