@@ -1,12 +1,30 @@
 import numpy as np
+from numba import njit
 from numba.core.dispatcher import Dispatcher
 
 from escape_squared import escape_time
 from speedup import speedup
 
-TARGET = 15
-"""Comparing |z|² with 4 runs these loops about 22 times as fast as plain Python;
-the same loops with abs(z) reach about 9."""
+TARGET = 1.5
+"""Comparing |z|² with 4 runs these loops about 2.7 times as fast as abs(z) does. Both
+sides are compiled, so the ratio does not depend on how fast the machine runs Python."""
+
+
+@njit
+def with_root(re, im, limit):
+    result = np.empty((len(im), len(re)), np.int64)
+    for row in range(len(im)):
+        for col in range(len(re)):
+            c = complex(re[col], im[row])
+            z = 0j
+            count = limit
+            for n in range(1, limit + 1):
+                z = z * z + c
+                if abs(z) > 2.0:
+                    count = n
+                    break
+            result[row, col] = count
+    return result
 
 
 def plain(re, im, limit):
@@ -56,11 +74,11 @@ def test_stays_compiled():
     )
 
 
-def test_runs_fifteen_times_faster_than_plain_python():
+def test_runs_faster_than_the_loop_with_a_square_root():
     re = np.linspace(-2.0, 0.6, 200)
     im = np.linspace(-1.2, 1.2, 150)
-    ratio = speedup(plain, escape_time, re, im, 50)
+    ratio = speedup(with_root, escape_time, re, im, 50)
     assert ratio >= TARGET, (
-        f"escape_time runs {ratio:.0f} times as fast as plain Python on a 150 by "
-        f"200 grid; it needs {TARGET}. The loop takes a square root at every step."
+        f"escape_time runs {ratio:.1f} times as fast as the starter on a 150 by 200 "
+        f"grid; it needs {TARGET}. The starter takes a square root at every step."
     )
