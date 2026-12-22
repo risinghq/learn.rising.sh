@@ -97,6 +97,10 @@ function LessonView(props: { lesson: Lesson }) {
   const course = useCourse();
   const page = createMemo(() => lessonPage(props.lesson));
   createEffect(() => props.lesson.id, scrollToSection);
+  createEffect(
+    () => [course.outline, props.lesson] as const,
+    ([outline, item]) => course.keep(outline, item),
+  );
   const first = () =>
     [page().opening, ...page().sections.map((item) => item.tasks)].flat()[0];
   const endedUnit = () =>

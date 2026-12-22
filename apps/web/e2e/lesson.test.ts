@@ -123,6 +123,20 @@ test("the next lesson keeps the sidebar in place and its current item in view", 
   await context.close();
 });
 
+test("Back returns to the place in the lesson the learner left", async () => {
+  const { page, context } = await open("/git/branches-and-merge");
+  const exercise = page.locator("section h3 + ul a").first();
+  await exercise.scrollIntoViewIfNeeded();
+  const place = await page.evaluate(() => scrollY);
+  expect(place).toBeGreaterThan(1000);
+  await exercise.click();
+  await page.waitForURL("**/git/branches-and-merge/*");
+  await page.locator("h1 + div code").waitFor();
+  await page.goBack();
+  await page.waitForFunction((y) => Math.abs(scrollY - y) < 5, place);
+  await context.close();
+});
+
 test("search opens a section of another lesson at its heading", async () => {
   const { page, context } = await open("/git/setup");
   await page.keyboard.press("/");
