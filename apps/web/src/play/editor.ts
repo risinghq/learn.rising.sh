@@ -17,9 +17,10 @@ export type Editor = {
 const theme = EditorView.theme({
   "&": { height: "100%", background: "transparent", color: "var(--text)" },
   "&.cm-focused": { outline: "none" },
-  ".cm-scroller": { font: "400 13.5px/1.75 var(--mono)" },
+  ".cm-scroller": { font: "inherit" },
+  // The gutter stays in place while a long line scrolls under it.
   ".cm-gutters": {
-    background: "transparent",
+    background: "var(--sunk)",
     border: "0",
     color: "var(--text3)",
   },
