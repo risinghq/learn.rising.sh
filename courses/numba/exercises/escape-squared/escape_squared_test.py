@@ -77,7 +77,7 @@ def test_stays_compiled():
 def test_runs_faster_than_the_loop_with_a_square_root():
     re = np.linspace(-2.0, 0.6, 200)
     im = np.linspace(-1.2, 1.2, 150)
-    ratio = speedup(with_root, escape_time, re, im, 50)
+    ratio = speedup(with_root, escape_time, re, im, 50, repeat=25)
     assert ratio >= TARGET, (
         f"escape_time runs {ratio:.1f} times as fast as the starter on a 150 by 200 "
         f"grid; it needs {TARGET}. The starter takes a square root at every step."
