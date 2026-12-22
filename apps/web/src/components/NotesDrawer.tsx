@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { For, Show, createEffect, createSignal } from "solid-js";
 import { reveal } from "./Highlights";
 import { BookmarkIcon, CloseIcon } from "./Icons";
 import type { Note } from "../lib/saved";
@@ -17,10 +17,23 @@ export function NotesDrawer(props: {
   notes: Note[];
   bookmark: Bookmarking;
 }) {
+  const [closer, setCloser] = createSignal<HTMLButtonElement>();
   const show = (item: Note) => {
     props.onClose();
     reveal(item);
   };
+  createEffect(
+    () => (props.open ? closer() : undefined),
+    (button) => {
+      if (!button) return;
+      const opener = document.activeElement;
+      button.focus({ preventScroll: true });
+      return () => {
+        if (opener instanceof HTMLElement)
+          opener.focus({ preventScroll: true });
+      };
+    },
+  );
   return (
     <>
       <div
@@ -37,6 +50,7 @@ export function NotesDrawer(props: {
         <header class={styles.head}>
           <h2>Your notes</h2>
           <button
+            ref={setCloser}
             type="button"
             class="icon-button"
             aria-label="Close"

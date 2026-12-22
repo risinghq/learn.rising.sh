@@ -1,5 +1,11 @@
 import { anchorAt, locate } from "@learn/course/anchor";
-import { Show, createEffect, createMemo, createSignal } from "solid-js";
+import {
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  untrack,
+} from "solid-js";
 import { useCourse } from "../lib/course-context";
 import type { Note } from "../lib/saved";
 import { useShelf } from "../lib/shelf";
@@ -8,6 +14,9 @@ import styles from "./Highlights.module.css";
 
 const SKIP =
   "pre, button, input, textarea, .katex, .cm-editor, [data-no-notes]";
+
+/** Phones hang the selection handles below the text and their own menu above it. */
+const HANDLES = 36;
 
 type Span = { id: string; start: number; end: number };
 type Flat = { nodes: Text[]; starts: number[]; text: string };
@@ -35,6 +44,16 @@ function offsetOf(flat: Flat, node: Node, offset: number): number | undefined {
   return at === -1 ? undefined : flat.starts[at]! + offset;
 }
 
+/** A selection can end on an element or in skipped text; that maps to the next readable text. */
+function selectedOffset(flat: Flat, node: Node, offset: number): number {
+  const exact = offsetOf(flat, node, offset);
+  if (exact !== undefined) return exact;
+  const point = new Range();
+  point.setStart(node, offset);
+  const next = flat.nodes.findIndex((text) => point.comparePoint(text, 0) >= 0);
+  return next === -1 ? flat.text.length : flat.starts[next]!;
+}
+
 /** A start on a node boundary belongs to the next node; an end belongs to the previous one. */
 function rangeOf(flat: Flat, start: number, end: number): Range | undefined {
   const from = flat.nodes.findIndex(
@@ -56,10 +75,10 @@ function paint(name: string, ranges: Range[]) {
   else CSS.highlights.set(name, new Highlight(...ranges));
 }
 
-function floatAt(x: number, y: number, width: number) {
+function floatAt(x: number, y: number, width: number, height: number) {
   return {
     left: `${Math.max(8, Math.min(x - width / 2, innerWidth - width - 8))}px`,
-    top: `${Math.max(8, y)}px`,
+    top: `${Math.max(8, Math.min(y, innerHeight - height - 8))}px`,
   };
 }
 
@@ -137,6 +156,8 @@ export function Highlights(props: { lesson: string }) {
 
   createEffect(article, (root) => {
     if (!root) return;
+    let touch = false;
+    let pause: ReturnType<typeof setTimeout> | undefined;
     const settle = () => {
       const selection = getSelection();
       if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
@@ -145,21 +166,34 @@ export function Highlights(props: { lesson: string }) {
       }
       const range = selection.getRangeAt(0);
       const flat = flatten(root);
-      const a = offsetOf(flat, range.startContainer, range.startOffset);
-      const b = offsetOf(flat, range.endContainer, range.endOffset);
-      if (a === undefined || b === undefined || a === b) {
+      const start = selectedOffset(
+        flat,
+        range.startContainer,
+        range.startOffset,
+      );
+      const end = selectedOffset(flat, range.endContainer, range.endOffset);
+      if (start === end) {
         setPick(undefined);
         return;
       }
       const box = range.getBoundingClientRect();
       setPick({
-        start: Math.min(a, b),
-        end: Math.max(a, b),
+        start,
+        end,
         x: box.left + box.width / 2,
-        y: box.top,
+        y: touch ? box.bottom + HANDLES : box.top - 52,
       });
     };
     const onSelect = () => queueMicrotask(settle);
+    const onPointerDown = (event: PointerEvent) => {
+      touch = event.pointerType === "touch";
+    };
+    // A long press and a drag of the selection handles send no mouseup or pointerup.
+    const onSelectionChange = () => {
+      if (!touch) return;
+      clearTimeout(pause);
+      pause = setTimeout(settle, 250);
+    };
     const onClick = (event: MouseEvent) => {
       if (!getSelection()?.isCollapsed) return;
       const hit = document.caretPositionFromPoint?.(
@@ -177,7 +211,12 @@ export function Highlights(props: { lesson: string }) {
     root.addEventListener("mouseup", onSelect);
     root.addEventListener("keyup", onSelect);
     root.addEventListener("click", onClick);
+    root.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("selectionchange", onSelectionChange);
     return () => {
+      clearTimeout(pause);
+      root.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("selectionchange", onSelectionChange);
       root.removeEventListener("mouseup", onSelect);
       root.removeEventListener("keyup", onSelect);
       root.removeEventListener("click", onClick);
@@ -192,7 +231,7 @@ export function Highlights(props: { lesson: string }) {
     const added = shelf.addNote({ lesson: props.lesson, ...draft, text: "" });
     getSelection()?.removeAllRanges();
     setPick(undefined);
-    if (withNote) setEditing({ id: added.id, x: chosen.x, y: chosen.y + 24 });
+    if (withNote) setEditing({ id: added.id, x: chosen.x, y: chosen.y + 76 });
   };
 
   const current = () => mine().find((item) => item.id === editing()?.id);
@@ -203,7 +242,7 @@ export function Highlights(props: { lesson: string }) {
         {(chosen) => (
           <div
             class={styles.popover}
-            style={floatAt(chosen().x, chosen().y - 52, 190)}
+            style={floatAt(chosen().x, chosen().y, 190, 52)}
             onMouseDown={(event) => event.preventDefault()}
           >
             <button type="button" onClick={() => keep(false)}>
@@ -219,7 +258,7 @@ export function Highlights(props: { lesson: string }) {
         {(note) => (
           <Editor
             note={note()}
-            at={floatAt(editing()!.x, editing()!.y + 12, 300)}
+            at={floatAt(editing()!.x, editing()!.y + 12, 300, 240)}
             onSave={(text) => shelf.editNote(note().id, text)}
             onRemove={() => {
               shelf.removeNote(note().id);
@@ -240,7 +279,7 @@ function Editor(props: {
   onRemove: () => void;
   onClose: () => void;
 }) {
-  const [text, setText] = createSignal(props.note.text);
+  const [text, setText] = createSignal(untrack(() => props.note.text));
   const [field, setField] = createSignal<HTMLTextAreaElement>();
   createEffect(field, (node) => node?.focus());
   return (

@@ -92,6 +92,14 @@
   color: var(--text2);
 }
 
+@media (pointer: coarse) {
+  .popover button,
+  .save,
+  .danger {
+    min-height: 44px;
+  }
+}
+
 @media (hover: hover) {
   .popover button:hover,
   .danger:hover {
