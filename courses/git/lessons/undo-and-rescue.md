@@ -159,48 +159,6 @@ git stash pop
 A stash is a commit with two or three parents, stored in `refs/stash`. Check it
 with `git cat-file -p stash@{0}`.
 
-## Bisect
-
-A test that used to pass now fails, and there are 40 commits in between.
-`git bisect` runs a binary search: with 40 commits you need about 6 tests.
-
-```sh
-git bisect start BAD GOOD
-git bisect run python3 simulate.py
-git bisect reset
-```
-
-`bisect run` reads the script's exit code: 0 is good, 125 means "this commit
-cannot be tested", and any other value from 1 to 127 is bad. A value of 128 or
-more stops the search. You can see this in `builtin/bisect.c`, near line 1261.
-The choice of midpoint is in `bisect.c:281`, `do_find_bisection`. With merges in
-the history, splitting a list in two is not enough: the function counts how many
-commits each candidate reaches and picks the one closest to half.
-
-Each test halves the commits still in doubt, so the number of tests grows with
-the logarithm of the history, not with its length. On a straight history with
-the first bad commit two thirds of the way along, `git bisect run` needed 3
-tests for 8 commits, 5 for 40, 6 for 64 and 10 for 1000. Testing each commit in
-turn would have needed up to 999 runs for the last one.
-
-Move the sliders, then switch to the test that gives one wrong answer.
-
-```figure
-bisect
-```
-
-Bisect trusts every answer. It never tests a commit twice, so one wrong answer
-puts the culprit in the half it throws away, and every later test narrows in on
-the wrong commit. A simulation that fails 5% of the time for reasons unrelated
-to the bug, such as a random seed or a timeout, gives six right answers in a row
-with probability 0.95⁶ = 0.74. A quarter of those searches name the wrong
-commit. Fix the seed, or make the script run the test three times and exit with
-the majority, before you hand it to `bisect run`.
-
-```exercise
-bisect
-```
-
 ## Where a rescue fails
 
 Git can rescue anything that became an object. Everything else is gone.
@@ -221,7 +179,3 @@ Git can rescue anything that became an object. Everything else is gone.
 - **A reset on a pushed branch.** Your colleagues' clones still hold the old
   commits. After you force-push the reset branch, their next `git pull` merges
   the old history back in. Use `git revert` on anything others have fetched.
-- **A bisect with a flaky test.** The search ends on a commit either way; the
-  figure above shows why a wrong answer cannot be noticed from the result. If a
-  commit cannot be built at all, exit with 125 so bisect skips it instead of
-  calling it bad.

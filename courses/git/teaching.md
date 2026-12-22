@@ -28,25 +28,25 @@ done in class become homework.
 
 ### Session 1
 
-| Time | Block                                                                                        | Material                        |
-| ---- | -------------------------------------------------------------------------------------------- | ------------------------------- |
-| 0:00 | Check the setup; everyone runs `rising list git`                                             | setup                           |
-| 0:15 | Three places, add -p, messages, pull requests                                                | everyday-git                    |
-| 0:45 | Exercises                                                                                    | three-places to gitignore       |
-| 1:10 | Open `.git`: blob, tree, commit, refs, with live Python                                      | inside-git                      |
-| 1:55 | Break                                                                                        |                                 |
-| 2:05 | Exercises                                                                                    | read-objects to branch-by-hand  |
-| 2:20 | Harder one: commit-by-hand in pairs                                                          | commit-by-hand                  |
-| 2:50 | Branches as files, merge, conflicts with zdiff3                                              | branches-and-merge              |
-| 3:25 | Exercises                                                                                    | fast-forward to rebase-a-branch |
-| 3:50 | Wrap-up; homework: split-commits, object-in-python, conflict, clean-rebase and shared-remote |                                 |
+| Time | Block                                                                                        | Material                                       |
+| ---- | -------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| 0:00 | Check the setup; everyone runs `rising list git`                                             | setup                                          |
+| 0:15 | Three places, add -p, messages, pull requests                                                | everyday-git                                   |
+| 0:45 | Exercises                                                                                    | three-places to gitignore                      |
+| 1:10 | Open `.git`: blob, tree, commit, refs, with live Python                                      | inside-git                                     |
+| 1:55 | Break                                                                                        |                                                |
+| 2:05 | Exercises                                                                                    | read-objects to branch-by-hand                 |
+| 2:20 | Harder one: commit-by-hand in pairs                                                          | commit-by-hand                                 |
+| 2:50 | Branches as files, merge, conflicts with zdiff3                                              | branches-and-merge, rebase                     |
+| 3:25 | Exercises                                                                                    | fast-forward, merge-commit and rebase-a-branch |
+| 3:50 | Wrap-up; homework: split-commits, object-in-python, conflict, clean-rebase and shared-remote |                                                |
 
 ### Session 2
 
 | Time | Block                                                                        | Material                            |
 | ---- | ---------------------------------------------------------------------------- | ----------------------------------- |
-| 0:00 | Review conflict, clean-rebase and shared-remote; rebase and force-with-lease | branches-and-merge                  |
-| 0:30 | reset read in `builtin/reset.c`, reflog, fsck, bisect                        | undo-and-rescue                     |
+| 0:00 | Review conflict, clean-rebase and shared-remote; rebase and force-with-lease | rebase                              |
+| 0:30 | reset read in `builtin/reset.c`, reflog, fsck, bisect                        | undo-and-rescue, bisect             |
 | 1:10 | Exercises                                                                    | squash-with-reset to restore-a-file |
 | 1:30 | Harder one: reflog-rescue                                                    | reflog-rescue                       |
 | 1:55 | Break                                                                        |                                     |

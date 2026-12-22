@@ -59,7 +59,7 @@ remember = [
 title = "Branches and merge"
 art = "branches"
 summary = "A branch is just a pointer, and that makes it cheap. We'll merge, rebase, resolve a conflict and share work through a remote."
-lessons = ["branches-and-merge"]
+lessons = ["branches-and-merge", "rebase"]
 remember = [
   "`git commit` moves only the branch `HEAD` points to.",
   "A fast-forward moves a pointer. A real merge makes a commit with two parents.",
@@ -72,7 +72,7 @@ remember = [
 title = "Undo and rescue"
 art = "undo"
 summary = "Almost nothing in Git is lost for good. We'll squash, move and revert commits, restore files, dig work out of the reflog and find a bug with bisect."
-lessons = ["undo-and-rescue"]
+lessons = ["undo-and-rescue", "bisect"]
 remember = [
   "`git reset --soft` moves the branch, `--mixed` also resets the index, and `--hard` also overwrites your files.",
   "The reflog lists every commit `HEAD` has been on. Look there first when a commit goes missing.",

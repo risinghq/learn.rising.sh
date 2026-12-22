@@ -129,7 +129,8 @@ block.
   one only where moving something teaches.
 - The reader cuts a lesson at its `##` headings. Each section is one step, a
   short page to read. Keep a section to one idea. The exercises a section names
-  follow it, so the learner reads a little, then does a task.
+  follow it, so the learner reads a little, then does a task. An exercise that
+  moves to another lesson keeps its name, and its old address redirects.
 - A section names its exercises in an `exercise` block that holds one slug per
   line. The block shows nothing where it stands: its exercises come at the end
   of the section. Name an exercise in the section that teaches it, and only
