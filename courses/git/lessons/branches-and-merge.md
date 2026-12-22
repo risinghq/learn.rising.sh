@@ -62,7 +62,8 @@ git merge-base main tuning
 git log --oneline --graph main tuning
 ```
 
-The result is a commit with two `parent` lines. Look at it with
+Git opens your editor with a message already written. Save and leave to accept
+it. The result is a commit with two `parent` lines. Look at it with
 `git cat-file -p HEAD`.
 
 Two options force one case or the other. `git merge --ff-only` fails unless it
@@ -101,7 +102,17 @@ merged column.
 three-way-merge
 ```
 
-With `merge.conflictStyle=zdiff3`, git shows you three versions:
+When a merge conflicts, git stops and names the files:
+
+```text
+Auto-merging fit.py
+CONFLICT (content): Merge conflict in fit.py
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+Nothing is broken. The merge waits for you, and `git status` lists what is left
+under "Unmerged paths". Open the file. With `merge.conflictStyle=zdiff3`, git
+shows you three versions:
 
 ```text
 <<<<<<< HEAD
@@ -153,7 +164,9 @@ solution: git rebase main
 
 Use rebase to tidy your branch before the pull request. With
 `git rebase -i main` you can squash commits (`squash` or `fixup`), reword their
-messages or reorder them.
+messages or reorder them. Your editor opens with one line per commit, oldest
+first. Change the word at the start of a line, then save and leave. Delete every
+line to cancel.
 
 The rule: do not rewrite commits that others already have. If the branch is
 yours alone, rewrite it as much as you like.
@@ -166,7 +179,18 @@ clean-rebase
 ## Push after a rebase
 
 After a rebase, your local branch and the remote one have diverged. A plain
-`git push` fails. Use:
+`git push` fails:
+
+```text
+ ! [rejected]        gaussian-fit -> gaussian-fit (non-fast-forward)
+error: failed to push some refs to '../server.git'
+hint: Updates were rejected because the tip of your current branch is behind
+hint: its remote counterpart. If you want to integrate the remote changes,
+hint: use 'git pull' before pushing again.
+```
+
+Here the hint is wrong for you. `git pull` would put your branch back on top of
+the old commits and undo the rebase. Use:
 
 ```sh
 git push --force-with-lease

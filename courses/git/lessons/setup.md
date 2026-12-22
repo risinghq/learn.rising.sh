@@ -37,6 +37,31 @@ git config --global user.name "Your Name"
 git config --global user.email "you@example.org"
 ```
 
+## Choose an editor
+
+Git opens a text editor when it needs a message from you: `git commit` without
+`-m`, a merge, a revert or a rebase. On many machines that is vim, which is hard
+to leave if you have never used it. Nano shows its keys at the bottom of the
+screen:
+
+```sh
+git config --global core.editor nano
+```
+
+In nano, Ctrl+O then Enter saves and Ctrl+X leaves. If you land in vim anyway,
+press Esc, then type one of these and press Enter:
+
+| Type  | What it does            |
+| ----- | ----------------------- |
+| `:wq` | save and leave          |
+| `:q!` | leave without saving    |
+| `:cq` | leave and stop the task |
+
+Lines that start with `#` are notes from git and stay out of the message. An
+empty message cancels a commit. A merge or a rebase already has its text filled
+in, so `:q!` lets it go ahead, and `:cq` is the one that stops it. A stopped
+merge still waits for you: `git merge --abort` drops it.
+
 ## The course configuration
 
 These options change defaults that confuse people. Each one is explained in the

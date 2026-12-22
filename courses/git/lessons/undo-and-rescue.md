@@ -80,8 +80,20 @@ git reflog
 git log -g --oneline HEAD
 ```
 
-`HEAD@{2}` means "where HEAD was two moves ago". `main@{1}` is the previous
-position of `main`. Both work in any command that takes a commit.
+`git reflog` prints the newest move first. This is a branch right after a
+rebase:
+
+```text
+c327a53 HEAD@{0}: rebase (finish): returning to refs/heads/gaussian-fit
+c327a53 HEAD@{1}: rebase (pick): Fit the peak with a Gaussian
+272320c HEAD@{2}: rebase (start): checkout main
+0a5471d HEAD@{3}: checkout: moving from main to gaussian-fit
+```
+
+`HEAD@{3}` means "where HEAD was three moves ago". Here that is the branch
+before the rebase, so `git switch -c before-rebase 0a5471d` brings it back.
+`main@{1}` is the previous position of `main`. Both forms work in any command
+that takes a commit.
 
 The function that writes each line is `files_log_ref_write`, in
 `refs/files-backend.c:1940`.
