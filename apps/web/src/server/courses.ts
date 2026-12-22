@@ -7,6 +7,8 @@ import {
   type Outline,
 } from "@learn/course";
 import {
+  assetKey,
+  assetType,
   CONTENT,
   INDEX_KEY,
   objectKey,
@@ -107,7 +109,18 @@ export async function revisionFile(
   file: string,
   type: string,
 ): Promise<Response> {
-  const object = await env.COURSES.get(objectKey(slug, rev, file));
+  return unchanging(objectKey(slug, rev, file), type);
+}
+
+/** A script, style or font of another build. */
+export async function keptAsset(name: string): Promise<Response> {
+  const type = assetType(name);
+  if (!type) return new Response("Not found", { status: 404 });
+  return unchanging(assetKey(name), type);
+}
+
+async function unchanging(key: string, type: string): Promise<Response> {
+  const object = await env.COURSES.get(key);
   if (!object) return new Response("Not found", { status: 404 });
   return new Response(object.body, {
     headers: {

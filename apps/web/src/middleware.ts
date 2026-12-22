@@ -2,7 +2,7 @@ import { newAddress, oldLesson } from "@learn/course/addresses";
 import type { StartMiddleware } from "@solidjs/vite-plugin";
 import { createAPIHandler } from "filesystem-routing/api";
 import routes from "virtual:file-routes";
-import { liveOutline } from "./server/courses";
+import { keptAsset, liveOutline } from "./server/courses";
 import { refuseSignIn } from "./server/limits";
 import { authOf } from "./server/session";
 
@@ -13,6 +13,16 @@ const authRoutes: StartMiddleware = async (event, next) => {
     (await refuseSignIn(event.request)) ??
     (await authOf()).handler(event.request)
   );
+};
+
+/**
+ * Cloudflare answers for the files of this build, so a request that gets here wants a file of
+ * another one: from a tab opened before a deploy, or while a deploy is still spreading.
+ */
+const otherBuilds: StartMiddleware = async (event, next) => {
+  const { pathname } = new URL(event.request.url);
+  if (!pathname.startsWith("/assets/")) return next();
+  return keptAsset(pathname.slice("/assets/".length));
 };
 
 /** Search engines and bookmarks still hold addresses of the first site. */
@@ -44,6 +54,7 @@ const serverTiming: StartMiddleware = async (event, next) => {
 
 export default [
   serverTiming,
+  otherBuilds,
   oldAddresses,
   authRoutes,
   createAPIHandler(routes),

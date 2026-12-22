@@ -161,13 +161,15 @@ dir = "apps/web"
 run = "bun scripts/publish.ts"
 
 [tasks."deploy:site"]
-description = "Publish the courses, apply the database migrations, then build and deploy the site Worker with cf, using the binaries already in apps/web/public/dl; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
+description = "Publish the courses, apply the database migrations, build the site Worker, keep its assets in the bucket, then deploy it with cf, using the binaries already in apps/web/public/dl; cf reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
 depends = ["build:play"]
 dir = "apps/web"
 run = [
   "bun scripts/publish.ts",
   "bun scripts/migrate.ts",
-  "cf deploy",
+  "cf build",
+  "bun scripts/keep-assets.ts",
+  "cf deploy --prebuilt",
 ]
 
 [tasks.deploy]
