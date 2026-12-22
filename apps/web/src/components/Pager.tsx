@@ -1,8 +1,8 @@
+import { placeHref } from "@learn/course/home";
 import { Show, createMemo } from "solid-js";
 import {
   courseHref,
   exerciseHref,
-  lessonHref,
   previous,
   upNext,
   type Here,
@@ -18,7 +18,7 @@ type Stop = { label: string; href: string; title: string };
 function stop(
   slug: string,
   found: Visit,
-  label: (kind: "exercise" | "lesson") => string,
+  label: (kind: "exercise" | "lesson" | "section") => string,
 ): Stop {
   if ("task" in found)
     return {
@@ -27,8 +27,8 @@ function stop(
       title: found.task.title,
     };
   return {
-    label: label("lesson"),
-    href: lessonHref(slug, found.lesson.id),
+    label: label(found.section ? "section" : "lesson"),
+    href: placeHref(slug, { lesson: found.lesson.id, section: found.section }),
     title: found.lesson.title,
   };
 }
@@ -56,7 +56,9 @@ export function Pager(props: { here: Here }) {
         href: courseHref(slug()),
         title: course.outline.title,
       };
-    return stop(slug(), found, (kind) => `Next ${kind}`);
+    return stop(slug(), found, (kind) =>
+      kind === "section" ? "Continue the lesson" : `Next ${kind}`,
+    );
   });
   return (
     <nav class={styles.pager} aria-label="Pages">

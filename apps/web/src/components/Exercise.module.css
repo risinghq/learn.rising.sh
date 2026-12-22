@@ -1,0 +1,78 @@
+.task h2 {
+  margin-block: 24px 8px;
+  font-size: 17px;
+}
+
+/* Inside a lesson's list of exercises, a browser draws the task's own lists as nested ones. */
+.task > ul {
+  list-style-type: disc;
+}
+
+.command {
+  margin-block-start: 20px;
+}
+
+.note {
+  margin-block: 12px 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text2);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-block: 16px 0;
+}
+
+.status-note {
+  font-size: 14px;
+  color: var(--text2);
+}
+
+.hints {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-block-start: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--line);
+}
+
+.hint {
+  background: var(--surface);
+}
+.hint > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.hint > summary::-webkit-details-marker {
+  display: none;
+}
+.hint > summary svg {
+  color: var(--text3);
+  transition: rotate 200ms var(--ease);
+}
+.hint[open] > summary svg {
+  rotate: 180deg;
+}
+.hint > .hint-text {
+  padding: 0 16px 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text2);
+}
+.hint > .hint-text code {
+  color: var(--text);
+}

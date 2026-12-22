@@ -4,14 +4,16 @@ import {
   Show,
   createEffect,
   createMemo,
+  createSignal,
   type Accessor,
 } from "solid-js";
 import { useLocation, useNavigate, type RouteProps } from "@solidjs/router";
 import {
   courseHref,
-  exerciseHref,
+  findExercise,
   lesson,
   lessonHref,
+  type Exercise,
   type Lesson,
   type LessonRef,
   type TaskRef,
@@ -21,8 +23,10 @@ import { lessonPage } from "@learn/course/page";
 import { useCourse } from "../../../lib/course-context";
 import { nextUnsolved } from "../../../lib/progress";
 import { Complete } from "../../../components/Complete";
+import { ExerciseBody } from "../../../components/Exercise";
 import { GetStartedLink } from "../../../components/GetStarted";
 import { Highlights } from "../../../components/Highlights";
+import { ChevronIcon } from "../../../components/Icons";
 import { Mark, type MarkState } from "../../../components/Mark";
 import { Missing, MissingText } from "../../../components/Missing";
 import { OnThisPage, type Heading } from "../../../components/OnThisPage";
@@ -147,15 +151,11 @@ function LessonView(props: { lesson: Lesson }) {
         <Show when={first()}>
           {(task) => (
             <HowToPractise
-              href={exerciseHref(
-                course.outline.slug,
-                props.lesson.id,
-                task().name,
-              )}
+              href={`${lessonHref(course.outline.slug, props.lesson.id)}#${exerciseId(task().name)}`}
             />
           )}
         </Show>
-        <Practice lesson={props.lesson.id} tasks={page().opening} />
+        <Practice lesson={props.lesson} tasks={page().opening} />
         <For each={page().sections}>
           {(item) => (
             <section>
@@ -163,7 +163,7 @@ function LessonView(props: { lesson: Lesson }) {
                 <Ticks text={item.title} />
               </h2>
               <Blocks blocks={item.blocks} lesson={props.lesson.id} />
-              <Practice lesson={props.lesson.id} tasks={item.tasks} />
+              <Practice lesson={props.lesson} tasks={item.tasks} />
             </section>
           )}
         </For>
@@ -193,46 +193,70 @@ function HowToPractise(props: { href: string }) {
   );
 }
 
-function Practice(props: { lesson: string; tasks: TaskRef[] }) {
-  const course = useCourse();
-  const next = createMemo(() =>
-    course.progress
-      ? nextUnsolved(course.outline, course.progress.solved())?.task.name
-      : undefined,
-  );
-  const state = (task: TaskRef): MarkState =>
-    course.progress?.solved().has(task.name) ? "done" : "todo";
-  const isNext = (task: TaskRef) => task.name === next();
+/** No section id holds a colon, so an exercise's id on the page meets none of them. */
+function exerciseId(name: string): string {
+  return `exercise:${name}`;
+}
+
+function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
   return (
     <Show when={props.tasks.length > 0}>
-      <div class={styles.practice}>
+      <div class={styles.practice} data-no-notes>
         <h3>Your turn</h3>
         <ul class={styles.list}>
           <For each={props.tasks}>
             {(task) => (
-              <li>
-                <a
-                  class={styles.row}
-                  href={exerciseHref(
-                    course.outline.slug,
-                    props.lesson,
-                    task.name,
-                  )}
-                >
-                  <Mark state={state(task)} current={isNext(task)} />
-                  <span class={styles.title}>
-                    <Ticks text={task.title} />
-                  </span>
-                  <Show when={isNext(task)}>
-                    <span class="pill next">Next</span>
-                  </Show>
-                </a>
-              </li>
+              <Show when={findExercise(props.lesson, task.name)}>
+                {(found) => <Task task={task} exercise={found().exercise} />}
+              </Show>
             )}
           </For>
         </ul>
       </div>
     </Show>
+  );
+}
+
+/** An exercise that opens in place, so the learner solves it and reads on. */
+function Task(props: { task: TaskRef; exercise: Exercise }) {
+  const course = useCourse();
+  const location = useLocation();
+  const [box, setBox] = createSignal<HTMLDetailsElement>();
+  const state = (): MarkState =>
+    course.progress?.solved().has(props.task.name) ? "done" : "todo";
+  const isNext = createMemo(
+    () =>
+      !!course.progress &&
+      nextUnsolved(course.outline, course.progress.solved())?.task.name ===
+        props.task.name,
+  );
+  const named = createMemo(
+    () => location.hash === `#${exerciseId(props.task.name)}`,
+  );
+  createEffect(
+    () => (named() ? box() : undefined),
+    (node) => {
+      if (node) node.open = true;
+    },
+  );
+  return (
+    <li id={exerciseId(props.task.name)} class={styles.item}>
+      <details ref={setBox} class={styles.task}>
+        <summary class={styles.row}>
+          <Mark state={state()} current={isNext()} />
+          <span class={styles.title}>
+            <Ticks text={props.task.title} />
+          </span>
+          <Show when={isNext()}>
+            <span class="pill next">Next</span>
+          </Show>
+          <ChevronIcon />
+        </summary>
+        <div class={styles.body}>
+          <ExerciseBody exercise={props.exercise} />
+        </div>
+      </details>
+    </li>
   );
 }
 

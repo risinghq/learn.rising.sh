@@ -273,8 +273,14 @@ The course pages show the same progress to a signed-in browser. Signing in on
 [`progress`](../apps/web/src/lib/progress.ts) reads the course's solves from it.
 The same module derives what the pages show from them: the next exercise, the
 finished lessons and the count. The solve comes from the terminal, so a page
-asks again when its tab becomes visible, and an exercise page still waiting asks
+asks again when its tab becomes visible, and an open exercise still waiting asks
 every 10 seconds while it is visible. A signed-out page shows no status.
+
+An exercise opens in place inside the lesson section that teaches it, so the
+next page after a lesson is the next lesson. Each exercise also has its own page
+for the sidebar, search and links; its Next leads to the next exercise of that
+section, then back into the lesson at the section after it
+([`order`](../packages/course/src/order.ts)).
 
 Two Workers rate-limit bindings stop floods
 ([`limits`](../apps/web/src/server/limits.ts)). Sign-in POSTs under `/api/auth/`

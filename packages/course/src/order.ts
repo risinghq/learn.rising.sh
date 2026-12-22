@@ -1,44 +1,53 @@
 import type { LessonRef, Outline, TaskRef } from "./types";
 
-export type Visit = { task: TaskRef; lessonId: string } | { lesson: LessonRef };
+/** A lesson, at one of its sections when `section` is set, or an exercise's own page. */
+export type Visit =
+  | { task: TaskRef; lessonId: string }
+  | { lesson: LessonRef; section?: string };
 
 function position(course: Outline, id: string): number {
   return course.lessons.findIndex((item) => item.id === id);
 }
 
 /**
- * What follows a page in reading order: a lesson, then each of its exercises, then the next
- * lesson. Undefined at the end of the course.
+ * What follows a page in reading order. A lesson holds its exercises, so the next lesson
+ * follows it. An exercise's own page leads to the next exercise of its section, then back into
+ * the lesson at the section after it. Undefined at the end of the course.
  */
 export function upNext(
   course: Outline,
   lessonId: string,
   taskName?: string,
 ): Visit | undefined {
-  const tasks = course.lessons[position(course, lessonId)]?.tasks ?? [];
-  const task =
-    tasks[taskName ? tasks.findIndex((t) => t.name === taskName) + 1 : 0];
-  if (task) return { task, lessonId };
-  const after = course.lessons[position(course, lessonId) + 1];
-  return after ? { lesson: after } : undefined;
+  const at = position(course, lessonId);
+  const here = course.lessons[at];
+  const i = here?.tasks.findIndex((item) => item.name === taskName) ?? -1;
+  const task = here?.tasks[i];
+  if (here && task) {
+    const beside = here.tasks[i + 1];
+    if (beside && beside.section === task.section)
+      return { task: beside, lessonId };
+    const section =
+      here.sections[task.section ? here.sections.indexOf(task.section) + 1 : 0];
+    if (section) return { lesson: here, section };
+  }
+  const after = course.lessons[at + 1];
+  return after && { lesson: after };
 }
 
 /**
- * What comes before a page in reading order: the exercise before it, else its own lesson. A
- * lesson follows the last exercise of the lesson before it. Undefined on the first lesson.
+ * What comes before a page: for an exercise, the section that teaches it; for a lesson, the
+ * lesson before it. Undefined on the first lesson.
  */
 export function previous(
   course: Outline,
   lessonId: string,
   taskName?: string,
 ): Visit | undefined {
-  const here = course.lessons[position(course, lessonId)];
-  if (taskName && here) {
-    const i = here.tasks.findIndex((item) => item.name === taskName);
-    return i > 0 ? { task: here.tasks[i - 1]!, lessonId } : { lesson: here };
-  }
-  const before = course.lessons[position(course, lessonId) - 1];
-  if (!before) return undefined;
-  const last = before.tasks.at(-1);
-  return last ? { task: last, lessonId: before.id } : { lesson: before };
+  const at = position(course, lessonId);
+  const here = course.lessons[at];
+  const task = here?.tasks.find((item) => item.name === taskName);
+  if (here && task) return { lesson: here, section: task.section };
+  const before = course.lessons[at - 1];
+  return before && { lesson: before };
 }

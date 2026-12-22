@@ -3,41 +3,44 @@ import { previous, upNext, type Visit } from "./order";
 import type { Outline } from "./types";
 
 const lessons = [
-  { id: "a", tasks: ["a1", "a2"] },
-  { id: "b", tasks: [] },
-  { id: "c", tasks: ["c1"] },
-].map(({ id, tasks }) => ({
-  id,
-  title: id,
-  tasks: tasks.map((name) => ({ name, title: name })),
-}));
+  {
+    id: "a",
+    sections: ["one", "two", "three"],
+    tasks: [
+      { name: "opening" },
+      { name: "a1", section: "one" },
+      { name: "a2", section: "one" },
+      { name: "a3", section: "three" },
+    ],
+  },
+  { id: "b", sections: [], tasks: [] },
+  { id: "c", sections: ["one"], tasks: [{ name: "c1", section: "one" }] },
+];
 const course = { lessons } as unknown as Outline;
 
-const label = (v: Visit | undefined) =>
-  !v ? undefined : "task" in v ? v.task.name : v.lesson.id;
+const label = (v: Visit | undefined) => {
+  if (!v) return undefined;
+  if ("task" in v) return v.task.name;
+  return v.section ? `${v.lesson.id}#${v.section}` : v.lesson.id;
+};
 
-test("reading order runs lesson, its exercises, next lesson", () => {
-  const seen: string[] = ["a"];
-  let step = upNext(course, "a");
-  while (step) {
-    seen.push(label(step)!);
-    step =
-      "task" in step
-        ? upNext(course, step.lessonId, step.task.name)
-        : upNext(course, step.lesson.id);
-  }
-  expect(seen).toEqual(["a", "a1", "a2", "b", "c", "c1"]);
+test("lessons follow each other, since each holds its exercises", () => {
+  expect(label(upNext(course, "a"))).toBe("b");
+  expect(label(upNext(course, "b"))).toBe("c");
+  expect(label(upNext(course, "c"))).toBeUndefined();
+  expect(label(previous(course, "c"))).toBe("b");
+  expect(label(previous(course, "a"))).toBeUndefined();
 });
 
-test("previous is the exact reverse", () => {
-  const seen: string[] = ["c1"];
-  let step = previous(course, "c", "c1");
-  while (step) {
-    seen.push(label(step)!);
-    step =
-      "task" in step
-        ? previous(course, step.lessonId, step.task.name)
-        : previous(course, step.lesson.id);
-  }
-  expect(seen).toEqual(["c1", "c", "b", "a2", "a1", "a"]);
+test("an exercise's page leads back into the lesson after the section that holds it", () => {
+  expect(label(upNext(course, "a", "opening"))).toBe("a#one");
+  expect(label(upNext(course, "a", "a1"))).toBe("a2");
+  expect(label(upNext(course, "a", "a2"))).toBe("a#two");
+  expect(label(upNext(course, "a", "a3"))).toBe("b");
+  expect(label(upNext(course, "c", "c1"))).toBeUndefined();
+});
+
+test("an exercise's page goes back to the section that teaches it", () => {
+  expect(label(previous(course, "a", "opening"))).toBe("a");
+  expect(label(previous(course, "a", "a2"))).toBe("a#one");
 });

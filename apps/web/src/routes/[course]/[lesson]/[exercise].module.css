@@ -1,74 +1,7 @@
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: -6px 0 28px;
+.id {
+  margin-block: -6px 28px;
+  color: var(--text3);
 }
-.meta > code {
+.id code {
   font: 500 13px/1 var(--mono);
-  color: var(--text3);
-}
-
-.status {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-
-.status-note {
-  font-size: 14px;
-  color: var(--text2);
-}
-
-.note {
-  margin-top: 12px;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--text2);
-}
-
-.hints {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--line);
-}
-
-.hint {
-  background: var(--surface);
-}
-.hint > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  padding: 0 16px;
-  font-size: 15px;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-}
-.hint > summary::-webkit-details-marker {
-  display: none;
-}
-.hint > summary svg {
-  color: var(--text3);
-  transition: rotate 200ms var(--ease);
-}
-.hint[open] > summary svg {
-  rotate: 180deg;
-}
-.hint > .hint-text {
-  padding: 0 16px 16px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text2);
-}
-.hint > .hint-text code {
-  color: var(--text);
 }

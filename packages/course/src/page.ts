@@ -42,8 +42,11 @@ export function lessonPage(item: Lesson): LessonPage {
       continue;
     }
     const found = exercise(step);
-    const tasks = page.sections.at(-1)?.tasks ?? page.opening;
-    if (found) tasks.push({ name: found.name, title: step.title });
+    if (!found) continue;
+    const task = { name: found.name, title: step.title };
+    const section = page.sections.at(-1);
+    if (section) section.tasks.push({ ...task, section: section.id });
+    else page.opening.push(task);
   }
   return page;
 }
