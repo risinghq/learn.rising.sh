@@ -14,7 +14,6 @@ export function Blocks(props: {
   lesson: string;
   lede?: boolean;
 }) {
-  const course = useCourse();
   const playgrounds = () =>
     props.blocks.filter((block) => block.kind === "playground");
 
@@ -61,8 +60,8 @@ export function Blocks(props: {
       case "written":
         return (
           <Written
-            id={`${props.lesson}/${block.id}`}
-            slug={course.outline.slug}
+            lesson={props.lesson}
+            question={block.id}
             rubric={block.rubric}
             reference={block.reference}
           />

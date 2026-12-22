@@ -1,26 +1,16 @@
+import { lessonPage, questions } from "./page";
 import { summary } from "./summary";
-import type {
-  Course,
-  Exercise,
-  Lesson,
-  LessonRef,
-  Outline,
-  Step,
-} from "./types";
-
-export function exercise(step: Step): Exercise | undefined {
-  return "exercise" in step ? step.exercise : undefined;
-}
+import type { Course, Lesson, LessonRef, Outline } from "./types";
 
 export function lessonRef(item: Lesson): LessonRef {
+  const { opening, sections } = lessonPage(item);
   return {
     id: item.id,
     title: item.title,
     summary: summary(item.steps),
-    tasks: item.steps.flatMap((step) => {
-      const found = exercise(step);
-      return found ? [{ name: found.name, title: step.title }] : [];
-    }),
+    tasks: [...opening, ...sections.flatMap((section) => section.tasks)],
+    sections: sections.map((section) => section.id),
+    questions: questions(item),
   };
 }
 

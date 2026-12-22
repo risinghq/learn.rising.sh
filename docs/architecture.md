@@ -292,6 +292,11 @@ value, so it reaches the other devices too. Signing in moves what a guest saved
 into the account. Signing out sends what is unsent, then removes the account's
 copy from the browser.
 
+A saved item keeps the lesson it was saved in, and so does an old link. The
+place where it is now is looked up on each read, from the names the outline
+lists for every lesson ([`home`](../packages/course/src/home.ts)). A course can
+move a section, an exercise or a question without a migration of saved data.
+
 A credential is the one record a learner keeps apart from progress
 ([`credentials`](../apps/web/src/server/credentials.ts), table `credential`). It
 is issued the first time every step of a course is done, dated by the last

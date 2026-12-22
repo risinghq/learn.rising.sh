@@ -162,6 +162,18 @@ test("an exercise that moved to another lesson opens from its old address", asyn
   await context.close();
 });
 
+test("a link to a section that moved opens it in the lesson that holds it now", async () => {
+  const { page, context } = await open("/git/undo-and-rescue#search-by-halves");
+  await page.waitForURL("**/git/bisect#search-by-halves");
+  await page.waitForFunction(() => {
+    const top = document
+      .getElementById("search-by-halves")
+      ?.getBoundingClientRect().top;
+    return top !== undefined && top >= 0 && top < innerHeight / 2;
+  });
+  await context.close();
+});
+
 test("an exercise is offered inside the section that teaches it", async () => {
   const { page, context } = await open("/git/everyday-git");
   const offered = (title: string) =>

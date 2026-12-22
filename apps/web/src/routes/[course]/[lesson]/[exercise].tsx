@@ -1,3 +1,4 @@
+import { home } from "@learn/course/home";
 import { For, Loading, Show, createMemo, onSettled } from "solid-js";
 import { useNavigate, type RouteProps } from "@solidjs/router";
 import { isServer } from "@solidjs/web";
@@ -36,7 +37,12 @@ export default function ExerciseRoute(
   return (
     <Show
       when={found()}
-      fallback={<Elsewhere exercise={props.params.exercise!} />}
+      fallback={
+        <Elsewhere
+          lesson={props.params.lesson!}
+          exercise={props.params.exercise!}
+        />
+      }
     >
       {(here) => (
         <>
@@ -63,21 +69,18 @@ export default function ExerciseRoute(
   );
 }
 
-/** An exercise keeps its name when it moves to another lesson, so old links and bookmarks still find it. */
-function Elsewhere(props: { exercise: string }) {
+/** The old address of an exercise that moved to another lesson. */
+function Elsewhere(props: { lesson: string; exercise: string }) {
   const course = useCourse();
-  const home = createMemo(() =>
-    course.outline.lessons.find((item) =>
-      item.tasks.some((task) => task.name === props.exercise),
-    ),
-  );
+  const moved = createMemo(() => {
+    const id = home(course.outline, props);
+    return id === props.lesson
+      ? undefined
+      : exerciseHref(course.outline.slug, id, props.exercise);
+  });
   return (
-    <Show when={home()} fallback={<Missing />}>
-      {(item) => (
-        <Redirect
-          to={exerciseHref(course.outline.slug, item().id, props.exercise)}
-        />
-      )}
+    <Show when={moved()} fallback={<Missing />}>
+      {(to) => <Redirect to={to()} />}
     </Show>
   );
 }

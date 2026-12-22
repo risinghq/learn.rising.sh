@@ -3,6 +3,7 @@ import { runtimeRevision } from "./bundle";
 import { still } from "./figures";
 import { PACK_FORMAT } from "./layout";
 import { plain, prime, render } from "./markdown";
+import { questions } from "./page";
 import { Syllabus, type Step as Source } from "./syllabus";
 import type { Card, Course, Lesson, Pack, Step } from "./types";
 
@@ -54,6 +55,10 @@ function sourceTexts(found: Syllabus): string[] {
 export function compile(found: Syllabus, revision: string): Course {
   const { manifest } = found;
   prime(sourceTexts(found));
+  const compiled = [...found.plan].map(([stem, items]) =>
+    lesson(found, stem, items),
+  );
+  requireUniqueQuestions(compiled);
   return {
     slug: found.slug,
     revision,
@@ -76,25 +81,29 @@ export function compile(found: Syllabus, revision: string): Course {
       remember: remember ?? [],
       lessons,
     })),
-    lessons: [...found.plan].map(([stem, items]) => lesson(found, stem, items)),
+    lessons: compiled,
     figures: found.figures,
   };
 }
 
-/** A reader's written answer is saved under its id, so a lesson uses each once. */
-function requireUniqueIds(steps: Step[]) {
-  const ids = steps
-    .flatMap((item) => ("blocks" in item ? item.blocks : []))
-    .flatMap((block) => (block.kind === "written" ? [block.id] : []));
-  const twice = ids.find((id, index) => ids.indexOf(id) !== index);
-  if (twice) throw new Error(`two written questions share the id ${twice}`);
+/** A saved answer follows its question's id to another lesson, so a course uses each id once. */
+function requireUniqueQuestions(lessons: Lesson[]) {
+  const asked = new Map<string, string>();
+  for (const item of lessons)
+    for (const id of questions(item)) {
+      const first = asked.get(id);
+      if (first)
+        throw new Error(
+          `two written questions share the id ${id}, in ${first} and ${item.id}`,
+        );
+      asked.set(id, item.id);
+    }
 }
 
 /** Compiles a lesson. An error names the file it came from. */
 function lesson(found: Syllabus, stem: string, items: Source[]): Lesson {
   try {
     const steps = items.map((item) => step(found, item));
-    requireUniqueIds(steps);
     return { id: stem, title: found.lessonTitle(stem), steps };
   } catch (error) {
     const where = `${found.slug}/lessons/${stem}.md`;

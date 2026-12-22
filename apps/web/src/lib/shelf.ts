@@ -1,3 +1,5 @@
+import type { Outline } from "@learn/course";
+import { home, type Place } from "@learn/course/home";
 import { revalidate } from "@solidjs/router";
 import { getRequestEvent } from "@solidjs/web";
 import {
@@ -26,13 +28,14 @@ import {
   note,
   placeId,
   receive,
+  samePlace,
   unsent,
   withoutDeletions,
   type Answer,
   type Bookmark,
   type Change,
+  type Kind,
   type Note,
-  type Place,
   type Row,
   type Saved,
 } from "./saved";
@@ -179,63 +182,118 @@ export async function signOut(): Promise<void> {
   location.reload();
 }
 
-const held = (key: string): unknown =>
-  latest().entries[key]?.value ?? undefined;
-
 /** Every course the learner saved something in. */
 export const savedCourses = (): string[] => coursesIn(shown());
+
+type Question = { lesson: string; question: string };
+export type Answered = Answer & Question;
 
 export type Shelf = {
   bookmarks: Accessor<Bookmark[]>;
   notes: Accessor<Note[]>;
-  /** Written answers by `lesson/question`. */
-  answers: Accessor<ReadonlyMap<string, Answer>>;
+  /** Written answers by question. */
+  answers: Accessor<ReadonlyMap<string, Answered>>;
   toggleBookmark(here: Place): void;
   addNote(draft: Omit<Note, "id" | "at">): Note;
   editNote(id: string, text: string): void;
   removeNote(id: string): void;
-  saveAnswer(id: string, answer: Omit<Answer, "at">): void;
-  removeAnswer(id: string): void;
+  saveAnswer(to: Question, answer: Omit<Answer, "at">): void;
+  removeAnswer(question: string): void;
 };
 
-/** What the learner saved in one course. */
-export function useShelf(slug: Accessor<string>): Shelf {
-  const bookmarks = createMemo(() =>
-    listOf(shown(), slug(), "bookmark", bookmark).map(([, item]) => item),
-  );
+/** One item per name, the newest, when a move left two stored items for the same thing. */
+function newest<T extends { at: number }>(
+  items: T[],
+  name: (item: T) => string,
+): Map<string, T> {
+  const oldestFirst = items.toSorted((a, b) => a.at - b.at);
+  return new Map(oldestFirst.map((item) => [name(item), item]));
+}
+
+/**
+ * What the learner saved in one course. An item is stored under the lesson it was saved in and
+ * comes out with the lesson that holds it now, so a course can move things without a migration.
+ */
+export function useShelf(
+  course: Accessor<Pick<Outline, "slug" | "lessons">>,
+): Shelf {
+  const now = <T extends Place>(item: T): T => ({
+    ...item,
+    lesson: home(course(), item),
+  });
+  const storedBookmarks = (from: Saved) =>
+    listOf(from, course().slug, "bookmark", bookmark).map(
+      ([id, item]) => [id, now(item)] as const,
+    );
+  const storedAnswers = (from: Saved) =>
+    listOf(from, course().slug, "answer", answer).map(([id, item]) => {
+      const [lesson, question] = id.split("/") as [string, string];
+      return [id, now({ ...item, lesson, question })] as const;
+    });
+  const forget = (kind: Kind, ids: string[]) => {
+    for (const id of ids) change(keyOf(course().slug, kind, id), null);
+  };
+  const bookmarks = createMemo(() => [
+    ...newest(
+      storedBookmarks(shown()).map(([, item]) => item),
+      placeId,
+    ).values(),
+  ]);
   const notes = createMemo(() =>
-    listOf(shown(), slug(), "note", note).map(([, item]) => item),
+    listOf(shown(), course().slug, "note", note).map(([, item]) => now(item)),
   );
-  const answers = createMemo(
-    () => new Map(listOf(shown(), slug(), "answer", answer)),
+  const answers = createMemo(() =>
+    newest(
+      storedAnswers(shown()).map(([, item]) => item),
+      (item) => item.question,
+    ),
   );
   return {
     bookmarks,
     notes,
     answers,
     toggleBookmark(here) {
-      const key = keyOf(slug(), "bookmark", placeId(here));
+      const marked = storedBookmarks(latest()).filter(([, item]) =>
+        samePlace(item, here),
+      );
+      if (marked.length > 0) {
+        forget(
+          "bookmark",
+          marked.map(([id]) => id),
+        );
+        return;
+      }
       const { lesson, exercise } = here;
-      change(key, held(key) ? null : { lesson, exercise, at: Date.now() });
+      change(keyOf(course().slug, "bookmark", placeId(here)), {
+        lesson,
+        exercise,
+        at: Date.now(),
+      });
     },
     addNote(draft) {
       const added = { ...draft, id: crypto.randomUUID(), at: Date.now() };
-      change(keyOf(slug(), "note", added.id), added);
+      change(keyOf(course().slug, "note", added.id), added);
       return added;
     },
     editNote(id, text) {
-      const key = keyOf(slug(), "note", id);
-      const found = note(held(key));
+      const key = keyOf(course().slug, "note", id);
+      const found = note(latest().entries[key]?.value);
       if (found && found.text !== text) change(key, { ...found, text });
     },
     removeNote(id) {
-      change(keyOf(slug(), "note", id), null);
+      forget("note", [id]);
     },
-    saveAnswer(id, given) {
-      change(keyOf(slug(), "answer", id), { ...given, at: Date.now() });
+    saveAnswer({ lesson, question }, given) {
+      const id = `${lesson}/${question}`;
+      change(keyOf(course().slug, "answer", id), { ...given, at: Date.now() });
     },
-    removeAnswer(id) {
-      change(keyOf(slug(), "answer", id), null);
+    removeAnswer(question) {
+      forget(
+        "answer",
+        storedAnswers(latest()).flatMap(([id, item]) =>
+          item.question === question ? [id] : [],
+        ),
+      );
     },
   };
 }

@@ -10,4 +10,5 @@ export type {
   Unit,
 } from "./types";
 export type { Language } from "./languages";
-export { exercise, lessonRef, outline } from "./outline";
+export { lessonRef, outline } from "./outline";
+export { exercise } from "./page";

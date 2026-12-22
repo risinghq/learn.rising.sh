@@ -1,10 +1,12 @@
 /** What a learner saves while reading, and how two copies of it merge. */
+import type { Place } from "@learn/course/home";
 
-export type Place = { lesson: string; exercise?: string };
-export type Bookmark = Place & { at: number };
+export type Bookmark = { lesson: string; exercise?: string; at: number };
 export type Note = {
   id: string;
   lesson: string;
+  /** The section the quote starts in. The intro has none, and neither do notes from before 2026-12-22. */
+  section?: string;
   quote: string;
   prefix: string;
   suffix: string;
@@ -61,7 +63,8 @@ export function bookmark(value: unknown): Bookmark | undefined {
 }
 
 export function note(value: unknown): Note | undefined {
-  const { id, lesson, quote, prefix, suffix, text, at } = fields(value) ?? {};
+  const { id, lesson, section, quote, prefix, suffix, text, at } =
+    fields(value) ?? {};
   if (
     typeof id !== "string" ||
     typeof lesson !== "string" ||
@@ -72,7 +75,8 @@ export function note(value: unknown): Note | undefined {
     typeof at !== "number"
   )
     return undefined;
-  return { id, lesson, quote, prefix, suffix, text, at };
+  const kept = { id, lesson, quote, prefix, suffix, text, at };
+  return typeof section === "string" ? { ...kept, section } : kept;
 }
 
 export function answer(value: unknown): Answer | undefined {

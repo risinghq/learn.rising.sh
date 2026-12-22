@@ -1,11 +1,10 @@
+import { placeHref } from "@learn/course/home";
 import type { RouteDefinition } from "@solidjs/router";
 import { For, Loading, Show, createMemo } from "solid-js";
 import { PrivateHead } from "../components/PageHead";
 import { SiteHeader } from "../components/SiteHeader";
-import { exerciseHref, lessonHref } from "../lib/course";
 import { getAccount } from "../lib/account";
 import { getOutline } from "../lib/courses";
-import type { Place } from "../lib/saved";
 import { savedCourses, useShelf } from "../lib/shelf";
 import styles from "./library.module.css";
 
@@ -49,18 +48,14 @@ export default function LibraryPage() {
 }
 
 function Shelf(props: { slug: string }) {
-  const shelf = useShelf(() => props.slug);
   const outline = createMemo(() => getOutline(props.slug));
+  const shelf = useShelf(() => outline() ?? { slug: props.slug, lessons: [] });
   const title = (id: string) =>
     outline()?.lessons.find((lesson) => lesson.id === id)?.title ?? id;
-  const href = (place: Place) =>
-    place.exercise
-      ? exerciseHref(props.slug, place.lesson, place.exercise)
-      : lessonHref(props.slug, place.lesson);
   const bookmarks = () => shelf.bookmarks().toSorted((a, b) => b.at - a.at);
   const notes = () => shelf.notes().toSorted((a, b) => b.at - a.at);
   const answers = () =>
-    [...shelf.answers()].toSorted(([, a], [, b]) => b.at - a.at);
+    [...shelf.answers().values()].toSorted((a, b) => b.at - a.at);
   return (
     <Show when={bookmarks().length + notes().length + answers().length > 0}>
       <section class={styles.course}>
@@ -69,16 +64,16 @@ function Shelf(props: { slug: string }) {
           <h3>Your answers</h3>
           <ul class={styles.list}>
             <For each={answers()}>
-              {([key, answer]) => (
+              {(answer) => (
                 <li class={styles.note}>
-                  <a href={lessonHref(props.slug, key.split("/")[0]!)}>
-                    <span>{title(key.split("/")[0]!)}</span>
+                  <a href={placeHref(props.slug, answer)}>
+                    <span>{title(answer.lesson)}</span>
                   </a>
                   <p>{answer.text}</p>
                   <button
                     type="button"
                     class={styles.remove}
-                    onClick={() => shelf.removeAnswer(key)}
+                    onClick={() => shelf.removeAnswer(answer.question)}
                   >
                     Delete
                   </button>
@@ -93,7 +88,7 @@ function Shelf(props: { slug: string }) {
             <For each={bookmarks()}>
               {(mark) => (
                 <li class={styles.row}>
-                  <a href={href(mark)}>
+                  <a href={placeHref(props.slug, mark)}>
                     {title(mark.lesson)}
                     <Show when={mark.exercise}>
                       {(name) => <span> · {name()}</span>}
@@ -117,7 +112,7 @@ function Shelf(props: { slug: string }) {
             <For each={notes()}>
               {(note) => (
                 <li class={styles.note}>
-                  <a href={href(note)}>
+                  <a href={placeHref(props.slug, note)}>
                     <q>{note.quote}</q>
                     <span>{title(note.lesson)}</span>
                   </a>
