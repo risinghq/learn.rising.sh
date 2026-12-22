@@ -13,5 +13,5 @@ $$
 where every $u$ on the right is a value from the old grid. The first and last
 rows and columns keep their values. Leave `u` itself unchanged.
 
-Keep `@njit` and write it as a loop: the grade asks for twice the speed of the
-same loop with the row index inside.
+Keep `@njit` and write it as a loop: the grade asks for 1.5 times the speed of
+the same loop with the row index inside.
