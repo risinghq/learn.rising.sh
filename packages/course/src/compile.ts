@@ -9,7 +9,6 @@ function step(course: Syllabus, item: Source): Step {
   if (!("exercise" in item))
     return {
       title: item.title,
-      html: render(item.text),
       blocks: blocks(item.text),
     };
   const name = item.exercise;

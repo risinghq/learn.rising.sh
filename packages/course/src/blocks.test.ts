@@ -68,6 +68,12 @@ test("a written question splits its rubric from its reference", () => {
   ]);
 });
 
+test("a live block inside a list fails instead of rendering as plain code", () => {
+  expect(() =>
+    blocks("- Try it:\n\n  ```python playground\n  1\n  ```"),
+  ).toThrow("a python playground block that is not at the top level of a step");
+});
+
 test("a plain reveal stays in the prose", () => {
   const found = blocks(`Look.\n\n${reveal("", "Here.")}\n\nOn.`);
   expect(found).toHaveLength(1);

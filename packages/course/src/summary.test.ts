@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { summary } from "./summary";
 
 const opening = (html: string) =>
-  summary([{ title: "Opening", html, blocks: [] }]);
+  summary([{ title: "Opening", blocks: [{ kind: "prose", html }] }]);
 
 test("the summary stops at the end of a sentence", () => {
   const whole = "A state holds every amplitude of the register. ".repeat(3);

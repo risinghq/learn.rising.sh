@@ -38,7 +38,8 @@ function shorten(text: string): string {
 /** The opening prose of a lesson as plain text, for its description in search results. */
 export function summary(steps: readonly Step[]): string {
   const paragraphs = steps
-    .flatMap((step) => ("html" in step ? [step.html] : []))
+    .flatMap((step) => ("blocks" in step ? step.blocks : []))
+    .flatMap((block) => (block.kind === "prose" ? [block.html] : []))
     .flatMap((html) => html.match(/<p>[\s\S]*?<\/p>/g) ?? [])
     .filter((paragraph) => !paragraph.includes("<math"))
     .map(plain)
