@@ -190,6 +190,14 @@ figure from its content folder, so a cached page never meets a newer figure.
 index, so readers see the old folders whole until the index names the new ones.
 A new course or a lesson fix goes live without a Worker deploy.
 
+The bucket also keeps the scripts, styles and fonts of every deployed build,
+under `assets/<name>`. A deploy drops the files of the build before it, but an
+open tab still loads them, and for a few minutes some requests meet the old
+build and some the new one. `mise run deploy:site` copies the new build's files
+to the bucket before it deploys, and the Worker reads a file its own build lacks
+from there ([`middleware`](../apps/web/src/middleware.ts)). The names hold a
+hash of the content, so a copy is never stale.
+
 The course API answers from the bucket:
 
 | Path                                      | Answer                             |

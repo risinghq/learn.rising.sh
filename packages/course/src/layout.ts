@@ -15,6 +15,21 @@ const SERVED: [RegExp, string][] = [
   [/^art\/[\w-]+\.webp$/, "image/webp"],
 ];
 
+const ASSETS: Record<string, string> = {
+  css: "text/css; charset=utf-8",
+  js: "text/javascript; charset=utf-8",
+  woff2: "font/woff2",
+};
+
+/** Undefined for a file no build of the site puts under `/assets/`. */
+export function assetType(name: string): string | undefined {
+  return ASSETS[/^[\w.-]+\.(\w+)$/.exec(name)?.[1] ?? ""];
+}
+
+export function assetKey(name: string): string {
+  return `assets/${name}`;
+}
+
 /** A course slug, revision or exercise name: safe in a bucket key, a URL and a path. */
 export function isName(value: unknown): value is string {
   return typeof value === "string" && /^[\w-]{1,100}$/.test(value);

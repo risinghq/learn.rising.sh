@@ -252,13 +252,19 @@ jobs:
         with:
           name: dl
           path: apps/web/public/dl
+      - name: List the live build's assets
+        run: |
+          host="$(bun --print '(await import("./packages/course/src/site.ts")).HOST')"
+          curl -fsS "https://$host/" -o "$RUNNER_TEMP/old.html"
+          grep -oE '/assets/[A-Za-z0-9_.-]+' "$RUNNER_TEMP/old.html" | sort -u > "$RUNNER_TEMP/old-assets"
       - name: Deploy to Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: mise run deploy:site
       # The catalog must list this commit's course revisions, and the pages, an archive, the
-      # install script and a binary must answer.
+      # install script and a binary must answer. So must the last build's assets, which open
+      # tabs still load.
       - name: Smoke check
         run: |
           host="$(bun --print '(await import("./packages/course/src/site.ts")).HOST')"
@@ -280,7 +286,7 @@ jobs:
           slug="$(jq -r '.[0].slug' <<<"$want")"
           pack="$(jq -r '.[0].pack' <<<"$want")"
           content="$(jq -r '.[0].content' <<<"$want")"
-          for path in / "/$slug/" "/api/v1/courses/$slug/$pack/course.tar.gz" "/api/v1/courses/$slug/$content/content.json" /install.sh /dl/rising-linux-x64; do
+          for path in / "/$slug/" "/api/v1/courses/$slug/$pack/course.tar.gz" "/api/v1/courses/$slug/$content/content.json" /install.sh /dl/rising-linux-x64 $(cat "$RUNNER_TEMP/old-assets"); do
             curl -fsS -o /dev/null "https://$host$path" || { echo "::error::https://$host$path failed"; exit 1; }
             echo "https://$host$path answers"
           done
