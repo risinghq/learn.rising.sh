@@ -22,9 +22,16 @@ function curve(p) {
   return `M${points.join(" ")}`;
 }
 
-function draws() {
-  return Array.from({ length: MAX }, () => Math.random());
+/** Rolls from a fixed seed: every figure must open on the same picture. */
+function dice() {
+  let state = 7;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
 }
+
+const draws = (roll) => Array.from({ length: MAX }, roll);
 
 export default function mount(root) {
   root.innerHTML = `
@@ -56,12 +63,13 @@ export default function mount(root) {
   const buttons = root.querySelectorAll("button[data-share]");
   const cells = root.querySelector(".cells");
   let share = SHARES[1];
-  let rolls = draws();
+  const roll = dice();
+  let rolls = draws(roll);
 
   function draw() {
     const n = Number(slider.value);
     const expected = slowShare(share.p, n);
-    const calls = rolls.slice(0, n).map((roll) => roll < share.p);
+    const calls = rolls.slice(0, n).map((rolled) => rolled < share.p);
     const slow = calls.filter(Boolean).length;
     cells.innerHTML = calls
       .map((hit) => `<li${hit ? ' data-state="warm"' : ""}></li>`)
@@ -94,7 +102,7 @@ export default function mount(root) {
   );
   slider.addEventListener("input", draw);
   root.querySelector(".again").addEventListener("click", () => {
-    rolls = draws();
+    rolls = draws(roll);
     draw();
   });
   draw();

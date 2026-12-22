@@ -1,15 +1,21 @@
-import { blocks } from "./blocks";
+import { blocks, type Block } from "./blocks";
 import { runtimeRevision } from "./bundle";
+import { still } from "./figures";
 import { PACK_FORMAT } from "./layout";
 import { plain, prime, render } from "./markdown";
 import { Syllabus, type Step as Source } from "./syllabus";
 import type { Card, Course, Lesson, Pack, Step } from "./types";
 
+function drawn(course: Syllabus, block: Block): Block {
+  if (block.kind !== "figure") return block;
+  return { ...block, still: still(course.folder, block.name) };
+}
+
 function step(course: Syllabus, item: Source): Step {
   if (!("exercise" in item))
     return {
       title: item.title,
-      blocks: blocks(item.text),
+      blocks: blocks(item.text).map((block) => drawn(course, block)),
     };
   const name = item.exercise;
   return {

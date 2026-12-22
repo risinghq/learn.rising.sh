@@ -12,9 +12,6 @@ type Entry =
 
 const stop = () => stopPython("Stopped.");
 
-const shortcut = () =>
-  /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ Enter" : "Ctrl Enter";
-
 /** A Python playground's output. Python runs in a worker, only when the learner asks: on the
  * Run button or through the function `onReady` receives. */
 export function PythonConsole(props: {
@@ -26,6 +23,7 @@ export function PythonConsole(props: {
   const [entries, setEntries] = createSignal<Entry[]>([]);
   const [status, setStatus] = createSignal<string>();
   const [ran, setRan] = createSignal(false);
+  const [shortcut, setShortcut] = createSignal("Ctrl Enter");
 
   const add = (entry: Entry) =>
     setEntries((all) => {
@@ -63,7 +61,10 @@ export function PythonConsole(props: {
     runPython(props.files[FILE] ?? "", hear);
   };
 
-  onSettled(() => props.onReady(run));
+  onSettled(() => {
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘ Enter");
+    props.onReady(run);
+  });
 
   return (
     <>

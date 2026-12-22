@@ -68,7 +68,7 @@ export default function mount(root) {
     const list = levels(v0, 1);
     group.replaceChildren();
     for (const { E, parity } of list) {
-      const line = document.createElementNS(ns, "path");
+      const line = root.ownerDocument.createElementNS(ns, "path");
       line.setAttribute("d", `M-0.9 ${-E}H0.9`);
       line.setAttribute("class", parity === "even" ? "cool" : "warm");
       group.append(line);

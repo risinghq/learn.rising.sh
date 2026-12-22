@@ -15,8 +15,10 @@ const timeInSystem = {
   random: (load) => 1 / (1 - load),
   fixed: (load) => 1 + load / (2 * (1 - load)),
 };
-const exponential = (rate) => -Math.log(1 - Math.random()) / rate;
-const serviceTime = { random: () => exponential(1), fixed: () => 1 };
+const serviceTime = {
+  random: (exponential) => exponential(1),
+  fixed: () => 1,
+};
 const times = (value) =>
   value < 10 ? value.toFixed(1) : Math.round(value).toString();
 
@@ -30,7 +32,16 @@ function curve(wait) {
   return `M${points.join(" ")}`;
 }
 
-function simulate(load, service) {
+/** Exponential waits from a fixed seed: every figure must open on the same picture. */
+function waits() {
+  let state = 7;
+  return (rate) => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return -Math.log(1 - state / 2 ** 32) / rate;
+  };
+}
+
+function simulate(load, service, exponential) {
   const points = [[0, 0]];
   let t = 0;
   let queue = 0;
@@ -41,12 +52,12 @@ function simulate(load, service) {
     if (nextArrival < nextDone) {
       t = nextArrival;
       queue++;
-      if (queue === 1) nextDone = t + service();
+      if (queue === 1) nextDone = t + service(exponential);
       nextArrival = t + exponential(load);
     } else {
       t = nextDone;
       queue--;
-      nextDone = queue > 0 ? t + service() : Infinity;
+      nextDone = queue > 0 ? t + service(exponential) : Infinity;
     }
     peak = Math.max(peak, queue);
     points.push([Math.min(t, SPAN), queue]);
@@ -101,6 +112,7 @@ export default function mount(root) {
 
   const slider = root.querySelector("input");
   const buttons = root.querySelectorAll("button[data-service]");
+  const exponential = waits();
   let service = "random";
 
   function draw() {
@@ -124,7 +136,7 @@ export default function mount(root) {
     dot.setAttribute("cx", sx(load));
     dot.setAttribute("cy", sy(wait));
     root.querySelector("output").textContent = `${Math.round(100 * load)}%`;
-    const run = simulate(load, serviceTime[service]);
+    const run = simulate(load, serviceTime[service], exponential);
     const { d, top, qy } = trace(run);
     root.querySelector(".trace").setAttribute("d", d);
     root.querySelector(".levels").innerHTML = [0, top / 2, top]
