@@ -126,7 +126,8 @@ The binary holds no course, so a course changes without a new build of `rising`.
 Every deploy replaces the binaries under `dl/`, and the install command fetches
 those current bytes, so a learner stays on the build that reads the packs the
 site serves. A release pins a build: pushing the tag `vX.Y.Z` on master runs the
-`release` job, which refuses a tag that differs from `VERSION` in
+`release` job, which waits for the macOS check ([Checks](#checks)), refuses a
+tag that differs from `VERSION` in
 [`apps/cli/src/site.ts`](../apps/cli/src/site.ts), builds the same four binaries
 and publishes them with their `SHA256SUMS` as a GitHub release. `RISING_VERSION`
 makes `install.sh` fetch one. A build between releases reports the last
@@ -329,6 +330,15 @@ Set a printed cookie in the browser to open the page as that learner.
 on master, CI checks that `/api/v1/courses` lists the commit's revisions and
 that the pages, a pack, a content file, the install script and a binary answer.
 
+`mise run test:live` runs the browser tests against learn.rising.sh, signed in
+as test learners. [`live-learners.ts`](../apps/web/scripts/live-learners.ts)
+adds them to the live database through `cf`, so it needs that login, and the
+Worker gains no route for it. Each has the id `test-<uuid>`, an address under
+`example.test` and one ordinary session. The run deletes them with their
+sessions when it ends, even when a test fails or Ctrl-C stops it, and fails if a
+row is left. It also deletes test learners older than an hour, which a killed
+run would leave.
+
 ## Checks
 
 `mise run check` runs lint, types, tests and `build:cli`. The build runs the
@@ -364,11 +374,16 @@ exercise checks that exercise. A change to `rising` or to a module `verify`
 loads checks everything. The course jobs also cache each course's built Python
 environment.
 
-A course's `[verify]` may name more places to check it
-([lessons.md](lessons.md#a-course)): `macos` among its `platforms`, and Linux
-container `images`. The plan gives each place the same shards whenever the
-course has work left on Linux. A macOS job grades with a `rising` the picker
-cross-builds and runs scripts with the system bash. An image job installs the
-programs the language and `[requires]` name with apt. Each place's ledger keys
+A course's `[verify]` may name Linux container `images` to check it in too
+([lessons.md](lessons.md#a-course)). The plan gives each image the same shards
+whenever the course has work left on the runner. An image job installs the
+programs the language and `[requires]` name with apt. Each image's ledger keys
 hold its own program versions, so it checks only what it has not passed. A
 deploy waits for all of these and runs when none failed.
+
+The [`macos`](../.github/workflows/macos.yml) workflow checks every course that
+sets `macos = true`, in full, with a cross-built `rising` and the system bash. A
+release waits for it. Pull requests and deploys do not, because GitHub's Mac
+runners can take longer to arrive than the rest of CI takes to finish. After a
+change to how a course grades on a Mac, start it with
+`gh workflow run macos.yml --ref <branch>`.

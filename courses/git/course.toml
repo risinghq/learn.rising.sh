@@ -19,7 +19,7 @@ python3 = "3.9"
 # grades with an identity and no configuration. Debian bookworm ships git 2.39.
 [verify]
 fingerprint = ["git", "rev-parse", "--all"]
-platforms = ["linux", "macos"]
+macos = true
 images = ["debian:bookworm"]
 
 [verify.environment]

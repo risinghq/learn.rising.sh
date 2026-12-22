@@ -51,31 +51,22 @@ export type Checking = {
   environment?: Record<string, string>;
   /** A command run in a fresh exercise, whose output two setups must agree on. */
   fingerprint?: string[];
-  /** The systems CI checks the course on; Linux alone when unset. */
-  platforms?: Platform[];
+  /** Whether a release also waits for the course to pass on a Mac. */
+  macos?: boolean;
   /** Linux container images CI also checks the course in, such as one that ships the
    * oldest version `[requires]` names. */
   images?: string[];
 };
-
-export const PLATFORMS = ["linux", "macos"] as const;
-
-export type Platform = (typeof PLATFORMS)[number];
 
 const strings = (value: unknown): boolean =>
   Array.isArray(value) && value.every((item) => typeof item === "string");
 
 function checkingFaults(value: unknown): string[] {
   if (value === undefined) return [];
-  const { environment, fingerprint, platforms, images } = value as Checking;
+  const { environment, fingerprint, macos, images } = value as Checking;
   const faults: string[] = [];
-  if (
-    platforms !== undefined &&
-    !(strings(platforms) && platforms.every((p) => PLATFORMS.includes(p)))
-  )
-    faults.push(
-      `verify.platforms in course.toml lists only ${PLATFORMS.join(", ")}`,
-    );
+  if (macos !== undefined && typeof macos !== "boolean")
+    faults.push("verify.macos in course.toml is true or false");
   if (images !== undefined && !strings(images))
     faults.push("verify.images in course.toml is a list of strings");
   if (

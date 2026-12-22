@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { browserTests } from "./browser-tests";
 
 /**
  * Starts vite, waits for it, runs the browser tests against it and stops it.
@@ -71,26 +72,6 @@ async function ready(address: string, until: number): Promise<void> {
   return ready(address, until);
 }
 
-function runTests(): Promise<number> {
-  const webkit = container && { E2E_WEBKIT: `ws://127.0.0.1:${WEBKIT_PORT}/` };
-  return new Promise((resolve) => {
-    const tests = spawn(
-      "bun",
-      ["test", "e2e", "--parallel=3", "--timeout", "90000"],
-      {
-        stdio: "inherit",
-        env: {
-          ...process.env,
-          ...webkit,
-          E2E_URL: url,
-          E2E_LEARNERS: learners,
-        },
-      },
-    );
-    tests.on("exit", (code) => resolve(code ?? 1));
-  });
-}
-
 let code = 1;
 try {
   const until = Date.now() + 60_000;
@@ -98,7 +79,12 @@ try {
     ready(url, until),
     container && ready(`http://127.0.0.1:${WEBKIT_PORT}/`, until),
   ]);
-  code = await runTests();
+  const webkit = container && { E2E_WEBKIT: `ws://127.0.0.1:${WEBKIT_PORT}/` };
+  code = await browserTests({
+    ...webkit,
+    E2E_URL: url,
+    E2E_LEARNERS: learners,
+  });
 } finally {
   server.kill();
   if (container) execFileSync("docker", ["stop", container]);
