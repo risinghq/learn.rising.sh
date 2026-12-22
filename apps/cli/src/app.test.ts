@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PACK_FORMAT, PACK_MANIFEST } from "@learn/course/layout";
-import { INSTALL_COMMAND } from "@learn/course/site";
+import { INSTALL_COMMAND, REPOSITORY } from "@learn/course/site";
 import { createTestApp } from "tui";
 import { learn } from "./app";
 
@@ -149,6 +149,25 @@ test("the solution waits for a solve or a give-up", () => {
   const given = rising("solution", "first/make-a-file", "--give-up");
   expect(given.status).toBe(0);
   expect(given.stdout).toContain("echo hello > answer.txt");
+});
+
+test("a report names the failed checks and keeps the learner's folder out", () => {
+  const workspace = join(work, "home", "report", "first");
+  mkdirSync(workspace, { recursive: true });
+  const rising = (...args: string[]) =>
+    spawnSync("bun", [join(import.meta.dir, "main.ts"), ...args], {
+      cwd: workspace,
+      encoding: "utf8",
+    });
+  expect(rising("pull", "first/make-a-file").status).toBe(0);
+  const reported = rising("report", "first/make-a-file");
+  expect(reported.status).toBe(0);
+  const link = new URL(reported.stdout.trim().split("\n").at(-1)!);
+  expect(link.origin + link.pathname).toBe(`${REPOSITORY}/issues/new`);
+  expect(link.searchParams.get("title")).toBe("Problem in first/make-a-file");
+  const body = link.searchParams.get("body")!;
+  expect(body).toContain("- Not passing: ");
+  expect(body).not.toContain(work);
 });
 
 test("an exercise is created and graded, and graded again only once its directory changes", async () => {

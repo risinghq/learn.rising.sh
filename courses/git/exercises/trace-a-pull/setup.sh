@@ -48,11 +48,11 @@ cat >answers.txt <<'TXT'
 # read the source of git v2.53.0 for the rest.
 
 # 1. Run GIT_TRACE=1 git pull in you/. Which git command does pull start to
-#    join what it fetched to your main? Write the command without "git".
+#    join what it fetched to your main? Write one word, without "git".
 1=
 
 # 2. In the same trace, which git command stores the objects the fetch
-#    received? Write it without "git".
+#    received? Write one word, without "git".
 2=
 
 # 3. fetch-pack.c: a fetch that receives fewer objects than a limit writes

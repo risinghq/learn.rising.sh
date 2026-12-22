@@ -31,12 +31,20 @@ export function CopyButton(props: { text: () => string }) {
   );
 }
 
-export function Command(props: { lines: string[]; class?: string }) {
+export function Command(props: {
+  lines: string[];
+  /** The lines are links to copy, not commands for a shell. */
+  address?: boolean;
+  class?: string;
+}) {
   return (
     <div
       class={[
         styles.command,
-        { [styles.single]: props.lines.length === 1 },
+        {
+          [styles.single]: props.lines.length === 1,
+          [styles.shell]: !props.address,
+        },
         props.class,
       ]}
     >

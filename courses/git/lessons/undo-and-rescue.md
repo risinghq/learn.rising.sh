@@ -177,5 +177,6 @@ Git can rescue anything that became an object. Everything else is gone.
   30 days. `git gc --prune=now` deletes them at once. Rescue first, clean up
   later.
 - **A reset on a pushed branch.** Your colleagues' clones still hold the old
-  commits. After you force-push the reset branch, their next `git pull` merges
-  the old history back in. Use `git revert` on anything others have fetched.
+  commits. After you force-push the reset branch, a `git pull` that merges
+  brings the old history back in. Use `git revert` on anything others have
+  fetched.

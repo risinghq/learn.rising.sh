@@ -155,6 +155,11 @@ description = "Drive the live site in Chrome with the same tests, signed in as l
 dir = "apps/web"
 run = "bun scripts/live.ts"
 
+[tasks.totals]
+description = "Print how far learners get on the live site, per course or per step of the course named; cf uses the risinghq profile"
+dir = "apps/web"
+run = "bun scripts/totals.ts"
+
 [tasks."dev:fixtures"]
 description = "Seed the local database with learners in every certificate state and print a session cookie for each"
 dir = "apps/web"

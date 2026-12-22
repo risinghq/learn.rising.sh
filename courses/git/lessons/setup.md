@@ -103,11 +103,26 @@ again to update it:
 
 ```sh
 curl -fsSL https://learn.rising.sh/install.sh | sh
+```
+
+If it says the folder is not on your `PATH`, run the command it prints. Then
+list the exercises of this course:
+
+```sh
 rising list git
 ```
 
-Run `rising` from the folder where you keep your work, for example your home. It
-creates the course's exercises in a `git` folder there.
+Go to the folder where you keep your work, for example your home, and create the
+first exercise:
+
+```sh
+rising next git
+```
+
+It makes a `git` folder there, puts the exercise inside and prints the way in.
+In the exercise, `rising show` prints the task, `rising hint` gives hints and
+`rising test` checks your work. Once it passes, `rising next` creates the next
+one.
 
 ## Clone the git source
 

@@ -3,14 +3,15 @@ import { runApp } from "tui";
 import { learn } from "./app";
 import { forget, login } from "./auth";
 import {
-  check,
   list,
   next,
   print,
+  report,
   reset,
   run,
   solution,
   start,
+  test,
   update,
   watch,
 } from "./commands";
@@ -31,7 +32,8 @@ const HELP = `rising: courses from ${HOST} on your machine.
   rising hint [COURSE/EXERCISE]           print the hints
   rising solution [--give-up]             compare your file with the solution, once solved
   rising reset [COURSE/EXERCISE]          delete your work and create it again
-  rising list [COURSE]                    list the courses, or one course's exercises
+  rising report [COURSE/EXERCISE]         print a link to report a problem with it
+  rising list [COURSE]                 list the courses, or one course's exercises
   rising update                           move this course to its latest revision
   rising run [--course C] ARGS            run the course's own program, such as its Python
   rising login | logout | sync            keep your progress in your account
@@ -77,7 +79,7 @@ async function dispatch(argv: string[]): Promise<number> {
       return 0;
     }
     case "test":
-      return check(await locate(undefined, cwd()), rest.includes("--json"));
+      return test(await locate(undefined, cwd()), rest.includes("--json"));
     case "watch":
       return watch(await locate(arg, cwd()));
     case "show":
@@ -91,6 +93,9 @@ async function dispatch(argv: string[]): Promise<number> {
       return 0;
     case "reset":
       await reset(await locate(arg, cwd()), cwd());
+      return 0;
+    case "report":
+      await report(await locate(arg, cwd()));
       return 0;
     case "list":
       await list(arg, cwd());

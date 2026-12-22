@@ -1,0 +1,15 @@
+.report {
+  margin: 24px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text2);
+}
+.report a {
+  color: var(--accent);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}

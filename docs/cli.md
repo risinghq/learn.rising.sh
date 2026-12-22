@@ -17,8 +17,9 @@ curl -fsSL https://learn.rising.sh/install.sh | sh
 CPU (`rising-linux-x64`, `rising-linux-arm64`, `rising-darwin-x64` or
 `rising-darwin-arm64` under `dl/`) and puts it in `~/.local/bin`, or in
 `$RISING_BIN` when set. It replaces the old binary in one rename, so the same
-command installs and updates. It tells the learner when the folder is not on
-their `PATH`. The Linux binaries are static, so they run on any distribution.
+command installs and updates. When the folder is not on the learner's `PATH`, it
+prints the command that adds it for their shell and changes no file itself. The
+Linux binaries are static, so they run on any distribution.
 
 Every deploy of learn.rising.sh serves the current build of `rising` under
 `dl/`. To install a release instead, set its version:
@@ -58,20 +59,21 @@ what it returns, and the app draws it.
 
 ## Commands
 
-| Command                          | What it does                                                |
-| -------------------------------- | ----------------------------------------------------------- |
-| `rising list`                    | Prints the courses.                                         |
-| `rising list <course>`           | Prints every exercise and which are solved.                 |
-| `rising pull <course>/<slug>`    | Creates the exercise in the current folder.                 |
-| `rising next [<course>]`         | Creates the first unsolved exercise.                        |
-| `rising show`, `rising hint`     | Print the statement or the hints.                           |
-| `rising test`                    | Checks the exercise and records it as solved.               |
-| `rising watch`                   | Checks again after every change, until it passes.           |
-| `rising reset [<course>/<slug>]` | Creates the exercise again, discarding the learner's work.  |
-| `rising solution [--give-up]`    | Compares the learner's file with the solution, once solved. |
-| `rising update`                  | Moves the workspace to the course's latest revision.        |
-| `rising run [--course <c>]`      | Runs the course's own program, such as its Python.          |
-| `rising login`, `logout`, `sync` | Keep the progress in the learner's account.                 |
+| Command                           | What it does                                                |
+| --------------------------------- | ----------------------------------------------------------- |
+| `rising list`                     | Prints the courses.                                         |
+| `rising list <course>`            | Prints every exercise and which are solved.                 |
+| `rising pull <course>/<slug>`     | Creates the exercise in the current folder.                 |
+| `rising next [<course>]`          | Creates the first unsolved exercise.                        |
+| `rising show`, `rising hint`      | Print the statement or the hints.                           |
+| `rising test`                     | Checks the exercise and records it as solved.               |
+| `rising watch`                    | Checks again after every change, until it passes.           |
+| `rising reset [<course>/<slug>]`  | Creates the exercise again, discarding the learner's work.  |
+| `rising solution [--give-up]`     | Compares the learner's file with the solution, once solved. |
+| `rising report [<course>/<slug>]` | Prints a link that reports a problem with the exercise.     |
+| `rising update`                   | Moves the workspace to the course's latest revision.        |
+| `rising run [--course <c>]`       | Runs the course's own program, such as its Python.          |
+| `rising login`, `logout`, `sync`  | Keep the progress in the learner's account.                 |
 
 `<course>` may be left out inside a workspace.
 
@@ -96,6 +98,13 @@ check after every save; it polls, so it also sees what a git command changes.
 `reset` creates the files again and discards the learner's work. `update` moves
 the workspace to the newest pack; until then, a new pack of the course changes
 nothing for it.
+
+`report` prints a link to a new issue in this repository, filled in by
+[`report.ts`](../packages/course/src/report.ts) with the exercise, the course
+revision, the version of `rising`, the system and the names of the checks that
+do not pass. The learner's files and output stay out of it, and nothing is sent
+until the learner submits the issue. Every lesson and exercise page of the site
+links to the same form.
 
 ### Progress
 

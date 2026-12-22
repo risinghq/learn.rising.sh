@@ -1,17 +1,14 @@
 // Learners that exist on the live site for the length of one test run. The operator's Cloudflare
 // login is the only credential: the Worker has no route, password or flag for them.
-import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { promisify } from "node:util";
 import { ORIGIN } from "@learn/course/site";
-import config from "../cloudflare.config";
+import { d1 } from "./cloudflare";
 
-const PROFILE = "risinghq";
 const HOUR = 3_600_000;
 
 /** Better Auth's own ids hold no `-`, and nobody can receive mail at a reserved `.test` address,
  * so a real learner matches neither half. */
-const OURS = `id like 'test-%' and email like 'test-%@example.test'`;
+export const OURS = `id like 'test-%' and email like 'test-%@example.test'`;
 
 /** Counts the rows each table holds for the learners in the JSON list `?1`. */
 const LEFT = Object.entries({
@@ -26,22 +23,6 @@ const LEFT = Object.entries({
       `select '${table}' as "table", count(*) as rows from "${table}" where ${owner} in (select value from json_each(?1))`,
   )
   .join(" union all ");
-
-type Statement = { sql: string; params?: string[] };
-type Row = Record<string, string | number>;
-
-async function d1(batch: Statement[]): Promise<Row[][]> {
-  const id = config.worker.env.DB.id;
-  if (!id) throw new Error("cloudflare.config.ts gives the DB binding no id");
-  const { stdout } = await promisify(execFile)("cf", [
-    "d1",
-    "query",
-    id,
-    `--profile=${PROFILE}`,
-    `--batch=${JSON.stringify(batch)}`,
-  ]);
-  return (JSON.parse(stdout) as { results: Row[] }[]).map((r) => r.results);
-}
 
 /**
  * Trades the session token for the cookie a browser would hold. The bearer plugin accepts the bare

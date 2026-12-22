@@ -38,6 +38,20 @@ trap - EXIT
 
 echo "rising is installed in $bin/rising."
 case ":$PATH:" in
-*":$bin:"*) ;;
-*) echo "Add $bin to your PATH to run it as rising." ;;
+*":$bin:"*) exit ;;
 esac
+
+# Terminal on macOS opens login shells, where bash does not read ~/.bashrc.
+case "$system ${SHELL:-}" in
+*/zsh) profile=.zshrc ;;
+Darwin*/bash) profile=.bash_profile ;;
+*/bash) profile=.bashrc ;;
+*) profile=.profile ;;
+esac
+case ${SHELL:-} in
+*/fish) add="fish_add_path '$bin'" ;;
+*) add="echo 'export PATH=\"$bin:\$PATH\"' >> ~/$profile && . ~/$profile" ;;
+esac
+echo "$bin is not on your PATH. To run rising by its name, run this once:"
+echo
+echo "  $add"

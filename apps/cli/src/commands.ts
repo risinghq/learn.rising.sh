@@ -1,7 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join, relative, sep } from "node:path";
-import { names, type Course } from "./course";
+import { reportHref } from "@learn/course/report";
+import { names, ref, type Course } from "./course";
 import {
   create,
   grade,
@@ -16,6 +18,7 @@ import { openHere, placeIn } from "./locate";
 import { nextUnsolved, solved } from "./progress";
 import { summary } from "./result";
 import { environment } from "./run";
+import { VERSION } from "./site";
 import { catalog, latest, localCourses, open } from "./store";
 import { POLL_MS, sleep, snapshot } from "./watch";
 import { around, save } from "./workspace";
@@ -43,13 +46,50 @@ export async function start(place: Place, cwd: string): Promise<void> {
   );
 }
 
-export async function check(place: Place, json = false): Promise<number> {
-  const { course } = place;
-  const result = await grade(place);
+export async function test(place: Place, json: boolean): Promise<number> {
   if (json) {
+    const result = await grade(place);
     console.log(JSON.stringify(result));
     return result.passed ? 0 : 1;
   }
+  const code = await check(place);
+  if (code !== 0)
+    console.log(
+      "If you think the exercise is wrong, run `rising report` to tell us.",
+    );
+  return code;
+}
+
+/** What the check says is not right now, without the learner's files or output. */
+async function failures(place: Place): Promise<string[]> {
+  if (!existsSync(place.target)) return [];
+  try {
+    const { tests, error } = await grade(place);
+    const failed = tests.filter((one) => !one.passed).map((one) => one.name);
+    return error ? [...failed, error] : failed;
+  } catch (error) {
+    if (error instanceof Fail) return [error.message];
+    throw error;
+  }
+}
+
+export async function report(place: Place): Promise<void> {
+  const { course, name } = place;
+  const failed = await failures(place);
+  const href = reportHref({
+    subject: ref(course, name),
+    revision: course.revision,
+    setting: `rising ${VERSION} on ${process.platform} ${process.arch}`,
+    failed: failed.map((line) => line.replaceAll(homedir(), "~")),
+  });
+  console.log(
+    `This link fills in a public issue on GitHub about ${name}. Open it, say what happened, and read it before you send it:\n\n${href}`,
+  );
+}
+
+async function check(place: Place): Promise<number> {
+  const { course } = place;
+  const result = await grade(place);
   console.log(summary(result).join("\n"));
   if (!result.passed) return 1;
   if (nextUnsolved(course) !== undefined)

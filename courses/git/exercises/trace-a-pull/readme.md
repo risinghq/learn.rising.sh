@@ -12,4 +12,4 @@ GIT_TRACE=1 git pull
 ```
 
 The trace answers the first two questions in `answers.txt`. git's source answers
-the other two. Use the clone of v2.53.0 from the reading-git-source lesson.
+the other two. Use the clone of v2.53.0 you made in the Setup lesson.
