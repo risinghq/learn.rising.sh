@@ -1,5 +1,4 @@
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
-import { render } from "@solidjs/web";
 import {
   COMMAND_NAMES,
   headCommit,
@@ -7,7 +6,6 @@ import {
   run,
   scene,
   type Repo,
-  type Scene,
 } from "@learn/course/git";
 import { CheckIcon } from "../components/Icons";
 import { GitGraph } from "./GitGraph";
@@ -15,13 +13,6 @@ import type { Layout } from "./gitLayout";
 import styles from "./GitPlayground.module.css";
 
 const SHOWN_LINES = 4;
-
-/** Replaces a `data-git` block's scene text with a live commit graph. */
-export function mountGit(root: HTMLElement): () => void {
-  const found = scene(root.querySelector("pre")?.textContent ?? "");
-  root.textContent = "";
-  return render(() => <GitPlayground scene={found} />, root);
-}
 
 type Line = { command: string; reply?: string; failed?: boolean };
 
@@ -40,8 +31,10 @@ function follow(box: HTMLElement, shown: Layout) {
     box.scrollTo({ left: head.x - box.clientWidth / 2, behavior: "smooth" });
 }
 
-function GitPlayground(props: { scene: Scene }) {
-  const [states, setStates] = createSignal<Repo[]>(() => [props.scene.start]);
+/** A live commit graph. `scene` is the text of a scene. */
+export function GitPlayground(props: { scene: string }) {
+  const given = createMemo(() => scene(props.scene));
+  const [states, setStates] = createSignal<Repo[]>(() => [given().start]);
   const [lines, setLines] = createSignal<Line[]>([]);
   const [typed, setTyped] = createSignal<string[]>([]);
   const [recall, setRecall] = createSignal(0);
@@ -49,8 +42,8 @@ function GitPlayground(props: { scene: Scene }) {
   const [drawn, setDrawn] = createSignal<Layout>();
   const repo = createMemo(() => states().at(-1)!);
   const reached = createMemo(() => {
-    const goal = props.scene.goal;
-    return goal ? matches(repo(), goal, props.scene.start) : false;
+    const goal = given().goal;
+    return goal ? matches(repo(), goal, given().start) : false;
   });
 
   const say = (line: Line) =>
@@ -81,7 +74,7 @@ function GitPlayground(props: { scene: Scene }) {
   };
 
   const restart = () => {
-    setStates([props.scene.start]);
+    setStates([given().start]);
     setLines([]);
   };
 
@@ -144,7 +137,7 @@ function GitPlayground(props: { scene: Scene }) {
             onLayout={setDrawn}
           />
         </div>
-        <Show when={props.scene.goal}>
+        <Show when={given().goal}>
           {(goal) => (
             <div class={styles.goal}>
               <p class={styles.caption}>Goal</p>
@@ -179,18 +172,18 @@ function GitPlayground(props: { scene: Scene }) {
           onKeyDown={browse}
         />
       </form>
-      <Show when={props.scene.hint || props.scene.solution}>
+      <Show when={given().hint || given().solution}>
         <div class={styles.help}>
-          <Show when={props.scene.hint}>
+          <Show when={given().hint}>
             <details>
               <summary>Hint</summary>
-              <p>{props.scene.hint}</p>
+              <p>{given().hint}</p>
             </details>
           </Show>
-          <Show when={props.scene.solution}>
+          <Show when={given().solution}>
             <details>
               <summary>Solution</summary>
-              <code>{props.scene.solution}</code>
+              <code>{given().solution}</code>
             </details>
           </Show>
         </div>

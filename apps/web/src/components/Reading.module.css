@@ -11,7 +11,7 @@
    and a table grows to it only as its columns need. */
 .read > :not(section, .prose),
 .read section > :not(.prose),
-.read .prose > * {
+.read :is(.prose, .passage) > * {
   max-width: min(var(--measure), 100%);
   margin-inline: auto;
 }
@@ -83,7 +83,12 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.prose > :last-child {
+/* The wrapper of compiled text makes no box, so its elements lay out as the prose's own. */
+.passage {
+  display: contents;
+}
+.prose > :last-child,
+.prose > .passage:last-child > :last-child {
   margin-bottom: 0;
 }
 
@@ -208,11 +213,6 @@
   scrollbar-width: thin;
 }
 
-/* A guess that became playable hides its list and reveal. */
-.prose ol[hidden] {
-  display: none;
-}
-
 /* A reveal inside a reading: closed, its summary is a button; open, it titles the answer. */
 .prose details {
   margin: 0 0 20px;
@@ -244,32 +244,6 @@
 }
 .prose details > :last-child {
   margin-bottom: 16px;
-}
-
-/* An ordered list right before a reveal is a guess: each option is a numbered card. */
-.prose ol:has(+ details) {
-  display: grid;
-  gap: 8px;
-  padding: 0;
-  list-style: none;
-  counter-reset: option;
-}
-.prose ol:has(+ details) > li {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  counter-increment: option;
-}
-.prose ol:has(+ details) > li::before {
-  content: counter(option);
-  flex: none;
-  font: 600 13px/1 var(--mono);
-  color: var(--text3);
 }
 
 .prose [data-figure] {

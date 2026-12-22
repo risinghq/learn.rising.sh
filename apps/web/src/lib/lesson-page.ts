@@ -1,15 +1,16 @@
 import { exercise, type Lesson, type TaskRef } from "@learn/course";
+import type { Block } from "@learn/course/blocks";
 
 type Section = {
   id: string;
   title: string;
-  html: string;
+  blocks: Block[];
   tasks: TaskRef[];
 };
 
 /** The first step is the intro when it has the lesson's title or none. */
 export type LessonPage = {
-  intro?: string;
+  intro?: Block[];
   /** Exercises named before the first section. */
   opening: TaskRef[];
   sections: Section[];
@@ -19,12 +20,13 @@ export function lessonPage(item: Lesson): LessonPage {
   const page: LessonPage = { opening: [], sections: [] };
   const taken = new Set<string>();
   for (const [i, step] of item.steps.entries()) {
-    if ("html" in step) {
-      const { title, html } = step;
-      if (i === 0 && (title === "" || title === item.title)) page.intro = html;
+    if ("blocks" in step) {
+      const { title, blocks } = step;
+      if (i === 0 && (title === "" || title === item.title))
+        page.intro = blocks;
       else {
         const id = anchor(title, page.sections.length + 1, taken);
-        page.sections.push({ id, title, html, tasks: [] });
+        page.sections.push({ id, title, blocks, tasks: [] });
       }
       continue;
     }

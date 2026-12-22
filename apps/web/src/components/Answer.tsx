@@ -1,65 +1,15 @@
 import { createSignal, For, Show } from "solid-js";
-import { render, type JSX } from "@solidjs/web";
 import { isCloseTo } from "@learn/course/answer";
 import { useShelf } from "../lib/shelf";
 import styles from "./Answer.module.css";
 
-type Common = { reference: string };
-type Numeric = Common & { answer: number; absolute: number; relative: number };
-type Rubric = Common & { rubric: string[]; key: string; slug: string };
-
-/**
- * Replaces `<details data-kind="number" data-answer="9">` with an input that checks the
- * number, and `<details data-kind="written" data-id="q">` with a text box and a rubric the
- * learner ticks against the reference answer. The rubric is the details' `<ul>`; everything
- * else in it is the reference.
- */
-export function mountAnswer(
-  details: HTMLElement,
-  slug: string,
-): (() => void) | undefined {
-  const kind = details.dataset.kind;
-  const children = [...details.children].filter(
-    (child) => child.tagName !== "SUMMARY",
-  );
-  const list = children.find((child) => child.tagName === "UL");
-  const reference = children
-    .filter((child) => child !== list)
-    .map((child) => child.outerHTML)
-    .join("");
-  let view: () => JSX.Element;
-  if (kind === "number") {
-    const answer = Number(details.dataset.answer);
-    if (!Number.isFinite(answer)) return;
-    const config = {
-      reference,
-      answer,
-      absolute: Number(details.dataset.abs ?? 0),
-      relative: Number(details.dataset.rel ?? 0),
-    };
-    view = () => <Checked {...config} />;
-  } else if (kind === "written" && details.dataset.id && list) {
-    const lesson = location.pathname.split("/")[2] ?? "";
-    const config = {
-      reference,
-      rubric: [...list.children].map((item) => item.innerHTML),
-      key: `${lesson}/${details.dataset.id}`,
-      slug,
-    };
-    view = () => <Written {...config} />;
-  } else return;
-  const root = document.createElement("div");
-  details.parentNode?.insertBefore(root, details);
-  details.hidden = true;
-  const dispose = render(view, root);
-  return () => {
-    dispose();
-    root.remove();
-    details.hidden = false;
-  };
-}
-
-function Checked(props: Numeric) {
+/** An input that checks a number. `reference` is HTML. */
+export function Checked(props: {
+  reference: string;
+  answer: number;
+  absolute: number;
+  relative: number;
+}) {
   const [text, setText] = createSignal("");
   const [verdict, setVerdict] = createSignal<"right" | "wrong">();
   const [misses, setMisses] = createSignal(0);
@@ -114,15 +64,21 @@ function Checked(props: Numeric) {
   );
 }
 
-function Written(props: Rubric) {
+/** A text box, then a rubric to tick against the reference answer. `id` names the saved answer. */
+export function Written(props: {
+  id: string;
+  slug: string;
+  rubric: string[];
+  reference: string;
+}) {
   const shelf = useShelf(() => props.slug);
-  const saved = () => shelf.answers().get(props.key);
+  const saved = () => shelf.answers().get(props.id);
   const [draft, setDraft] = createSignal<string>();
   const text = () => draft() ?? saved()?.text ?? "";
   const shown = () => draft() === undefined && saved() !== undefined;
   const ticks = () => saved()?.ticks ?? [];
   const persist = (next: number[]) =>
-    shelf.saveAnswer(props.key, { text: text(), ticks: next });
+    shelf.saveAnswer(props.id, { text: text(), ticks: next });
   const reveal = () => {
     persist(ticks());
     setDraft(undefined);
