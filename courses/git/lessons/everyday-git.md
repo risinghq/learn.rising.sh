@@ -26,6 +26,27 @@ Most commands copy something from one place to another:
 `git status` compares all three. `git diff` compares the working tree with the
 index. `git diff --staged` compares the index with the last commit.
 
+One file can appear twice. Here `fit.py` was added and then edited again:
+
+```text
+On branch gaussian-fit
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   fit.py
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   fit.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	notes.txt
+```
+
+A commit now would save the version you added, without the later edit.
+`notes.txt` is new, and it stays out until you add it.
+
 Run the commands below and watch which version of `fit.py` each place holds.
 Each `git add` also writes a blob into `.git/objects`. That is why a version you
 staged once can still be found, and a version you never added cannot.
@@ -92,6 +113,19 @@ git push
 
 `git add -p` asks about each block of changes. That way a commit holds one idea,
 even when you touched three things in the same file.
+
+If `main` got a commit of its own in the meantime, the log looks like this:
+
+```text
+* 0a5471d Fit the peak with a Gaussian
+| * 272320c Fix the units
+|/
+* 763ac5c Add the fit
+```
+
+Each `*` is a commit, with the newest at the top. The two lines meet at the
+commit both branches started from. In your terminal, git also writes the branch
+names next to the commits they point to.
 
 ```exercise
 commit-part-of-a-file
