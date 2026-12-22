@@ -2,6 +2,7 @@ import "./styles/tokens.css";
 import "./styles/controls.css";
 import { Title } from "@solidjs/meta";
 import { Errored, Loading } from "solid-js";
+import { PageError } from "./components/PageError";
 import { Router } from "./router";
 
 export default function App() {
@@ -10,7 +11,7 @@ export default function App() {
       {(props) => (
         <>
           <Title>rising.sh / Learn</Title>
-          <Errored fallback={<p>The page could not be loaded.</p>}>
+          <Errored fallback={<PageError />}>
             <Loading>{props.children}</Loading>
           </Errored>
         </>
