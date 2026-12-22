@@ -40,7 +40,7 @@ export function Blocks(props: {
           </div>
         );
       case "figure":
-        return <Figure name={block.name} />;
+        return <Figure name={block.name} still={block.still} />;
       case "pick":
         return (
           <Guess
@@ -77,8 +77,9 @@ export function Blocks(props: {
   );
 }
 
-/** A figure's script ships with its course and draws into the element it is given. */
-function Figure(props: { name: string }) {
+/** A figure's first picture comes with the page, so the page has its full height before the
+ * figure's script loads and takes over. */
+function Figure(props: { name: string; still?: string }) {
   const course = useCourse();
   const [root, setRoot] = createSignal<HTMLElement>();
   createEffect(
@@ -95,12 +96,15 @@ function Figure(props: { name: string }) {
       if (node) void drawFigure(url, node);
     },
   );
-  return <div data-figure={props.name} ref={setRoot} />;
+  return (
+    <div data-figure={props.name} ref={setRoot} innerHTML={props.still ?? ""} />
+  );
 }
 
 async function drawFigure(url: string, root: HTMLElement): Promise<void> {
   const figure = (await import(/* @vite-ignore */ url)) as {
     default: (root: HTMLElement) => void;
   };
+  root.replaceChildren();
   figure.default(root);
 }

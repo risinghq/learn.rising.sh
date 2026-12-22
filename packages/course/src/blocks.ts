@@ -20,7 +20,12 @@ export type Block =
       output?: string;
     }
   | { kind: "git"; scene: string }
-  | { kind: "figure"; name: string }
+  | {
+      kind: "figure";
+      name: string;
+      /** Its first picture as HTML. Older revisions lack it. */
+      still?: string;
+    }
   | { kind: "pick"; options: string[]; answer: number; explanation: string }
   | {
       kind: "number";

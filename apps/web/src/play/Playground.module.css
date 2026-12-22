@@ -113,6 +113,12 @@
   font: 400 13.5px/1.75 var(--mono);
   white-space: pre;
 }
+/* The tabs need the script, so without it every file shows. */
+@media (scripting: none) {
+  .fallback[hidden] {
+    display: block;
+  }
+}
 
 .divider {
   width: 9px;

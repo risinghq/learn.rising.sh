@@ -125,8 +125,11 @@ multi-letter names as strings (`"error"`) and spaced letters. Code is a fenced
 block.
 
 - A figure is a `figure` block that holds a name. `figures/<name>.js` is an ES
-  module whose default export takes the figure's element and draws into it. Use
-  one only where moving something teaches.
+  module whose default export takes the figure's element and draws into it. The
+  build also runs it and puts its first picture in the page, so that picture
+  must be the same every time: seed any random numbers. Reach the document
+  through `root.ownerDocument`. Use a figure only where moving something
+  teaches.
 - The reader cuts a lesson at its `##` headings. Each section is one step, a
   short page to read. Keep a section to one idea. The exercises a section names
   follow it, so the learner reads a little, then does a task. An exercise that

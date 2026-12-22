@@ -186,6 +186,12 @@ its compiled JSON, so a compiler change republishes and a published folder never
 changes. The two are apart so that a lesson fix leaves the learners' workspaces
 on their pack, and an exercise fix leaves the pages' caches alone. Pages load a
 figure from its content folder, so a cached page never meets a newer figure.
+
+The build also draws each figure once in happy-dom and keeps that picture in the
+lesson ([`figures`](../packages/course/src/figures.ts)). A page has its full
+height before any figure script loads, so Back lands where the reader left and
+nothing moves while the page loads.
+
 `mise run publish` uploads the folders the live index does not name, then the
 index, so readers see the old folders whole until the index names the new ones.
 A new course or a lesson fix goes live without a Worker deploy.
@@ -209,7 +215,9 @@ The course API answers from the bucket:
 
 A lesson's playground ([lessons.md](lessons.md#write-a-lesson)) is a Solid
 component with a CodeMirror editor that loads on demand
-([`Playground`](../apps/web/src/play/Playground.tsx)). The learner's code runs
+([`Playground`](../apps/web/src/play/Playground.tsx)). The server draws it at
+its final size with the code as plain text, so nothing below it moves when the
+editor arrives, and Back lands where the learner left. The learner's code runs
 in an iframe with `sandbox="allow-scripts"` and a `srcdoc`, so it has an opaque
 origin: it cannot read the site's cookies, storage or pages. A separate
 subdomain would add nothing, since it would be the same site. The frame loads

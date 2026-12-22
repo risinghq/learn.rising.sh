@@ -156,6 +156,43 @@ test("art named in course.toml ships with the site and must exist", () => {
   );
 });
 
+const figureCourse = (body: string) => ({
+  "course.toml": manifest(["one"]),
+  "lessons/one.md": "# One\n\n```figure\nline\n```\n",
+  "figures/line.js": `export default function mount(root) {\n${body}\n}\n`,
+});
+
+test("a figure ships its first picture, the same in every build", () => {
+  const built = compile(
+    new Syllabus(
+      course(
+        figureCourse(
+          'root.innerHTML = `<svg><path d="M0 ${1 / 3}"/></svg><p>${1 / 8 + 1e-5}</p>`;',
+        ),
+      ),
+    ),
+    "rev",
+  );
+  expect(built.lessons[0]!.steps[0]).toMatchObject({
+    blocks: [
+      {
+        name: "line",
+        still: '<svg><path d="M0 0.3333"></path></svg><p>0.12501</p>',
+      },
+    ],
+  });
+  rmSync(folder, { recursive: true, force: true });
+  const random = course(figureCourse("root.textContent = Math.random();"));
+  expect(() => compile(new Syllabus(random), "rev")).toThrow(
+    "figure line: the first picture must not use Math.random",
+  );
+  rmSync(folder, { recursive: true, force: true });
+  const { "figures/line.js": _, ...missing } = figureCourse("");
+  expect(() => compile(new Syllabus(course(missing)), "rev")).toThrow(
+    "figure line is not in figures/",
+  );
+});
+
 const playgroundCourse = (code: string) => ({
   "course.toml": manifest(["one"]).replace('"shell"', '"python"'),
   "runtime/pyproject.toml":

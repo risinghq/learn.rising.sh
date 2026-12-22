@@ -48,20 +48,5 @@ for (const name of folders) {
         }
       }
     });
-
-    test("every figure a lesson draws exists", () => {
-      for (const lesson of course.lessons) {
-        const drawn = lesson.steps
-          .flatMap((step) => ("blocks" in step ? step.blocks : []))
-          .flatMap((block) => (block.kind === "figure" ? [block.name] : []));
-        for (const figure of drawn) {
-          expect(course.figures, lesson.id).toContain(figure);
-          expect(
-            existsSync(join(folder, "figures", `${figure}.js`)),
-            figure,
-          ).toBe(true);
-        }
-      }
-    });
   });
 }

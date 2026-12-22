@@ -2,6 +2,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  flush,
   For,
   onSettled,
   Show,
@@ -19,63 +20,20 @@ import styles from "./Playground.module.css";
 const SHOWN_MS = 1500;
 const SPLIT_STEP = 5;
 
-/** Shows the files as plain code until it knows which edits to open with. `index` is the
- * playground's place in its section, which a shared link names. */
+/** The server draws it at its final size with the lesson's code as plain text; the learner's
+ * edits and the editor then fill the same boxes. `index` is the playground's place in its
+ * section, which a shared link names. */
 export function Playground(props: {
   kind: PlaygroundKind;
   index: number;
   original: Files;
   expected?: string;
 }) {
-  const [start, setStart] = createSignal<Files>();
-  onSettled(() => {
-    let gone = false;
-    void opening(props.index, props.original).then((files) => {
-      if (!gone) setStart(files);
-    });
-    return () => {
-      gone = true;
-    };
-  });
-  return (
-    <Show
-      when={start()}
-      fallback={
-        <>
-          <For each={Object.entries(props.original)}>
-            {([name, code]) => (
-              <pre tabindex="0" data-file={name}>
-                <code>{code}</code>
-              </pre>
-            )}
-          </For>
-          <Show when={props.expected}>
-            {(output) => (
-              <pre tabindex="0">
-                <code>{output()}</code>
-              </pre>
-            )}
-          </Show>
-        </>
-      }
-    >
-      {(files) => <Live {...props} start={files()} />}
-    </Show>
-  );
-}
-
-function Live(props: {
-  kind: PlaygroundKind;
-  index: number;
-  original: Files;
-  start: Files;
-  expected?: string;
-}) {
   const names = () => Object.keys(props.original);
   const fileTabs = createMemo(() =>
     names().map((name) => ({ name, label: name })),
   );
-  const [files, setFiles] = createSignal<Files>(() => ({ ...props.start }));
+  const [files, setFiles] = createSignal<Files>(() => ({ ...props.original }));
   const [file, setFile] = createSignal(() => names()[0]!);
   const [split, setSplit] = createSignal(55);
   const [shared, setShared] = createSignal(false);
@@ -86,21 +44,33 @@ function Live(props: {
     run = next;
   };
 
+  const edit = (next: Files) => {
+    setFiles(next);
+    save(props.original, next);
+    forgetShared(props.index);
+  };
+
   onSettled(() => {
     let gone = false;
     let made: Editor | undefined;
-    void import("./editor").then(({ createEditor }) => {
+    const mount = async () => {
+      const opened = await opening(props.index, props.original);
+      if (gone) return;
+      setFiles(opened);
+      flush();
+      const { createEditor } = await import("./editor");
       const parent = host();
       if (gone || !parent) return;
       made = createEditor(
         parent,
-        props.start,
-        names()[0]!,
-        (name, code) => setFiles((all) => ({ ...all, [name]: code })),
+        files(),
+        file(),
+        (name, code) => edit({ ...files(), [name]: code }),
         () => run?.(),
       );
       setEditor(made);
-    });
+    };
+    void mount();
     return () => {
       gone = true;
       made?.destroy();
@@ -112,18 +82,9 @@ function Live(props: {
     ([view, name]) => view?.show(name),
   );
 
-  createEffect(
-    () => files(),
-    (next) => {
-      save(props.original, next);
-      forgetShared(props.index);
-    },
-    { defer: true },
-  );
-
   const reset = () => {
     editor()?.load(props.original);
-    setFiles({ ...props.original });
+    edit({ ...props.original });
   };
 
   const share = async () => {
@@ -185,7 +146,17 @@ function Live(props: {
       <div class={styles.body}>
         <div class={styles.editor} ref={setHost}>
           <Show when={!editor()}>
-            <pre class={styles.fallback}>{files()[file()]}</pre>
+            <For each={names()}>
+              {(name) => (
+                <pre
+                  class={styles.fallback}
+                  tabindex="0"
+                  hidden={name !== file()}
+                >
+                  {files()[name]}
+                </pre>
+              )}
+            </For>
           </Show>
         </div>
         <div
