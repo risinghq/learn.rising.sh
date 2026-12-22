@@ -123,6 +123,24 @@ test("the next lesson keeps the sidebar in place and its current item in view", 
   await context.close();
 });
 
+test("search opens a section of another lesson at its heading", async () => {
+  const { page, context } = await open("/git/setup");
+  await page.keyboard.press("/");
+  await page.keyboard.type("git worktree");
+  await page
+    .locator("#search-results li")
+    .filter({ hasText: "A second working tree" })
+    .waitFor();
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/git/*#*");
+  await page.waitForFunction(() => {
+    const heading = document.getElementById(location.hash.slice(1));
+    const top = heading?.getBoundingClientRect().top ?? -1;
+    return scrollY > 0 && top >= 0 && top < innerHeight / 2;
+  });
+  await context.close();
+});
+
 test("an exercise is offered inside the section that teaches it", async () => {
   const { page, context } = await open("/git/everyday-git");
   const offered = (title: string) =>

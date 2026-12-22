@@ -1,5 +1,6 @@
-import { exercise, type Lesson, type TaskRef } from "@learn/course";
-import type { Block } from "@learn/course/blocks";
+import type { Block } from "./blocks";
+import { exercise } from "./outline";
+import type { Lesson, TaskRef } from "./types";
 
 type Section = {
   id: string;

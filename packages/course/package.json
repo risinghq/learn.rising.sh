@@ -17,6 +17,7 @@
     "./layout": "./src/layout.ts",
     "./order": "./src/order.ts",
     "./markdown": "./src/markdown.ts",
+    "./page": "./src/page.ts",
     "./playground": "./src/playground.ts",
     "./search": "./src/search.ts",
     "./site": "./src/site.ts",

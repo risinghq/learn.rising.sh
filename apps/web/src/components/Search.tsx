@@ -14,7 +14,12 @@ import { CloseIcon, SearchIcon } from "./Icons";
 import { Ticks } from "./Ticks";
 import styles from "./Search.module.css";
 
-const KIND = { course: "Course", lesson: "Lesson", exercise: "Exercise" };
+const KIND = {
+  course: "Course",
+  lesson: "Lesson",
+  section: "Section",
+  exercise: "Exercise",
+};
 
 function typing(target: EventTarget | null): boolean {
   return (
@@ -101,7 +106,7 @@ function Panel(props: { close: () => void }) {
           aria-expanded="true"
           aria-controls="search-results"
           aria-activedescendant={`search-hit-${active()}`}
-          placeholder="Search courses, lessons and exercises"
+          placeholder="Search lessons, exercises and commands"
           autocomplete="off"
           spellcheck="false"
           autofocus
