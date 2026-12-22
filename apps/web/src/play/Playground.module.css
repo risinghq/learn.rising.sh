@@ -106,11 +106,18 @@
 .editor {
   min-width: 0;
   overflow: auto;
+  font: 400 13.5px/1.75 var(--mono);
+}
+/* iOS zooms the page into a focused field whose text is smaller than 16px. */
+@media (pointer: coarse) {
+  .editor {
+    font-size: 16px;
+  }
 }
 .fallback {
   margin: 0;
   padding: 4px 12px 4px 44px;
-  font: 400 13.5px/1.75 var(--mono);
+  font: inherit;
   white-space: pre;
 }
 /* The tabs need the script, so without it every file shows. */

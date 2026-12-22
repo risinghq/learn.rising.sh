@@ -292,6 +292,11 @@ value, so it reaches the other devices too. Signing in moves what a guest saved
 into the account. Signing out sends what is unsent, then removes the account's
 copy from the browser.
 
+A saved item keeps the lesson it was saved in, and so does an old link. The
+place where it is now is looked up on each read, from the names the outline
+lists for every lesson ([`home`](../packages/course/src/home.ts)). A course can
+move a section, an exercise or a question without a migration of saved data.
+
 A credential is the one record a learner keeps apart from progress
 ([`credentials`](../apps/web/src/server/credentials.ts), table `credential`). It
 is issued the first time every step of a course is done, dated by the last
@@ -336,6 +341,12 @@ binary, and runs each lesson's code through `rising run` against the output it
 shows. The verifier is a separate app because the course compiler's Markdown
 parser does not compile into the binary
 ([exercises.md](exercises.md#check-the-exercises)).
+
+`mise run test:e2e` drives the site in the installed Chrome.
+`E2E_BROWSER=webkit mise run test:e2e` runs the same tests in WebKit, the engine
+Safari uses, from Playwright's Docker image. CI runs both. WebKit on Linux is
+not an iPhone: it does not show the zoom on a focused field, the keyboard or the
+address bar.
 
 CI runs lint, types, `test:ts` and `build:cli` in one job, and `verify` in
 course jobs. The picker job builds `rising` once and hands it to the course jobs

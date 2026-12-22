@@ -3,6 +3,7 @@ import {
   type Browser,
   type BrowserContext,
   type Page,
+  webkit,
 } from "playwright-core";
 
 export const BASE = process.env.E2E_URL ?? "http://localhost:5173";
@@ -10,11 +11,17 @@ const LESSON = `${BASE}/computational-physics/roundoff`;
 
 let browser: Promise<Browser> | undefined;
 
-/** One browser serves every test file; Playwright closes it when the process exits. */
+/**
+ * One browser serves every test file; Playwright closes it when the process exits.
+ * `E2E_WEBKIT` is the address of a Playwright server, whose WebKit then replaces Chrome.
+ */
 function launch(): Promise<Browser> {
-  browser ??= chromium.launch({
-    executablePath: process.env.E2E_CHROME ?? "/usr/bin/google-chrome",
-  });
+  const server = process.env.E2E_WEBKIT;
+  browser ??= server
+    ? webkit.connect(server)
+    : chromium.launch({
+        executablePath: process.env.E2E_CHROME ?? "/usr/bin/google-chrome",
+      });
   return browser;
 }
 

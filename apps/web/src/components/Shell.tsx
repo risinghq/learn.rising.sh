@@ -1,8 +1,9 @@
 import { Show, children, createSignal, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import type { Place } from "@learn/course/home";
 import type { Here } from "../lib/course";
 import { useCourse } from "../lib/course-context";
-import { samePlace, type Place } from "../lib/saved";
+import { samePlace } from "../lib/saved";
 import { useSeen } from "../lib/seen";
 import { useShelf } from "../lib/shelf";
 import { Contents } from "./Contents";
@@ -19,7 +20,7 @@ export function Shell(props: {
   children: JSX.Element;
 }) {
   const course = useCourse();
-  const shelf = useShelf(() => course.outline.slug);
+  const shelf = useShelf(() => course.outline);
   const seen = useSeen(
     () => course.outline,
     () => props.here.lesson.id,

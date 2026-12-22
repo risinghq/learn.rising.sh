@@ -83,6 +83,10 @@ export type LessonRef = {
   /** The opening of the lesson as plain text. */
   summary: string;
   tasks: TaskRef[];
+  /** The ids of its sections, in order. */
+  sections: string[];
+  /** The ids of its written questions. */
+  questions: string[];
 };
 
 export type Outline = Pick<

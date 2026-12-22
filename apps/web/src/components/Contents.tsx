@@ -11,7 +11,7 @@ import {
 } from "../lib/course";
 import { useCourse } from "../lib/course-context";
 import { finished, tally } from "../lib/progress";
-import type { Place } from "../lib/saved";
+import type { Bookmark } from "../lib/saved";
 import type { Addition } from "../lib/seen";
 import { ArrowIcon, BookmarkIcon, ChevronIcon } from "./Icons";
 import { Mark, type MarkState } from "./Mark";
@@ -42,7 +42,7 @@ function bringIntoView(box: HTMLElement, row: HTMLElement, revisit: boolean) {
 
 export function Contents(props: {
   here: Here;
-  bookmarks: Place[];
+  bookmarks: Bookmark[];
   added: Addition[];
 }) {
   const course = useCourse();

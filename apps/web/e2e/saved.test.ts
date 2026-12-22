@@ -39,6 +39,68 @@ test("a guest's answer joins the account and follows it to another device", asyn
   await other.close();
 });
 
+/** What a guest's browser holds when each item was saved in a lesson it has since left. */
+const LEFT_BEHIND = {
+  "git/bookmark/undo-and-rescue/bisect": {
+    lesson: "undo-and-rescue",
+    exercise: "bisect",
+    at: 1,
+  },
+  "git/note/n1": {
+    id: "n1",
+    lesson: "undo-and-rescue",
+    section: "search-by-halves",
+    quote: "halves",
+    prefix: "",
+    suffix: "",
+    text: "Seven tests for a hundred commits",
+    at: 2,
+  },
+  "computational-physics/answer/roundoff/drag": {
+    text: ANSWER,
+    ticks: [0],
+    at: 3,
+  },
+};
+
+test("saved items follow what they belong to into another lesson", async () => {
+  const { page, context } = await open("/library");
+  await page.evaluate((items) => {
+    const entries = Object.fromEntries(
+      Object.entries(items).map(([key, value]) => [
+        key,
+        { value, changedAt: value.at, unsent: true },
+      ]),
+    );
+    localStorage.setItem(
+      "rising-saved:guest",
+      JSON.stringify({ rev: 0, entries }),
+    );
+  }, LEFT_BEHIND);
+  await openLibrary(page);
+  const main = page.getByRole("main");
+  await main.locator('a[href="/git/bisect#search-by-halves"]').waitFor();
+  await main.locator('a[href="/computational-physics/yoshida"]').click();
+  await page.waitForURL("**/computational-physics/yoshida");
+  await page.waitForFunction(
+    (text) =>
+      [...document.querySelectorAll("textarea")].some(
+        (box) => box.value === text,
+      ),
+    ANSWER,
+  );
+
+  await openLibrary(page);
+  await main.locator('a[href="/git/bisect/bisect"]').click();
+  await page.waitForURL("**/git/bisect/bisect");
+  await page.getByRole("button", { name: "Your notes" }).click();
+  await page.getByRole("button", { name: "Remove the bookmark" }).click();
+  await openLibrary(page);
+  await main.locator('a[href="/git/bisect#search-by-halves"]').waitFor();
+  expect(await main.locator('a[href="/git/bisect/bisect"]').count()).toBe(0);
+  await context.close();
+});
+
 test("signing out leaves none of the account's notes on the device", async () => {
   const { page, context } = await open("/library");
   await signIn(context, "fx-half");

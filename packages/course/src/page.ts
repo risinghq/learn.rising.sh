@@ -1,6 +1,5 @@
 import type { Block } from "./blocks";
-import { exercise } from "./outline";
-import type { Lesson, TaskRef } from "./types";
+import type { Exercise, Lesson, Step, TaskRef } from "./types";
 
 type Section = {
   id: string;
@@ -16,6 +15,17 @@ export type LessonPage = {
   opening: TaskRef[];
   sections: Section[];
 };
+
+export function exercise(step: Step): Exercise | undefined {
+  return "exercise" in step ? step.exercise : undefined;
+}
+
+/** The ids of the lesson's written questions. */
+export function questions(item: Lesson): string[] {
+  return item.steps
+    .flatMap((step) => ("blocks" in step ? step.blocks : []))
+    .flatMap((block) => (block.kind === "written" ? [block.id] : []));
+}
 
 export function lessonPage(item: Lesson): LessonPage {
   const page: LessonPage = { opening: [], sections: [] };

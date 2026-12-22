@@ -20,7 +20,13 @@ const HANDLES = 36;
 
 type Span = { id: string; start: number; end: number };
 type Flat = { nodes: Text[]; starts: number[]; text: string };
-type Pick = { start: number; end: number; x: number; y: number };
+type Pick = {
+  start: number;
+  end: number;
+  section?: string;
+  x: number;
+  y: number;
+};
 type Editing = { id: string; x: number; y: number };
 
 /** The article's readable text as one string, without code, math or controls. */
@@ -69,6 +75,11 @@ function rangeOf(flat: Flat, start: number, end: number): Range | undefined {
   return range;
 }
 
+function sectionAt(node: Node): string | undefined {
+  const element = node instanceof Element ? node : node.parentElement;
+  return element?.closest("section")?.querySelector("h2")?.id || undefined;
+}
+
 function paint(name: string, ranges: Range[]) {
   if (!("highlights" in CSS)) return;
   if (ranges.length === 0) CSS.highlights.delete(name);
@@ -99,14 +110,14 @@ export function reveal(item: Note) {
 }
 
 /**
- * Lets the learner select lesson text to highlight it or attach a note. Notes live on this
- * device and are found again by their quote, so a lesson edit moves them with the words.
+ * Lets the learner select lesson text to highlight it or attach a note. A note is
+ * found again by its quote, so a lesson edit moves it with the words.
  * The highlights use the CSS Custom Highlight API, which paints over text without changing
  * the markup the server rendered.
  */
 export function Highlights(props: { lesson: string }) {
   const course = useCourse();
-  const shelf = useShelf(() => course.outline.slug);
+  const shelf = useShelf(() => course.outline);
   const mine = createMemo(() =>
     shelf.notes().filter((item) => item.lesson === props.lesson),
   );
@@ -180,6 +191,7 @@ export function Highlights(props: { lesson: string }) {
       setPick({
         start,
         end,
+        section: sectionAt(range.startContainer),
         x: box.left + box.width / 2,
         y: touch ? box.bottom + HANDLES : box.top - 52,
       });
@@ -228,7 +240,12 @@ export function Highlights(props: { lesson: string }) {
     const root = article();
     if (!chosen || !root) return;
     const draft = anchorAt(flatten(root).text, chosen.start, chosen.end);
-    const added = shelf.addNote({ lesson: props.lesson, ...draft, text: "" });
+    const added = shelf.addNote({
+      lesson: props.lesson,
+      section: chosen.section,
+      ...draft,
+      text: "",
+    });
     getSelection()?.removeAllRanges();
     setPick(undefined);
     if (withNote) setEditing({ id: added.id, x: chosen.x, y: chosen.y + 76 });

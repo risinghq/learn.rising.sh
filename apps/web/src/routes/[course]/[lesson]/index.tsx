@@ -1,5 +1,12 @@
-import { For, Loading, Show, createEffect, createMemo } from "solid-js";
-import type { RouteProps } from "@solidjs/router";
+import {
+  For,
+  Loading,
+  Show,
+  createEffect,
+  createMemo,
+  type Accessor,
+} from "solid-js";
+import { useLocation, useNavigate, type RouteProps } from "@solidjs/router";
 import {
   courseHref,
   exerciseHref,
@@ -9,6 +16,7 @@ import {
   type LessonRef,
   type TaskRef,
 } from "../../../lib/course";
+import { home, placeHref } from "@learn/course/home";
 import { lessonPage } from "@learn/course/page";
 import { useCourse } from "../../../lib/course-context";
 import { nextUnsolved } from "../../../lib/progress";
@@ -28,6 +36,7 @@ import styles from "./index.module.css";
 export default function LessonRoute(props: RouteProps<"/:course/:lesson">) {
   const course = useCourse();
   const entry = createMemo(() => lesson(course.outline, props.params.lesson!));
+  followSection(() => props.params.lesson!);
   return (
     <Show when={entry()} fallback={<Missing />}>
       {(item) => (
@@ -52,6 +61,25 @@ export default function LessonRoute(props: RouteProps<"/:course/:lesson">) {
         </>
       )}
     </Show>
+  );
+}
+
+/** Opens the lesson that holds the section now. Only the browser sees a hash, so no server redirect can. */
+function followSection(lessonId: Accessor<string>) {
+  const course = useCourse();
+  const location = useLocation();
+  const navigate = useNavigate();
+  createEffect(
+    () => {
+      const section = location.hash.slice(1);
+      const id = home(course.outline, { lesson: lessonId(), section });
+      return id === lessonId()
+        ? undefined
+        : placeHref(course.outline.slug, { lesson: id, section });
+    },
+    (moved) => {
+      if (moved) navigate(moved, { replace: true });
+    },
   );
 }
 

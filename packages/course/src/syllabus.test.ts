@@ -24,6 +24,9 @@ const manifest = (lessons: string[]) =>
 const lesson = (title: string, ...exercises: string[]) =>
   `# ${title}\n\nText.\n\n\`\`\`exercise\n${exercises.join("\n")}\n\`\`\`\n`;
 
+const asking = (title: string) =>
+  `# ${title}\n\n<details data-kind="written" data-id="why">\n<summary>Answer</summary>\n\nBecause.\n\n- Names the cause.\n\n</details>\n`;
+
 test("units order the lessons and lessons order the exercises", () => {
   const source = course({
     "course.toml": manifest(["second", "first"]),
@@ -63,6 +66,17 @@ test("an exercise follows the section that names it", () => {
     "Commit",
     "Do commit",
   ]);
+});
+
+test("a written question's id is unique in the course", () => {
+  const source = course({
+    "course.toml": manifest(["one", "two"]),
+    "lessons/one.md": asking("One"),
+    "lessons/two.md": asking("Two"),
+  });
+  expect(() => compile(new Syllabus(source), "rev")).toThrow(
+    "two written questions share the id why, in one and two",
+  );
 });
 
 test("the pack carries each task and one hint per list item", () => {

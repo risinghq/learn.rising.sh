@@ -1,5 +1,6 @@
 import { createSignal, For, Show } from "solid-js";
 import { isCloseTo } from "@learn/course/answer";
+import { useCourse } from "../lib/course-context";
 import { useShelf } from "../lib/shelf";
 import styles from "./Answer.module.css";
 
@@ -64,21 +65,25 @@ export function Checked(props: {
   );
 }
 
-/** A text box, then a rubric to tick against the reference answer. `id` names the saved answer. */
+/** A text box, then a rubric to tick against the reference answer. */
 export function Written(props: {
-  id: string;
-  slug: string;
+  lesson: string;
+  question: string;
   rubric: string[];
   reference: string;
 }) {
-  const shelf = useShelf(() => props.slug);
-  const saved = () => shelf.answers().get(props.id);
+  const course = useCourse();
+  const shelf = useShelf(() => course.outline);
+  const saved = () => shelf.answers().get(props.question);
   const [draft, setDraft] = createSignal<string>();
   const text = () => draft() ?? saved()?.text ?? "";
   const shown = () => draft() === undefined && saved() !== undefined;
   const ticks = () => saved()?.ticks ?? [];
   const persist = (next: number[]) =>
-    shelf.saveAnswer(props.id, { text: text(), ticks: next });
+    shelf.saveAnswer(
+      { lesson: props.lesson, question: props.question },
+      { text: text(), ticks: next },
+    );
   const reveal = () => {
     persist(ticks());
     setDraft(undefined);

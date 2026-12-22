@@ -56,7 +56,7 @@ export default function CourseHome() {
   const next = createMemo(() => nextUnsolved(course.outline, solved()));
   const nextTask = () => (course.progress ? next()?.task.name : undefined);
   const complete = () => count().total > 0 && count().done === count().total;
-  const shelf = useShelf(() => course.outline.slug);
+  const shelf = useShelf(() => course.outline);
   const resume = createMemo((): Resume | undefined => {
     const marked = bookmarked(
       course.outline,
