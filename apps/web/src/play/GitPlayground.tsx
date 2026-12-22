@@ -7,6 +7,7 @@ import {
   scene,
   type Repo,
 } from "@learn/course/git";
+import { Code } from "../components/Code";
 import { CheckIcon } from "../components/Icons";
 import { GitGraph } from "./GitGraph";
 import type { Layout } from "./gitLayout";
@@ -183,7 +184,7 @@ export function GitPlayground(props: { scene: string }) {
           <Show when={given().solution}>
             <details>
               <summary>Solution</summary>
-              <code>{given().solution}</code>
+              <Code text={given().solution!} />
             </details>
           </Show>
         </div>
