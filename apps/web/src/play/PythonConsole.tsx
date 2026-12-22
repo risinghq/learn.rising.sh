@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import type { Files, PythonReport } from "./protocol";
 import { runPython, stopPython } from "./python";
 import { PlayIcon } from "../components/Icons";
@@ -16,10 +16,10 @@ const shortcut = () =>
   /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ Enter" : "Ctrl Enter";
 
 /** A Python playground's output. Python runs in a worker, only when the learner asks: on the
- * Run button or on each `runs` tick. */
+ * Run button or through the function `onReady` receives. */
 export function PythonConsole(props: {
   files: Files;
-  runs: number;
+  onReady: (run: () => void) => void;
   /** What the lesson says the program prints; it stays beside the learner's own output. */
   expected?: string;
 }) {
@@ -63,7 +63,7 @@ export function PythonConsole(props: {
     runPython(props.files[FILE] ?? "", hear);
   };
 
-  createEffect(() => props.runs, run, { defer: true });
+  onSettled(() => props.onReady(run));
 
   return (
     <>

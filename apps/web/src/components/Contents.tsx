@@ -62,16 +62,20 @@ export function Contents(props: {
   );
   const [list, setList] = createSignal<HTMLElement>();
   createEffect(
-    () => [list(), props.here.lesson.id] as const,
-    ([node]) => {
+    () => ({
+      node: list(),
+      slug: course.outline.slug,
+      n: unit().n,
+      lesson: props.here.lesson.id,
+    }),
+    ({ node, slug, n }) => {
       if (!node) return;
-      const slug = course.outline.slug;
-      if (kept?.slug === slug && kept.unit === unit().n) {
+      if (kept?.slug === slug && kept.unit === n) {
         node.scrollTop = kept.top;
       }
       const current = node.querySelector<HTMLElement>("[aria-current=page]");
       if (current) bringIntoView(node, current, kept?.slug === slug);
-      kept = { slug, unit: unit().n, top: node.scrollTop };
+      kept = { slug, unit: n, top: node.scrollTop };
     },
   );
   const hereIn = (item: LessonRef) =>

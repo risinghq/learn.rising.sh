@@ -63,12 +63,6 @@ function floatAt(x: number, y: number, width: number) {
   };
 }
 
-/**
- * Lets the learner select lesson text to highlight it or attach a note. Notes live on this
- * device and are found again by their quote, so a lesson edit moves them with the words.
- * The highlights use the CSS Custom Highlight API, which paints over text without changing
- * the markup the server rendered.
- */
 /** Scrolls the lesson to a saved quote. */
 export function reveal(item: Note) {
   const root = document.querySelector<HTMLElement>("[data-annotatable]");
@@ -85,6 +79,12 @@ export function reveal(item: Note) {
   });
 }
 
+/**
+ * Lets the learner select lesson text to highlight it or attach a note. Notes live on this
+ * device and are found again by their quote, so a lesson edit moves them with the words.
+ * The highlights use the CSS Custom Highlight API, which paints over text without changing
+ * the markup the server rendered.
+ */
 export function Highlights(props: { lesson: string }) {
   const course = useCourse();
   const shelf = useShelf(() => course.outline.slug);
@@ -99,34 +99,31 @@ export function Highlights(props: { lesson: string }) {
     anchor()?.parentElement?.querySelector<HTMLElement>("[data-annotatable]") ??
     undefined;
 
-  const redraw = () => {
-    const root = article();
-    if (!root) return;
+  const draw = (root: HTMLElement, notes: Note[]) => {
     const flat = flatten(root);
     const found: Span[] = [];
-    for (const item of mine()) {
+    for (const item of notes) {
       const start = locate(flat.text, item);
       if (start !== undefined)
         found.push({ id: item.id, start, end: start + item.quote.length });
     }
     setSpans(found);
     const noted = new Set(
-      mine()
-        .filter((item) => item.text)
-        .map((item) => item.id),
+      notes.filter((item) => item.text).map((item) => item.id),
     );
-    const draw = (want: boolean) =>
+    const ranges = (withText: boolean) =>
       found
-        .filter((item) => noted.has(item.id) === want)
+        .filter((item) => noted.has(item.id) === withText)
         .flatMap((item) => rangeOf(flat, item.start, item.end) ?? []);
-    paint("rising-mark", draw(false));
-    paint("rising-noted", draw(true));
+    paint("rising-mark", ranges(false));
+    paint("rising-noted", ranges(true));
   };
 
   createEffect(
     () => [article(), mine()] as const,
-    ([root]) => {
+    ([root, notes]) => {
       if (!root) return;
+      const redraw = () => draw(root, notes);
       redraw();
       const watch = new MutationObserver(redraw);
       watch.observe(root, { childList: true, subtree: true });
