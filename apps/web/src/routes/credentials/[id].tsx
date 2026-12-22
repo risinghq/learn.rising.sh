@@ -76,7 +76,7 @@ export default function CredentialRoute(props: RouteProps<"/credentials/:id">) {
                       </ul>
                     </section>
                   </Show>
-                  <Command lines={[verificationUrl(credential().id)]} />
+                  <Command address lines={[verificationUrl(credential().id)]} />
                   <a
                     class="button primary"
                     href={courseHref(credential().course)}

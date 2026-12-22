@@ -94,6 +94,7 @@ export default function CertificateRoute(
                       </label>
                       <Show when={found().credential.shared}>
                         <Command
+                          address
                           lines={[verificationUrl(found().credential.id)]}
                         />
                       </Show>

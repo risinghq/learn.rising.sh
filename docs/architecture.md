@@ -339,6 +339,16 @@ sessions when it ends, even when a test fails or Ctrl-C stops it, and fails if a
 row is left. It also deletes test learners older than an hour, which a killed
 run would leave.
 
+`mise run totals` prints, for each course, its signed-in learners, how many were
+active in the last 7 days, the steps finished, the certificates and the pack
+downloads, then how often `rising` was installed. `mise run totals git` prints
+how many learners finished each step of one course, which shows where they stop.
+Both use the same `cf` login and leave test learners out. The pages carry no
+tracking script: progress comes from the database and downloads from the
+requests Cloudflare logs for the zone. A download counts when its user agent is
+`rising` for a pack, or `curl` for the binary `install.sh` fetches, so CI's
+check after a deploy calls itself `learn-smoke-check`.
+
 ## Checks
 
 `mise run check` runs lint, types, tests and `build:cli`. The build runs the

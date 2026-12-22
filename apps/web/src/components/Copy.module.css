@@ -20,7 +20,7 @@
   white-space: nowrap;
   scrollbar-width: thin;
 }
-.command code span::before {
+.shell code span::before {
   content: "$ ";
   color: var(--text3);
   user-select: none;

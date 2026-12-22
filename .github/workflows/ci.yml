@@ -274,6 +274,6 @@ jobs:
           pack="$(jq -r '.[0].pack' <<<"$want")"
           content="$(jq -r '.[0].content' <<<"$want")"
           for path in / "/$slug/" "/api/v1/courses/$slug/$pack/course.tar.gz" "/api/v1/courses/$slug/$content/content.json" /install.sh /dl/rising-linux-x64 $(cat "$RUNNER_TEMP/old-assets"); do
-            curl -fsS -o /dev/null "https://$host$path" || { echo "::error::https://$host$path failed"; exit 1; }
+            curl -fsS -A learn-smoke-check -o /dev/null "https://$host$path" || { echo "::error::https://$host$path failed"; exit 1; }
             echo "https://$host$path answers"
           done

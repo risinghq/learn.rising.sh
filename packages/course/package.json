@@ -20,6 +20,7 @@
     "./markdown": "./src/markdown.ts",
     "./page": "./src/page.ts",
     "./playground": "./src/playground.ts",
+    "./report": "./src/report.ts",
     "./search": "./src/search.ts",
     "./site": "./src/site.ts",
     "./syllabus": "./src/syllabus.ts",

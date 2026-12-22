@@ -10,6 +10,7 @@ import { Contents } from "./Contents";
 import { NotesDrawer } from "./NotesDrawer";
 import { Notice } from "./Notice";
 import { Pager } from "./Pager";
+import { ReportLink } from "./ReportLink";
 import { SiteHeader } from "./SiteHeader";
 import styles from "./Shell.module.css";
 
@@ -78,6 +79,7 @@ export function Shell(props: {
             {props.children}
           </div>
           <Pager here={props.here} />
+          <ReportLink here={props.here} />
         </main>
         <div class={styles.rail}>{rail()}</div>
       </div>

@@ -27,7 +27,7 @@ export function GetStarted(props: {
   const steps = (): Step[] => [
     {
       title: "Install rising",
-      text: "Run it again any time to update.",
+      text: "If it prints a command for your PATH, run that too. Install again any time to update.",
       command: INSTALL_COMMAND,
     },
     props.course
