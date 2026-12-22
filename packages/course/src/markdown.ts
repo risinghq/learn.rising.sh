@@ -1,5 +1,6 @@
 import { tex } from "@mdit/plugin-tex";
 import markdownIt, { type MarkdownIt } from "markdown-it";
+import { cutFlags } from "./flags";
 import { highlight } from "./highlight";
 import { flatten, typst, type Formula } from "./math";
 import { GIT_PLAYGROUND, PLAYGROUNDS } from "./playground";
@@ -39,6 +40,13 @@ function parser(): MarkdownIt {
     if (LIVE.has(kind))
       throw new Error(`a ${kind} block that is not at the top level of a step`);
     return highlight(content, kind);
+  };
+  md.renderer.rules.code_inline = (tokens, index) => {
+    const parts = cutFlags(md.utils.escapeHtml(tokens[index]!.content));
+    const html = parts.map((part, i) =>
+      i % 2 === 1 ? `<span data-flag>${part}</span>` : part,
+    );
+    return `<code>${html.join("")}</code>`;
   };
   return md;
 }
