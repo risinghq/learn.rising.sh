@@ -1,53 +1,87 @@
 import { courseHref, exerciseHref, lessonHref } from "./addresses";
-import type { Outline } from "./types";
+import type { Block } from "./blocks";
+import { lessonPage } from "./page";
+import { plain } from "./summary";
+import type { Course, Lesson } from "./types";
 
 export type Hit = {
-  kind: "course" | "lesson" | "exercise";
+  kind: "course" | "lesson" | "section" | "exercise";
   title: string;
-  /** Where it sits: the course for a lesson, the lesson for an exercise. */
+  /** Where it sits: the course for a lesson, the lesson for a section or an exercise. */
   place: string;
   course: string;
   href: string;
+  /** The words a section sets in code, such as the commands it teaches. */
+  terms?: string;
 };
-
-/** Every course, lesson and exercise the site can open, by title. */
-export function searchEntries(outlines: readonly Outline[]): Hit[] {
-  return outlines.flatMap((item) => [
-    {
-      kind: "course" as const,
-      title: item.title,
-      place: item.tagline,
-      course: item.slug,
-      href: courseHref(item.slug),
-    },
-    ...item.lessons.flatMap((lesson) => [
-      {
-        kind: "lesson" as const,
-        title: lesson.title,
-        place: item.title,
-        course: item.slug,
-        href: lessonHref(item.slug, lesson.id),
-      },
-      ...lesson.tasks.map((task) => ({
-        kind: "exercise" as const,
-        title: task.title,
-        place: `${item.title} · ${lesson.title}`,
-        course: item.slug,
-        href: exerciseHref(item.slug, lesson.id, task.name),
-      })),
-    ]),
-  ]);
-}
-
-const WEIGHT = { course: 3, lesson: 2, exercise: 1 } as const;
 
 function words(text: string): string[] {
   return text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
+/** Numbers and commit hashes that start with a digit stay out: nobody searches for them. */
+function codeWords(blocks: readonly Block[]): string {
+  const found = blocks
+    .flatMap((block) => (block.kind === "prose" ? [block.html] : []))
+    .flatMap((html) => html.match(/<code[\s\S]*?<\/code>/g) ?? [])
+    .flatMap((code) => words(plain(code)))
+    .filter((word) => /^\p{L}./u.test(word));
+  return [...new Set(found)].join(" ");
+}
+
+function lessonEntries(course: Course, lesson: Lesson): Hit[] {
+  const page = lessonPage(lesson);
+  const href = lessonHref(course.slug, lesson.id);
+  const place = `${course.title} · ${lesson.title}`;
+  const tasks = [
+    ...page.opening,
+    ...page.sections.flatMap((section) => section.tasks),
+  ];
+  return [
+    {
+      kind: "lesson",
+      title: lesson.title,
+      place: course.title,
+      course: course.slug,
+      href,
+    },
+    ...page.sections.map((section) => ({
+      kind: "section" as const,
+      title: section.title,
+      place,
+      course: course.slug,
+      href: `${href}#${section.id}`,
+      terms: codeWords(section.blocks),
+    })),
+    ...tasks.map((task) => ({
+      kind: "exercise" as const,
+      title: task.title,
+      place,
+      course: course.slug,
+      href: exerciseHref(course.slug, lesson.id, task.name),
+    })),
+  ];
+}
+
+/** Every course, lesson, section and exercise the site can open. */
+export function searchEntries(courses: readonly Course[]): Hit[] {
+  return courses.flatMap((course) => [
+    {
+      kind: "course" as const,
+      title: course.title,
+      place: course.tagline,
+      course: course.slug,
+      href: courseHref(course.slug),
+    },
+    ...course.lessons.flatMap((lesson) => lessonEntries(course, lesson)),
+  ]);
+}
+
+const WEIGHT = { course: 4, lesson: 3, section: 2, exercise: 1 } as const;
+
 /**
- * Every word of the query must start a word of the title, or sit inside the place. Title
- * matches outrank place matches, and a course outranks a lesson outranks an exercise.
+ * Every word of the query must start a word of the title or of the terms, or sit inside the
+ * place. Titles outrank terms, terms outrank places, and a tie goes to the larger kind.
  */
 export function rank(hits: readonly Hit[], query: string, limit = 12): Hit[] {
   const wanted = words(query);
@@ -55,12 +89,15 @@ export function rank(hits: readonly Hit[], query: string, limit = 12): Hit[] {
   const scored: { hit: Hit; score: number }[] = [];
   for (const hit of hits) {
     const title = words(hit.title);
+    const terms = ` ${hit.terms ?? ""} `;
     const place = hit.place.toLowerCase();
     let score = WEIGHT[hit.kind];
     let fits = true;
     for (const word of wanted) {
       const at = title.findIndex((candidate) => candidate.startsWith(word));
       if (at >= 0) score += title[at] === word ? 12 : 8;
+      else if (terms.includes(` ${word} `)) score += 5;
+      else if (terms.includes(` ${word}`)) score += 3;
       else if (place.includes(word)) score += 2;
       else fits = false;
     }

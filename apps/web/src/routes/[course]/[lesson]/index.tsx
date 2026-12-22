@@ -1,4 +1,4 @@
-import { For, Loading, Show, createMemo } from "solid-js";
+import { For, Loading, Show, createEffect, createMemo } from "solid-js";
 import type { RouteProps } from "@solidjs/router";
 import {
   courseHref,
@@ -9,7 +9,7 @@ import {
   type LessonRef,
   type TaskRef,
 } from "../../../lib/course";
-import { lessonPage } from "../../../lib/lesson-page";
+import { lessonPage } from "@learn/course/page";
 import { useCourse } from "../../../lib/course-context";
 import { nextUnsolved } from "../../../lib/progress";
 import { Complete } from "../../../components/Complete";
@@ -83,9 +83,20 @@ function LessonText(props: { lesson: LessonRef }) {
   );
 }
 
+/**
+ * The router looks for the section as soon as the address changes, before the lesson's text is
+ * here. A page that is already scrolled was restored by Back or by the browser.
+ */
+function scrollToSection() {
+  if (window.scrollY > 0) return;
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (id) document.getElementById(id)?.scrollIntoView();
+}
+
 function LessonView(props: { lesson: Lesson }) {
   const course = useCourse();
   const page = createMemo(() => lessonPage(props.lesson));
+  createEffect(() => props.lesson.id, scrollToSection);
   const first = () =>
     [page().opening, ...page().sections.map((item) => item.tasks)].flat()[0];
   const endedUnit = () =>

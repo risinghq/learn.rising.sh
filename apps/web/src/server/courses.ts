@@ -69,15 +69,19 @@ const exercises = lastRevision(PACK_MANIFEST, async (object) =>
   (await object.json<Pack>()).exercises.map((item) => item.name),
 );
 
-export async function outlines(): Promise<Outline[]> {
+async function live(): Promise<Parsed[]> {
   const found = await Promise.all(
-    (await cards()).map((item) => liveOutline(item.slug)),
+    (await cards()).map((item) => content(item.slug, item.content)),
   );
   return found.filter((item) => item !== undefined);
 }
 
+export async function outlines(): Promise<Outline[]> {
+  return (await live()).map((item) => item.outline);
+}
+
 export async function searchIndex(): Promise<Hit[]> {
-  return searchEntries(await outlines());
+  return searchEntries((await live()).map((item) => item.course));
 }
 
 /** Undefined when no course has that slug. */

@@ -12,7 +12,7 @@ const ENTITIES: Record<string, string> = {
   nbsp: " ",
 };
 
-function plain(html: string): string {
+export function plain(html: string): string {
   return html
     .replace(/<[^>]+>/g, "")
     .replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (whole, dec, hex, name) => {
