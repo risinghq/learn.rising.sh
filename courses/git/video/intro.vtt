@@ -1,55 +1,79 @@
 WEBVTT
 
-00:01.500 --> 00:02.932
-You have three commits.
+00:00.500 --> 00:03.520
+A lot of research code already has version control.
 
-00:02.932 --> 00:04.240
-An afternoon of work.
+00:03.737 --> 00:05.280
+There's a folder called analysis,
 
-00:04.740 --> 00:07.851
-Then you run one command, and go back too far.
+00:05.660 --> 00:07.680
+another one called analysis final,
 
-00:08.751 --> 00:10.741
-Two commits are gone from the log,
+00:07.760 --> 00:10.360
+and a third called analysis final two,
 
-00:10.741 --> 00:13.024
-and the file is back to its first line.
+00:10.400 --> 00:12.920
+which is somehow older than analysis final.
 
-00:13.724 --> 00:16.119
-Most people start typing it all again.
+00:13.187 --> 00:16.500
+And it works, as long as nobody else has to understand it.
 
-00:16.119 --> 00:17.253
-You don't have to.
+00:16.820 --> 00:18.560
+Git wasn't made for research.
 
-00:17.953 --> 00:20.287
-Git keeps a list of where you've been.
+00:18.798 --> 00:20.740
+It was made for the people who write Linux,
 
-00:20.287 --> 00:21.700
-It's called the reflog.
+00:20.740 --> 00:22.700
+so they could all work on the same code.
 
-00:21.700 --> 00:23.665
-And here is the commit you lost.
+00:22.947 --> 00:24.780
+But if you write code for your research,
 
-00:24.365 --> 00:26.130
-Tell Git to go back there.
+00:24.820 --> 00:27.040
+you have a small version of the same problem,
 
-00:27.030 --> 00:28.049
-Three commits.
+00:27.040 --> 00:28.120
+so it's worth borrowing.
 
-00:28.049 --> 00:29.724
-And every line is back.
+00:28.120 --> 00:30.840
+The everyday commands are quick to learn.
 
-00:30.824 --> 00:33.737
-In this course, you break real repositories
+00:31.049 --> 00:32.680
+The confusing part comes later,
 
-00:33.737 --> 00:36.312
-and repair them, on your own computer.
+00:32.680 --> 00:34.860
+when Git prints something you've never seen,
 
-00:36.312 --> 00:39.090
-Run one command, and it checks your work.
+00:34.900 --> 00:36.640
+so you paste it into ChatGPT,
 
-00:40.390 --> 00:42.789
-Learn Git by fixing it.
+00:36.700 --> 00:38.260
+and it gives you a command to run.
 
-00:42.789 --> 00:46.334
-It's free, at learn.rising.sh/git.
+00:38.510 --> 00:39.680
+Often that works.
+
+00:40.013 --> 00:42.260
+But some of those commands throw work away,
+
+00:42.280 --> 00:45.240
+so it helps if at least one of you knows what's going on.
+
+00:45.478 --> 00:46.960
+That's what this course is for.
+
+00:47.198 --> 00:49.760
+We give you repositories that are already in trouble,
+
+00:49.880 --> 00:51.580
+you repair them on your own computer,
+
+00:51.580 --> 00:53.500
+and a test tells you when they're fixed.
+
+00:53.838 --> 00:55.200
+It takes about six hours,
+
+00:55.200 --> 00:57.160
+and you can do it one lesson at a time.

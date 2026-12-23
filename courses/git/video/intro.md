@@ -1,35 +1,48 @@
 # Git intro
 
-Length: 48 seconds. The terminal shows real output.
+Length: 59 seconds. The terminal output, the GitHub page and the ChatGPT answers
+are real.
 
-## 1. The loss (16 s)
+## 1. The folders (16 s)
 
-Voice: You have three commits. An afternoon of work. Then you run one command,
-and go back too far. Two commits are gone from the log, and the file is back to
-its first line. Most people start typing it all again. You don't have to.
+Voice: A lot of research code already has version control. There's a folder
+called analysis, another one called analysis final, and a third called analysis
+final two, which is somehow older than analysis final. And it works, as long as
+nobody else has to understand it.
 
-Screen: `git log --oneline`, `git reset --keep HEAD~2`, `git log --oneline`,
-`cat notes.txt`.
+Screen: the folder list grows, and the date of `analysis_final_2` turns red. A
+message asks which one made Figure 2.
 
-## 2. The rescue (13 s)
+## 2. Where Git comes from (12 s)
 
-Voice: Git keeps a list of where you've been. It's called the reflog. And here
-is the commit you lost. Tell Git to go back there. Three commits. And every line
-is back.
+Voice: Git wasn't made for research. It was made for the people who write Linux,
+so they could all work on the same code. But if you write code for your
+research, you have a small version of the same problem, so it's worth borrowing.
 
-Screen: `git reflog` with the lost commit marked, `git reset --keep 'HEAD@{1}'`,
-`git log --oneline`, `cat notes.txt`.
+Screen: Git's first commit on GitHub, with its message marked, and its author.
+Many branches on one line, then the same line with two people.
 
-## 3. The course (9 s)
+## 3. The confusing part (17 s)
 
-Voice: In this course, you break real repositories and repair them, on your own
-computer. Run one command, and it checks your work.
+Voice: The everyday commands are quick to learn. The confusing part comes later,
+when Git prints something you've never seen, so you paste it into ChatGPT, and
+it gives you a command to run. Often that works. But some of those commands
+throw work away, so it helps if at least one of you knows what's going on.
 
-Screen: the "Undo and rescue" lesson beside `rising test` on `reflog-rescue`,
-first failing, then passing.
+Screen: `git pull` on divergent branches. ChatGPT answers `git pull --rebase`,
+then `git reset --hard` with its warning. Two commits leave `main`, and
+`git reflog` still lists them.
 
-## 4. Start (8 s)
+## 4. The course (14 s)
 
-Voice: Learn Git by fixing it. It's free, at learn.rising.sh/git.
+Voice: That's what this course is for. We give you repositories that are already
+in trouble, you repair them on your own computer, and a test tells you when
+they're fixed. It takes about six hours, and you can do it one lesson at a time.
 
-Screen: the course cover and the address.
+Screen: four exercises, then `rising test` passing on `reflog-rescue`. The
+course cover and the address.
+
+## Credits
+
+Photo of Linus Torvalds: Beraldo Leal, CC BY 2.0, from Wikimedia Commons. Icons:
+Tabler Icons, MIT.

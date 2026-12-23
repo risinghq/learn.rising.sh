@@ -1,17 +1,15 @@
 # Video
 
-A video shows what text cannot: why a course exists and one real pass through
-the `rising pull`, edit, `rising test` loop. It never holds the only copy of an
-instruction. A flag or a command stays text or a terminal cast, so a changed
-verb is a one-line fix and not a re-record.
-
-No course page shows one now.
+A video shows what text cannot: why a course exists and what its exercises feel
+like. It never holds the only copy of an instruction. A flag or a command stays
+text or a terminal cast, so a changed verb is a one-line fix and not a
+re-record.
 
 ## Files
 
 A course keeps its video sources in `courses/COURSE/video/`:
 
-- `intro.md`: the script, from the template below.
+- `intro.md`: the script, with what each scene shows.
 - `intro.vtt`: the captions, required.
 
 The video itself is not in git. The R2 bucket `learn-courses` holds it in
@@ -20,39 +18,27 @@ The video itself is not in git. The R2 bucket `learn-courses` holds it in
 files. Browsers keep these files for a year, so a new cut goes in a new folder.
 `video = "FOLDER"` in `course.toml` shows it on the course page.
 
-## Script template
+## Script
 
-```md
-# COURSE intro
+About one minute and 170 words, in one voice. `courses/git/video/intro.md` is
+the model:
 
-Length: 2 to 4 minutes. One idea per scene.
+1. A scene from the learner's own week that goes slightly wrong.
+2. Where the tool comes from, or why it is worth their time.
+3. The part that confuses people.
+4. What the course does about it, how long it takes, and the address.
 
-## 1. Why (20 s)
-
-Voice: one sentence on who the course is for and what they can do after it.
-Screen: the course title card.
-
-## 2. What you build (40 s)
-
-Voice: the final exercise and why it matters. Screen: the finished result.
-
-## 3. The loop (60 s)
-
-Voice: pull one real exercise, edit it, run the test, see it pass. Screen: the
-terminal and the editor.
-
-## 4. Start (10 s)
-
-Voice: the URL. Screen: learn.rising.sh/COURSE.
-```
+Terminal output, web pages and chat answers are real. A photo needs a licence
+that allows this use, with its credit in the picture and in `intro.md`.
 
 ## Steps
 
 1. Write `intro.md` from the lesson text. Cut every scene that repeats a page.
-2. Record the screen and voice, or make a presenter take with the `heygen`
-   skill.
-3. Cut dead air and burn word-timed captions with the `video-edit` skill. Export
-   1080p H.264 and the `.vtt` file.
+2. Record the voice, then time the picture to its words. Use the colours, fonts
+   and cover of the course page.
+3. Export the `.vtt` file and 1080p H.264 with its index at the front
+   (`-movflags +faststart`). Keep captions out of the picture: the player shows
+   them.
 4. Name the folder:
    `cat intro.mp4 intro.vtt intro.webp | sha256sum | cut -c1-12`.
 5. Upload each file from `apps/web`, with its type (`video/mp4`, `text/vtt`,
