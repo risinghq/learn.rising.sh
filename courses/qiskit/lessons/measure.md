@@ -201,7 +201,7 @@ The new register has 2 bits, not 3.
 <details>
 <summary>Answer</summary>
 
-2. Only qubits 0 and 2 have operations, so two are measured.
+It has 2 bits. Only qubits 0 and 2 have operations, so two are measured.
 
 </details>
 

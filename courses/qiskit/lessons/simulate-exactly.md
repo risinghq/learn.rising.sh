@@ -163,7 +163,7 @@ many shots does `qc2` get?
 <details data-kind="number" data-answer="300">
 <summary>Answer</summary>
 
-300. What the PUB specifies takes priority over the global `shots`.
+It gets 300. What the PUB specifies takes priority over the global `shots`.
 
 </details>
 

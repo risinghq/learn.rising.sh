@@ -74,6 +74,13 @@ test("a live block inside a list fails instead of rendering as plain code", () =
   ).toThrow("a python playground block that is not at the top level of a step");
 });
 
+test("an answer that opens with a number and a period fails instead of rendering as a list", () => {
+  expect(() => blocks("12. Each SWAP is 3 CNOTs.")).toThrow(
+    '"12. Each SWAP is 3 CNOTs." is a numbered list of one item',
+  );
+  expect(blocks("1. Map.\n2. Run.")).toHaveLength(1);
+});
+
 test("a plain reveal stays in the prose", () => {
   const found = blocks(`Look.\n\n${reveal("", "Here.")}\n\nOn.`);
   expect(found).toHaveLength(1);

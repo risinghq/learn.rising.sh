@@ -41,6 +41,26 @@ function parser(): MarkdownIt {
           `a $ that opens no formula in "${child.content.trim()}": put $$ on its own line, end $...$ before a space or punctuation, or write \\$`,
         );
   });
+  md.core.ruler.push("lone_number", ({ tokens }) => {
+    for (const [index, { type, level }] of tokens.entries()) {
+      if (type !== "ordered_list_open") continue;
+      const end = tokens.findIndex(
+        (other, at) =>
+          at > index &&
+          other.type === "ordered_list_close" &&
+          other.level === level,
+      );
+      const inside = tokens.slice(index, end);
+      const items = inside.filter(
+        (token) => token.type === "list_item_open" && token.level === level + 1,
+      );
+      if (items.length > 1) continue;
+      const text = inside.find((token) => token.type === "inline")?.content;
+      throw new Error(
+        `"${items[0]!.info}. ${text}" is a numbered list of one item: start the sentence with a word`,
+      );
+    }
+  });
   md.renderer.rules.fence = (tokens, index) => {
     const { content, info } = tokens[index]!;
     const kind = info.trim();

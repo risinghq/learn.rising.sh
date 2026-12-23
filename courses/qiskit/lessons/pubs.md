@@ -29,9 +29,9 @@ estimator.run([pub1, pub2, ...])
 ```
 
 One important detail. If two commuting observables go in different PUBs with the
-same circuit, they are not measured together: each PUB stands for a measurement
-basis and needs its own measurements. To estimate them with the same
-measurement, put them in the same PUB:
+same circuit, they are not measured together: each PUB gets its own
+measurements. To estimate them with the same measurement, put them in the same
+PUB:
 
 - `[(qc, "ZZ"), (qc, "ZI")]` are two measurement rounds.
 - `[(qc, ["ZZ", "ZI"])]` is a single round that serves both.

@@ -140,8 +140,8 @@ CX have?
 <details>
 <summary>Answer</summary>
 
-16. For each $P_L$ there is exactly one $P_R = "CX"^(dagger) P_L "CX"$, which is
-    another Pauli because the CX is a Clifford gate.
+It has 16. For each $P_L$ there is exactly one $P_R = "CX"^(dagger) P_L "CX"$,
+which is another Pauli because the CX is a Clifford gate.
 
 </details>
 
@@ -161,8 +161,9 @@ another between 6 and 1. How many `swap` gates does it insert in total?
 <details>
 <summary>Result</summary>
 
-8. The first `cx` needs 3, because there are four hops between 0 and 4. The
-   second needs 5, because the first group of SWAPs already moved the states.
+It inserts 8. The first `cx` needs 3, because there are four hops between 0
+and 4. The second needs 5, because the first group of SWAPs already moved the
+states.
 
 </details>
 
