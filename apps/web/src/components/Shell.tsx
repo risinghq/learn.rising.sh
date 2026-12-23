@@ -1,7 +1,7 @@
 import { Show, children, createSignal, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { Place } from "@learn/course/home";
-import type { Here } from "../lib/course";
+import type { LessonRef } from "../lib/course";
 import { useCourse } from "../lib/course-context";
 import { samePlace } from "../lib/saved";
 import { useSeen } from "../lib/seen";
@@ -16,7 +16,7 @@ import styles from "./Shell.module.css";
 
 /** A page of a course: the unit's lessons, the page on its sheet, and an optional right rail. */
 export function Shell(props: {
-  here: Here;
+  lesson: LessonRef;
   rail?: JSX.Element;
   children: JSX.Element;
 }) {
@@ -24,13 +24,10 @@ export function Shell(props: {
   const shelf = useShelf(() => course.outline);
   const seen = useSeen(
     () => course.outline,
-    () => props.here.lesson.id,
+    () => props.lesson.id,
   );
   const rail = children(() => props.rail);
-  const place = (): Place => ({
-    lesson: props.here.lesson.id,
-    exercise: props.here.exercise,
-  });
+  const place = (): Place => ({ lesson: props.lesson.id });
   const marked = () =>
     shelf.bookmarks().some((item) => samePlace(item, place()));
   const [notesOpen, setNotesOpen] = createSignal(false);
@@ -56,18 +53,15 @@ export function Shell(props: {
       <NotesDrawer
         open={notesOpen()}
         onClose={() => setNotesOpen(false)}
-        notes={shelf
-          .notes()
-          .filter((note) => note.lesson === props.here.lesson.id)}
+        notes={shelf.notes().filter((note) => note.lesson === props.lesson.id)}
         bookmark={{
           on: marked(),
-          page: props.here.exercise ? "exercise" : "lesson",
           toggle: () => shelf.toggleBookmark(place()),
         }}
       />
       <div class={["page wide", styles.reading]}>
         <Contents
-          here={props.here}
+          lesson={props.lesson}
           bookmarks={shelf.bookmarks()}
           added={seen.additions()}
         />
@@ -78,8 +72,8 @@ export function Shell(props: {
             </Show>
             {props.children}
           </div>
-          <Pager here={props.here} />
-          <ReportLink here={props.here} />
+          <Pager lesson={props.lesson} />
+          <ReportLink lesson={props.lesson} />
         </main>
         <div class={styles.rail}>{rail()}</div>
       </div>

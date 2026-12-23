@@ -65,6 +65,14 @@
   min-width: 0;
 }
 
+.start {
+  color: var(--accent);
+  font-weight: 600;
+}
+.task[open] .start {
+  display: none;
+}
+
 .item {
   scroll-margin-top: 24px;
 }

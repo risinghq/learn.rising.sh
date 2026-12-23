@@ -16,7 +16,6 @@
     "./home": "./src/home.ts",
     "./languages": "./src/languages.ts",
     "./layout": "./src/layout.ts",
-    "./order": "./src/order.ts",
     "./markdown": "./src/markdown.ts",
     "./page": "./src/page.ts",
     "./playground": "./src/playground.ts",

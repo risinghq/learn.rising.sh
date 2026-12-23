@@ -1,21 +1,16 @@
 import { reportHref } from "@learn/course/report";
 import { ORIGIN } from "@learn/course/site";
-import { exerciseHref, lessonHref, type Here } from "../lib/course";
+import { lessonHref, type LessonRef } from "../lib/course";
 import { useCourse } from "../lib/course-context";
 import styles from "./ReportLink.module.css";
 
-export function ReportLink(props: { here: Here }) {
+export function ReportLink(props: { lesson: LessonRef }) {
   const course = useCourse();
   const href = () => {
     const { slug, revision, title } = course.outline;
-    const { lesson, exercise } = props.here;
     return reportHref({
-      subject: exercise ? `${slug}/${exercise}` : `${title}: ${lesson.title}`,
-      page:
-        ORIGIN +
-        (exercise
-          ? exerciseHref(slug, lesson.id, exercise)
-          : lessonHref(slug, lesson.id)),
+      subject: `${title}: ${props.lesson.title}`,
+      page: ORIGIN + lessonHref(slug, props.lesson.id),
       revision,
     });
   };

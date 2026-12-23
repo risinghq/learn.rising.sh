@@ -276,11 +276,11 @@ finished lessons and the count. The solve comes from the terminal, so a page
 asks again when its tab becomes visible, and an open exercise still waiting asks
 every 10 seconds while it is visible. A signed-out page shows no status.
 
-An exercise opens in place inside the lesson section that teaches it, so the
-next page after a lesson is the next lesson. Each exercise also has its own page
-for the sidebar, search and links; its Next leads to the next exercise of that
-section, then back into the lesson at the section after it
-([`order`](../packages/course/src/order.ts)).
+An exercise lives in one place: inside the lesson section that teaches it. The
+sidebar, search and every other link open it there, at `#exercise:NAME`, so the
+next page after a lesson is the next lesson. The end of a lesson lists the
+exercises the learner has not solved. `/COURSE/LESSON/EXERCISE`, the address an
+exercise had when it was a page, redirects to its place.
 
 Two Workers rate-limit bindings stop floods
 ([`limits`](../apps/web/src/server/limits.ts)). Sign-in POSTs under `/api/auth/`

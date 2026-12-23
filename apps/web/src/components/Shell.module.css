@@ -1,4 +1,4 @@
-/* The lesson and exercise pages: the unit's lessons, the page on a sheet of paper laid on a
+/* The lesson page: the unit's lessons, the page on a sheet of paper laid on a
    darker desk, and a right rail from 1600px. The sheet takes every pixel the columns leave,
    so code and playgrounds can run wider than the prose. Every page keeps the rail column,
    even empty, so the sheet keeps its width between a lesson and its exercises. */

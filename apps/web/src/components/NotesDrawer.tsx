@@ -6,7 +6,6 @@ import styles from "./NotesDrawer.module.css";
 
 export type Bookmarking = {
   on: boolean;
-  page: "lesson" | "exercise";
   toggle: () => void;
 };
 
@@ -66,9 +65,7 @@ export function NotesDrawer(props: {
           onClick={() => props.bookmark.toggle()}
         >
           <BookmarkIcon size={16} filled={props.bookmark.on} />
-          {props.bookmark.on
-            ? "Remove the bookmark"
-            : `Bookmark this ${props.bookmark.page}`}
+          {props.bookmark.on ? "Remove the bookmark" : "Bookmark this lesson"}
         </button>
         <Show
           when={props.notes.length > 0}

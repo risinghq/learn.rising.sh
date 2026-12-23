@@ -1,6 +1,8 @@
 import { ORIGIN } from "./site";
 import type { Outline } from "./types";
 
+const EXERCISE = "exercise:";
+
 export function courseHref(slug: string): string {
   return `/${slug}/`;
 }
@@ -9,15 +11,24 @@ export function lessonHref(slug: string, id: string): string {
   return `/${slug}/${id}`;
 }
 
+/** An exercise's id on the page of its lesson. No section id holds a colon, so the two never meet. */
+export function exerciseId(name: string): string {
+  return `${EXERCISE}${name}`;
+}
+
+/** The exercise a hash names, if it names one. */
+export function exerciseIn(hash: string): string | undefined {
+  return hash.startsWith(EXERCISE) ? hash.slice(EXERCISE.length) : undefined;
+}
+
 export function exerciseHref(
   slug: string,
   lessonId: string,
   name: string,
 ): string {
-  return `/${slug}/${lessonId}/${name}`;
+  return `${lessonHref(slug, lessonId)}#${exerciseId(name)}`;
 }
 
-/** Exercise pages stay out: each is short and its lesson links to it. */
 export function sitemap(outlines: Outline[]): string {
   const paths = [
     "/",

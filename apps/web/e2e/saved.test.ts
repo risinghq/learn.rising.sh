@@ -91,13 +91,14 @@ test("saved items follow what they belong to into another lesson", async () => {
   );
 
   await openLibrary(page);
-  await main.locator('a[href="/git/bisect/bisect"]').click();
-  await page.waitForURL("**/git/bisect/bisect");
-  await page.getByRole("button", { name: "Your notes" }).click();
-  await page.getByRole("button", { name: "Remove the bookmark" }).click();
+  await main.locator('a[href="/git/bisect#exercise:bisect"]').click();
+  await page.waitForURL("**/git/bisect#exercise:bisect");
   await openLibrary(page);
+  await main.getByRole("button", { name: "Remove", exact: true }).click();
   await main.locator('a[href="/git/bisect#search-by-halves"]').waitFor();
-  expect(await main.locator('a[href="/git/bisect/bisect"]').count()).toBe(0);
+  expect(
+    await main.locator('a[href="/git/bisect#exercise:bisect"]').count(),
+  ).toBe(0);
   await context.close();
 });
 

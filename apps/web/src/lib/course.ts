@@ -17,7 +17,13 @@ export type {
   TaskRef,
 } from "@learn/course";
 export { outline } from "@learn/course";
-export { courseHref, exerciseHref, lessonHref } from "@learn/course/addresses";
+export {
+  courseHref,
+  exerciseHref,
+  exerciseId,
+  exerciseIn,
+  lessonHref,
+} from "@learn/course/addresses";
 
 export function artUrl(course: Outline, art: string): string {
   return fileUrl(course.slug, course.revision, `art/${art}.webp`);
@@ -40,12 +46,6 @@ export function credits(authors: Outline["authors"]): Credit[] {
 export function readKey(lessonId: string): string {
   return `read:${lessonId}`;
 }
-
-/** The page the reader is on. */
-export type Here = {
-  lesson: LessonRef;
-  exercise?: string;
-};
 
 export function lesson(course: Outline, id: string): LessonRef | undefined {
   return course.lessons.find((item) => item.id === id);
@@ -79,6 +79,3 @@ export function units(course: Outline): UnitView[] {
     lessons: unit.lessons.flatMap((id) => lesson(course, id) ?? []),
   }));
 }
-
-export { previous, upNext } from "@learn/course/order";
-export type { Visit } from "@learn/course/order";
