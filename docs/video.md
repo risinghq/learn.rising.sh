@@ -5,7 +5,7 @@ the `rising pull`, edit, `rising test` loop. It never holds the only copy of an
 instruction. A flag or a command stays text or a terminal cast, so a changed
 verb is a one-line fix and not a re-record.
 
-The Git course has one.
+No course page shows one now.
 
 ## Files
 
