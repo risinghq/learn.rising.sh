@@ -8,16 +8,16 @@ Exercises are files you edit in your own editor, and `rising` checks them on
 your machine. It needs no account, and once a course is downloaded, no network.
 Sign in to keep your progress in your account and see it on the site.
 
-| Course                  | Subject                                                                |
-| ----------------------- | ---------------------------------------------------------------------- |
-| `git`                   | Git for research work, from everyday commits to Git's own source.      |
-| `computational-physics` | Physics simulated in Python, from the pendulum to quantum scattering.  |
-| `qiskit`                | Quantum programs with Qiskit, from a first circuit to IBM hardware.    |
-| `numerical-methods`     | Roots, slopes, areas and curves with a few lines of Python.            |
-| `numba`                 | Python loops that run at the speed of compiled code.                   |
-| `julia`                 | Numerical Julia for people who already write Python or MATLAB.         |
-| `react`                 | Interfaces built from components that own their state.                 |
-| `system-design`         | Services that hold up under load, designed one decision at a time.     |
+| Course                  | Subject                                                               |
+| ----------------------- | --------------------------------------------------------------------- |
+| `git`                   | Git for research work, from everyday commits to Git's own source.     |
+| `computational-physics` | Physics simulated in Python, from the pendulum to quantum scattering. |
+| `qiskit`                | Quantum programs with Qiskit, from a first circuit to IBM hardware.   |
+| `numerical-methods`     | Roots, slopes, areas and curves with a few lines of Python.           |
+| `numba`                 | Python loops that run at the speed of compiled code.                  |
+| `julia`                 | Numerical Julia for people who already write Python or MATLAB.        |
+| `react`                 | Interfaces built from components that own their state.                |
+| `system-design`         | Services that hold up under load, designed one decision at a time.    |
 
 ## Install
 
