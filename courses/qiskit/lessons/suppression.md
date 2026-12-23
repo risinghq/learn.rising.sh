@@ -346,16 +346,16 @@ you pay for the variants and get the same error. Twirling earns its cost on
 coherent errors, such as the over-rotation above.
 
 **Too few randomizations.** The twirled column above averages 400 variants. A
-single variant at 20 gates can land anywhere from 0% to 51% error, with a
-standard deviation of 0.064 around the mean of 0.047. The spread of the average
+single variant at 20 gates can land anywhere from 0% to 60% error, with a
+standard deviation of 0.064 around the mean of 0.048. The spread of the average
 falls as one over the square root of the number of variants:
 
 | Variants averaged | Spread of the average |
 | ----------------- | --------------------- |
 | 1                 | 0.064                 |
-| 4                 | 0.030                 |
-| 16                | 0.015                 |
-| 64                | 0.0065                |
+| 4                 | 0.032                 |
+| 16                | 0.016                 |
+| 64                | 0.008                 |
 
 With a handful of randomizations the result depends on which Paulis you drew.
 The `randomizations` option sets this number, and each variant is a circuit you
@@ -393,7 +393,7 @@ pauli-twirl
 - Aer cannot show decoupling helping: its relaxation has no drift to echo away,
   and the pulses cost a point at 20 waits. Twirling does nothing to noise that
   is already Pauli, and its average needs enough variants: one variant spreads
-  by 0.064, 64 by 0.0065.
+  by 0.064, 64 by 0.008.
 - Both options add resources: more `randomizations` and more shots can raise the
   cost. Compare their effect on your circuit.
 

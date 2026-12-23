@@ -174,8 +174,8 @@ Simulation is for debugging and comparing hypotheses, not for promising that a
 mitigation will give the same improvement on hardware. The next lessons show the
 service's tools and when to use them.
 
-This unit compares every technique by the total variation distance between the
-measured distribution and the ideal one:
+To say how far a measured distribution is from the ideal one, use the total
+variation distance:
 
 $$
 "TV" ( a , b ) = inline(1/2) sum_x lr(|p_a ( x ) - p_b ( x )|)
@@ -206,10 +206,11 @@ zero-noise extrapolation, must stop the optimizer from removing them. Count the
 gates after compiling, not before.
 
 **A small TV distance can be pure shot noise.** Even a perfect simulator does
-not give TV zero. We sampled the ideal Bell state and compared it with the exact
-50/50: 100 shots gave TV 0.060, 1000 gave 0.011, 4000 gave 0.005 and 100,000
-gave 0.001. The floor falls as $1 / sqrt(N)$. Two techniques whose TV differs by
-0.005 at 4000 shots are tied until you repeat the run with other seeds.
+not give TV zero. Sample the ideal Bell state, compare it with the exact 50/50
+and average over many runs: 100 shots give TV 0.040, 1000 give 0.013, 4000 give
+0.006 and 100,000 give 0.001. The floor falls as $1 / sqrt(N)$. Two techniques
+whose TV differs by 0.005 at 4000 shots are tied until you repeat the run with
+other seeds.
 
 ```exercise
 noisy-bell
