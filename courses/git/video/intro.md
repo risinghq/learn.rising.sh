@@ -1,7 +1,7 @@
 # Git intro
 
-Length: 59 seconds. The terminal output, the GitHub page and the ChatGPT answers
-are real.
+Length: 59 seconds. The commit message and the terminal output are real. The chat
+is drawn, and its commands are ones ChatGPT gave to the same question.
 
 ## 1. The folders (16 s)
 
@@ -19,8 +19,8 @@ Voice: Git wasn't made for research. It was made for the people who write Linux,
 so they could all work on the same code. But if you write code for your
 research, you have a small version of the same problem, so it's worth borrowing.
 
-Screen: Git's first commit on GitHub, with its message marked, and its author.
-Many branches on one line, then the same line with two people.
+Screen: the message of Git's first commit, with its author. Many branches on one
+line, then two people on one line.
 
 ## 3. The confusing part (17 s)
 
@@ -29,9 +29,9 @@ when Git prints something you've never seen, so you paste it into ChatGPT, and
 it gives you a command to run. Often that works. But some of those commands
 throw work away, so it helps if at least one of you knows what's going on.
 
-Screen: `git pull` on divergent branches. ChatGPT answers `git pull --rebase`,
-then `git reset --hard` with its warning. Two commits leave `main`, and
-`git reflog` still lists them.
+Screen: `git pull` on divergent branches. The chat answers `git pull --rebase`,
+which works, then `git reset --hard`. Two commits leave `main`, and `git reflog`
+still lists them.
 
 ## 4. The course (14 s)
 
@@ -44,5 +44,4 @@ course cover and the address.
 
 ## Credits
 
-Photo of Linus Torvalds: Beraldo Leal, CC BY 2.0, from Wikimedia Commons. Icons:
-Tabler Icons, MIT.
+Icons: Tabler Icons, MIT.
