@@ -81,7 +81,7 @@ $(2.978, 0.798)$?
 
 1. All of them. The problem is smooth.
 2. Only the first.
-3. None of the new ones.
+3. Two of them.
 
 <details data-answer="2">
 <summary>Result</summary>
@@ -125,7 +125,7 @@ start (3.0, -1.5): failed
 start (-2.0, 2.0): failed
 ```
 
-Start $(0.5, 4)$ puts the model almost at zero for every $t > 0$. The
+Start $(0.5, 4)$ puts the model almost at zero after the first few points. The
 derivatives vanish and the step jumps far away. The usual repair damps the step.
 Levenberg–Marquardt adds $lambda$ to the diagonal of $J^T J$. A large $lambda$
 gives a short, safe gradient step. A small $lambda$ gives the Gauss–Newton step.

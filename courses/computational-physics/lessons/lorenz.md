@@ -117,7 +117,7 @@ position: a ten times better measurement does not give ten times more days.
 
 One more fact: the exact numbers depend on the step. With $Delta t = 0.005$ the
 case $epsilon.alt = 10^(- 6)$ gives 25.2, not 24.6. The simulation is also
-chaotic, so its own rounding error is amplified in the same way. A single
+chaotic, so the error of each step is amplified in the same way. A single
 trajectory is not a result. The horizon, and the shape of the attractor, are.
 
 ```exercise

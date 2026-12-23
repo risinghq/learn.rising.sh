@@ -5,7 +5,7 @@ The classic fourth-order Runge-Kutta method, RK4, divides the error by 16 each
 time you halve the step. It costs four force evaluations per step instead of
 one.
 
-You need the order of a method from the last lesson.
+You need the order of a method from the convergence lesson.
 
 ## Four slopes in one step
 
@@ -86,8 +86,8 @@ t =   100  E = 0.499993
 ```
 
 The step is the same as the one that made Euler's energy grow sevenfold, and RK4
-keeps six digits. If you let the same loop run for $10^5$ steps, the energy goes
-on falling: 0.499931 at $t = 1000$ and 0.499307 at $t = 10000$.
+keeps five digits. If you let the same loop run for $10^5$ steps, the energy
+goes on falling: 0.499931 at $t = 1000$ and 0.499307 at $t = 10000$.
 
 **Think.** Leapfrog's energy error is larger at $t = 100$ than RK4's, but it
 never grows. RK4's is tiny and does not stop growing. Which would you pick for a
@@ -117,7 +117,7 @@ not drift. RK4 has no such property.
 
 Leapfrog needs forces that depend on position only. RK4 takes any
 $dot(arrow(y)) = f ( arrow(y) )$, which is why you wrote it for a list: you can
-reuse it for the chaotic system in the next lesson.
+reuse it for the chaotic system in the Lorenz lesson.
 
 ```exercise
 rk4-step

@@ -34,6 +34,26 @@ number of force evaluations per orbit: 300 for leapfrog, 100 steps (three
 evaluations each) for Yoshida and 75 steps (four each) for RK4. Record the worst
 energy error.
 
+### Before you run it, guess
+
+RK4 is fourth order, like Yoshida. After 1000 orbits at the same cost, how do
+their energy errors compare?
+
+1. About the same.
+2. RK4 is a bit worse.
+3. RK4 is hundreds of times worse.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. RK4 makes an error in the energy of $6.5 times 10^(-2)$, Yoshida $1.6
+times 10^(-4)$. The order says how fast the error shrinks when you shrink the
+step. It does not say whether the error stays bounded. RK4's energy error grows
+with every orbit. Yoshida's oscillates and never grows, because each sub-step is
+symplectic.
+
+</details>
+
 ```python playground
 import math
 
@@ -112,26 +132,6 @@ rk4         75 steps per orbit   worst |dE| = 6.53e-02
 leapfrog  halving the step divides the drift by 4.0
 yoshida   halving the step divides the drift by 15.5
 ```
-
-### Before you run it, guess
-
-RK4 is fourth order, like Yoshida. After 1000 orbits at the same cost, how do
-their energy errors compare?
-
-1. About the same.
-2. RK4 is a bit worse.
-3. RK4 is hundreds of times worse.
-
-<details data-answer="3">
-<summary>Result</summary>
-
-The third. RK4 makes an error in the energy of $6.5 times 10^(-2)$, Yoshida $1.6
-times 10^(-4)$. The order says how fast the error shrinks when you shrink the
-step. It does not say whether the error stays bounded. RK4's energy error grows
-with every orbit. Yoshida's oscillates and never grows, because each sub-step is
-symplectic.
-
-</details>
 
 ## What the table shows
 

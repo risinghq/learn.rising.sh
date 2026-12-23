@@ -74,8 +74,9 @@ $$
 
 It decays when $|xi| <= 1$. The cosine runs from $-1$ to 1, so the worst wave,
 the zigzag where $cos = -1$, has $xi = 1 - 4 eta$. This falls below $-1$ when
-$eta > 1/2$. That wave then doubles in size at every step, no matter how small
-the error that seeded it. This is von Neumann stability analysis.
+$eta > 1/2$. That wave then grows by the same factor at every step, no matter
+how small the error that seeded it. At $eta = 0.6$ the factor is 1.4. This is
+von Neumann stability analysis.
 
 ```python playground
 from math import cos, pi
@@ -197,8 +198,8 @@ crank-nicolson
 ## To think about
 
 - At $eta = 0.5$ the middle point of a spike drops to 0 and its neighbours
-  become 50. The next step puts the spike back. What does that say about the
-  limit?
+  become 50. The next step puts 50 back in the middle and 0 beside it. What does
+  that say about the limit?
 - An implicit step solves a matrix at every step. In what situation is that cost
   worth the freedom to take big steps?
 - The method uses the same $eta$ for every point. What would change if $K$ were

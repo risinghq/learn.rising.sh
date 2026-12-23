@@ -172,7 +172,7 @@ P(|x| < 1) 0.587  exact 0.586
 
 Option 2. The accepted area over the box area is $1 slash 2$. The sample
 variance and the probability inside $|x| < 1$ match the exact values $pi^2 slash
-3 - 2$ and $(1 + sin 1) slash pi$ to three digits.
+3 - 2$ and $(1 + sin 1) slash pi$ to within 1 percent.
 
 </details>
 

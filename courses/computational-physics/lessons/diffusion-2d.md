@@ -24,7 +24,7 @@ u_(i j)^(n+1) = u_(i j)^n + r (u_(i-1, j) + u_(i+1, j) + u_(i, j-1) + u_(i, j+1)
 $$
 
 Each cell keeps $1 - 4 r$ of itself and hands $r$ to each neighbour. The step is
-a weighted average only while $1 - 4 r \ge 0$. That gives $r \le 1/4$, half the
+a weighted average only while $1 - 4 r >= 0$. That gives $r <= 1/4$, half the
 one-dimensional limit of $1/2$.
 
 ```exercise
@@ -89,7 +89,7 @@ the largest $r$ in three dimensions?
 <details data-kind="number" data-answer="0.16667" data-rel=".01">
 <summary>Answer</summary>
 
-$1 - 6 r \ge 0$ gives $r \le 1/6$. Each added dimension makes the time step
+$1 - 6 r >= 0$ gives $r <= 1/6$. Each added dimension makes the time step
 smaller for the same grid.
 
 </details>
@@ -202,7 +202,7 @@ fitting.
 
 ## What the tables show
 
-- The explicit step is stable for $r \le 1/(2d)$ in $d$ dimensions: 1/4 in two.
+- The explicit step is stable for $r <= 1/(2d)$ in $d$ dimensions: 1/4 in two.
 - The scheme conserves the total on a periodic grid.
 - The variance of a hot spot grows by $2 D t$ along each axis.
 - A point source falls as $t^(-d/2)$, so a plate cools faster than a rod.

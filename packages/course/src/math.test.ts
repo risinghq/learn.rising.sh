@@ -20,6 +20,13 @@ test("render emits MathML and rejects a broken formula", () => {
   expect(() => render("$nonsense_word$")).toThrow("typst rejected");
 });
 
+test("a formula that would reach the page as letters fails the build", () => {
+  expect(() => render("Then $$ x = 1 $$ holds.")).toThrow("opens no formula");
+  expect(() => render("The $n$th term.")).toThrow("opens no formula");
+  expect(() => render("$x \\ge 1$")).toThrow("is LaTeX");
+  expect(render("It costs \\$5.")).toBe("<p>It costs $5.</p>\n");
+});
+
 test("an overline is drawn, and a part Typst cannot export fails the build", () => {
   expect(render("$overline(x)$")).toContain("<mo>¯</mo>");
   expect(plain("$overline(x)$")).toBe("x̄");

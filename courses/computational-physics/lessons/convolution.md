@@ -44,7 +44,7 @@ We convolve 200 samples with a 50-sample kernel. What happens when we skip the
 padding and transform at length 200?
 
 1. The result is the same, only 49 samples shorter.
-2. The first 49 samples are wrong and the other 150 are correct.
+2. The first 49 samples are wrong and the other 151 are correct.
 3. Every sample is wrong by a small amount.
 
 ```python playground
@@ -67,8 +67,8 @@ print(
 )
 wrapped = fft_convolve(a, b, len(a))
 print(f"no padding, size {len(a)}: result has {len(wrapped)} samples, direct has {len(direct)}")
-head = np.abs(wrapped[len(b) :] - direct[len(b) : len(a)]).max()
-print(f"samples {len(b)} to {len(a) - 1} still agree: {'yes' if head < 1e-12 else 'no'}")
+rest = np.abs(wrapped[len(b) - 1 :] - direct[len(b) - 1 : len(a)]).max()
+print(f"samples {len(b) - 1} to {len(a) - 1} still agree: {'yes' if rest < 1e-12 else 'no'}")
 print(
     f"first {len(b) - 1} samples agree: {'yes' if np.abs(wrapped[: len(b) - 1] - direct[: len(b) - 1]).max() < 1e-12 else 'no'}"
 )
@@ -77,7 +77,7 @@ print(
 ```text
 padded to 249: max difference < 1e-12
 no padding, size 200: result has 200 samples, direct has 249
-samples 50 to 199 still agree: yes
+samples 49 to 199 still agree: yes
 first 49 samples agree: no
 ```
 
@@ -85,7 +85,7 @@ first 49 samples agree: no
 <summary>Result</summary>
 
 Option 2. The last 49 samples of the true result wrap around and land on the
-first 49 samples. The samples from 50 to 199 saw the kernel fully inside the
+first 49 samples. The samples from 49 to 199 saw the kernel fully inside the
 record, so they are right. With padding, all 249 samples match the direct sum to
 rounding error.
 
@@ -99,22 +99,22 @@ of order $N log_2 N$. We compare the two for kernels as long as the signal.
 ```python playground
 from math import log2
 
-print("      N    direct (N^2)  FFT (3 N log2 N)  ratio")
+print("      N    direct (N^2)  FFT (3 N log2 2N)  ratio")
 for power in (8, 10, 12, 14, 16, 18):
     n = 2**power
     direct = n * n
     fft = 3 * n * log2(2 * n)
-    print(f"{n:7d}  {direct:14.2e}  {fft:16.2e}  {direct / fft:6.0f}")
+    print(f"{n:7d}  {direct:14.2e}  {fft:17.2e}  {direct / fft:6.0f}")
 ```
 
 ```text
-      N    direct (N^2)  FFT (3 N log2 N)  ratio
-    256        6.55e+04          6.91e+03       9
-   1024        1.05e+06          3.38e+04      31
-   4096        1.68e+07          1.60e+05     105
-  16384        2.68e+08          7.37e+05     364
-  65536        4.29e+09          3.34e+06    1285
- 262144        6.87e+10          1.49e+07    4599
+      N    direct (N^2)  FFT (3 N log2 2N)  ratio
+    256        6.55e+04           6.91e+03       9
+   1024        1.05e+06           3.38e+04      31
+   4096        1.68e+07           1.60e+05     105
+  16384        2.68e+08           7.37e+05     364
+  65536        4.29e+09           3.34e+06    1285
+ 262144        6.87e+10           1.49e+07    4599
 ```
 
 **Calculate.** A filter has a 4096-sample kernel and acts on a 4096-sample
@@ -150,8 +150,6 @@ n = 1024
 delay = 137
 t = np.arange(n)
 pulse = np.exp(-(((t - 100) / 12.0) ** 2)) * np.cos(0.4 * (t - 100))
-probe = np.zeros(n)
-probe[:200] = pulse[:200]
 echo = np.roll(pulse, delay)
 rng = np.random.default_rng(11)
 

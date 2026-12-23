@@ -105,7 +105,7 @@ for c in (0.0, 0.01, 0.02, 0.05, 0.1, 0.2):
 0.20         39   4.46
 ```
 
-Even a mild drag costs 10 percent of the range at $c = 0.02$ and moves the best
+Even a mild drag costs 13 percent of the range at $c = 0.02$ and moves the best
 angle by a degree. The best angle is the quantity a formula cannot give here,
 and it is the one a gunner, a golfer or a javelin thrower wants.
 
@@ -119,9 +119,9 @@ farthest, and compare it with 45.
 projectile
 ```
 
-The two curves share their start and their first moments. They part as the ball
-speeds up on the way down, where drag is the strongest, so the descent is
-steeper than the climb.
+The two curves share their start and their first moments. They part as drag
+takes the horizontal speed away. Nothing gives it back, so the ball comes down
+steeper than it went up.
 
 **Calculate.** At $theta = 45$ with $c = 0$, the range is $v_0^2 / g$. What is
 it for $v_0 = 10$?
@@ -129,7 +129,7 @@ it for $v_0 = 10$?
 <details data-kind="number" data-answer="10.20" data-rel=".01">
 <summary>Answer</summary>
 
-$100 / 9.8 = 10.20$. It is the first row of the table at 45 degrees.
+$100 / 9.8 = 10.20$. The table gives the same range for $c = 0$.
 
 </details>
 

@@ -117,7 +117,7 @@ def split_step(psi, V, dt):
     return psi * np.exp(-0.5j * V * dt)
 
 
-V0, a, k0, sigma0, dt = 6.0, 1.0, 3.0, 4.0, 0.005
+V0, a, k0, sigma0, dt = 6.0, 11 * dx, 3.0, 4.0, 0.005
 V = np.where(np.abs(x) < a / 2, V0, 0.0)
 psi = np.exp(-((x + 30) ** 2) / (4 * sigma0**2) + 1j * k0 * x)
 psi = psi / np.sqrt((np.abs(psi) ** 2).sum() * dx)
@@ -137,13 +137,13 @@ print(f"plane wave  {T:.4f}")
 ```text
 reflected   0.9264
 transmitted 0.0736
-plane wave  0.0910
+plane wave  0.0709
 ```
 
 About 7 percent of the probability appears on the far side. The plane-wave
-formula gives 9.1 percent for the mean energy. The packet disagrees because it
-holds a spread of energies, and the transmission rises steeply with $E$, so the
-average is not the transmission at the average.
+formula gives 7.1 percent for the mean energy. The packet gets a little more
+because it holds a spread of energies. The transmission rises faster and faster
+with $E$, so the fast part gains more than the slow part loses.
 
 ## To think about
 
@@ -158,7 +158,7 @@ average is not the transmission at the average.
 - Alternate the potential and kinetic halves: real space for $V$, Fourier space
   for $T$.
 - The scheme keeps the norm exactly and has error $Delta t^3$ per step.
-- A free packet spreads as $sigma_0 sqrt(1 + (t / 2 sigma_0^2)^2)$.
+- A free packet spreads as $sigma_0 sqrt(1 + (t / (2 sigma_0^2))^2)$.
 - A packet tunnels through a barrier higher than its mean energy.
 
 ## To go further

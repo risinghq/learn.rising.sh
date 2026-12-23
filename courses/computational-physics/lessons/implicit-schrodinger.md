@@ -10,14 +10,19 @@ You need the matrix lesson. We use $ħ = m = 1$ and a grid of spacing $h$.
 ## Why the simple step fails
 
 The Schrödinger equation is $i partial_t psi = H psi$. The explicit Euler step
-is $$ psi_(n+1) = (1 - i Delta t H) psi_n $$ Each step multiplies the norm by
-$sqrt(1 + Delta t^2 E^2)$, where $E$ is an eigenvalue of $H$. The norm grows at
-every step. The highest eigenvalue on a grid is about $2 slash h^2$, so a fine
-grid makes the growth fast.
+is
+
+$$
+psi_(n+1) = (1 - i Delta t H) psi_n
+$$
+
+Each step multiplies the norm by $sqrt(1 + Delta t^2 E^2)$, where $E$ is an
+eigenvalue of $H$. The norm grows at every step. The highest eigenvalue on a
+grid is about $2 slash h^2$, so a fine grid makes the growth fast.
 
 The code below runs a free packet to $T = 1$ with the explicit step and with the
-Crank-Nicolson step of the next section. It prints the norm, which should
-stay 1.
+Crank-Nicolson step of the next section. It prints the squared norm, the total
+probability, which should stay 1.
 
 ```python playground
 import numpy as np
@@ -64,8 +69,12 @@ is meaningless. The Crank-Nicolson norm stays 1 to six digits.
 
 ## The Crank-Nicolson step
 
-Average the Hamiltonian over the start and the end of the
-step: $$ (1 + i Delta t H slash 2) psi_(n+1) = (1 - i Delta t H slash 2) psi_n $$
+Average the Hamiltonian over the start and the end of the step:
+
+$$
+(1 + i Delta t H slash 2) psi_(n+1) = (1 - i Delta t H slash 2) psi_n
+$$
+
 The matrix on each side is a tridiagonal matrix. The step is a Cayley transform
 of $H$. It is unitary, so $chevron.l psi | psi chevron.r$ stays exactly 1 for
 any $Delta t$. Each step needs one linear solve. With a banded solver the cost
@@ -79,7 +88,9 @@ cn-step
 
 The norm is exact, but the packet still has an error in its phase. We follow a
 packet that starts at $x = 2$ in the harmonic well $V = x^2 slash 2$. After half
-a period, $t = pi$, the centre must be at $x = -2$.
+a period, $t = pi$, the centre must be at $x = -2$. The matrix $H$ is small
+enough to diagonalise, which gives the exact state on the grid. The error is the
+length of the difference between the two vectors.
 
 ```python playground
 import numpy as np
@@ -98,20 +109,24 @@ def centre(psi):
     return (x * abs(psi) ** 2).sum()
 
 
-print("   dt    x(pi)    error")
-for dt in [0.1, 0.05, 0.025]:
+levels, states = np.linalg.eigh(H)
+exact = states @ (np.exp(-1j * np.pi * levels) * (states.T @ psi0))
+
+print("steps    x(pi)    error")
+for steps in [32, 64, 128]:
+    dt = np.pi / steps
     step = np.linalg.solve(I + 0.5j * dt * H, I - 0.5j * dt * H)
     psi = psi0.copy()
-    for _ in range(int(round(np.pi / dt))):
+    for _ in range(steps):
         psi = step @ psi
-    print(f"{dt:6.3f}  {centre(psi):7.4f}  {abs(centre(psi) + 2):.4f}")
+    print(f"{steps:5d}  {centre(psi):7.4f}  {np.linalg.norm(psi - exact):.4f}")
 ```
 
 ```text
-   dt    x(pi)    error
- 0.100  -1.9759  0.0241
- 0.050  -1.9987  0.0013
- 0.025  -1.9998  0.0002
+steps    x(pi)    error
+   32  -1.9859  0.1513
+   64  -1.9983  0.0403
+  128  -1.9996  0.0102
 ```
 
 Halving $Delta t$ cuts the error by about four. The step is second order in
@@ -119,8 +134,8 @@ $Delta t$. A larger step is stable, but not accurate.
 
 ### Before you run it, guess
 
-We make $Delta t$ ten times larger, 1.0. Does the Crank-Nicolson norm stay 1?
-Does the packet stay at $x = -2$?
+We take only three steps, so $Delta t$ is about 1. Does the Crank-Nicolson norm
+stay 1? Does the packet end at $x = -2$?
 
 1. Both hold.
 2. The norm holds. The centre is wrong.
@@ -131,7 +146,7 @@ Does the packet stay at $x = -2$?
 
 The answer is 2. The step is unitary for every $Delta t$, so the norm holds. The
 phase error grows as $Delta t^2$ and a large step moves the packet at the wrong
-rate. Unitarity means stable. It does not mean correct.
+rate: the centre ends at 0.72. Unitarity means stable. It does not mean correct.
 </details>
 
 **Calculate.** The explicit step multiplies the norm by $sqrt(1 + Delta t^2
@@ -159,4 +174,4 @@ steps the norm has grown by a factor of about 32.
   and imaginary parts in turn. It is explicit and cheap, and it is stable only
   for a small step.
 - The split-step method splits $H$ into a kinetic and a potential part, and uses
-  the FFT. The `fourier` unit builds the pieces.
+  the FFT, as in the `wave-packet` lesson.

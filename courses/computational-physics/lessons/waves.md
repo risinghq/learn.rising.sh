@@ -3,8 +3,8 @@
 Pluck a guitar string and a bump runs along it, bounces off the end and comes
 back upside down. The wave equation is the oldest in physics, and it needs one
 more thing than the heat equation: the shape of the string and how fast each
-point is moving. This lesson steps it forward and meets the stability limit for
-the third time in a new form.
+point is moving. This lesson steps it forward and meets a stability limit in a
+new form.
 
 You need the heat lesson. The same difference trick works again, and so does the
 same kind of failure.
@@ -92,8 +92,9 @@ after 40 steps at Courant 1, largest difference from the start: 0.0
 
 At $C = 1$ the wave goes to the end and back in 40 steps and the string is
 exactly where it started. The difference is zero to ten places. At $C = 0.5$ the
-displacement after 60 steps is 0.036, because the bump has split in two, hit the
-walls and is mid-way back. At $C = 1.1$ the numbers reach $10^20$.
+displacement after 60 steps is 0.036, because the string is passing through
+flat: 30 time units are three quarters of its period. At $C = 1.1$ the numbers
+reach $10^20$.
 
 ## The Courant limit
 
@@ -107,8 +108,8 @@ $$
 
 This is the Courant-Friedrichs-Lewy condition. It matches the heat story:
 information must not outrun the grid. At exactly $C = 1$ the discrete scheme
-copies the exact solution, which is a lucky accident of this equation and does
-not hold for other equations.
+copies the exact solution, which is a lucky accident of this equation. Most
+equations have no such step.
 
 Slide $C$ past 1 and watch the string break up.
 

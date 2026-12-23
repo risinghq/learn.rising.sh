@@ -93,8 +93,8 @@ difference is about 1.3 standard errors, which happens often. It is not a bug.
 $"MSD" ( n ) = n$ is the signature of diffusion: the squared distance grows in
 proportion to time, not as time squared. A particle that moves in a straight
 line has $"MSD" prop n^2$. A particle that diffuses has $"MSD" prop n$.
-Physicists read the slope of the MSD to tell the two apart. A slope between 1
-and 2 means something in between.
+Physicists plot both on log axes and read the slope to tell the two apart. A
+slope between 1 and 2 means something in between.
 
 The same walk is behind the spread of heat, of a drop of ink and of a molecule
 in a cell.
@@ -108,8 +108,8 @@ msd
 
 - Change the walk to move $- 1$ with chance 0.4 and $+ 1$ with chance 0.6. How
   do the mean position and the MSD change with $n$?
-- A walker that cannot go back to the site it just left is called self-avoiding.
-  Would its MSD be larger or smaller than $n$?
+- A walker that never visits a site twice is called self-avoiding. Would its MSD
+  be larger or smaller than $n$?
 
 ## Summary
 
@@ -118,7 +118,7 @@ msd
 - Averaging over many walkers gives a predictable result from unpredictable
   parts.
 - A statistic from $N$ walkers has an error of about $1 / sqrt(N)$.
-- Reading the slope of the MSD tells diffusion ($n$) from straight motion
+- The slope of the MSD on log axes tells diffusion ($n$) from straight motion
   ($n^2$).
 
 To go further on your own:

@@ -210,9 +210,10 @@ step    T       U        E
 The temperature drops from its starting value of 1 to about 0.5 because the
 kinetic energy flows into potential energy: a crystal started on its lattice is
 at the bottom of the wells, and heat melts that order. The sum $E / N$ changes
-in the fourth digit, about 0.1%. It does not drift, which is what a good
-integrator gives. The small wobble comes from the cutoff: when a pair crosses
-$r_c$ the force jumps by a small amount.
+in the fourth digit, about 0.1%. The integrator is not the cause. The change
+comes from the cutoff: the potential jumps by $V(r_c) = -0.016$ when a pair
+crosses $r_c$, and more pairs cross one way than the other while the crystal
+melts. Subtract $V(r_c)$ from every pair and $E / N$ stays within 0.0002.
 
 **Calculate.** The box holds 108 atoms. Using $T = 0.52$ at step 400, how much
 kinetic energy does one atom carry on average?

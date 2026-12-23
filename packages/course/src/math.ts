@@ -40,6 +40,11 @@ const spaced = (markup: string) =>
 /** One `typst` run for a list of formulas. A formula Typst rejects fails the build. */
 export function typst(formulas: Formula[]): string[] {
   if (formulas.length === 0) return [];
+  for (const { source } of formulas)
+    if (/\\[a-z]/i.test(source))
+      throw new Error(
+        `a backslash before a letter is LaTeX, which Typst prints as letters: ${source.trim()}`,
+      );
   const document = [
     PREAMBLE,
     ...formulas.map(({ display, source }) =>

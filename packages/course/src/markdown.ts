@@ -33,6 +33,14 @@ const LIVE = new Set<string>([
 function parser(): MarkdownIt {
   const md = markdownIt("commonmark").enable("table");
   md.use(tex, { render: math, allowInlineWithSpace: true });
+  // Before `text_join`, which folds an escaped `\$` into the text around it.
+  md.core.ruler.before("text_join", "stray_dollar", ({ tokens }) => {
+    for (const child of tokens.flatMap((token) => token.children ?? []))
+      if (child.type === "text" && child.content.includes("$"))
+        throw new Error(
+          `a $ that opens no formula in "${child.content.trim()}": put $$ on its own line, end $...$ before a space or punctuation, or write \\$`,
+        );
+  });
   md.renderer.rules.fence = (tokens, index) => {
     const { content, info } = tokens[index]!;
     const kind = info.trim();

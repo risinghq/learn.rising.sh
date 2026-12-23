@@ -96,10 +96,10 @@ sines cannot follow a sudden step.
 
 ## Finding the weights
 
-How do we know a shape needs weight $2/n$ on the $n$th sine? Sines of different
+How do we know a shape needs weight $2/n$ on sine number $n$? Sines of different
 whole numbers are orthogonal: the integral of $sin(m t) sin(n t)$ over one
 period is zero unless $m = n$. Multiply the shape by $sin(n t)$ and integrate,
-and only the $n$th sine survives:
+and only sine number $n$ survives:
 
 $$
 b_n = 1/pi integral_(-pi)^(pi) y(t) sin(n t) dif t
@@ -165,7 +165,7 @@ sine-coefficient
 ## Summary
 
 - A repeating signal is a sum of sines at whole numbers of cycles per period.
-- The weight of the $n$th sine is $b_n = 1/pi integral y sin(n t) dif t$.
+- The weight of sine number $n$ is $b_n = 1/pi integral y sin(n t) dif t$.
 - More terms fit better on average, but near a jump the overshoot stays near 9 %
   of the jump height.
 - The list of weights is the spectrum of the signal.

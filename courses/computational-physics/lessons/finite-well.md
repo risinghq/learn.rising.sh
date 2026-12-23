@@ -101,17 +101,19 @@ for E, p in levels:
  -0.92817 odd   1 -0.00010
 ```
 
-The columns are the energy, the parity, the number of nodes inside the well
-region, and the residual of the exact condition. For the even states it is $k
-tan(k a) - kappa$, and for the odd states $k / tan(k a) + kappa$, with $k =
-sqrt(E + V_0)$ and $kappa = sqrt(-E)$. A residual near zero says that the
-shooting level satisfies the textbook equation.
+The columns are the energy, the parity, the number of nodes at $x > 0$, and the
+residual of the exact condition. For the even states it is $k tan(k a) - kappa$,
+and for the odd states $k / tan(k a) + kappa$, with $k = sqrt(E + V_0)$ and
+$kappa = sqrt(-E)$. A residual near zero says that the shooting level satisfies
+the textbook equation.
 
 ## Counting nodes
 
-The ground state has no node. Each level above it gains one. The node count is a
-check that we found the level we think we found, and it catches a missed level
-that a clean bisection would hide.
+The ground state has no node. Each level above it gains one, counted over the
+whole line: an even state has twice the nodes of its right half, and an odd
+state has one more at $x = 0$. The four levels have 0, 1, 2 and 3. The node
+count is a check that we found the level we think we found, and it catches a
+missed level that a clean bisection would hide.
 
 ```exercise
 count-nodes

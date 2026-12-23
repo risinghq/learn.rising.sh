@@ -117,8 +117,8 @@ A higher order is not always better.
 
 - A second-order method with a large constant $C$ can lose to a first-order one
   with a small $C$ at a coarse step. When does the higher order win?
-- Your measured $p$ for leapfrog comes out near 1.5 for $Delta t = 0.5$. What
-  does that tell you about that step?
+- From $Delta t = 0.5$ to $0.25$, leapfrog measures $p = 2.03$ and Euler 1.24.
+  For which of the two is that step already small?
 
 ## Summary
 
@@ -130,7 +130,7 @@ A higher order is not always better.
 
 To go further on your own:
 
-- Measure the order of the pendulum period from the last lesson, against the
-  value for $Delta t = 0.0001$ as the reference.
+- Measure the order of the period from the pendulum lesson, against the value
+  for $Delta t = 0.0001$ as the reference.
 - Try $Delta t = 0.5$ and $Delta t = 1$. Where does the order measure stop
   meaning anything?

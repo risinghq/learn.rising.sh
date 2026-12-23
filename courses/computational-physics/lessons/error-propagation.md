@@ -62,8 +62,8 @@ adding errors linearly would give 0.068
 The two agree to the printed digits. Adding the relative errors linearly gives
 0.068, which is 28 percent too large. Errors that are independent partly cancel,
 and the quadrature sum accounts for that. The period dominates. Its relative
-error is doubled by the square, and it is 0.25 percent against 0.2 percent for
-the length, so 0.5 percent in all.
+error of 0.25 percent is doubled by the square to 0.5 percent, against 0.2
+percent for the length.
 
 ### Before you run it, guess
 

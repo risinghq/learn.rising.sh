@@ -188,8 +188,8 @@ does the pattern predict for a 1024-point grid?
 
 Going from 32 to 1024 is five doublings, so add $5 times 0.1103 = 0.5515$. The
 prediction is about $1.207$. The potential at the charge grows without bound as
-the box grows, because a two-dimensional point charge has infinite self-energy.
-On a grid it is cut off by the spacing.
+the box grows, because the potential of a point charge in two dimensions is a
+logarithm, which never levels off with distance.
 
 </details>
 
@@ -250,7 +250,7 @@ for n in (8, 16, 32):
 Each doubling of the grid multiplies the sweeps by four. The count grows as
 $N^2$, and each sweep costs $N^2$ operations, so Jacobi costs of order $N^4$.
 The FFT solver costs of order $N^2 log N$. At a grid of 32 points that is
-already 767 sweeps against three transforms.
+already 767 sweeps against two transforms.
 
 ## What the tables show
 

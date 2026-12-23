@@ -28,6 +28,24 @@ We fill a lattice of side $L$ at probability $p$ and test for a spanning
 cluster. We repeat 200 times and report the fraction that span. We do this for
 three sizes.
 
+### Before you run it, guess
+
+For an infinite lattice the spanning probability is a step: 0 below $p_c$, 1
+above. As $L$ grows, what happens to the curve at $p = 0.55$?
+
+1. It rises toward 1.
+2. It stays the same.
+3. It falls toward 0.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+Option 3. The table below gives 0.27, 0.12, 0.07 for $L = 16, 32, 64$. A large
+lattice sees the step more clearly, so a point just below $p_c$ looks more and
+more empty.
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -70,24 +88,6 @@ for p in (0.45, 0.55, 0.5927, 0.63, 0.70):
 Below $p = 0.5927$ the fraction falls as $L$ grows. Above it, the fraction
 rises. At $p = 0.5927$ it stays near one half for every size.
 
-### Before you run it, guess
-
-For an infinite lattice the spanning probability is a step: 0 below $p_c$, 1
-above. As $L$ grows, what happens to the curve at $p = 0.55$?
-
-1. It rises toward 1.
-2. It stays at 0.27.
-3. It falls toward 0.
-
-<details data-answer="3">
-<summary>Result</summary>
-
-Option 3. The table gives 0.27, 0.12, 0.07 for $L = 16, 32, 64$. A large lattice
-sees the step more clearly, so a point just below $p_c$ looks more and more
-empty.
-
-</details>
-
 **Calculate.** The estimate at one cell of the table comes from 200 trials. The
 spanning fraction is about 0.5. What is its standard error?
 
@@ -99,8 +99,8 @@ $sqrt(p(1-p) slash N) = sqrt(0.25 slash 200) approx 0.035$. The three entries
 
 </details>
 
-The sampling error is why we cannot read $p_c$ from one small lattice. We find
-it where the curves for different $L$ cross.
+The slope is gentle on a small lattice, so one curve does not show $p_c$. We
+find it where the curves for different $L$ cross.
 
 ## What the tables show
 

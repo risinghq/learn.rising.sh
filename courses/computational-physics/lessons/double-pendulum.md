@@ -288,7 +288,7 @@ $10^(-8)$ to reach order one?
 <summary>Answer</summary>
 
 $ln(10^8) / 1.3 = 18.4 / 1.3 approx 14$ s. A pendulum you set swinging and watch
-for a quarter of a minute has lost every digit you gave it beyond the eighth.
+for a quarter of a minute has lost all eight digits you gave it.
 
 </details>
 

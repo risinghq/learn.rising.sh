@@ -236,7 +236,7 @@ before one atom has moved $"skin" slash 2$?
 
 The distance per step is $1.7 times 0.005 = 0.0085$. The limit is $0.2$. That is
 $0.2 slash 0.0085 approx 24$ steps, if the atom moves in a straight line. Atoms
-collide and change direction, so the fastest atom takes longer. The run above
+collide and change direction, so a typical atom takes longer. The run above
 rebuilt about every 15 steps, because the list watches all atoms and the fastest
 one decides.
 </details>

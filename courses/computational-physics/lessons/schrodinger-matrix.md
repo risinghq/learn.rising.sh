@@ -4,8 +4,12 @@ The shooting lessons found one level at a time by guessing an energy and
 integrating. Here we find all levels at once. We write the equation on a grid
 and diagonalise a matrix.
 
-You need the shooting lesson. We use units where $ħ = m = 1$, so the equation
-is $$ -1/2 psi'' + V(x) psi = E psi $$
+You need the shooting lesson. There we had $ħ^2 slash 2 m = 1$. Here we use
+units where $ħ = m = 1$, so each energy is half as large, and the equation is
+
+$$
+-1/2 psi'' + V(x) psi = E psi
+$$
 
 ## The matrix
 
@@ -174,11 +178,12 @@ t = 0.5 pi/gap =  161.6   P(left) = 0.50
 t = 1.0 pi/gap =  323.2   P(left) = 0.00
 ```
 
-The first two levels are split by 0.0097, much less than the next gap of 0.33. A
-particle that starts in the left well is a mix of those two levels. They differ
-in phase by $(E_1 - E_0) t$, and when that reaches $pi$ the particle is in the
-right well. We find it there after $pi slash "gap"$. The code shows the
-tunnelling time of this well: about 323 time units to cross from left to right.
+The first two levels are split by 0.0097, much less than the 0.33 that splits
+the next two. A particle that starts in the left well is a mix of those two
+levels. They differ in phase by $(E_1 - E_0) t$, and when that reaches $pi$ the
+particle is in the right well. We find it there after $pi slash "gap"$. The code
+shows the tunnelling time of this well: about 323 time units to cross from left
+to right.
 
 **Calculate.** The ground-state energy of this well is 1.338 and the barrier top
 is $V_0 = 4$. Does a classical particle with that energy cross?

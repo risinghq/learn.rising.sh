@@ -18,7 +18,7 @@ $$
 
 The first term is the spring, with natural frequency 1. The second is friction,
 which takes energy out and grows with the speed. The last is the drive: a force
-of size 1 that changes sign $omega / 2 pi$ times per unit time.
+of size 1 that completes $omega / (2 pi)$ cycles per unit time.
 
 The system has two parts. The mass first moves in its own rhythm, which friction
 kills. What is left is a motion at the drive's rhythm, $omega$.

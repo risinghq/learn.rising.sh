@@ -27,6 +27,26 @@ friction. Three cases come out of the algebra:
 We start the mass at $x = 1$ at rest and count the time after which $|x|$ stays
 below $0.01$.
 
+### Before you run it, guess
+
+Which friction brings the mass to rest fastest?
+
+1. Critical damping, $gamma = 1$.
+2. A little less than critical.
+3. The more friction, the faster.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. Critical damping is the fastest way to reach zero without crossing
+it. But we only need to get inside a band of width $0.01$. A slightly
+underdamped mass crosses zero once, and that gets it into the band sooner:
+$gamma = 0.9$ settles at $t = 5.1$, critical damping at $6.6$. The third guess
+is the one engineers get wrong. More friction than critical makes the creep
+slower, and $gamma = 2$ takes $17.5$.
+
+</details>
+
 ```python playground
 import math
 
@@ -78,26 +98,6 @@ gamma 2.0  settles at t = 17.46
 critical: RK4 0.199148, exact (1+t)e^-t 0.199148
 ```
 
-### Before you run it, guess
-
-Which friction brings the mass to rest fastest?
-
-1. Critical damping, $gamma = 1$.
-2. A little less than critical.
-3. The more friction, the faster.
-
-<details data-answer="2">
-<summary>Result</summary>
-
-The second. Critical damping is the fastest way to reach zero without crossing
-it. But we only need to get inside a band of width $0.01$. A slightly
-underdamped mass crosses zero once, and that gets it into the band sooner:
-$gamma = 0.9$ settles at $t = 5.1$, critical damping at $6.6$. The third guess
-is the one engineers get wrong. More friction than critical makes the creep
-slower, and $gamma = 2$ takes $17.5$.
-
-</details>
-
 ## A spring that stiffens
 
 A real spring is only linear for small stretches. Add a cubic term to the force:
@@ -119,6 +119,25 @@ zero-crossing-period
 ```
 
 Now the period against the amplitude, for a hard and for a soft spring:
+
+### Before you run it, guess
+
+Which way does the period move when the swing grows?
+
+1. The period does not change: a swing is a swing.
+2. A hard spring has a shorter period, a soft spring a longer one.
+3. A hard spring has a longer period, a soft spring a shorter one.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. A stiffer spring pulls back harder, so the mass returns sooner. At
+amplitude $1.5$ the hard spring swings in $4.65$ instead of $6.28$, and the soft
+spring takes $7.76$. This is the pendulum's own behaviour: its period grows with
+the swing, as the pendulum lesson showed. A linear oscillator is the only one
+whose period does not depend on its amplitude. That is the property we lose.
+
+</details>
 
 ```python playground
 import math
@@ -161,25 +180,6 @@ amplitude  hard spring  soft spring
       1.5       4.6478       7.7619
 small oscillation 2 pi = 6.2832
 ```
-
-### Before you run it, guess
-
-Which way does the period move when the swing grows?
-
-1. The period does not change: a swing is a swing.
-2. A hard spring has a shorter period, a soft spring a longer one.
-3. A hard spring has a longer period, a soft spring a shorter one.
-
-<details data-answer="2">
-<summary>Result</summary>
-
-The second. A stiffer spring pulls back harder, so the mass returns sooner. At
-amplitude $1.5$ the hard spring swings in $4.65$ instead of $6.28$, and the soft
-spring takes $7.76$. This is the pendulum's own behaviour: its period grows with
-the swing, as the pendulum lesson showed. A linear oscillator is the only one
-whose period does not depend on its amplitude. That is the property we lose.
-
-</details>
 
 ## What the tables show
 

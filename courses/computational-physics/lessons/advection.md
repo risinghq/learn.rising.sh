@@ -103,10 +103,10 @@ square pulse  Lax-Wendroff     1.195   -0.195     0.0974
 <summary>Result</summary>
 
 Option 3. FTCS blows up at any Courant number: every wave grows a little each
-step, and the short ones grow fastest. Upwind is stable, but it flattens the
-bump from 1 to 0.87. Lax-Wendroff keeps the bump to 0.998 of its height. On the
-square pulse it overshoots to 1.195 and dips to -0.195, because it cannot
-represent a sharp edge without ringing.
+step, and the ones about four cells long grow fastest. Upwind is stable, but it
+flattens the bump from 1 to 0.87. Lax-Wendroff keeps the bump to 0.998 of its
+height. On the square pulse it overshoots to 1.195 and dips to -0.195, because
+it cannot represent a sharp edge without ringing.
 
 </details>
 
@@ -168,7 +168,7 @@ five times less smearing.
 ## Order of accuracy
 
 Upwind is first order: its error falls in proportion to $Delta x$. Lax-Wendroff
-is second order: the error falls as $Delta x^2$. We double the grid five times
+is second order: the error falls as $Delta x^2$. We double the grid four times
 and watch the error ratio.
 
 ```python playground

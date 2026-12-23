@@ -107,8 +107,9 @@ critical kT = 2.2692
 
 Below $T_c$ the grid sits close to the infinite-lattice curve. The grid is only
 16 by 16, so the drop is rounded. A real transition needs infinite size. Above
-$T_c$ the grid does not fall to zero. The leftover is about $1 / sqrt(N)$ for
-$N$ spins, the size a random sum of $N$ signs would have.
+$T_c$ the grid does not fall to zero. The leftover shrinks as $1 / sqrt(N)$ for
+$N$ spins, like a random sum of $N$ signs. It is larger than that sum, because
+neighbours still point the same way.
 
 ```figure
 ising-lattice
@@ -263,7 +264,7 @@ block-error
   s sum_"nn" s$.
 - The infinite lattice orders below $k T_c = 2.269 J$.
 - A finite grid rounds the transition, and the disordered phase keeps a residual
-  $|M|$ of about $1 / sqrt(N)$.
+  $|M|$ that shrinks as $1 / sqrt(N)$.
 - Near $T_c$ the autocorrelation time grows: critical slowing down.
 - Error bars need blocking. The naive $s / sqrt(N)$ can be several times too
   small.
