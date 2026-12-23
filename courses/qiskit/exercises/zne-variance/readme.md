@@ -1,7 +1,7 @@
 # What extrapolation costs in shots
 
-Every ZNE fit is linear in the measured values, so its value at factor 0 is a
-weighted sum $sum_i w_i E_i$. Complete two functions:
+A polynomial ZNE fit is linear in the measured values, so its value at factor 0
+is a weighted sum $sum_i w_i E_i$. Complete two functions:
 
 - `extrapolation_weights(factors, degree)` returns the weights $w_i$ for a
   polynomial fit of that degree through the points at `factors`.

@@ -305,7 +305,6 @@ prepare-primitive
 - You have a budget of 16384 shots. You can spend it on level 2 at the default
   precision, or on level 0 at half the precision value. Which one would you
   choose for a circuit with one CNOT, and which for one with nine?
-
 - The default level already applies TREX without you asking. What advantage and
   what risk come from a mitigation being on by default?
 - For your Ising chain, would you start with level 1, level 2 or individual

@@ -4,7 +4,7 @@ An exact simulation does not show what you will see on a real processor:
 hardware has noise. Qiskit Aer can simulate with a noise model, and it is also
 faster than the reference primitives.
 
-You need the simulation lessons from the previous unit: the primitives, PUBs and
+You need the lessons of the Simulate unit: the primitives, PUBs and
 `StatevectorEstimator`.
 
 ## Exact with Aer
@@ -306,11 +306,11 @@ state into a mixture, and Aer picks one of two ways to handle it. The density
 matrix holds $4^n$ entries and gives the exact noisy value. Trajectories sample
 which error fired on each run, evolve a statevector per sample, and average.
 
-Measured on this machine with the circuit above, the noiseless estimate took
-0.008 s at 8 qubits and the 2% model took 0.15 s, twenty times more. The noisy
-run grew to 0.70 s at 12 qubits, 3.4 s at 14 and 9.7 s at 16: about 1.7 times
-per added qubit. Forcing `method="density_matrix"` at 12 qubits took 7.7 s and
-470 MB.
+Measured on an 8-core desktop with the circuit above, the noiseless estimate
+took 0.008 s at 8 qubits and the 2% model took 0.15 s, twenty times more. The
+noisy run grew to 0.70 s at 12 qubits, 3.4 s at 14 and 9.7 s at 16: about 1.7
+times per added qubit. Forcing `method="density_matrix"` at 12 qubits took 7.7 s
+and 470 MB.
 
 The automatic choice changes at 10 qubits. Up to 9 the noisy value equals the
 density matrix exactly. From 10 Aer samples trajectories, and the value moves

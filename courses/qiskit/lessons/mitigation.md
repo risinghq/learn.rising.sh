@@ -230,7 +230,7 @@ extrapolating from results measured at several noise factors.
 
 ## What goes wrong
 
-**ZNE trades bias for shot noise.** Every fit above is linear in the measured
+**ZNE trades bias for shot noise.** A polynomial fit is linear in the measured
 values, so the value at factor 0 is a weighted sum $sum_i w_i E_i$. If each
 point carries shot noise $sigma$, the estimate carries $sigma sqrt(sum_i
 w_i^2)$. The weights are large and of both signs, because the fit reaches

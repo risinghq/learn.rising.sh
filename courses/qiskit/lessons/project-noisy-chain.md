@@ -140,11 +140,11 @@ different rates.
 **You expect ZNE to fix the readout.** Folding repeats the gates and measures
 once, so the readout error is the same at the three factors and stays in the
 intercept. Add a symmetric 3% readout error, which shrinks each $Z$ by 0.94. ZNE
-alone now gives 0.694. Divide by the calibration circuit too and it gives 0.739.
+alone now gives 0.696. Divide by the calibration circuit too and it gives 0.740.
 
-**You forget that the extrapolation amplifies shot noise.** Over 200 repeats
+**You forget that the extrapolation amplifies shot noise.** Over many repeats
 with 4000 shots per circuit, the raw value has a standard deviation of 0.007 and
-the ZNE value 0.016. ZNE removes bias and pays with 2.3 times the spread, on top
+the ZNE value 0.016. ZNE removes bias and pays with 2.2 times the spread, on top
 of three times the shots. If the folded values fall near 0, their logarithm
 explodes, and a negative one has none.
 

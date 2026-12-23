@@ -86,17 +86,17 @@ noisy_sim = AerSimulator.from_backend(fake_manila)  # or a real backend
 ## What each method costs
 
 The table says what each method is for. The cost says when you have to switch.
-These are times on an 8-core laptop with 30 GB of memory, 1000 shots each.
+These are times on an 8-core desktop with 30 GB of memory, 1000 shots each.
 
 `statevector` stores $2^n$ complex amplitudes of 16 bytes: $16 dot 2^n$ bytes. A
-GHZ state takes 0.22 s and 16 MB at 20 qubits, 1.5 s and 268 MB at 24, and 11.9
-s and 2.15 GB at 27. Every extra qubit doubles both, so 33 qubits would need 137
+GHZ state takes 0.07 s and 16 MB at 20 qubits, 0.9 s and 268 MB at 24, and 7.3 s
+and 2.15 GB at 27. Every extra qubit doubles both, so 33 qubits would need 137
 GB. The method does not care what the circuit does, only how wide it is.
 
 `matrix_product_state` stores one small tensor per qubit. Its cost depends on
 the **bond dimension**: the Schmidt rank across each cut between qubits $0..k-1$
 and $k..n-1$. A GHZ state has rank 2 at every cut, whatever $n$ is, so MPS runs
-it in 0.09 s at 27 qubits and 2.4 s at 1000.
+it in 0.06 s at 27 qubits and 2.2 s at 1000.
 
 Change the circuit and the order flips.
 `efficient_su2(n, reps=4, entanglement="full")` with random angles has a cx
@@ -106,16 +106,18 @@ entanglement on top of its bookkeeping:
 
 | Qubits | cx gates | `statevector` | `matrix_product_state` |
 | ------ | -------- | ------------- | ---------------------- |
-| 12     | 264      | 0.04 s        | 1.2 s                  |
-| 14     | 364      |               | 8.5 s                  |
-| 16     | 480      | 1.5 s         | 55.6 s                 |
-| 24     | 1104     | 64.8 s        |                        |
+| 12     | 264      | 0.02 s        | 0.7 s                  |
+| 14     | 364      | 0.04 s        | 4.6 s                  |
+| 16     | 480      | 0.08 s        | 31 s                   |
+| 20     | 760      | 1.9 s         |                        |
+| 22     | 924      | 8.1 s         |                        |
+| 24     | 1104     | 38 s          |                        |
 
-MPS grows about 7 times per two qubits here, while `statevector` grows 4 times.
-`stabilizer` sits in between on GHZ: 0.1 s at 50 qubits, 2.3 s at 200 and 13.9 s
-at 400, about $n^3$, because every shot measures every qubit through the
-tableau. It does not run the ansatz at all, since `ry` and `rz` with random
-angles are not Clifford gates.
+MPS grows about 7 times per two qubits here. `statevector` grows 2 times up to
+16 qubits and between 4 and 5 times from 20 on. `stabilizer` sits in between on
+GHZ: 0.04 s at 50 qubits, 1.5 s at 200 and 8.6 s at 400, because every shot
+measures every qubit through the tableau. It does not run the ansatz at all,
+since `ry` and `rz` with random angles are not Clifford gates.
 
 The rule that comes out: `statevector` up to about 25 qubits for anything,
 `matrix_product_state` beyond that only when the Schmidt ranks stay small, and
@@ -260,6 +262,35 @@ False
 
 The status text names the invalid instruction. Calling `get_counts()` on that
 result raises a second, less helpful error, so check `success` first.
+
+**The pass manager refuses a wide circuit.** An `AerSimulator` reports a width
+that depends on its method: 63 qubits for `matrix_product_state`. The simulator
+runs wider circuits, but a pass manager built from that backend does not, and
+its message blames `measure`. Give the pass manager the basis gates instead of
+the backend:
+
+```python
+ghz = QuantumCircuit(100)
+ghz.h(0)
+for q in range(99):
+    ghz.cx(q, q + 1)
+ghz.measure_all()
+
+mps_sim = AerSimulator(method="matrix_product_state")
+print(mps_sim.num_qubits)
+try:
+    generate_preset_pass_manager(1, backend=mps_sim).run(ghz)
+except Exception as error:
+    print(type(error).__name__, error)
+isa_ghz = generate_preset_pass_manager(1, basis_gates=["h", "cx"]).run(ghz)
+print(mps_sim.run(isa_ghz, shots=1000).result().success)
+```
+
+```text
+63
+TranspilerError 'HighLevelSynthesis is unable to synthesize "measure"'
+True
+```
 
 **No seed.** Without `seed_simulator`, two runs of the same Bell circuit give
 `{'00': 1963, '11': 1871, '01': 131, '10': 131}` and then
