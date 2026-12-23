@@ -124,8 +124,9 @@ def test_one_step():
 - An exercise about speed times the learner's function against a plain Python
   reference in the same test, never against a clock, so a slow machine slows
   both. The Numba course's `support/speedup.py` does this: one untimed call
-  leaves out the compile, then the two alternate and the ratio of their best
-  runs is the grade. Set the threshold to about a third of the ratio the
+  leaves out the compile, then the two run in pairs and the median ratio of the
+  pairs is the grade. The ratio of their best runs let an unchanged starter pass
+  on a busy machine. Set the threshold to about a third of the ratio the
   solution measures, which leaves room for slow CI runners. Where that margin
   allows, keep it above what vectorised NumPy reaches, so the exercise grades
   the compiled loop.
