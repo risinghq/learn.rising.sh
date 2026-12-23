@@ -69,6 +69,7 @@ export function compile(found: Syllabus, revision: string): Course {
     tagline: manifest.tagline ?? "",
     summary: manifest.summary ?? "",
     art: manifest.art ?? null,
+    video: manifest.video ?? null,
     authors: (manifest.authors ?? []).map(({ name, role, url }) => ({
       name,
       role: role ?? "Written by",

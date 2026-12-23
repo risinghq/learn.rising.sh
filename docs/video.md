@@ -5,7 +5,7 @@ the `rising pull`, edit, `rising test` loop. It never holds the only copy of an
 instruction. A flag or a command stays text or a terminal cast, so a changed
 verb is a one-line fix and not a re-record.
 
-No course has a video yet. This page is the path for the first one.
+The Git course has one.
 
 ## Files
 
@@ -14,8 +14,11 @@ A course keeps its video sources in `courses/COURSE/video/`:
 - `intro.md`: the script, from the template below.
 - `intro.vtt`: the captions, required.
 
-The video itself is not in git. It is `COURSE/intro.mp4` in the R2 bucket
-`learn-courses`, next to the course pack.
+The video itself is not in git. The R2 bucket `learn-courses` holds it in
+`courses/COURSE/FOLDER/`, as `intro.mp4`, with `intro.vtt` and the poster
+`intro.webp`. `FOLDER` is the first 12 characters of a SHA-256 over the three
+files. Browsers keep these files for a year, so a new cut goes in a new folder.
+`video = "FOLDER"` in `course.toml` shows it on the course page.
 
 ## Script template
 
@@ -50,9 +53,11 @@ Voice: the URL. Screen: learn.rising.sh/COURSE.
    skill.
 3. Cut dead air and burn word-timed captions with the `video-edit` skill. Export
    1080p H.264 and the `.vtt` file.
-4. Upload both to R2 with `cf r2 object put learn-courses/COURSE/intro.mp4` and
-   `.../intro.vtt`.
-5. Embed with a `<video controls>` element and a `<track kind="captions">`. No
-   third-party player.
+4. Name the folder:
+   `cat intro.mp4 intro.vtt intro.webp | sha256sum | cut -c1-12`.
+5. Upload each file from `apps/web`, with its type (`video/mp4`, `text/vtt`,
+   `image/webp`):
+   `cf r2 objects put courses/COURSE/FOLDER/intro.mp4 --bucket-name learn-courses --file intro.mp4 --content-type video/mp4`.
+6. Set `video` in `course.toml`.
 
 Cloudflare Stream bills by the minute stored and watched. Ask before using it.

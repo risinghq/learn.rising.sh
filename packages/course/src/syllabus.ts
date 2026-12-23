@@ -39,6 +39,8 @@ export type Manifest = {
   summary?: string;
   /** The course's cover picture in `art/`. */
   art?: string;
+  /** The bucket folder that holds the course's intro video. */
+  video?: string;
   authors?: ManifestAuthor[];
   requires?: Record<string, string>;
   verify?: Checking;
@@ -243,6 +245,11 @@ export class Syllabus {
     });
     if (!artName(data.art))
       faults.push(`course.toml names art ${String(data.art)}`);
+    if (
+      data.video !== undefined &&
+      !(typeof data.video === "string" && /^[0-9a-f]{12}$/.test(data.video))
+    )
+      faults.push("course.toml video is 12 characters of a SHA-256");
     faults.push(...checkingFaults(data.verify));
     faults.push(...authorFaults(data.authors));
     if (faults.length > 0) this.fail(faults);
