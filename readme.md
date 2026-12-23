@@ -65,3 +65,7 @@ publishes the courses and deploys the site.
 
 [docs/readme.md](docs/readme.md) indexes the manual. To add a course, see
 [Add a course](docs/lessons.md#add-a-course).
+
+## License
+
+The code and the courses are under the [Apache License 2.0](LICENSE).
