@@ -1,3 +1,5 @@
+using LinearAlgebra
+
 hilbert(n) = [1 / (i + j - 1) for i in 1:n, j in 1:n]
 
 @testset "a small system" begin

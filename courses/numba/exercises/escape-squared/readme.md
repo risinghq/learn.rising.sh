@@ -1,6 +1,6 @@
 # Escape time, faster
 
-`escape_squared.py` holds the escape-time function from the last lesson,
+`escape_squared.py` holds the escape-time function from the grids lesson,
 compiled and correct. For each point $c = x + i y$ it starts from $z_0 = 0$,
 repeats $z_(n + 1) = z_n^2 + c$ and returns the first $n$ with $| z_n | > 2$, or
 `limit`.

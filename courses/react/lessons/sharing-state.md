@@ -144,17 +144,11 @@ stored value and ignore the argument. So the price shows the first currency
 forever, while the parent's select shows another.
 
 When a value can be computed from props or other state, compute it during the
-render. Keep no state for it:
-
-```jsx
-function Price({ usd, currency }) {
-  return <span>{format(usd, currency)}</span>;
-}
-```
-
-The same holds for anything derived: a count of the filtered items, the total of
-a cart, whether a form is valid. Each of those is a line in the render, and each
-copy in state needs code to keep it in sync, which is code that can be wrong.
+render, as the lists lesson did with the count of done items. Keep no state for
+it. The same holds for anything derived: a count of the filtered items, the
+total of a cart, whether a form is valid. Each of those is a line in the render,
+and each copy in state needs code to keep it in sync, which is code that can be
+wrong.
 
 A prop copied into state is right in one case: the prop is a starting value, and
 the component is meant to ignore later changes. Name it to say so, as in

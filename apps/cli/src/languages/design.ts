@@ -10,8 +10,10 @@ const { source } = LANGUAGES.design;
 const REFERENCE = "reference.md";
 const CHECK = "Check";
 const ITEM = /^\s*[-*]\s+\[([ xX])\]\s+(.+?)\s*$/;
+const WRAPPED = /^\s+[^\s*-]/;
 
 type Section = { heading: string; lines: string[] };
+type Item = { text: string; ticked: boolean };
 
 function sections(text: string): Section[] {
   const found: Section[] = [];
@@ -32,11 +34,17 @@ function written(section: Section | undefined): boolean {
   });
 }
 
-function items(section: Section | undefined): Map<string, boolean> {
-  const found = new Map<string, boolean>();
+/** Keyed by first line, so a note the learner indents under a point leaves its key alone. */
+function items(section: Section | undefined): Map<string, Item> {
+  const found = new Map<string, Item>();
+  let last: Item | undefined;
   for (const line of section?.lines ?? []) {
     const item = ITEM.exec(line);
-    if (item) found.set(item[2]!, item[1] !== " ");
+    if (item) {
+      last = { text: item[2]!, ticked: item[1] !== " " };
+      found.set(last.text, last);
+    } else if (last && WRAPPED.test(line)) last.text += ` ${line.trim()}`;
+    else last = undefined;
   }
   return found;
 }
@@ -54,10 +62,10 @@ function check(starter: string, answer: string): Result["tests"] {
   for (const section of sections(starter)) {
     if (section.heading === CHECK) {
       const ticked = items(learner.get(CHECK));
-      for (const item of items(section).keys()) {
-        const passed = ticked.get(item) === true;
+      for (const [key, item] of items(section)) {
+        const passed = ticked.get(key)?.ticked === true;
         tests.push({
-          name: item,
+          name: item.text,
           passed,
           message: passed
             ? null

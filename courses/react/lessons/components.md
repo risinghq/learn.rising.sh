@@ -123,22 +123,8 @@ a parent's state changes, shows 4, 5 and 6, because `next` kept its value. In
 development, `<StrictMode>` calls each component twice on purpose to bring this
 out early, and the same list shows 2, 4 and 6.
 
-The number belongs in the props. The parent knows each ticket's position and
-passes it down:
-
-```jsx
-function Ticket({ number, name }) {
-  return (
-    <li>
-      {number}. {name}
-    </li>
-  );
-}
-
-{
-  names.map((name, i) => <Ticket key={name} number={i + 1} name={name} />);
-}
-```
+The number belongs in the props. The parent knows the position of each ticket
+and can pass it down. The exercise below is this list, for you to fix.
 
 A render may create new objects and arrays of its own. It must not change a
 prop, a variable outside the component, or the page directly. Work with side

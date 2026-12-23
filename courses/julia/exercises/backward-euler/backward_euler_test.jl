@@ -1,3 +1,5 @@
+using LinearAlgebra
+
 stiff = [-500.5 499.5; 499.5 -500.5]
 start = [2.0, 0.0]
 relative(y, T) = norm(y - exp(stiff * T) * start) / norm(exp(stiff * T) * start)

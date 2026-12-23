@@ -53,7 +53,7 @@ def test_stays_compiled():
 
 def test_runs_faster_than_the_column_first_loop():
     a = np.random.default_rng(6).random((2000, 2000))
-    ratio = speedup(by_column, column_sums, a)
+    ratio = speedup(by_column, column_sums, a, repeat=25)
     assert ratio >= TARGET, (
         f"column_sums runs {ratio:.1f} times as fast as the column-first loop on a "
         f"2000 by 2000 array; it needs {TARGET}. Put the column index in the inner "

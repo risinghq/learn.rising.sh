@@ -17,7 +17,7 @@ GET  /{code}          302, Location: the long URL
 The redirect is a `302`. A `301` would let browsers cache it and skip us, which
 saves load, but then a link reported as phishing keeps working in every browser
 that saw it once, and we could never count clicks. The cache in front of the
-database, in the next exercise, carries the load a `301` would have saved.
+database, in the caching lesson, carries the load a `301` would have saved.
 
 The rate limit on `POST` keeps one client from filling the code space or using
 the service to hide spam links.

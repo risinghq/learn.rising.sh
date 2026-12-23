@@ -123,7 +123,7 @@ export default function App() {
 }
 ```
 
-## One status, not three booleans
+## One status, not three flags
 
 A request is idle, loading, done or failed. The first version most people write
 keeps a flag for each:
@@ -134,10 +134,10 @@ const [isError, setIsError] = useState(false);
 const [data, setData] = useState(null);
 ```
 
-Three booleans allow eight combinations, and only four of them mean anything.
-Forget to clear `isError` when a retry starts, and the screen shows the spinner
-and the error at once. A single `status` field makes those states impossible to
-write:
+Loading or not, failed or not, data or not: that makes eight combinations, and
+only four of them mean anything. Forget to clear `isError` when a retry starts,
+and the screen shows the spinner and the error at once. A single `status` field
+makes those states impossible to write:
 
 ```jsx
 function request(state, action) {

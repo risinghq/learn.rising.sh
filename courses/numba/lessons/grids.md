@@ -85,7 +85,7 @@ loops in the exercise take about `0.08 s`, and they read like the formula.
 
 Plain Python is less slow here than in the first lesson. Its complex numbers are
 built in, so `z * z + c` already runs in C, and Numba gains about 9 times rather
-than 300. The exercise asks for 4. The NumPy version above clears 4 as well, so
+than 130. The exercise asks for 4. The NumPy version above clears 4 as well, so
 the exercise also checks that `escape_time` stays compiled.
 
 ```exercise

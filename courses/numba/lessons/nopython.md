@@ -87,7 +87,7 @@ a string later; the error then names the operation, here
 | NumPy arrays and most NumPy functions  | pandas, SciPy and other libraries  |
 | `range`, `for`, `while`, `if`, `break` | lists or dictionaries mixing types |
 | tuples, and lists or dicts of one type | reading files                      |
-| `math` and `cmath` functions           | strings built up in a loop         |
+| `math` and `cmath` functions           | text made from a float with `str`  |
 
 Keep the compiled function to the numeric core and do the rest, such as reading
 input and plotting, in plain Python around it. Pass arrays and numbers in, and
