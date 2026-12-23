@@ -1,4 +1,4 @@
-const W = 560;
+const W = 400;
 const H = 250;
 const N = 8;
 const P = 0.98;
@@ -6,10 +6,10 @@ const EXACT = 0.887;
 const GATES = [0, 1, 2].flatMap(() =>
   Array.from({ length: N - 1 }, (_, i) => [N - 2 - i, N - 1 - i]),
 );
-const LEFT = 34;
-const RIGHT = 40;
+const LEFT = 26;
+const RIGHT = 26;
 const TOP = 26;
-const ROW = 24;
+const ROW = 28;
 const DX = (W - LEFT - RIGHT) / GATES.length;
 
 const gx = (i) => LEFT + DX * (i + 0.5);
@@ -52,7 +52,7 @@ function gate([c, t], i, walked, damps) {
 }
 
 function cut(k, z) {
-  const x = k === 0 ? W - RIGHT + 6 : gx(GATES.length - k) - DX / 2;
+  const x = k === 0 ? W - RIGHT + 12 : gx(GATES.length - k) - DX / 2;
   const marks = z
     .map((on, q) =>
       on
@@ -98,9 +98,8 @@ export default function mount(root) {
       <figure>
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The 21 cx gates of the transpiled efficient_su2 circuit on 8 qubits, with the Z observable walked back from the measurement through them">
           <g class="board"></g>
-          <text class="tick" x="${W / 2}" y="${H - 8}" text-anchor="middle">cx gates in circuit order; the single-qubit gates are left out</text>
         </svg>
-        <figcaption>Which noisy <code>cx</code> gates can reach <code>ZZZZZZZZ</code></figcaption>
+        <figcaption>Which noisy <code>cx</code> gates can reach <code>ZZZZZZZZ</code>. They are in circuit order; the single-qubit gates are left out</figcaption>
       </figure>
     </div>
     <p class="readout" aria-live="polite"></p>`;

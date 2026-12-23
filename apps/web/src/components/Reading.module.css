@@ -249,9 +249,20 @@
   font-size: 14px;
   color: var(--text3);
 }
+[data-figure] {
+  container-type: inline-size;
+}
+[data-figure] label {
+  display: block;
+}
 [data-figure] input[type="range"] {
   width: 100%;
   accent-color: var(--accent);
+}
+@media (pointer: coarse) {
+  [data-figure] input[type="range"] {
+    height: 44px;
+  }
 }
 [data-figure] :global(.plots) {
   display: flex;
@@ -268,6 +279,9 @@
   max-height: 19rem;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
+}
+[data-figure] :global(:is(.plots, .screen)) + * {
+  margin-top: 12px;
 }
 /* A stretched plot has units per axis, so its viewBox ratio is not its shape. */
 [data-figure] :global(.plots) svg[preserveAspectRatio="none"] {
@@ -286,6 +300,17 @@
   stroke: none;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+}
+/* Drawings are 400 units wide, so a phone shrinks their text; this keeps it near 12px. */
+@container (width < 420px) {
+  [data-figure] text:global(.tick) {
+    font-size: 15px;
+  }
+}
+@media (max-width: 480px) {
+  .prose [data-figure] {
+    padding-inline: 10px;
+  }
 }
 [data-figure] :global(.exact) {
   stroke: var(--text3);
@@ -359,6 +384,11 @@
     background-color 150ms ease,
     border-color 150ms ease,
     color 150ms ease;
+}
+@media (pointer: coarse) {
+  [data-figure] button {
+    min-height: 44px;
+  }
 }
 [data-figure] button:active {
   transform: scale(0.97);

@@ -1,5 +1,5 @@
 const W = 400;
-const H = 280;
+const H = 232;
 const LEFT = 84;
 const TOP = 64;
 const CELL = 48;
@@ -40,7 +40,7 @@ function grid(n, cells) {
       return `<rect class="${filled.has(`${r},${c}`) ? "area" : "axis"}" x="${x}" y="${y}" width="${CELL - PAD}" height="${CELL - PAD}" rx="4"/>`;
     }),
   ).join("");
-  return `${rows}${columns}${boxes}<text class="tick" x="${LEFT}" y="${TOP + 3 * CELL + 28}">filled: an expectation value the estimator computes</text>`;
+  return `${rows}${columns}${boxes}`;
 }
 
 export default function mount(root) {
@@ -57,7 +57,7 @@ export default function mount(root) {
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grid of every observable and parameter value pair, with the pairs the estimator computes filled">
           <g class="grid"></g>
         </svg>
-        <figcaption>Rows: the three observables. Columns: the parameter values.</figcaption>
+        <figcaption>Rows: the three observables. Columns: the parameter values. Filled: a value the estimator computes.</figcaption>
       </figure>
     </div>
     <p class="readout" aria-live="polite"></p>`;

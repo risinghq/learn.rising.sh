@@ -13,10 +13,10 @@ const COLUMNS = [
   { key: "branch", label: "branch", x: 244 },
   { key: "result", label: "merged", x: 340 },
 ];
-const TOP = 86;
-const ROW = 44;
+const TOP = 62;
+const ROW = 56;
 const CELL_W = 90;
-const CELL_H = 30;
+const CELL_H = 34;
 const ROW_W = 96;
 
 const columnX = (key) => COLUMNS.find((column) => column.key === key).x;

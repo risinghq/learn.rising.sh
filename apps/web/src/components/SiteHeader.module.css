@@ -24,6 +24,16 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
+@media (pointer: coarse) {
+  .brand {
+    min-height: 44px;
+  }
+  .account-button::after {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+  }
+}
 .brand svg {
   width: 22px;
   height: 22px;
@@ -58,6 +68,11 @@
   padding: 0 14px;
   font-size: 14px;
 }
+@media (pointer: coarse) {
+  .tools .sign-in {
+    min-height: 44px;
+  }
+}
 .account-slot {
   width: 78px;
   height: 40px;
@@ -83,6 +98,7 @@
   position: relative;
 }
 .account-button {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;

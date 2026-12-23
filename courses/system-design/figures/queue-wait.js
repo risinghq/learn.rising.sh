@@ -6,11 +6,11 @@ const TOP = 20;
 const SPAN = 1000;
 const W = 400;
 const H = 280;
-const LEFT = 40;
+const LEFT = 48;
 const BOTTOM = 252;
-const sx = (load) => LEFT + load * (W - LEFT - 16);
+const sx = (load) => LEFT + load * (W - LEFT - 24);
 const sy = (wait) => BOTTOM - (Math.min(wait, TOP) / TOP) * (BOTTOM - 8);
-const tx = (t) => LEFT + (t / SPAN) * (W - LEFT - 16);
+const tx = (t) => LEFT + (t / SPAN) * (W - LEFT - 24);
 const timeInSystem = {
   random: (load) => 1 / (1 - load),
   fixed: (load) => 1 + load / (2 * (1 - load)),

@@ -1,9 +1,9 @@
-const W = 560;
-const H = 260;
-const LEFT = 44;
+const W = 400;
+const H = 280;
+const LEFT = 52;
 const RIGHT = 16;
 const TOP = 12;
-const BOTTOM = 222;
+const BOTTOM = 236;
 const M = 60;
 const MARK = 20;
 

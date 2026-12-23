@@ -90,14 +90,14 @@ export default function mount(root) {
     const exact = curve(dt, FINE);
     svg.innerHTML = `
       <path class="axis" d="M${X0} ${Y0}V${Y1}H${X1}"/>
-      <text x="${X0 - 6}" y="${py(1) + 3}" text-anchor="end" font-size="9" style="fill:currentColor;stroke:none">1</text>
-      <text x="${X0 - 6}" y="${py(0) + 3}" text-anchor="end" font-size="9" style="fill:currentColor;stroke:none">0</text>
-      <text x="${px(0)}" y="${Y1 + 14}" text-anchor="middle" font-size="9" style="fill:currentColor;stroke:none">0</text>
-      <text x="${px(K)}" y="${Y1 + 14}" text-anchor="middle" font-size="9" style="fill:currentColor;stroke:none">${K} steps</text>
+      <text x="${X0 - 6}" y="${py(1) + 4}" text-anchor="end" class="tick">1</text>
+      <text x="${X0 - 6}" y="${py(0) + 4}" text-anchor="end" class="tick">0</text>
+      <text x="${px(0)}" y="${Y1 + 18}" text-anchor="middle" class="tick">0</text>
+      <text x="${px(K)}" y="${Y1 + 18}" text-anchor="end" class="tick">${K} steps</text>
       <path class="exact" d="${path(exact)}"/>
       <path class="leapfrog" d="${path(trotter)}"/>
-      <text x="${X1 - 4}" y="${Y0 + 10}" text-anchor="end" font-size="10" style="fill:var(--leapfrog);stroke:none">Trotter</text>
-      <text x="${X1 - 4}" y="${Y0 + 24}" text-anchor="end" font-size="10" style="fill:#888;stroke:none">exact</text>`;
+      <text x="${X1 - 4}" y="${Y0 + 10}" text-anchor="end" class="tick" style="fill:var(--leapfrog)">Trotter</text>
+      <text x="${X1 - 4}" y="${Y0 + 26}" text-anchor="end" class="tick">exact</text>`;
     root.querySelector(".readout").textContent =
       `Last point: Trotter ${trotter[K].toFixed(3)} · exact ${exact[K].toFixed(3)}`;
   }

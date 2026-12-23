@@ -7,9 +7,9 @@ const SHARES = [
 ];
 const W = 400;
 const H = 280;
-const LEFT = 40;
+const LEFT = 48;
 const BOTTOM = 252;
-const sx = (n) => LEFT + ((n - 1) / (MAX - 1)) * (W - LEFT - 16);
+const sx = (n) => LEFT + ((n - 1) / (MAX - 1)) * (W - LEFT - 24);
 const sy = (share) => BOTTOM - share * (BOTTOM - 8);
 const slowShare = (p, n) => 1 - (1 - p) ** n;
 const percent = (share) => `${(100 * share).toFixed(share < 0.1 ? 1 : 0)}%`;

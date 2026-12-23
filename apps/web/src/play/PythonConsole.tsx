@@ -23,7 +23,7 @@ export function PythonConsole(props: {
   const [entries, setEntries] = createSignal<Entry[]>([]);
   const [status, setStatus] = createSignal<string>();
   const [ran, setRan] = createSignal(false);
-  const [shortcut, setShortcut] = createSignal("Ctrl Enter");
+  const [shortcut, setShortcut] = createSignal<string>();
 
   const add = (entry: Entry) =>
     setEntries((all) => {
@@ -62,7 +62,8 @@ export function PythonConsole(props: {
   };
 
   onSettled(() => {
-    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘ Enter");
+    if (matchMedia("(pointer: fine)").matches)
+      setShortcut(/Mac/.test(navigator.platform) ? "⌘ Enter" : "Ctrl Enter");
     props.onReady(run);
   });
 
@@ -99,7 +100,7 @@ export function PythonConsole(props: {
               <p class={styles.empty}>
                 <Show
                   when={ran()}
-                  fallback={`Press Run or ${shortcut()} to run ${FILE}.`}
+                  fallback={`Press Run${shortcut() ? ` or ${shortcut()}` : ""} to run ${FILE}.`}
                 >
                   <Show when={!status()}>The program printed nothing.</Show>
                 </Show>

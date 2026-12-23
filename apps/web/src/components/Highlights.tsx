@@ -89,7 +89,8 @@ function paint(name: string, ranges: Range[]) {
 function floatAt(x: number, y: number, width: number, height: number) {
   return {
     left: `${Math.max(8, Math.min(x - width / 2, innerWidth - width - 8))}px`,
-    top: `${Math.max(8, Math.min(y, innerHeight - height - 8))}px`,
+    // The keyboard shrinks dvh after the editor opens, so the page works this out.
+    top: `max(8px, min(${y}px, 100dvh - ${height + 8}px))`,
   };
 }
 

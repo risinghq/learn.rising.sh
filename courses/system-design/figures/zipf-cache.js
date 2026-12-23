@@ -10,9 +10,9 @@ const TICKS = [
 ];
 const W = 400;
 const H = 280;
-const LEFT = 40;
+const LEFT = 48;
 const BOTTOM = 252;
-const sx = (logK) => LEFT + (logK / 6) * (W - LEFT - 16);
+const sx = (logK) => LEFT + (logK / 6) * (W - LEFT - 24);
 const sy = (share) => BOTTOM - share * (BOTTOM - 8);
 const percent = (share) => `${Math.round(100 * share)}%`;
 const share = (value) =>
