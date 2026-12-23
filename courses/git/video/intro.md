@@ -1,7 +1,7 @@
 # Git intro
 
-Length: 59 seconds. The commit message and the terminal output are real. The chat
-is drawn, and its commands are ones ChatGPT gave to the same question.
+Length: 59 seconds. The commit message and the terminal output are real. The
+chat is drawn, and its commands are ones ChatGPT really gave.
 
 ## 1. The folders (16 s)
 
