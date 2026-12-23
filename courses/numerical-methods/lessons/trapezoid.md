@@ -114,8 +114,8 @@ for n in (2, 4, 8, 16):
 16 2e-15
 ```
 
-Sixteen slices give full double precision. Each doubling of $n$ roughly squares
-the error, where a second-order rule would only divide it by 4.
+Sixteen slices give full double precision. From 4 slices to 8 the error falls by
+a factor of about 26000, where a second-order rule would only divide it by 4.
 
 **Think.** Over a full period, Simpson's rule gives errors $7 times 10^(- 1)$,
 $5 times 10^(- 1)$, $10^(- 2)$ and $4 times 10^(- 7)$ for the same $n$. Why does
@@ -126,9 +126,11 @@ the higher-order rule lose?
 
 Simpson's weights 1, 4, 2, 4, 1 treat the points unequally. On a periodic
 function every point of the period plays the same part, and the trapezoid rule
-is the only rule here that weights them all equally. Its error terms cancel to
-every order. Simpson's weights break the symmetry, so its error is stuck at
-fourth order. For periodic data such as angles, orbits or signals, the plain
+weights them all equally. Simpson's rule with $n$ slices is $( 4 T_n - T_(n / 2)
+) / 3$, where $T_n$ is the trapezoid rule with $n$ slices. There is no $h^2$
+term left to cancel, so the mix only brings back a third of the error of $T_(n /
+2)$, the rule with half the points: $4 times 10^(- 7)$ is a third of $1.3 times
+10^(- 6)$. For periodic data such as angles, orbits or signals, the plain
 trapezoid rule is the right choice.
 
 </details>

@@ -80,7 +80,7 @@ places, the work falls from about $10^9$ operations to about $3 times 10^6$.
 ## The products underflow
 
 Try the weights for many Chebyshev points. Each product multiplies $n - 1$
-distances smaller than 2, so it shrinks fast:
+distances, and their geometric mean is close to $1 / 2$, so it shrinks fast:
 
 ```python
 from math import cos, pi
@@ -160,9 +160,9 @@ the rounding in $x - x_i$ spoil the answer?
 
 No. The term $w_i / (x - x_i)$ dominates both sums, and it carries the same
 rounding error in each. The error cancels in the ratio, which tends to $y_i$.
-With the 1000 points above, $x = x_(500) + 10^(- 12)$ still gives an error near
-$2 times 10^(- 15)$. Higham proved that the formula is this accurate for any
-points where interpolation itself is well behaved, such as Chebyshev points:
+With the 1000 points above, $x = x_(500) + 10^(- 12)$ still gives an error below
+$10^(- 15)$. Higham proved that the formula is this accurate for any points
+where interpolation itself is well behaved, such as Chebyshev points:
 [The numerical stability of barycentric Lagrange interpolation](https://doi.org/10.1093/imanum/24.4.547)
 (2004).
 
@@ -182,7 +182,8 @@ points where interpolation itself is well behaved, such as Chebyshev points:
 - A common factor in the weights cancels, so only their ratios matter. For
   Chebyshev points they are $( - 1 )^i sin ((2 i + 1) pi)/(2 n)$, which never
   underflow.
-- With them, 1000 Chebyshev points reproduce Runge's function to $10^(- 15)$.
+- With them, 1000 Chebyshev points reproduce Runge's function to $5 times 10^(-
+  15)$.
 
 Berrut and Trefethen tell the whole story in
 [Barycentric Lagrange interpolation](https://doi.org/10.1137/S0036144502417715)

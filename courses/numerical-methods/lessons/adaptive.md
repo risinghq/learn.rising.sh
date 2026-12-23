@@ -104,8 +104,8 @@ The error is $2 dot 10^(- 8)$, well inside the tolerance. The method looked at
 interval. The whole right half got 8.
 
 Uniform Simpson with 104 slices, about the same number of points, misses by $7.7
-dot 10^(- 5)$. To reach $2 dot 10^(- 8)$ it needs 32768 slices: three hundred
-times the work.
+dot 10^(- 5)$. To reach $2 dot 10^(- 8)$ it needs about 25000 slices: 240 times
+the work.
 
 Move the slider and watch the ticks below the axis, one per call to $f$. They
 crowd against 0, where $sqrt(x)$ turns sharply, and stay sparse where it is

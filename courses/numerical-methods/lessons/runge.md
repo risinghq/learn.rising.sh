@@ -47,8 +47,8 @@ for n in (5, 11, 21, 41):
 ```
 
 The function stays between 0 and 1. With 41 points the curve swings out to
-$10^5$. The swings sit near the ends of the interval, and they grow with every
-point we add.
+$10^5$. The swings sit near the ends of the interval, and they grow as we add
+points.
 
 ## Why the ends
 
@@ -110,9 +110,9 @@ print(f"{2 ** (1 - n):.1e}")
 9.8e-04
 ```
 
-The middle got a little worse and the end got nine times better. The largest
-value fell from $8.5 times 10^(- 3)$ to $9.8 times 10^(- 4)$. Now run Runge's
-function again:
+At 0.05 the product is eight times larger, and at 0.95 it is nine times smaller.
+The largest value fell from $8.5 times 10^(- 3)$ to $9.8 times 10^(- 4)$. Now
+run Runge's function again:
 
 ```python
 for n in (5, 11, 21, 41):
