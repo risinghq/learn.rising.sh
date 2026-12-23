@@ -37,8 +37,7 @@ renders again, which calls it again.
 
 ## A render is a snapshot
 
-Inside one render, `count` is a constant. A setter does not change it; it queues
-a new value for the next render:
+This handler sets the count, then logs it:
 
 ```jsx
 function handleClick() {
@@ -47,8 +46,23 @@ function handleClick() {
 }
 ```
 
-The log prints the old count. Two calls in one handler both read that old count,
-so `setCount(count + 1); setCount(count + 1);` adds one, not two.
+Guess first. `count` is 0 and you click once. What does the log print?
+
+1. 0
+2. 1
+3. `undefined`, because the new value is not ready.
+
+<details data-answer="1">
+<summary>Result</summary>
+
+The first. The button shows 1 after the click, but the log prints 0.
+
+</details>
+
+Inside one render, `count` is a constant. A setter does not change it; it queues
+a new value for the next render. So the log prints the old count. Two calls in
+one handler both read that old count, so
+`setCount(count + 1); setCount(count + 1);` adds one, not two.
 
 When the next value depends on the previous one, pass a function. React calls it
 with the newest value, after every update queued before it:

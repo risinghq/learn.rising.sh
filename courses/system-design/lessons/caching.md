@@ -57,6 +57,20 @@ and the record at rank r gets reads in proportion to 1/rˢ. With s near 1, the
 second record gets half the reads of the first and the hundredth gets a
 hundredth. Links, videos and words in a text all come out close to this.
 
+Guess first. A service has a million links, and s = 1. The cache holds the 1% of
+links that are read most. What share of the reads does it answer?
+
+1. About 1%.
+2. About 20%.
+3. About 70%.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. The top 10,000 links take 68% of the reads.
+
+</details>
+
 ```figure
 zipf-cache
 ```

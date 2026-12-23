@@ -40,9 +40,23 @@ useEffect(() => {
 Without the cleanup, each change of `interval` would start another timer and
 leave the old one running. Whatever an effect starts, its cleanup stops.
 
-Note `setTicks((t) => t + 1)`. The effect runs once per `interval`, so a plain
-`setTicks(ticks + 1)` would read the `ticks` of the render that started it, and
-the count would stick at one.
+Guess first. You replace `setTicks((t) => t + 1)` with `setTicks(ticks + 1)` and
+change nothing else. What does the counter do?
+
+1. It counts as before.
+2. It shows 1 and stays there.
+3. It counts twice as fast.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. The timer still fires, but each time it sets the same value, 0 + 1.
+
+</details>
+
+That is why the timer uses `setTicks((t) => t + 1)`. The effect runs once per
+`interval`, so a plain `setTicks(ticks + 1)` would read the `ticks` of the
+render that started it, and the count would stick at one.
 
 ## Loading data
 

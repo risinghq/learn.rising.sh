@@ -139,6 +139,21 @@ function Price({ usd, currency }) {
 }
 ```
 
+Guess first. The price shows in dollars. The user picks euros in the parent's
+select, so `currency` changes. What does `Price` show?
+
+1. The price in euros.
+2. The price in dollars.
+3. Dollars for one render, then euros.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. `Price` renders again with the new prop, but `text` keeps its first
+value.
+
+</details>
+
 `useState` reads its argument on the first render only. Later renders return the
 stored value and ignore the argument. So the price shows the first currency
 forever, while the parent's select shows another.

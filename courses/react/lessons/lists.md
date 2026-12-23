@@ -26,12 +26,27 @@ The `key` tells React which item is which between renders. When the list
 changes, React matches old and new items by key, keeps the ones it knows, and
 creates only the new ones. Without keys, React warns and matches by position.
 
+Guess first. A list shows Ada, Grace and Linus, each with a text field, and uses
+the array index as the key. You type a note next to Grace, then remove Ada.
+Where is the note?
+
+1. Next to Grace.
+2. Next to Linus.
+3. It is gone.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. Grace moves up to index 0, but the field with the note belongs to
+key 1, and key 1 is now Linus.
+
+</details>
+
 Use a stable id from the data. An array index is not stable: when you remove or
 filter an item, the indexes of the items after it shift, and React reuses the
 wrong item's state, such as the text in its input.
 
-Try it. Type a note next to Grace, then remove Ada. Grace moves up, but the note
-stays in the second row, now next to Linus. Change `key={index}` to
+Try it. Type a note next to Grace, then remove Ada. Change `key={index}` to
 `key={person.id}` and try again.
 
 ```jsx playground

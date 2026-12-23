@@ -76,6 +76,21 @@ const toggled = todos.map((t) => (t.id === 4 ? { ...t, done: !t.done } : t));
 const removed = todos.filter((t) => t.id !== 4);
 ```
 
+Guess before you read on. `todos` holds 1,000 items, and one of them has id 4.
+How many new todo objects does the `toggled` line make?
+
+1. One.
+2. 1,000.
+3. None.
+
+<details data-answer="1">
+<summary>Result</summary>
+
+The first. `map` makes a new array, but for every other todo the function
+returns the object it was given.
+
+</details>
+
 Each line leaves `todos` as it was. The copy is shallow: the new array holds the
 same todo objects as the old one, except the one you replaced.
 

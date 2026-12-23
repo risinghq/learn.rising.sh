@@ -67,6 +67,22 @@ Base 62 uses `0-9`, `a-z` and `A-Z`. Each character multiplies the space by 62:
 
 ## How full the space gets
 
+Guess first. A link shortener has stored 6 billion links under random codes of
+seven characters, and it adds 40 a second. How often does a new code hit one
+that is taken?
+
+1. About once every 15 seconds.
+2. About once a day.
+3. About once a year.
+
+<details data-answer="1">
+<summary>Result</summary>
+
+The first. The links fill 6 × 10⁹ / 3.5 × 10¹² = 0.17% of the space, so 1 insert
+in 590 collides. At 40 inserts a second, that is one every 15 seconds.
+
+</details>
+
 A random code collides when it lands on a code already taken. The chance is the
 share of the space in use: with n codes stored out of M, the next insert hits a
 taken one n/M of the time. Over all n inserts that adds up to about n²/2M

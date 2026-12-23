@@ -77,6 +77,21 @@ last week"; a hash suits point lookups by key, as here.
 
 ## Adding a shard
 
+Guess first. Eight shards are full, so you add a ninth, and the rule becomes
+`hash(code) mod 9`. What share of the records has to move to another shard?
+
+1. About 1 in 9, to fill the new shard.
+2. About half.
+3. About 8 in 9.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. A record stays only when its hash leaves the same remainder for 8 and
+for 9, which happens for about 1 in 9.
+
+</details>
+
 With `hash(code) mod N`, changing N from 8 to 9 moves almost every record to a
 new shard, a huge copy while serving traffic. Consistent hashing places shards
 and keys on a ring, and a key belongs to the next shard around it. A new shard
