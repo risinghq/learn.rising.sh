@@ -178,9 +178,9 @@ q_1: ┤ X ├
 ```
 
 The same trap waits when you ask for arrays of bits. On a `Sampler` result,
-`to_bool_array()` puts qubit 0 last by default, like the string. `Executor`
-returns arrays with qubit 0 first. Pass `order="little"` to the first one to
-make them match.
+`to_bool_array()` puts qubit 0 last by default, like the string. `Executor`, a
+primitive with its own lesson later, returns arrays with qubit 0 first. Pass
+`order="little"` to the first one to make them match.
 
 ## What goes wrong
 
@@ -253,9 +253,9 @@ prepare-index-fix
 - In the diagram qubit 0 is at the top, but in the string it goes on the right.
   How would you explain it to someone so they do not get confused when reading
   counts?
-- In your Ising project you measure each spin. If you start the chain with only
-  spin 0 flipped, which observables would catch a reversed index, and which
-  would agree either way?
+- In the project of this course each qubit is a spin, and you measure them all.
+  If you start the chain with only spin 0 flipped, which observables would catch
+  a reversed index, and which would agree either way?
 
 ## Summary
 
