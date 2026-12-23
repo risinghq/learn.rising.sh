@@ -17,7 +17,7 @@ cat .git/refs/heads/main        # did not change
 from `refs/heads/`, look in `.git/packed-refs`, where git gathers old refs.
 
 Try it below. Commit twice on `tuning`, then switch to `main` and commit once.
-The goal on the right shows where you should end up.
+The goal shows where you should end up.
 
 ```git playground
 start: git commit

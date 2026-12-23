@@ -12,13 +12,13 @@ const power = (k) =>
 export default function mount(root) {
   const W = 400;
   const H = 280;
-  const LEFT = 40;
+  const LEFT = 48;
   const BOTTOM = 252;
   const K0 = -15;
   const K1 = 0;
   const E0 = -16;
   const E1 = 0;
-  const sx = (k) => LEFT + ((k - K0) / (K1 - K0)) * (W - LEFT - 20);
+  const sx = (k) => LEFT + ((k - K0) / (K1 - K0)) * (W - LEFT - 24);
   const sy = (e) =>
     BOTTOM - ((Math.log10(Math.max(e, 1e-16)) - E0) / (E1 - E0)) * (BOTTOM - 8);
 

@@ -8,17 +8,26 @@ const COMMITS = {
   D: { x: 260, y: 210, parents: ["C"] },
   E: { x: 190, y: 130, parents: ["B"] },
   F: { x: 260, y: 130, parents: ["E"] },
-  I: { x: 350, y: 210, parents: ["D"] },
-  W: { x: 350, y: 130, parents: ["D", "I"] },
+  I: { x: 352, y: 210, parents: ["D"] },
+  W: { x: 352, y: 130, parents: ["D", "I"] },
 };
 const REFS = [
   { key: "main", label: "main", x: 260, y: 258, to: "D", fixed: true },
   { key: "feature", label: "feature", x: 260, y: 62, to: "F" },
-  { key: "reflog", label: "HEAD reflog", x: 120, y: 62, to: "F", weak: true },
-  { key: "stash", label: "stash", x: 350, y: 62, to: "W" },
+  {
+    key: "reflog",
+    label: "HEAD reflog",
+    x: 120,
+    y: 62,
+    to: "F",
+    weak: true,
+    wide: 96,
+  },
+  { key: "stash", label: "stash", x: 352, y: 62, to: "W" },
 ];
-const REF_W = 92;
+const REF_W = 78;
 const REF_H = 26;
+const widthOf = (ref) => ref.wide ?? REF_W;
 
 function reach(refs) {
   const seen = new Set();
@@ -86,7 +95,7 @@ function refBox(ref, alive) {
     ? `<line class="${cls}" x1="${from.x}" y1="${from.y}" x2="${end.x}" y2="${end.y}"/>`
     : "";
   const strike = alive ? "" : ` text-decoration="line-through"`;
-  return `${arrow}<rect class="${cls}" x="${ref.x - REF_W / 2}" y="${ref.y - REF_H / 2}" width="${REF_W}" height="${REF_H}" rx="4"/>
+  return `${arrow}<rect class="${cls}" x="${ref.x - widthOf(ref) / 2}" y="${ref.y - REF_H / 2}" width="${widthOf(ref)}" height="${REF_H}" rx="4"/>
     <text class="tick" x="${ref.x}" y="${ref.y + 4}" text-anchor="middle"${strike}>${ref.label}</text>`;
 }
 
@@ -116,7 +125,7 @@ export default function mount(root) {
           ${REFS.filter((ref) => !ref.fixed)
             .map(
               (ref) =>
-                `<g class="toggle" tabindex="0" role="button" data-ref="${ref.key}" aria-label="Delete ${ref.label}"><rect x="${ref.x - REF_W / 2 - 4}" y="${ref.y - REF_H / 2 - 8}" width="${REF_W + 8}" height="${REF_H + 16}"/></g>`,
+                `<g class="toggle" tabindex="0" role="button" data-ref="${ref.key}" aria-label="Delete ${ref.label}"><rect x="${ref.x - widthOf(ref) / 2 - 4}" y="${ref.y - REF_H / 2 - 14}" width="${widthOf(ref) + 8}" height="${REF_H + 28}"/></g>`,
             )
             .join("")}
         </svg>

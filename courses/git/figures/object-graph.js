@@ -101,7 +101,7 @@ export default function mount(root) {
           <g class="graph"></g>
           ${FILES.map(
             ({ path, x, y }) =>
-              `<g class="toggle" tabindex="0" role="button" data-file="${path}" aria-label="Change ${path}"><rect x="${x - NODE_W / 2}" y="${y - NODE_H / 2 - 6}" width="${NODE_W}" height="${NODE_H + 12}"/></g>`,
+              `<g class="toggle" tabindex="0" role="button" data-file="${path}" aria-label="Change ${path}"><rect x="${x - NODE_W / 2}" y="${y - NODE_H / 2 - 14}" width="${NODE_W}" height="${NODE_H + 28}"/></g>`,
           ).join("")}
         </svg>
         <figcaption>Tap a file to change it in the next commit. Orange objects are written new; grey ones are the parent's objects, reused by hash</figcaption>
