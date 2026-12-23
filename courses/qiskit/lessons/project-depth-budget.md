@@ -41,9 +41,9 @@ for level in range(3):
 2 75
 ```
 
-Level 1 already removes a quarter of the layers. Level 2 removes a few more: the
-chain's gates already sit on a line of neighbors, so there is little left to
-route.
+Level 1 removes a quarter of the layers and level 2 removes 20 more. None of
+that comes from routing: the chain's gates already sit on a line of neighbors,
+so the gain is in merging gates.
 
 Level 3 also resynthesizes each block of two-qubit gates from its matrix. That
 step rounds floating-point numbers, and processors round them differently, so

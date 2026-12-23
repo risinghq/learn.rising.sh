@@ -396,7 +396,6 @@ fewest-cx
 
 - A plugin that tries four methods and keeps the best is four times slower than
   one method. When is that worth paying for, and when is it not?
-
 - What advantage does publishing a plugin have over handing your loose pass to
   each colleague? And what does it cost to maintain?
 - AI passes reduce CNOTs, but they are a black box. In which cases would you use
