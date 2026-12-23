@@ -70,7 +70,22 @@ needs six times more.
 Order tells you how the error shrinks once the step is small enough. It does not
 say what small enough is. Take `y' = −50y`. The exact answer decays to
 `e^(−50) ≈ 2·10⁻²²` by `t = 1`, and a step of 0.1 looks fine for a curve that
-dull:
+dull.
+
+Guess first. Euler takes ten steps of 0.1 from `y = 1`. What does it give at
+`t = 1`?
+
+1. Almost 0, like the exact answer.
+2. About 0.5.
+3. About a million.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+About a million. Each step multiplies `y` by `1 − 50 · 0.1 = −4`, and ten steps
+give `(−4)¹⁰ = 1,048,576`.
+
+</details>
 
 ```julia
 stiff(y) = -50 .* y

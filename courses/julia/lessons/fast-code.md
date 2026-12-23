@@ -97,6 +97,21 @@ compiles it, and compiling allocates.
 
 ## Loose types
 
+Guess first. The same 1000 floats now sit in a `Vector{Any}`. How many bytes
+does `total_bad` allocate to add them?
+
+1. None.
+2. 16 bytes.
+3. 16,000 bytes.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+16,000 bytes. The compiler does not know the type of the running sum, so each of
+the 1000 additions puts its result in a new box of 16 bytes.
+
+</details>
+
 A union of two types is cheap. When the compiler can only say `Any`, it keeps
 each value in a box: 16 bytes on the heap, holding a type tag and the number.
 Every `+` reads both tags and looks up the method while the program runs, and

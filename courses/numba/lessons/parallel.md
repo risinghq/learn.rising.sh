@@ -50,6 +50,22 @@ slow as before.
 
 ## What it buys
 
+Guess first. Four threads run on four cores, and each takes one block of rows.
+The rows in the middle of the grid need many more steps than the rest. How much
+faster is the loop than on one thread?
+
+1. No faster.
+2. A bit over twice.
+3. Four times.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+2.3 times. The two threads with the middle rows do most of the work, and the
+other two finish early and wait.
+
+</details>
+
 On a 4-core machine with 8 hardware threads, the 600 by 400 grid at
 `limit = 100` takes `0.077 s` on one thread. The speedup with `prange`:
 
