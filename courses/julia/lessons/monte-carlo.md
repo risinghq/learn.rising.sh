@@ -52,6 +52,21 @@ times more digits. The next section says how much it gives.
 
 ## The error bar
 
+Guess first. You draw a hundred times more points. How much smaller does the
+error get?
+
+1. Ten times.
+2. A hundred times.
+3. Ten thousand times.
+
+<details data-answer="1">
+<summary>Result</summary>
+
+Ten times. The error falls with the square root of the number of points, and the
+square root of 100 is 10.
+
+</details>
+
 The mean of `n` independent draws has standard deviation `σ / √n`, where `σ` is
 the standard deviation of one draw. `std(values) / sqrt(n)` estimates it from
 the draws themselves:

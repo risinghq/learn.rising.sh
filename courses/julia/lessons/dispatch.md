@@ -56,6 +56,21 @@ operations on two values, and none of them belongs to only one of the two.
 
 ## When no method is most specific
 
+Guess first. `collide(a::Circle, b)` and `collide(a, b::Circle)` both exist, and
+you pass two circles. What does Julia do?
+
+1. It runs the method you wrote first.
+2. It runs the method you wrote last.
+3. It throws an error.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+It throws a `MethodError`. Each method is narrower in one argument, so neither
+one is the most specific. The order you wrote them in does not count.
+
+</details>
+
 "Most specific" is a partial order. A method is more specific than another when
 each of its argument types is at least as narrow, and narrower in one. Two
 methods can each be narrower in a different argument:

@@ -34,8 +34,23 @@ from the origin. Numba compiles complex numbers as well as real ones.
 ## Each point stops on its own
 
 The Mandelbrot iteration starts from $z = 0$ and repeats $z <- z^2 + c$. Some
-points run away past $| z | = 2$ in a step or two; others never do. A loop stops
-each point as soon as it escapes:
+points run away past $| z | = 2$ in a step or two; others never do.
+
+Guess first. Take $c = 1$. At which step does $| z |$ first pass 2?
+
+1. It never does.
+2. The second.
+3. The third.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. $z$ goes 1, 2, 5. At the second step $| z |$ is exactly 2, which is
+not past 2.
+
+</details>
+
+A loop stops each point as soon as it escapes:
 
 ```python
 @njit

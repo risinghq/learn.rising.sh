@@ -46,9 +46,25 @@ def moving_average(x, w):
 ```
 
 On a million values and a window of 100 it takes about `0.068 s`. That is
-`n × w` additions. Neighbouring windows share `w - 1` of their values. Each
-window is the one before it plus one value that enters and minus one that
-leaves, so a running total makes each output with two operations and not `w`.
+`n × w` additions.
+
+Guess first. Two neighbouring windows of 100 values share 99 of them. If you
+keep the last total, how many additions and subtractions does the next one need?
+
+1. Two.
+2. Fifty.
+3. A hundred.
+
+<details data-answer="1">
+<summary>Result</summary>
+
+Two. Add the value that enters the window and subtract the one that leaves.
+
+</details>
+
+Neighbouring windows share `w - 1` of their values. Each window is the one
+before it plus one value that enters and minus one that leaves, so a running
+total makes each output with two operations and not `w`.
 
 ```figure
 sliding-window

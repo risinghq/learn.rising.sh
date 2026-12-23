@@ -6,6 +6,21 @@ that makes a run repeatable, and a Monte Carlo estimate of $pi$.
 
 ## The generator inside @njit
 
+Guess first. You call `np.random.seed(1)` in plain Python, then a compiled
+function that draws one number. You do both again. What do you get?
+
+1. The same number twice.
+2. Two different numbers.
+3. An error.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+Two different numbers. The seed went to NumPy's generator, and the compiled
+function draws from Numba's own.
+
+</details>
+
 Numba supports `np.random.random()`, `np.random.randint` and the other functions
 of the legacy `np.random` module inside `@njit`. Compiled code has its own
 generator, separate from the one Python uses. Seed it inside the compiled

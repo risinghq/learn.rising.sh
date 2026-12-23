@@ -101,6 +101,22 @@ and keeps the edges fixed. The new values must come from the old grid, so the
 step writes into a new array. Updating `u` in place would mix new values into
 the neighbours of later points.
 
+Guess first. Three versions of this step run on a 2000 by 2000 grid. Which one
+is the slowest?
+
+1. A compiled loop along the rows.
+2. A compiled loop down the columns.
+3. NumPy slices.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+NumPy slices, at about `0.047 s`. The loop down the columns takes about
+`0.025 s`, and the loop along the rows about `0.006 s`. Each slice operation
+fills a whole temporary array.
+
+</details>
+
 The loop order matters here as well. On a 2000 by 2000 grid the row-first loop
 takes about `0.006 s` and the column-first loop about `0.025 s`. NumPy's slice
 version, `u[1:-1, 1:-1] + k * (u[2:, 1:-1] + ...)`, takes about `0.047 s`: each

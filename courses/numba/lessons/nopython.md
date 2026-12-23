@@ -35,6 +35,22 @@ it as a float from the start.
 
 ## When the types do not join
 
+Guess first. A compiled function returns `0` when its array is empty, and an
+array otherwise. You call it with an array that holds one number. What happens?
+
+1. It returns an array, because the `0` path does not run.
+2. It raises an error when you define it.
+3. It raises an error when you call it.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+It raises an error when you call it. Numba compiles both paths, even the one
+that does not run. It does so at the first call, when it learns the argument
+types.
+
+</details>
+
 Return a number on one path and an array on another, and no single type holds
 both:
 

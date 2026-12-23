@@ -53,6 +53,21 @@ matrix needs `n³` for both. That is multiple dispatch on a matrix.
 
 ## Size you could not afford
 
+Guess first. A grid has 100,000 points. How much memory does its dense matrix of
+`Float64` need?
+
+1. 80 MB.
+2. 800 MB.
+3. 80 GB.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+80 GB. The matrix has 100,000 rows and 100,000 columns, so ten billion entries
+of 8 bytes each. Almost all of them are zero.
+
+</details>
+
 A grid of 100 000 points gives a dense matrix of 80 GB. The tridiagonal one
 needs two megabytes, and it solves in a blink:
 
