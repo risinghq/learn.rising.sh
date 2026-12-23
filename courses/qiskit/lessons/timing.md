@@ -283,7 +283,6 @@ critical-path
 
 - A qubit waits 1 µs in the middle of your circuit, and no reordering removes
   it. What could you run on that qubit during the wait, and what would it cost?
-
 - The reported time is not the billed time. What is the difference between the
   time your circuit takes on the schedule and the time the QPU is blocked for
   you?

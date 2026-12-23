@@ -197,12 +197,15 @@ print([pub.data.meas.num_shots for pub in result])
 
 The precedence is like the one for precision in `Estimator`:
 
-| Priority | Where                                                      |
-| -------- | ---------------------------------------------------------- |
-| 1        | inside the PUB                                             |
-| 2        | `run(..., shots=)`                                         |
-| 3        | twirling: `num_randomizations` × `shots_per_randomization` |
-| 4        | `options.default_shots`                                    |
+| Priority | Where                   |
+| -------- | ----------------------- |
+| 1        | inside the PUB          |
+| 2        | `run(..., shots=)`      |
+| 3        | `options.default_shots` |
+
+With twirling on, setting both `num_randomizations` and
+`shots_per_randomization` overrides the whole list: their product is the number
+of shots.
 
 Since 0.50, all the PUBs of one job must have the same number of shots. If you
 mix them, for example 64 and 128 in the same call, the job fails with "All pubs
@@ -222,7 +225,7 @@ They are like the `Estimator` options, but without `resilience_level`. In
 
 `meas_type` changes what the measurement returns: `classified` gives bits. The
 other two give the analog measurement data. There are two incompatibilities of
-its own: dynamical decoupling does not combine with gate twirling, and
+its own: dynamical decoupling does not work with dynamic circuits, and
 measurement twirling does not work with the `store` instruction.
 
 **Think.** What does `sampler.options.resilience_level = 1` do?
@@ -324,8 +327,8 @@ compare-fractions
 - It returns one `BitArray` per register. `get_counts()` and `get_bitstrings()`
   read the `meas` register.
 - `chunk_timing` in the metadata holds the QPU execution intervals.
-- Shots: PUB > `run()` > twirling > `default_shots`. In 0.50 all the PUBs of a
-  job carry the same number.
+- Shots: PUB > `run()` > `default_shots`, unless you fix both twirling numbers.
+  In 0.50 all the PUBs of a job carry the same number.
 - The product of the successes in the `Target` predicts the good fraction. Its
   standard error is $sqrt(p (1 - p) \/ N)$.
 - No `resilience_level`: each technique (DD, twirling, `meas_type`) is turned on

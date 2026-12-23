@@ -4,8 +4,8 @@ Heron processors run two rotations directly, without decomposing them: `rx` with
 any angle and `rzz` with angles between 0 and π/2. You will see when they pay
 off, how to turn them on and what they do not combine with.
 
-You need to know how to transpile a circuit for a backend, from the previous
-units.
+You need to know how to transpile a circuit for a backend, from the Transpile
+unit.
 
 ## Direct rotations
 
@@ -181,7 +181,7 @@ every technique:
 | TREX (measurement twirling) | yes         |
 | PEC                         | no          |
 | ZNE with PEA                | no          |
-| dynamic circuits            | no          |
+| dynamic circuits            | yes         |
 
 ## Goodbye to Qiskit Pulse
 
@@ -264,8 +264,8 @@ fold-rzz
   nothing.
 - An angle outside the range is folded with `x` and `z`, but only if its value
   is known when you transpile.
-- Experimental: no gate twirling, PEC, PEA or dynamic circuits; the transpiler
-  still optimizes them little. They replace Qiskit Pulse, removed in Qiskit 2.0.
+- Experimental: no gate twirling, PEC or PEA; the transpiler still optimizes
+  them little. They replace Qiskit Pulse, removed in Qiskit 2.0.
 
 To go further on your own:
 

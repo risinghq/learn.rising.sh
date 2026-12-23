@@ -136,18 +136,20 @@ huge.
 
 You can give the precision in several places, and the first in this list wins:
 
-| Priority | Where                                                      |
-| -------- | ---------------------------------------------------------- |
-| 1        | precision inside the PUB                                   |
-| 2        | `run(..., precision=)`                                     |
-| 3        | twirling: `num_randomizations` × `shots_per_randomization` |
-| 4        | `options.default_shots`                                    |
-| 5        | `options.default_precision` ($0.015625 = 1 / sqrt(4096)$)  |
+| Priority | Where                                                     |
+| -------- | --------------------------------------------------------- |
+| 1        | precision inside the PUB                                  |
+| 2        | `run(..., precision=)`                                    |
+| 3        | `options.default_shots`                                   |
+| 4        | `options.default_precision` ($0.015625 = 1 / sqrt(4096)$) |
 
-If you ask for a precision that needs more shots than the twirling configuration
-allows, the job fails. Since 0.50, all the PUBs of one job must have the same
-precision. If you mix them, you get an error. More precision means more QPU
-time.
+Twirling can override the whole list. If you set both `num_randomizations` and
+`shots_per_randomization`, their product is the number of shots, whatever
+precision you asked for, and there is no error. Set only one of them, and the
+other is computed from your precision.
+
+Since 0.50, all the PUBs of one job must have the same precision. If you mix
+them, you get an error. More precision means more QPU time.
 
 **Think.** With `default_precision = 0.05` in the options, which precision does
 `estimator.run([(qc1, obs1), (qc2, obs2)], precision=0.02)` use?
@@ -176,12 +178,12 @@ you research your own techniques. 1 is the default.
 
 ## Incompatible techniques
 
-| Technique            | Incompatible with                                     |
-| -------------------- | ----------------------------------------------------- |
-| Dynamical decoupling | fractional gates · stretch                            |
-| Twirling             | non-Clifford entanglers · measurement only at the end |
-| PEA                  | fractional · folding ZNE · PEC                        |
-| PEC                  | fractional · folding ZNE · PEA                        |
+| Technique            | Incompatible with                                                               |
+| -------------------- | ------------------------------------------------------------------------------- |
+| Dynamical decoupling | dynamic circuits                                                                |
+| Gate twirling        | fractional gates · stretch · non-Clifford entanglers · mid-circuit measurements |
+| PEA                  | fractional · folding ZNE · PEC                                                  |
+| PEC                  | fractional · folding ZNE · PEA                                                  |
 
 **Think.** You are testing your own mitigation technique and you want the data
 with no IBM correction at all. Which option do you change?
@@ -230,8 +232,8 @@ print(chsh_evs.shape, round(float(np.max(np.abs(S))), 2))
 The four curves oscillate between −1 and 1, out of phase. Combined into $S =
 chevron.l Z Z chevron.r - chevron.l Z X chevron.r + chevron.l X Z chevron.r +
 chevron.l X X chevron.r$, the maximum of $| S |$ goes past 2: the bound that no
-hidden-variable theory can exceed. It is the violation of the Bell inequality,
-measured even with the noise of the simulated backend.
+local hidden-variable theory can exceed. It is the violation of the Bell
+inequality, measured even with the noise of the simulated backend.
 
 ## Is it really past 2?
 
@@ -256,8 +258,8 @@ print(f"|S| = {value:.2f} ± {error:.3f}, {(value - 2) / error:.0f} standard err
 
 The violation is safe. It was also expensive. No two of the four observables can
 share a measurement basis, so each one takes its own 10,000 shots. With 21
-angles, the job ran 840,000 shots. One angle and fewer shots would have settled
-the question.
+angles, and a few shots more to learn the readout error, the job ran about
+850,000 shots. One angle and fewer shots would have settled the question.
 
 ## What more shots cannot fix
 
@@ -374,8 +376,8 @@ violation-shots
 - `data` holds `evs`, `stds` and `ensemble_standard_error`. The metadata records
   the options used.
 - Observables and parameters combine by broadcasting inside each PUB.
-- Precision precedence: PUB > `run()` > twirling > `default_shots` >
-  `default_precision`.
+- Precision precedence: PUB > `run()` > `default_shots` > `default_precision`.
+  Two fixed twirling numbers override them all.
 - `resilience_level` 0, 1 (the default) or 2. Some techniques are incompatible
   with each other.
 - Shots shrink `stds` as $1 / sqrt(N)$. They do not move the bias from noise,

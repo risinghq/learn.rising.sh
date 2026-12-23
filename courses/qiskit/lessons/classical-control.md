@@ -284,11 +284,14 @@ compile time, when the length of each calibrated gate is known.
 A typical use: while qubit 0 runs a conditional block, qubit 1 waits idle and
 collects errors. We apply dynamical decoupling to it: delay `s`, X, delay `2s`,
 X, delay `s`. A pair of barriers marks the interval, and the compiler picks `s`
-so that everything fills exactly that time.
+so that the delays fill exactly the time of the block.
 
 ```python
-padding = QuantumCircuit(2)
+padding = QuantumCircuit(2, 1)
 s = padding.add_stretch("s")
+padding.barrier()
+with padding.if_test((padding.clbits[0], 1)):
+    padding.x(0)
 padding.delay(s, 1)
 padding.x(1)
 padding.delay(expr.mul(s, 2), 1)
