@@ -115,10 +115,10 @@ test("signing out leaves none of the account's notes on the device", async () =>
     .click();
 
   await page.goto(`${BASE}/profile`, { waitUntil: "networkidle" });
-  await page
-    .getByRole("main")
-    .getByRole("button", { name: "Sign out" })
-    .click();
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.getByRole("main").getByRole("button", { name: "Sign out" }).click(),
+  ]);
   await page.getByText("Sign in").first().waitFor();
   await openLibrary(page);
   await page.getByText("Nothing saved yet").waitFor();
