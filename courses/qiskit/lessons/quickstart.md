@@ -141,10 +141,10 @@ print(sampler.run([bell_x], shots=1024).result()[0].data.meas.get_counts())
 ```
 
 The Bell pair still agrees. The rigged coins give
-`{'10': 250, '11': 257, '00': 265, '01': 252}`: each coin was fixed before the
-`h`, and the `h` turns each fixed value into a fair coin on its own. An
-entangled pair agrees in both bases, and no pair of values fixed in advance can
-do that.
+`{'10': 250, '11': 257, '00': 265, '01': 252}`: each coin was 0 or 1 before the
+`h`, and the `h` turns each of them into a fair coin on its own. An entangled
+pair agrees in both bases. Two qubits that each have a state of their own never
+do that, even when their states were picked together.
 
 ```figure
 shots

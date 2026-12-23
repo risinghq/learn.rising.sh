@@ -224,9 +224,9 @@ ceil(log_2 n)$, which is 5 at 16 qubits against the chain's 16.
 
 The depth you count is the circuit as written. A device runs another circuit.
 IBM's Heron chips connect each qubit to two or three neighbours on a heavy-hex
-lattice, and their only two-qubit gate is CZ. The transpiler rewrites each CX as
-a CZ between single-qubit gates. When two qubits are not neighbours, it inserts
-a SWAP, which costs three CZ.
+lattice, and their basic two-qubit gate is CZ. The transpiler rewrites each CX
+as a CZ between single-qubit gates. When two qubits are not neighbours, it
+inserts a SWAP, which costs three CZ.
 
 ```figure
 ghz-depth
@@ -234,10 +234,10 @@ ghz-depth
 
 The chain only ever pairs neighbours, so it maps onto a line of the lattice with
 one CZ per CX. The tree's long-range pairs need SWAPs. From 6 qubits on, it
-costs more CZ than the chain, and by 16 it needs about twice as many. Each CZ on
-FakeFez fails 0.39% of the time. The tree finishes sooner, but the CZ count
-decides. Run both on FakeFez's noise model with 4000 shots, and count the shots
-that land on all zeros or all ones:
+costs more CZ than the chain, and by 16 it needs about twice as many. The median
+CZ on FakeFez fails 0.39% of the time. The tree finishes sooner, but the CZ
+count decides. Run both on FakeFez's noise model with 4000 shots, and count the
+shots that land on all zeros or all ones:
 
 | Qubits | Chain CZ | Chain correct | Tree CZ | Tree correct |
 | -----: | -------: | ------------: | ------: | -----------: |
@@ -334,8 +334,9 @@ theta-family
 - The tree GHZ is shallower than the chain, yet the chain gives more correct
   shots at 16 qubits. On a device where every qubit connected to every other,
   which would win, and why?
-- In your Ising project, each time step is the same circuit with other angles.
-  How would you use `compose` and `Parameter` to build 10 steps?
+- This unit ends with a project: two spins that evolve in small time steps. Each
+  step is the same circuit, and its angles depend on the step length. How would
+  you use `compose` and `Parameter` to build 10 steps?
 
 ## Summary
 

@@ -14,9 +14,10 @@ $$
 H = J sum_i Z_i Z_(i + 1) + h sum_i X_i
 $$
 
-The $Z Z$ term aligns neighboring spins and the $X$ term makes them rotate. The
-question the project answers is how the magnetization evolves when you switch
-the field on suddenly. For two spins the Hamiltonian is
+With $J > 0$ the $Z Z$ term has its lowest energy when neighboring spins point
+opposite ways, and the $X$ term makes each spin rotate. The question the project
+answers is how the magnetization evolves when you switch the field on suddenly.
+For two spins the Hamiltonian is
 
 $$
 H = J thin Z_0 Z_1 + h thin ( X_0 + X_1 )
@@ -39,8 +40,9 @@ twice the coefficient: the term $J thin d t$ calls for `rzz(2*J*dt, 0, 1)` and
 each $h thin d t$ calls for `rx(2*h*dt, q)`.
 
 The two terms do not commute, so the step has an error. It shrinks as $d t$
-shrinks. The fidelity $| chevron.l psi_(e x a c t) | psi_(T r o t t e r)
-chevron.r |^2$ measures it: 1 means the two states are the same.
+shrinks. To check it, compute the exact state with `expm` from `scipy.linalg`,
+which two spins allow. The fidelity $| chevron.l psi_(e x a c t) | psi_(T r o t
+t e r) chevron.r |^2$ measures it: 1 means the two states are the same.
 
 ## How many steps
 
@@ -49,7 +51,7 @@ h = T = 1$ and both spins starting up, one step leaves an infidelity of 0.363,
 two steps 0.055, ten steps 0.0019 and thirty steps 0.0002. The error of the
 whole run falls as $1 / r^2$, so on a simulator more steps is always better.
 
-On a chip each step costs two CZ gates, one for the `rzz`, and every CZ fails
+On a chip each step costs two CZ gates, both for the `rzz`, and every CZ fails
 with some probability $epsilon$. The run survives all of them with probability
 $(1 - epsilon)^(2 r)$, so the gate error grows with $r$ while the Trotter error
 shrinks. The sum has a minimum.
@@ -59,11 +61,11 @@ trotter-budget
 ```
 
 The numbers come from FakeFez, a copy of the calibration of IBM's Fez chip. Its
-CZ errors run from 0.28% on the best tenth of pairs to 1.43% on the worst tenth;
-the median is 0.39%. On the pair q0–q1, at 1.02%, a noisy simulation of the run
-gives a total error of 0.374 at one step, 0.081 at three, 0.186 at ten and 0.322
-at twenty. Three steps is the best this pair can do, and ten steps are worse
-than two.
+CZ errors run from 0.28% on the best tenth of pairs to 1.43% on the worst tenth,
+which includes 7 broken pairs of the 176. The median is 0.39%. On the pair
+q0–q1, at 1.02%, a noisy simulation of the run gives a total error of 0.374 at
+one step, 0.081 at three, 0.186 at ten and 0.322 at twenty. Three steps is the
+best this pair can do, and ten steps are worse than two.
 
 Count the gates yourself before you trust a step count:
 

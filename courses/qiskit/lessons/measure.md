@@ -245,8 +245,9 @@ undo-readout
 
 - Why does `Sampler` need the circuit to end in measurements while `Estimator`
   does not accept them? Think about what each one returns.
-- In your Ising project you want the average magnetization of the chain. Would
-  you use `Sampler` or `Estimator`, and what would you pass to it?
+- The project of this course simulates a chain of spins, one qubit each. You
+  want their average magnetization, the mean of $Z$ over the qubits. Would you
+  use `Sampler` or `Estimator`, and what would you pass to it?
 
 ## Summary
 
