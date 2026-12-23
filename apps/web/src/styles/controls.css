@@ -64,6 +64,15 @@
 .button svg {
   flex: none;
 }
+@media (pointer: coarse) {
+  .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .button.ghost {
+    min-height: 44px;
+  }
+}
 
 .pill {
   display: inline-flex;

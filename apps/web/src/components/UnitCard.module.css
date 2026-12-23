@@ -369,6 +369,14 @@
   line-height: 24px;
 }
 
+/* The padding makes a link as tall as its row; the margin keeps the row its height. */
+@media (pointer: coarse) {
+  .row-text a {
+    margin-block: -10px;
+    padding-block: 10px;
+  }
+}
+
 .lesson .row-text a {
   font-weight: 600;
 }

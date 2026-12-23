@@ -22,6 +22,7 @@
 }
 
 .dismiss {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
@@ -32,6 +33,14 @@
   border-radius: var(--r-sm);
   background: none;
   color: var(--text2);
+}
+/* A finger gets 44px; the button keeps its size. */
+@media (pointer: coarse) {
+  .dismiss::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
 }
 /* Hover only where a pointer hovers; on touch a tap would leave the style stuck. */
 @media (hover: hover) and (pointer: fine) {

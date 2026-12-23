@@ -35,6 +35,7 @@
 }
 
 .copy {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
@@ -50,6 +51,14 @@
   .copy:hover {
     background: var(--line);
     color: var(--text);
+  }
+}
+/* A finger gets 44px; the button keeps its size. */
+@media (pointer: coarse) {
+  .copy::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
   }
 }
 .copy[data-copied] {

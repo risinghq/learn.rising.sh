@@ -63,10 +63,10 @@
   font-size: 13px;
   font-weight: 600;
 }
-/* The goal is a reference, not the focus: drawn at two thirds. */
+/* The goal is a reference, not the focus: drawn a little smaller. */
 .goalGraph {
   overflow-x: auto;
-  zoom: 0.67;
+  zoom: 0.85;
 }
 
 .graph {
@@ -88,7 +88,7 @@
 }
 .commit text {
   fill: var(--text);
-  font: 600 10.5px var(--mono);
+  font: 600 12px var(--mono);
   text-anchor: middle;
 }
 .commit[data-head] circle {
@@ -221,5 +221,8 @@
     max-width: none;
     border-top: 1px solid var(--line);
     border-left: 0;
+  }
+  .goalGraph {
+    zoom: 1;
   }
 }

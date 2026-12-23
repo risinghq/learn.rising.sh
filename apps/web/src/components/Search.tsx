@@ -106,7 +106,7 @@ function Panel(props: { close: () => void }) {
           aria-expanded="true"
           aria-controls="search-results"
           aria-activedescendant={`search-hit-${active()}`}
-          placeholder="Search lessons, exercises and commands"
+          placeholder="Lessons, exercises, commands"
           autocomplete="off"
           spellcheck="false"
           autofocus
