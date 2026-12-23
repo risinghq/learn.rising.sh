@@ -1,4 +1,4 @@
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import { isCloseTo } from "@learn/course/answer";
 import { useCourse } from "../lib/course-context";
 import { useShelf } from "../lib/shelf";
@@ -77,6 +77,10 @@ export function Written(props: {
   const saved = () => shelf.answers().get(props.question);
   const [draft, setDraft] = createSignal<string>();
   const text = () => draft() ?? saved()?.text ?? "";
+  let early = "";
+  onSettled(() => {
+    if (early && early !== text()) setDraft(early);
+  });
   const shown = () => draft() === undefined && saved() !== undefined;
   const ticks = () => saved()?.ticks ?? [];
   const persist = (next: number[]) =>
@@ -91,8 +95,13 @@ export function Written(props: {
   return (
     <div class={styles.answer}>
       <textarea
+        // Hydration resets a textarea to `value` and drops what was typed before it.
+        ref={(area) => {
+          early = area.value;
+        }}
         class={styles.area}
         rows="4"
+        autocomplete="off"
         aria-label="Your answer"
         placeholder="Write your answer, then compare it with the reference."
         value={text()}
