@@ -22,10 +22,9 @@ test("a written answer is kept after a reload", async () => {
     .getByRole("button", { name: /show|reveal|compare/i })
     .first()
     .click();
-  await page.reload({ waitUntil: "networkidle" });
-  expect(await page.locator("textarea").first().inputValue()).toContain(
-    "small term",
-  );
+  await page.reload();
+  await page.getByText("Reference answer").first().waitFor();
+  expect(await box.inputValue()).toContain("small term");
   await context.close();
 });
 
