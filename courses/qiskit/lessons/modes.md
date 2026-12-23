@@ -41,7 +41,7 @@ Batches and sessions have two timers:
 | ----------------- | ------- | --------------- |
 | batch (paid)      | 8 h     | 1 min           |
 | batch (Open)      | 10 min  | 1 min           |
-| session (Premium) | 8 h     | 60 s            |
+| session (Premium) | 8 h     | 1 min           |
 
 You cannot change the interactive TTL. You can change the maximum, with
 `max_time`.
@@ -297,20 +297,19 @@ session-bill
   60 seconds each.
 - Each job adds about 2 seconds. Merge short jobs, but keep them small enough to
   repeat.
-
 - `job`: one request · `batch`: independent jobs, all at once · `session`:
   exclusive window.
 - Advice: `batch` by default, `session` only for iterative workloads, `job` for
   a single request.
 - Max TTL (8 h on paid plans, 10 min for an Open batch) and interactive TTL (1
-  min for a batch, 60 s for a session).
+  min).
 - Locally, modes are ignored. The Open plan does not allow sessions.
 - Always close your sessions. They charge even when idle.
 
 To go further on your own:
 
 - Split 500 random circuits into 5 jobs, send them inside a local `Batch` and
-  look at `batch.details()`.
+  check that the five results add up to 500 circuits.
 - Original guides:
   [execution-modes](https://quantum.cloud.ibm.com/docs/en/guides/execution-modes),
   [choose-execution-mode](https://quantum.cloud.ibm.com/docs/en/guides/choose-execution-mode),

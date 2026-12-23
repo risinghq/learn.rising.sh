@@ -228,7 +228,6 @@ archive-jobs
 
 - Your archive script runs every night. Which jobs must it visit again, and
   which can it skip without asking the service for their result?
-
 - "Running" includes preprocessing and waiting for the QPU. How would you
   explain to someone why their job of seconds took twenty minutes?
 - Tags are the memory of your experiments. What information would you put in the

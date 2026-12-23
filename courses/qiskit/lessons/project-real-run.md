@@ -53,8 +53,8 @@ wait per shot: 252 us
 ```
 
 The chain lasts a few microseconds and the wait lasts 252. A job of 4000 shots
-costs about 4 seconds whatever the depth, plus a fixed 2 seconds of overhead.
-The shots and the number of jobs set the bill; the depth sets the noise.
+costs about 1 second whatever the depth, plus a fixed 2 seconds of overhead. The
+shots and the number of jobs set the bill; the depth sets the noise.
 
 **Calculate.** You send 8 time steps, one job each, with 4000 shots. About how
 many seconds of QPU do you use?
