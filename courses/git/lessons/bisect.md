@@ -30,6 +30,21 @@ bisect
 
 ## How many tests it takes
 
+Guess first. A history of 40 commits took about 6 tests. How many does one of
+1000 commits take?
+
+1. About 10.
+2. About 60.
+3. About 150.
+
+<details data-answer="1">
+<summary>Result</summary>
+
+The first. Halving 1000 ten times leaves one commit. A history 25 times longer
+costs about five more tests.
+
+</details>
+
 Each test halves the commits still in doubt, so the number of tests grows with
 the logarithm of the history, not with its length. On a straight history with
 the first bad commit two thirds of the way along, `git bisect run` needed 3

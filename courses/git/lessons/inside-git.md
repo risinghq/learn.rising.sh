@@ -53,6 +53,21 @@ That is the whole format: the type, a space, the size in bytes, a null byte and
 the content. The file name is the SHA-1 of those bytes. The name `hello.txt`
 does not appear. A blob stores only content.
 
+Guess before you try it. You run `cp hello.txt copy.txt` and `git add copy.txt`.
+How many new files appear in `.git/objects`?
+
+1. None.
+2. One, a blob for `copy.txt`.
+3. Two, a blob and a record of its name.
+
+<details data-answer="1">
+<summary>Result</summary>
+
+The first. The content is the same, so the hash is the same, and that blob is
+already there. The name `copy.txt` goes into the index, and later into a tree.
+
+</details>
+
 ```exercise
 object-in-python
 ```

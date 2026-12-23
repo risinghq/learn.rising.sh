@@ -47,6 +47,21 @@ Untracked files:
 A commit now would save the version you added, without the later edit.
 `notes.txt` is new, and it stays out until you add it.
 
+Before you run anything, guess. With `fit.py` in that state, you run
+`git restore fit.py`. What does the file hold now?
+
+1. The version from the last commit.
+2. The version you added.
+3. The later edit, unchanged.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. `git restore` copies from the index, and the index holds what you
+added. The later edit is gone for good, because git never stored it.
+
+</details>
+
 Run the commands below and watch which version of `fit.py` each place holds.
 Each `git add` also writes a blob into `.git/objects`. That is why a version you
 staged once can still be found, and a version you never added cannot.
