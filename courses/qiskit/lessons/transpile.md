@@ -44,8 +44,8 @@ The preset transpiler in Qiskit has six stages:
 Which passes are chained, and in what order, changes the result a lot.
 
 **Think.** Your circuit has a `cx` between two qubits that the layout placed on
-physical qubits 0 and 4 of a T-shaped chip, where 4 is only a neighbor of 3.
-Which stage makes it possible?
+physical qubits 0 and 4 of a five-qubit chip. Its couplers are 0-1, 1-2, 1-3 and
+3-4. Which stage makes it possible?
 
 <details data-kind="written" data-id="routing-swaps">
 <summary>Answer</summary>
@@ -140,9 +140,9 @@ gate-cost
 The figure counts only CZ errors. A circuit of 134 CZs already loses four runs
 in ten before readout or idle errors are added.
 
-The level changes the count too. Here is the QFT on n qubits, decomposed and
-transpiled for `FakeFez` with `seed_transpiler=1`. Each cell is the CZ count,
-then the CZ depth:
+The level changes the count too. Here is `synth_qft_full(n, do_swaps=False)`,
+the QFT on n qubits without its final SWAPs, transpiled for `FakeFez` with
+`seed_transpiler=1`. Each cell is the CZ count, then the CZ depth:
 
 | n   | Level 0   | Level 1   | Level 2   | Level 3   |
 | --- | --------- | --------- | --------- | --------- |

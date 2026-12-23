@@ -284,7 +284,6 @@ final-positions
 - A router returns a circuit equal to the input only up to a permutation. Why
   must it also return the final layout, and what breaks in your counts if you
   read the measured bits without it?
-
 - Qiskit separates analysis passes from transformation passes. What problems
   does that separation spare you when you chain many passes?
 - In your Ising chain, each `rzz` costs two `cz` gates. Which pass would you
