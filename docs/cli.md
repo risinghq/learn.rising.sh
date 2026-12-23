@@ -103,8 +103,8 @@ nothing for it.
 [`report.ts`](../packages/course/src/report.ts) with the exercise, the course
 revision, the version of `rising`, the system and the names of the checks that
 do not pass. The learner's files and output stay out of it, and nothing is sent
-until the learner submits the issue. Every lesson and exercise page of the site
-links to the same form.
+until the learner submits the issue. Every lesson page of the site links to the
+same form.
 
 ### Progress
 

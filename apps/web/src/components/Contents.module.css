@@ -152,8 +152,7 @@
   --b0: calc(var(--c) - var(--g));
 }
 
-.lesson[aria-current="page"],
-.exercise[aria-current="page"] {
+.lesson[aria-current="page"] {
   background: var(--accent-soft);
   font-weight: 600;
 }
@@ -240,7 +239,7 @@
 /* Hover only where a pointer hovers; on touch a tap would leave the style stuck. */
 @media (hover: hover) and (pointer: fine) {
   .lesson:not([aria-current]):hover,
-  .exercise:not([aria-current]):hover {
+  .exercise:hover {
     background: var(--sunk);
   }
 }

@@ -10,6 +10,9 @@ import {
 import { useLocation, useNavigate, type RouteProps } from "@solidjs/router";
 import {
   courseHref,
+  exerciseHref,
+  exerciseId,
+  exerciseIn,
   findExercise,
   lesson,
   lessonHref,
@@ -33,6 +36,7 @@ import { OnThisPage, type Heading } from "../../../components/OnThisPage";
 import { PageHead } from "../../../components/PageHead";
 import { Blocks } from "../../../components/Blocks";
 import { Article, Prose } from "../../../components/Reading";
+import { Remaining } from "../../../components/Remaining";
 import { Shell } from "../../../components/Shell";
 import { Ticks } from "../../../components/Ticks";
 import styles from "./index.module.css";
@@ -51,7 +55,7 @@ export default function LessonRoute(props: RouteProps<"/:course/:lesson">) {
             description={item().summary}
           />
           <Shell
-            here={{ lesson: item() }}
+            lesson={item()}
             rail={
               <Loading on={item().id}>
                 <Headings lesson={item()} />
@@ -68,18 +72,20 @@ export default function LessonRoute(props: RouteProps<"/:course/:lesson">) {
   );
 }
 
-/** Opens the lesson that holds the section now. Only the browser sees a hash, so no server redirect can. */
+/** Opens the lesson that holds the section or exercise now. Only the browser sees a hash, so no server redirect can. */
 function followSection(lessonId: Accessor<string>) {
   const course = useCourse();
   const location = useLocation();
   const navigate = useNavigate();
   createEffect(
     () => {
-      const section = location.hash.slice(1);
-      const id = home(course.outline, { lesson: lessonId(), section });
+      const hash = location.hash.slice(1);
+      const exercise = exerciseIn(hash);
+      const place = exercise ? { exercise } : { section: hash };
+      const id = home(course.outline, { lesson: lessonId(), ...place });
       return id === lessonId()
         ? undefined
-        : placeHref(course.outline.slug, { lesson: id, section });
+        : placeHref(course.outline.slug, { lesson: id, ...place });
     },
     (moved) => {
       if (moved) navigate(moved, { replace: true });
@@ -151,7 +157,11 @@ function LessonView(props: { lesson: Lesson }) {
         <Show when={first()}>
           {(task) => (
             <HowToPractise
-              href={`${lessonHref(course.outline.slug, props.lesson.id)}#${exerciseId(task().name)}`}
+              href={exerciseHref(
+                course.outline.slug,
+                props.lesson.id,
+                task().name,
+              )}
             />
           )}
         </Show>
@@ -173,6 +183,9 @@ function LessonView(props: { lesson: Lesson }) {
         <Show when={endedUnit()}>
           {(unit) => <Recap title={unit().title} facts={unit().remember!} />}
         </Show>
+        <Show when={lesson(course.outline, props.lesson.id)}>
+          {(item) => <Remaining lesson={item()} />}
+        </Show>
       </Article>
     </>
   );
@@ -191,11 +204,6 @@ function HowToPractise(props: { href: string }) {
       </Show>
     </p>
   );
-}
-
-/** No section id holds a colon, so an exercise's id on the page meets none of them. */
-function exerciseId(name: string): string {
-  return `exercise:${name}`;
 }
 
 function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
@@ -221,6 +229,7 @@ function Practice(props: { lesson: Lesson; tasks: TaskRef[] }) {
 function Task(props: { task: TaskRef; exercise: Exercise }) {
   const course = useCourse();
   const location = useLocation();
+  const navigate = useNavigate();
   const [box, setBox] = createSignal<HTMLDetailsElement>();
   const state = (): MarkState =>
     course.progress?.solved().has(props.task.name) ? "done" : "todo";
@@ -231,7 +240,7 @@ function Task(props: { task: TaskRef; exercise: Exercise }) {
         props.task.name,
   );
   const named = createMemo(
-    () => location.hash === `#${exerciseId(props.task.name)}`,
+    () => exerciseIn(location.hash.slice(1)) === props.task.name,
   );
   createEffect(
     () => (named() ? box() : undefined),
@@ -239,16 +248,21 @@ function Task(props: { task: TaskRef; exercise: Exercise }) {
       if (node) node.open = true;
     },
   );
+  /** A closed exercise leaves the address, so following a link to it again opens it again. */
+  const leave = (event: Event & { currentTarget: HTMLDetailsElement }) => {
+    if (event.currentTarget.open || !named()) return;
+    navigate(location.pathname, { replace: true, scroll: false });
+  };
   return (
     <li id={exerciseId(props.task.name)} class={styles.item}>
-      <details ref={setBox} class={styles.task}>
+      <details ref={setBox} class={styles.task} onToggle={leave}>
         <summary class={styles.row}>
           <Mark state={state()} current={isNext()} />
           <span class={styles.title}>
             <Ticks text={props.task.title} />
           </span>
-          <Show when={isNext()}>
-            <span class="pill next">Next</span>
+          <Show when={state() === "todo"}>
+            <span class={styles.start}>Start</span>
           </Show>
           <ChevronIcon />
         </summary>

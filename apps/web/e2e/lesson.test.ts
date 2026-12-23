@@ -1,5 +1,18 @@
 import { expect, test } from "bun:test";
+import type { Page } from "playwright-core";
 import { BASE, open } from "./browser";
+
+/** Waits until the exercise is open and in the upper half of the window. */
+const exerciseOpen = (page: Page, name: string) =>
+  page.waitForFunction((id) => {
+    const item = document.getElementById(id);
+    const top = item?.getBoundingClientRect().top ?? -1;
+    return (
+      !!item?.querySelector("details[open]") &&
+      top >= 0 &&
+      top < innerHeight / 2
+    );
+  }, `exercise:${name}`);
 
 test("the notes drawer opens, closes on Escape and on the scrim", async () => {
   const { page, context } = await open();
@@ -129,15 +142,19 @@ test("Back returns to the place in the lesson the learner left", async () => {
     .locator("#exercise\\:merge-commit summary")
     .first()
     .scrollIntoViewIfNeeded();
-  const place = await page.evaluate(() => scrollY);
+  /* The router notes the position on the scroll event, which comes with the next frame. */
+  const place = await page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY)));
+      }),
+  );
   expect(place).toBeGreaterThan(1000);
   await page
-    .locator('#contents-list a[href$="/merge-commit"]')
+    .locator('#contents-list a[href="/git/rebase"]')
     .evaluate((link: HTMLElement) => link.click());
-  await page.waitForURL("**/git/branches-and-merge/merge-commit");
-  await page
-    .getByRole("heading", { level: 1, name: "A merge commit" })
-    .waitFor();
+  await page.waitForURL("**/git/rebase");
+  await page.getByRole("heading", { level: 1, name: "Rebase" }).waitFor();
   await page.goBack();
   await page.waitForFunction((y) => Math.abs(scrollY - y) < 5, place);
   await context.close();
@@ -163,8 +180,8 @@ test("search opens a section of another lesson at its heading", async () => {
 
 test("an exercise that moved to another lesson opens from its old address", async () => {
   const { page, context } = await open("/git/undo-and-rescue/bisect");
-  await page.waitForURL("**/git/bisect/bisect");
-  await page.getByRole("heading", { level: 1 }).waitFor();
+  await page.waitForURL("**/git/bisect#exercise:bisect");
+  await exerciseOpen(page, "bisect");
   await context.close();
 });
 
@@ -209,15 +226,27 @@ test("the link to the first exercise opens it", async () => {
   await context.close();
 });
 
-test("an exercise's page leads back to the lesson where the reading goes on", async () => {
-  const { page, context } = await open("/git/everyday-git/split-commits");
-  await page.getByRole("link", { name: "Continue the lesson" }).click();
-  await page.waitForURL("**/git/everyday-git#working-with-others");
-  await page.waitForFunction(() => {
-    const top = document
-      .getElementById(location.hash.slice(1))
-      ?.getBoundingClientRect().top;
-    return top !== undefined && top >= 0 && top < innerHeight / 2;
-  });
+test("the sidebar opens an exercise of another lesson inside that lesson", async () => {
+  const { page, context, diagnostics } = await open("/git/rebase");
+  await page
+    .locator("#contents-list")
+    .getByRole("link", { name: "A merge commit" })
+    .click();
+  await page.waitForURL("**/git/branches-and-merge#exercise:merge-commit");
+  await exerciseOpen(page, "merge-commit");
+  expect(diagnostics).toEqual([]);
+  await context.close();
+});
+
+test("the end of a lesson leads back to an exercise, also one closed again", async () => {
+  const { page, context } = await open("/git/branches-and-merge");
+  const back = page
+    .locator("div:has(> h2)", { hasText: "Exercises in this lesson" })
+    .getByRole("link", { name: "Fast-forward" });
+  await back.click();
+  await exerciseOpen(page, "fast-forward");
+  await page.locator("#exercise\\:fast-forward summary").first().click();
+  await back.click();
+  await exerciseOpen(page, "fast-forward");
   await context.close();
 });
