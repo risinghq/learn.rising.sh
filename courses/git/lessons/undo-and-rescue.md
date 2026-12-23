@@ -163,6 +163,21 @@ with `git cat-file -p stash@{0}`.
 
 Git can rescue anything that became an object. Everything else is gone.
 
+You edit `fit.py` and run `git add fit.py`. You edit it again, then run
+`git reset --hard`. Guess what you can still get back.
+
+1. Nothing.
+2. The version you added.
+3. Both versions.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. `git add` stored that version as a blob, and `git fsck --lost-found`
+finds it. The later edit was only in the file that the reset overwrote.
+
+</details>
+
 - **Work you never added.** `git reset --hard` and `git restore` overwrite the
   file, and no object ever held that version. Work you added survives: `git add`
   wrote a blob. After a hard reset, `git fsck --lost-found` printed

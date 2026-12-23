@@ -91,6 +91,20 @@ merge-commit
 
 ## Conflicts
 
+Guess first. You change line 2 of `fit.py` on `tuning`. A colleague makes
+exactly the same change on `main`. You merge. What happens?
+
+1. A conflict, because both branches changed the same line.
+2. A clean merge with the change in it once.
+3. A clean merge with the line in it twice.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. Both sides agree on the new text, so git has nothing to ask you.
+
+</details>
+
 A merge does not compare the two branches with each other. It compares each one
 with the merge base, line by line. A line only one side changed takes that
 side's version. A line both sides changed to the same text takes that text. A

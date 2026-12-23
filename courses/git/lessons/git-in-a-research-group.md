@@ -6,6 +6,21 @@ the code that produced a figure.
 
 ## Large data
 
+Guess first. You commit a 20 MB file of random bytes by mistake. The next commit
+deletes it. How much does a colleague download when they clone?
+
+1. Almost nothing, because the file is deleted.
+2. About 20 MB.
+3. About 40 MB, one copy for each commit.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. The deleted file is not in the folder they get, but it is still in
+the history, and a clone brings the history.
+
+</details>
+
 Git keeps every version of every file, and every clone downloads all of them.
 When it packs the repository, it stores a version as a delta against a similar
 one. That works for text, where a change touches a few lines. It fails for a

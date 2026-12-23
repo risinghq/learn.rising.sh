@@ -42,8 +42,23 @@ clean-rebase
 
 ## Push after a rebase
 
-After a rebase, your local branch and the remote one have diverged. A plain
-`git push` fails:
+Guess first. You pushed `gaussian-fit` yesterday. Today you rebase it onto a
+newer `main` and run `git push`. What happens?
+
+1. The push works, because the changes in your commits are the same.
+2. The push works and the branch on the server holds both versions.
+3. The server refuses the push.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. The copies have new hashes, so the commits on the server are not in
+your branch any more. A plain push never throws commits away.
+
+</details>
+
+After a rebase, your local branch and the remote one have diverged. This is what
+a plain `git push` prints:
 
 ```text
  ! [rejected]        gaussian-fit -> gaussian-fit (non-fast-forward)
