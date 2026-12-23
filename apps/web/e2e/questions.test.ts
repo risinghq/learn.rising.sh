@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { open } from "./browser";
+import { BASE, open } from "./browser";
 
 test("a number question marks a wrong answer and then a right one", async () => {
   const { page, context } = await open("/computational-physics/lorenz");
@@ -26,5 +26,24 @@ test("a written answer is kept after a reload", async () => {
   expect(await page.locator("textarea").first().inputValue()).toContain(
     "small term",
   );
+  await context.close();
+});
+
+test("a written answer typed before the page is ready is kept", async () => {
+  const { context } = await open("/");
+  const page = await context.newPage();
+  const ready = Promise.withResolvers<void>();
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") await ready.promise;
+    await route.continue();
+  });
+  await page.goto(`${BASE}/computational-physics/roundoff`, {
+    waitUntil: "commit",
+  });
+  const box = page.locator("textarea").first();
+  await box.fill("The small term is lost.");
+  ready.resolve();
+  await page.getByRole("button", { name: "Compare" }).first().click();
+  expect(await box.inputValue()).toBe("The small term is lost.");
   await context.close();
 });
