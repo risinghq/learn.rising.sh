@@ -1,7 +1,7 @@
 import { fileUrl } from "@learn/course/layout";
 import styles from "./IntroVideo.module.css";
 
-/** The picture holds the captions too, so the track starts off. */
+/** The picture holds no captions, so the track starts on. */
 export function IntroVideo(props: {
   slug: string;
   title: string;
@@ -25,6 +25,7 @@ export function IntroVideo(props: {
         src={file("intro.vtt")}
         srclang="en"
         label="English"
+        default
       />
     </video>
   );
