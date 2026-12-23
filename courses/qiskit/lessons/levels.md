@@ -376,6 +376,4 @@ To go further on your own:
   ·
   [set the optimization level](https://quantum.cloud.ibm.com/docs/en/guides/set-optimization)
   ·
-  [common parameters](https://quantum.cloud.ibm.com/docs/en/guides/common-parameters)
-  ·
-  [compare transpiler settings](https://quantum.cloud.ibm.com/docs/en/guides/compare-transpiler-settings).
+  [common parameters](https://quantum.cloud.ibm.com/docs/en/guides/common-parameters).
