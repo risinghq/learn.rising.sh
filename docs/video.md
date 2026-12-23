@@ -28,8 +28,9 @@ the model:
 3. The part that confuses people.
 4. What the course does about it, how long it takes, and the address.
 
-Terminal output, web pages and chat answers are real. A photo needs a licence
-that allows this use, with its credit in the picture and in `intro.md`.
+Every scene is drawn in the course page's own style, without screenshots or
+photos. The words in it are real: terminal output, commit messages and commands
+come from a real run or source.
 
 ## Steps
 
