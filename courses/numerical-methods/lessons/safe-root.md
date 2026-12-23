@@ -19,9 +19,9 @@ midpoint. Each step does three things:
 3. If the step lands inside $( a , b )$, it is the next guess. If not, the
    midpoint is.
 
-The guesses never leave the bracket, so they cannot run away. The previous
-lesson's runaway on the arctangent started at 1.5, which is the midpoint of $[ -
-2 , 5 ]$:
+The guesses never leave the bracket, so they cannot run away. The runaway on the
+arctangent in the Newton lesson started at 1.5, which is the midpoint of $[ - 2
+, 5 ]$:
 
 ```python
 from math import atan, cos, sin
@@ -167,7 +167,7 @@ print(safe_root(f1, df1, -1.0, 2.0), f1.calls + df1.calls)
 3.5835915874844877e-12 232
 ```
 
-232 calls, where bisection needs 45. Each Newton step on $x^5$ keeps four fifths
+232 calls, where bisection needs 44. Each Newton step on $x^5$ keeps four fifths
 of the guess: 0.5, 0.4, 0.32, 0.256 and so on. Every guess is positive, so only
 the right end of the bracket moves. The left end stays at $-1$, the bracket
 never gets shorter than 1, and nothing tells the method to halve. It stops only

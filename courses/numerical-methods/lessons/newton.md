@@ -112,9 +112,9 @@ $-1.769$ is never reached.
 <summary>Answer</summary>
 
 0.8, 1.2 and 2.0 reach it; 1.0 and 1.8 fall into the cycle. Starts that work and
-starts that fail sit side by side, a twentieth apart. The cycle pulls in every
-start whose guesses come near 0 or 1, and which ones do depends on the whole
-path, not on how close the start is to the root.
+starts that fail sit side by side: 0.95 reaches the root too. The cycle pulls in
+every start whose guesses come near 0 or 1, and which ones do depends on the
+whole path, not on how close the start is to the root.
 
 - 0.8, 1.2 and 2.0 reach the root.
 - 1.0 and 1.8 fall into the cycle.

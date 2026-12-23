@@ -35,7 +35,8 @@ in $[ -1 , 1 ]$?
 
 No. $1 / x$ is never zero. It changes sign by jumping through infinity at $x =
 0$, so it is not continuous on the interval and the argument does not apply.
-Bisection on it closes in on 0, the jump, and reports it as a root.
+Bisection on $[ - 1 , 2 ]$ closes in on 0, the jump, and reports it as a root.
+On $[ - 1 , 1 ]$ the first midpoint is 0, and Python raises `ZeroDivisionError`.
 
 - No, it has no root.
 - The sign change comes from a jump through infinity at $x = 0$.
