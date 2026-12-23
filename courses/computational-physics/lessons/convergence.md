@@ -117,8 +117,8 @@ A higher order is not always better.
 
 - A second-order method with a large constant $C$ can lose to a first-order one
   with a small $C$ at a coarse step. When does the higher order win?
-- Leapfrog still measures $p approx 2$ at $Delta t = 0.5$, and Euler does not
-  reach 1. What does that tell you about the two methods at that step?
+- From $Delta t = 0.5$ to $0.25$, leapfrog measures $p = 2.03$ and Euler 1.24.
+  For which of the two is that step already small?
 
 ## Summary
 
