@@ -90,11 +90,11 @@ A key that changes on every render fails the other way:
 ```
 
 No old key matches a new one, so React throws away every row and builds it
-again. Each input loses its text and focus after every keystroke, and the whole
-list pays the cost of creating fresh DOM. A key must stay the same for the same
-item, and differ between items. An id from the data does both. When the data has
-no id, add one where the item is created, with `crypto.randomUUID()`, and store
-it with the item.
+again. Each input loses its text and focus whenever the list renders, and the
+whole list pays the cost of creating fresh DOM. A key must stay the same for the
+same item, and differ between items. An id from the data does both. When the
+data has no id, add one where the item is created, with `crypto.randomUUID()`,
+and store it with the item.
 
 ## Controlled inputs
 
@@ -125,6 +125,17 @@ in step.
 
 ```exercise
 filter-list
+```
+
+## Editing a list in state
+
+The rule from the lesson on state holds for a list the user edits: build the
+next value, and leave the old one alone. A playlist in state is one object with
+a title and an array of songs. Renaming it needs a new object with the same
+songs. Moving a song needs a new array and a new object around it.
+
+```exercise
+playlist
 ```
 
 ## What a render costs

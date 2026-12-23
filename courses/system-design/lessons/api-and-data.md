@@ -78,7 +78,8 @@ code-collisions
 
 The shortener stores 6 billion links. In six characters the space ends up 11%
 full: one new code in ten is taken by the fifth year, and the inserts along the
-way collide about 3.4 × 10⁸ times. In seven characters the space is 0.17% full,
+way collide about 3.4 × 10⁸ times. That is a little over n²/2M, 3.2 × 10⁸,
+because a retry can collide too. In seven characters the space is 0.17% full,
 one insert in 590 collides, and the five years cost about 5 million retries.
 Each retry is one more conditional write, so that is cheap. The write has to be
 conditional all the same: at 40 inserts a second, seven characters still collide

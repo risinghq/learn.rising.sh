@@ -5,8 +5,8 @@ too much takes it from the rest. A rate limit caps what one client may do in a
 period and answers the excess with an error. This lesson covers who to count,
 two ways to count, and where the counters live.
 
-You need the API design from the previous lesson, and to know what a status code
-is.
+You need the API design from the lesson on APIs, data and keys, and to know what
+a status code is.
 
 ## What a limit protects
 

@@ -7,7 +7,7 @@ summary = "A hands-on start in React for people who already write JavaScript. We
 
 [[units]]
 title = "Components and state"
-summary = "We write a component that greets the reader from its props, a counter that keeps state between renders, a playlist that changes without mutating, a list that filters and sorts as you type, and an accordion whose panels share one state. We fix a render that is not pure, a button that reads stale state and a price copied from a prop."
+summary = "We write a component that greets the reader from its props, a counter that keeps state between renders, a list that filters and sorts as you type, a playlist that changes without mutating, and an accordion whose panels share one state. We fix a render that is not pure, a button that reads stale state and a price copied from a prop."
 lessons = ["components", "state", "lists", "sharing-state"]
 remember = [
   "A setter does not change the value in the current render. When the next state depends on the previous one, pass a function: `setCount((c) => c + 1)`.",

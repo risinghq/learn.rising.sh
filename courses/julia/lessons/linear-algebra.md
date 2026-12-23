@@ -47,9 +47,9 @@ SymTridiagonal{Float64, Vector{Float64}}
 ```
 
 `Matrix(T)` builds the full square, which is how you check what a structured
-type stands for. The type is the point: `\` and `eigvals` have methods for it
-that run in time proportional to `n`, not `n³`. That is multiple dispatch on a
-matrix.
+type stands for. The type is the point: `\` and `eigvals` have methods for it.
+The solve takes time proportional to `n` and the eigenvalues `n²`, where a dense
+matrix needs `n³` for both. That is multiple dispatch on a matrix.
 
 ## Size you could not afford
 
@@ -88,7 +88,7 @@ solve using four BLAS threads:
 Doubling `n` makes the dense solve six to seven times slower, close to the eight
 that `n³` predicts. The tridiagonal solve grows two to three times, close to
 linear. The gap grows with every doubling, so at the 100 000 points above the
-dense solve would take hours even if the matrix fit in memory.
+dense solve would take over an hour even if the matrix fit in memory.
 
 ## Never form the inverse
 
@@ -124,13 +124,13 @@ The true `x` is all ones. Here is what each method returned:
 | 12  | 1.8e16    | 0.13           | 1.0e-16      | 0.26             | 0.029          |
 
 Read the error columns against `cond`. The error stays below `cond × 1e-16`, and
-at `n = 12` no digit of `x` is right. No method can do better, because the
-matrix itself throws the digits away. The residual `‖Hx − b‖/‖b‖` is a different
-matter. The backslash keeps it at rounding level for every `n`: its `x` solves a
-matrix within rounding of `H`. The inverse loses residual digits as fast as
-error digits, so it is worse on both counts. It also costs about three times the
-work. Write `A \ b` and leave `inv` for when you need the entries of the inverse
-themselves.
+at `n = 12` the worst entry of `x` is 0.71 where it should be 1. No method can
+do better, because the matrix itself throws the digits away. The residual
+`‖Hx − b‖/‖b‖` is a different matter. The backslash keeps it at rounding level
+for every `n`: its `x` solves a matrix within rounding of `H`. The inverse loses
+residual digits as fast as error digits, so it is worse on both counts. It also
+costs about three times the work. Write `A \ b` and leave `inv` for when you
+need the entries of the inverse themselves.
 
 ## Frequencies from eigenvalues
 

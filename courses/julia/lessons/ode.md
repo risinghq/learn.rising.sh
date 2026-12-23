@@ -155,7 +155,7 @@ from `[2, 0]`:
 
 For a system, backward Euler solves `(I − dt·A) y_next = y` at each step. That
 is a linear solve where Euler had a multiply, but the matrix is the same every
-step, so it is factored once and each step costs one cheap triangular solve. A
+step, so it is factored once and each step costs two cheap triangular solves. A
 hundred steps reach 0.5 % where Euler needed a thousand, and the error still
 halves with the step. Stiff solvers in DifferentialEquations.jl such as `Rodas5`
 and `QNDF` follow the same idea at higher order.

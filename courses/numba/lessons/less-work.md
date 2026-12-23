@@ -58,8 +58,14 @@ The same million values then take about `0.0014 s`, fifty times less, and the
 gap grows with `w`. No compiler turns the first loop into the second: the change
 is in the algorithm.
 
-Order matters when you time such a change. Compile first, then compare against a
-loop that does the same work: the exercises time you against plain Python.
+The running total has one cost. It keeps the rounding error of every value that
+passed through it. For a million values between 0 and 1 the means differ by
+about $10^(- 14)$ from the direct loop. After a value of $10^16$ enters and
+leaves, the digits it pushed out are lost, and every later mean is wrong.
+
+Compile before you time such a change, as in the first lesson. `escape-squared`
+times you against its compiled starter, and `moving-average` against plain
+Python.
 
 Two exercises. In `escape-squared` you speed up the escape-time loop. In
 `moving-average` you replace the repeated sums.

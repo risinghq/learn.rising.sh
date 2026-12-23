@@ -159,7 +159,7 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
 
-  return <p>{ticks} seconds</p>;
+  return <p>{ticks} ticks</p>;
 }
 ```
 

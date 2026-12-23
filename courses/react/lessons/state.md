@@ -137,11 +137,3 @@ place. Use them only on a copy you made in the same handler.
 The spread copies one level. `{ ...t, done: true }` is a new todo, but if `t`
 held a nested object, the copy points at the same nested object. Copy each level
 you change.
-
-A playlist in state is one object with a title and an array of songs. Renaming
-it needs a new object with the same songs. Moving a song needs a new array and a
-new object around it.
-
-```exercise
-playlist
-```

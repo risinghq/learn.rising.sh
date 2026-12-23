@@ -1,7 +1,7 @@
 """Helpers the numba course's tests share to time a learner's function and see its threads."""
 
 import time
-from math import inf
+from statistics import median
 
 
 def _seconds(function, args):
@@ -10,18 +10,21 @@ def _seconds(function, args):
     return time.perf_counter() - start
 
 
-def speedup(reference, candidate, *args, repeat=5):
+def speedup(reference, candidate, *args, repeat=5, seconds=10):
     """How many times faster `candidate` runs than `reference` on the same `args`.
 
     The candidate runs once untimed, so Numba's compile time does not count. The two
-    alternate and each keeps its fastest run, so a busy machine slows both alike and
-    the ratio holds where an absolute time limit would not."""
+    run in pairs, one right after the other, so a busy machine slows both alike. The
+    median of the pairs counts: the ratio of the two fastest runs does not hold on a
+    busy machine, where one of them can get a quiet moment the other never gets. No
+    pair starts after `seconds`, so a slow answer still gets its ratio."""
     candidate(*args)
-    slow = fast = inf
-    for _ in range(repeat):
-        slow = min(slow, _seconds(reference, args))
-        fast = min(fast, _seconds(candidate, args))
-    return slow / fast
+    ratios = []
+    deadline = time.perf_counter() + seconds
+    while not ratios or (len(ratios) < repeat and time.perf_counter() < deadline):
+        slow = _seconds(reference, args)
+        ratios.append(slow / _seconds(candidate, args))
+    return median(ratios)
 
 
 def own_share(function, *args):

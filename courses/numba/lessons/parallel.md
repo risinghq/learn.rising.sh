@@ -133,11 +133,12 @@ through it. Threads A and B each add 3 to the same bin.
 lost-update
 ```
 
-On 10,000,000 values in 10 bins, this loop loses about 8.1 million counts. With
-1000 bins the threads collide less often and it loses about 786,000. It is also
-slower than the serial loop, `0.032 s` against `0.011 s`, because the cores
-fight over the same cache line. Nothing crashes and no warning appears. The only
-sign is a wrong total, so check a parallel loop against the serial one.
+On 10,000,000 values in 10 bins, one run of this loop lost 8.1 million counts.
+With 1000 bins the threads collide less often and it lost 786,000. The numbers
+change from run to run. It is also slower than the serial loop, `0.032 s`
+against `0.011 s`, because the cores fight over the same cache line. Nothing
+crashes and no warning appears. The only sign is a wrong total, so check a
+parallel loop against the serial one.
 
 ## One array per thread
 
@@ -179,8 +180,8 @@ false sharing. On 10,000,000 values:
 | Bins | Serial   | Rows of `partial` | Local arrays |
 | ---- | -------- | ----------------- | ------------ |
 | 10   | 0.0112 s | 0.0121 s          | 0.0038 s     |
-| 100  |          | 0.0061 s          | 0.0037 s     |
-| 1000 |          | 0.0039 s          | 0.0037 s     |
+| 100  | the same | 0.0061 s          | 0.0037 s     |
+| 1000 | the same | 0.0039 s          | 0.0037 s     |
 
 With 1000 bins each row is 8 KB and the threads rarely meet on a line. The local
 array avoids the question at every size.

@@ -169,8 +169,9 @@ $$
 Its error falls with $h^4$: twice the points, a sixteenth of the error. For
 $integral_0^pi sin x thin d x = 2$, Simpson with 10 intervals misses by $1.1
 times 10^(-4)$, and the trapezoid rule needs 100 intervals to miss by $1.6 times
-10^(-4)$. A parabola fits a cubic exactly between its points too, so Simpson
-integrates any cubic with no error at all.
+10^(-4)$. On a cubic, the error in one half of each pair of intervals cancels
+the error in the other half, so Simpson integrates any cubic with no error
+beyond rounding.
 
 Two things break it. The weights come in pairs, so an odd $n$ leaves one
 interval without a partner and the sum is wrong with no warning. And a function

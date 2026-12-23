@@ -84,7 +84,7 @@ def test_stays_compiled():
 
 def test_runs_faster_than_the_column_first_loop():
     u = np.random.default_rng(9).random((2000, 2000))
-    ratio = speedup(by_column, heat_step, u, 0.1)
+    ratio = speedup(by_column, heat_step, u, 0.1, repeat=15)
     assert ratio >= TARGET, (
         f"heat_step runs {ratio:.1f} times as fast as the column-first loop on a "
         f"2000 by 2000 grid; it needs {TARGET}. Put the column index in the inner "
