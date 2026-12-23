@@ -94,6 +94,21 @@ An average hides the slow requests, so latency is stated as a percentile: a p99
 of 50 ms means 99 requests in 100 finish within 50 ms. The slowest 1% is the
 tail.
 
+Guess first. A page calls 100 servers in parallel and waits for all of them.
+Each call is slow 1 time in 100. How many pages are slow?
+
+1. About 1 in 100.
+2. About 1 in 10.
+3. More than half.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. All 100 calls are fast only 0.99¹⁰⁰ ≈ 37% of the time, so 63% of the
+pages wait for at least one slow call.
+
+</details>
+
 When one request calls many servers in parallel and waits for all of them, it is
 as slow as its slowest call. If each call is slow with chance p, the request is
 slow with chance 1 − (1 − p)ⁿ. Move the slider to 100 calls:

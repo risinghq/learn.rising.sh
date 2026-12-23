@@ -43,7 +43,24 @@ the average rate drains one hour of backlog in one hour.
 
 Keeping up is not enough. Events arrive at random, so some arrive in clumps, and
 a clump waits behind the events ahead of it. The busier the worker, the longer
-the line a clump meets. Drag the slider toward 100% and watch the wait.
+the line a clump meets.
+
+Guess first. A worker takes 20 ms per event. When it is busy 50% of the time, an
+event is done 40 ms after it was published, on average. How long does that take
+when the worker is busy 99% of the time?
+
+1. About 80 ms.
+2. About 400 ms.
+3. About 2 seconds.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. The worker is idle 1% of the time, and 20 ms / 0.01 = 2 s.
+
+</details>
+
+Drag the slider toward 100% and watch the wait.
 
 ```figure
 queue-wait

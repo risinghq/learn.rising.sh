@@ -99,6 +99,22 @@ export default function App() {
 
 ## Every reader renders when the value changes
 
+Guess first. `App` holds a name and a cart, and renders
+`<UserContext value={{ name, setName }}>`. Below it, 1,000 rows wrapped in
+`memo` read the name. You add an item to the cart. How many rows render?
+
+1. None, because the name did not change.
+2. None, because `memo` skips them.
+3. All 1,000.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. `App` renders and builds a new `{ name, setName }`. The name inside
+is the same, but the object is not.
+
+</details>
+
 React compares a provider's new value with the old one by `Object.is`. When they
 differ, every component that reads the context renders, and `memo` does not stop
 it, because `memo` only compares props.

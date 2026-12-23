@@ -118,10 +118,25 @@ function Ticket({ name }) {
 }
 ```
 
-The first render of three tickets shows 1, 2 and 3. Any later render, say after
-a parent's state changes, shows 4, 5 and 6, because `next` kept its value. In
-development, `<StrictMode>` calls each component twice on purpose to bring this
-out early, and the same list shows 2, 4 and 6.
+The first render of three tickets shows 1, 2 and 3. Guess before you read on.
+The parent's state changes, and React renders all three again. What do they
+show?
+
+1. 1, 2 and 3.
+2. 4, 5 and 6.
+3. 3, 3 and 3.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. `next` kept its value from the first render, so the count goes on
+from 3.
+
+</details>
+
+The same props gave different output, so the render is not pure. In development,
+`<StrictMode>` calls each component twice on purpose to bring this out early,
+and the same list shows 2, 4 and 6.
 
 The number belongs in the props. The parent knows the position of each ticket
 and can pass it down. The exercise below is this list, for you to fix.

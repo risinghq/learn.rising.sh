@@ -34,9 +34,24 @@ The limit needs a key, the identity that gets the allowance:
 ## Two ways to count
 
 A fixed window counts requests in each clock minute and resets at the boundary.
-It is one integer per client. Its flaw is the boundary: a client can send 60
-requests at 12:00:59 and 60 more at 12:01:00, 120 in two seconds, and break no
-rule.
+It is one integer per client.
+
+Guess first. The limit is 60 requests a minute. What is the most a client can
+send within two seconds without being refused?
+
+1. 2
+2. 60
+3. 120
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. The client sends 60 requests at 12:00:59 and 60 more at 12:01:00.
+Each minute holds 60, so no request breaks the rule.
+
+</details>
+
+That boundary is the flaw of a fixed window.
 
 A token bucket gives each client a bucket that holds a burst of tokens and
 refills at a steady rate. A request takes one token, and an empty bucket means
