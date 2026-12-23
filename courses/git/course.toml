@@ -2,7 +2,6 @@ title = "Git"
 language = "shell"
 level = "beginner"
 art = "cover"
-video = "4f02ce46931e"
 tagline = "Git for people who do research, from everyday commits to Git's own source."
 summary = "A hands-on Git course for researchers. We'll learn the commands we use every day, look inside the repository to see how Git really works, and practice undoing and rescuing work without fear."
 
