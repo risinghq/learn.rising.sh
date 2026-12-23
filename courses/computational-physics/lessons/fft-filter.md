@@ -6,7 +6,7 @@ same numbers in about $N log_2 N$ steps, and signal processing changed. This
 lesson builds that algorithm, then uses it for the job that pays for it:
 removing noise.
 
-You need the DFT from the last lesson and recursion in Python.
+You need the DFT lesson and recursion in Python.
 
 ## Halving the work
 
@@ -161,7 +161,7 @@ low-pass
 ## To think about
 
 - A filter that zeroes bins is sharp. What does it do to a signal with a sudden
-  jump? The overshoot in the first lesson is a hint.
+  jump? The overshoot in the Fourier series lesson is a hint.
 - You have 1000 samples. Which is faster, a 1000-point DFT or a 1024-point FFT
   after padding with zeros? Count products.
 - The cutoff in the figure is chosen by looking at the true signal. How would

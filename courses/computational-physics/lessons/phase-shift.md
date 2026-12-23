@@ -8,13 +8,26 @@ You need the shooting lesson. We use $ħ = m = 1$ and the $s$ wave, $l = 0$.
 
 ## The phase shift
 
-Write $psi = u(r) slash r$. For $l =
-0$, $$ -1/2 u'' + V u = E u, quad E = k^2 slash 2 $$ Outside the potential, $r >
-a$, the solution is $$ u(r) prop sin(k r + delta) $$ The number $delta$ is the
-phase shift. We integrate $u$ outward from $r = 0$ with Numerov, as in the
-shooting lesson, to two radii $r_1$ and $r_2$ outside the well. The ratio $R =
-u(r_1) slash u(r_2)$ fixes $delta$. With $A = k r_1$ and $B = k
-r_2$, $$ tan delta = (R sin B - sin A) / (cos A - R cos B) $$
+Write $psi = u(r) slash r$. For $l = 0$,
+
+$$
+-1/2 u'' + V u = E u, quad E = k^2 slash 2
+$$
+
+Outside the potential, $r > a$, the solution is
+
+$$
+u(r) prop sin(k r + delta)
+$$
+
+The number $delta$ is the phase shift. We integrate $u$ outward from $r = 0$
+with Numerov, as in the shooting lesson, to two radii $r_1$ and $r_2$ outside
+the well. The ratio $R = u(r_1) slash u(r_2)$ fixes $delta$. With $A = k r_1$
+and $B = k r_2$,
+
+$$
+tan delta = (R sin B - sin A) / (cos A - R cos B)
+$$
 
 ```exercise
 phase-shift
@@ -72,20 +85,48 @@ for k in [0.2, 0.5, 0.8, 1.0, 1.5]:
 ```
 
 The two phase shifts agree to three digits. At $k = 0.8$ the value $sin^2 delta$
-is almost 1. This is a resonance in the $s$ wave. The cross section is as large
-as the $s$ wave can give.
+is almost 1. The cross section is as large as the $s$ wave can give. It is not a
+resonance: there $delta$ would rise with $k$, and here it falls.
 
 ## The scattering length
 
-At low energy the phase shift goes to zero in proportion to
-$k$: $$ delta approx -k a_s $$ The length $a_s$ is the scattering length, and
-the cross section tends to $4 pi a_s^2$. For the square
-well, $$ a_s = a (1 - tan(kappa_0 a) slash (kappa_0 a)), quad kappa_0 = sqrt(2 V_0) $$
+At low energy the phase shift goes to zero in proportion to $k$:
+
+$$
+delta approx -k a_s
+$$
+
+The length $a_s$ is the scattering length, and the cross section tends to $4 pi
+a_s^2$. For the square well,
+
+$$
+a_s = a (1 - tan(kappa_0 a) slash (kappa_0 a)), quad kappa_0 = sqrt(2 V_0)
+$$
+
 The scattering length depends on the depth in a sharp way. It diverges when the
 well just binds a new state, and it is zero when $tan(kappa_0 a) = kappa_0 a$.
 
 The code takes two wells with $a = 2$. The depth $V_0 = 1$ has a large $a_s$.
 The depth $V_0 = 2.52$ has $a_s approx 0$.
+
+### Before you run it, guess
+
+We raise $V_0$ from 1.00 to 2.52. Will the low-energy cross section be smaller
+or larger? How many bound states does the 2.52 well have?
+
+1. Larger, and one bound state.
+2. Smaller, and one bound state.
+3. Smaller, and two bound states.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The answer is 2. A bound state exists when $kappa_0 a > pi slash 2$, and a
+second one when $kappa_0 a > 3 pi slash 2$. For $V_0 = 2.52$, $kappa_0 a approx
+4.49$, which is below $3 pi slash 2 approx 4.71$. So there is one bound state.
+The cross section drops because the phase shift passes through $pi$ at low $k$,
+and $sin^2 delta$ is zero there.
+</details>
 
 ```python playground
 import numpy as np
@@ -152,25 +193,6 @@ well were not there.
 This is the Ramsauer-Townsend effect. Slow electrons pass through the noble
 gases with almost no scattering. A well with one bound state and the right depth
 acts the same way.
-
-### Before you run it, guess
-
-We raise $V_0$ from 1.00 to 2.52. Will the low-energy cross section be smaller
-or larger? How many bound states does the 2.52 well have?
-
-1. Larger, and one bound state.
-2. Smaller, and one bound state.
-3. Smaller, and two bound states.
-
-<details data-answer="2">
-<summary>Result</summary>
-
-The answer is 2. A bound state exists when $kappa_0 a > pi slash 2$, and a
-second one when $kappa_0 a > 3 pi slash 2$. For $V_0 = 2.52$, $kappa_0 a approx
-4.49$, which is below $3 pi slash 2 approx 4.71$. So there is one bound state.
-The cross section drops because the phase shift passes through $pi$ at low $k$,
-and $sin^2 delta$ is zero there.
-</details>
 
 **Calculate.** A well gives $a_s = 3$ at low energy. What is the cross section?
 

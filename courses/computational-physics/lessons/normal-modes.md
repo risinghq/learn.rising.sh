@@ -32,23 +32,6 @@ you get $K bold(v) = omega^2 bold(v)$. So $omega^2$ is an eigenvalue of $K$ and
 $bold(v)$ is its eigenvector. The matrix $K$ is symmetric, so
 `numpy.linalg.eigh` gives real eigenvalues and orthogonal eigenvectors.
 
-```python playground
-import numpy as np
-
-k, m = 1.0, 1.0
-K = np.array([[2 * k, -k, 0], [-k, 2 * k, -k], [0, -k, 2 * k]]) / m
-w2, modes = np.linalg.eigh(K)
-for w, v in zip(np.sqrt(w2), modes.T):
-    v = v * np.sign(v[np.abs(v) > 1e-9][0])
-    print(f"omega {w:.4f}  shape {np.round(v / abs(v).max(), 3)}")
-```
-
-```text
-omega 0.7654  shape [0.707 1.    0.707]
-omega 1.4142  shape [ 1. -0. -1.]
-omega 1.8478  shape [ 0.707 -1.     0.707]
-```
-
 ### Before you run it, guess
 
 What does the slowest mode look like?
@@ -68,6 +51,23 @@ signs, so every spring is stretched as much as possible. The more the shape
 changes sign, the higher the frequency.
 
 </details>
+
+```python playground
+import numpy as np
+
+k, m = 1.0, 1.0
+K = np.array([[2 * k, -k, 0], [-k, 2 * k, -k], [0, -k, 2 * k]]) / m
+w2, modes = np.linalg.eigh(K)
+for w, v in zip(np.sqrt(w2), modes.T):
+    v = v * np.sign(v[np.abs(v) > 1e-9][0])
+    print(f"omega {w:.4f}  shape {np.round(v / abs(v).max(), 3)}")
+```
+
+```text
+omega 0.7654  shape [0.707 1.    0.707]
+omega 1.4142  shape [ 1. -0. -1.]
+omega 1.8478  shape [ 0.707 -1.     0.707]
+```
 
 ## Any motion is a sum of modes
 
@@ -177,8 +177,8 @@ would repeat exactly.
 
 - A system with two modes of nearly equal frequency shows beats. Pluck two
   weakly coupled pendulums and sketch the motion of each.
-- Which mode of the three-mass chain could you excite by pushing the middle mass
-  alone? Why not the others?
+- You push the middle mass of the three-mass chain alone. Which mode can you not
+  excite, and why?
 - What changes in $K$ if the masses are different? Does `eigh` still apply?
 
 ## Summary

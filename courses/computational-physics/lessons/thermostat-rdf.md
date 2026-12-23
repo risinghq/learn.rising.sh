@@ -2,7 +2,7 @@
 
 You can ask the atoms what phase they are in. The answer is in the structure:
 how likely is it to find a second atom at a distance $r$ from the first? That is
-the radial distribution function $g(r)$. It is flat for a gas, shows a few
+the radial distribution function $g(r)$. It shows one low peak for a gas, a few
 damped peaks for a liquid, and shows sharp peaks for a solid.
 
 This lesson sets the temperature, then measures $g(r)$ in three states.
@@ -225,20 +225,20 @@ Below $r = 0.9$ every column is zero, because the repulsive wall forbids it. The
 columns then separate:
 
 - **Solid.** A tall peak of 3.15 at $r = 1.1$, then $g = 0.02$ at 1.3: almost no
-  atom sits between the first and second shell. The second peak at 1.9 is sharp
-  too. This is a lattice.
+  atom sits between the first and second shell. The peak at 1.9, the third
+  shell, is sharp too. This is a lattice.
 - **Liquid.** The first peak is lower at 2.23 and the gap at 1.3 is filled in
   ($g = 1.18$). The later peaks wash out toward 1.
-- **Gas.** The peak is only 1.68, and the curve is flat near 1 from 1.5 on. Only
-  the excluded core is left.
+- **Gas.** The peak is only 1.68, and the curve is flat near 1 from 1.5 on. No
+  shell is left past the first.
 
 ```figure
 rdf-viewer
 ```
 
-The integral of $g(r)$ over the first peak gives the number of nearest
-neighbours, 12 for a perfect fcc solid. This is how experiments read structure
-from neutron and X-ray scattering.
+The integral of $4 pi rho r^2 g(r)$ over the first peak gives the number of
+nearest neighbours, 12 for a perfect fcc solid. This is how experiments read
+structure from neutron and X-ray scattering.
 
 **Calculate.** In which column is $g(1.1) / g(1.3)$ largest?
 
@@ -271,7 +271,7 @@ shells.
 - The radial distribution function $g(r)$ counts pairs by distance, normalised
   by the ideal gas.
 - Solids show sharp peaks and deep gaps, liquids a damped first peak and a flat
-  tail, and gases a flat line at 1 past the core.
+  tail, and gases one low peak and then a flat line at 1.
 - Measure after equilibrating, in NVE, averaging over many snapshots.
 
 ## To go further

@@ -46,7 +46,7 @@ tail-pressure
 We test it on a short run: 108 atoms at $rho = 0.8$ and $k T = 1$. The
 thermostat holds the temperature for 300 steps, and we then sample 10
 configurations from 300 free steps. For each, we compute the pressure with three
-cutoffs. The largest cutoff that fits is $L slash 2 = 2.57$.
+cutoffs. The largest cutoff that fits is $L slash 2 = 2.56$.
 
 ```python playground
 import math

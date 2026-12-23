@@ -105,9 +105,9 @@ N =   1000000: 2.0009 +- 0.0010   (exact 2, off by 0.0009)
 
 Every error bar here covers the true value of 2. The rate is slow: a hundred
 times more points give ten times less error. Simpson's rule on this integral
-reaches machine precision with a few hundred points. It does so only in one
-dimension. A grid with 10 points per axis in 10 dimensions has $10^10$ points.
-Monte Carlo has the same $1 / sqrt(N)$ in 10 dimensions as in 1.
+gives nine correct digits with 200 points. It does so only in one dimension. A
+grid with 10 points per axis in 10 dimensions has $10^10$ points. Monte Carlo
+has the same $1 / sqrt(N)$ in 10 dimensions as in 1.
 
 ```figure
 mc-error

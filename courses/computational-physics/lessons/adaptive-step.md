@@ -6,7 +6,7 @@ star at the near point. One step that is small enough for the whip wastes
 thousands of steps on the crawl. This lesson lets the method choose its own
 step.
 
-You need RK4 and the order of a method from the first unit.
+You need RK4 and the order of a method from the convergence lesson.
 
 ## The cost of one size for all
 
@@ -103,6 +103,25 @@ If it is at or below, accept the better answer and move on.
 
 ## Run it
 
+### Before you run it, guess
+
+You tighten the tolerance by a factor of $10^4$, from $10^(-4)$ to $10^(-8)$.
+Roughly how many times more steps does the method take?
+
+1. $10^4$ times, one for one with the tolerance.
+2. About 5 times.
+3. About 100 times.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. The error per step falls as $h^5$, so a factor $10^4$ in tolerance
+needs $h$ smaller by only $(10^4)^(1/5) = 6.3$. The run below takes 29 steps,
+then 138. That is why high-order adaptive methods reach very small errors
+cheaply.
+
+</details>
+
 ```python playground
 import math
 
@@ -164,25 +183,6 @@ At $10^(-8)$ the method needs 138 accepted steps and reaches $3.6 times
 costs three RK4 steps, so even counting those the cost is under 500 steps
 against 5000. The step ranges from 0.002 at the near point to 0.27 far away: a
 factor of 150.
-
-### Before you run it, guess
-
-You tighten the tolerance by a factor of $10^4$, from $10^(-4)$ to $10^(-8)$.
-Roughly how many times more steps does the method take?
-
-1. $10^4$ times, one for one with the tolerance.
-2. About 5 times.
-3. About 100 times.
-
-<details data-answer="2">
-<summary>Result</summary>
-
-The second. The error per step falls as $h^5$, so a factor $10^4$ in tolerance
-needs $h$ smaller by only $(10^4)^(1/5) = 6.3$. The table shows 29 steps
-become 138. That is why high-order adaptive methods reach very small errors
-cheaply.
-
-</details>
 
 ## Local error is not global error
 

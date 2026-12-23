@@ -27,6 +27,25 @@ We list every walk up to $n = 11$ and average $R^2$, the squared distance from
 start to end, over all of them. Exact enumeration has no sampling noise, so the
 table is the true average.
 
+### Before you run it, guess
+
+For a plain walk $chevron.l R^2 chevron.r prop n$. For the self-avoiding walk we
+fit $chevron.l R^2 chevron.r prop n^(2 nu)$. The theory value is $nu = 3 slash
+4$ in two dimensions. Will the fitted exponent of $R^2$ be
+
+1. Below 1.
+2. Equal to 1.
+3. Between 1 and 2.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+Option 3. The fit below gives about 1.44 against the theory 1.50. The chain
+pushes itself apart, so it is longer than a plain walk, but it is not a straight
+rod (exponent 2).
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -78,25 +97,6 @@ fitted exponent of R^2 against n: 1.44  (theory 2 nu = 1.50)
 The walk count grows by a factor near 2.7 per step, not 4. The mean $R^2$ grows
 faster than $n$.
 
-### Before you run it, guess
-
-For a plain walk $chevron.l R^2 chevron.r prop n$. For the self-avoiding walk we
-fit $chevron.l R^2 chevron.r prop n^(2 nu)$. The theory value is $nu = 3 slash
-4$ in two dimensions. Will the fitted exponent of $R^2$ be
-
-1. Below 1.
-2. Equal to 1.
-3. Between 1 and 2.
-
-<details data-answer="3">
-<summary>Result</summary>
-
-Option 3. The table gives about 1.44 against the theory 1.50. The chain pushes
-itself apart, so it is longer than a plain walk, but it is not a straight rod
-(exponent 2).
-
-</details>
-
 **Calculate.** A plain walk has $n$ steps and $R^2 = n$. For $n = 11$ the table
 gives $R^2 approx 30$. By what factor is the chain stretched in length?
 
@@ -116,4 +116,4 @@ times more expensive.
 
 - The rule removes paths: 100 walks of 4 steps instead of 256.
 - The exact average $R^2$ grows with an exponent near $2 nu = 1.5$, not 1.
-- Exact enumeration is a ceiling near $n = 20$. Beyond it we sample.
+- Exact enumeration in Python stops near $n = 20$. Beyond it we sample.

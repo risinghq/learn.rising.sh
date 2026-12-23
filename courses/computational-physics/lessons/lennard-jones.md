@@ -7,7 +7,7 @@ on each one, and integrates Newton's second law step by step.
 This lesson builds the two parts every such program needs: the force between two
 atoms, and an integrator that does not drift.
 
-You need the lessons of the first unit, for velocity Verlet and energy drift.
+You need the leapfrog step and the energy drift from the first unit.
 
 ## The pair potential
 
@@ -71,8 +71,8 @@ lj-curve
 
 ## Integrating the motion
 
-Each atom has an acceleration $a = F / m$. The velocity-Verlet step you met in
-the first unit updates position and velocity in two halves:
+Each atom has an acceleration $a = F / m$. The velocity-Verlet step is the
+leapfrog of the first unit, written as one update of position and velocity:
 
 $$
 x(t + Delta t) = x + v Delta t + 1/2 a Delta t^2, quad

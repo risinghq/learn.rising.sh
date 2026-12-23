@@ -122,8 +122,8 @@ U / N = -J tanh(J / (k T)), quad C / N = k (J / (k T))^2 / cosh^2(J / (k T))
 $$
 
 Run the chain from all spins up. Throw away the first 200 sweeps while it
-forgets its start. Then average the energy over 2000 sweeps. This is
-equilibration.
+forgets its start. This is equilibration. Then average the energy over 2000
+sweeps.
 
 ```python playground
 import math
@@ -232,7 +232,7 @@ for kT in [0.5, 1.0, 2.0]:
   2.0  0.198   0.197
 ```
 
-The warm value agrees. The cold ones are 10 to 20 percent high. A variance needs
+The warm value agrees. The cold ones are 7 and 19 percent high. A variance needs
 many independent samples, and sweeps at low temperature are far from
 independent. The 2-D lesson measures that.
 

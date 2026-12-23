@@ -1,18 +1,22 @@
 # Quantum: the variational principle
 
-The matrix method of the last lesson needs a grid. Sometimes we only want the
-ground-state energy and a guess of the wave function. The variational principle
-gives that, and it never goes below the truth.
+The matrix method needs a grid. Sometimes we only want the ground-state energy
+and a guess of the wave function. The variational principle gives that, and it
+never goes below the truth.
 
 You need the matrix lesson. We use $ħ = m = 1$.
 
 ## The principle
 
-For any normalised trial function
-$psi$, $$ E[psi] = chevron.l psi | H | psi chevron.r >= E_0 $$ The ground-state
-energy is a lower bound of every trial energy. A better guess gives a lower
-number. We build a trial function with a parameter, minimise $E$ over it, and
-the minimum is our best estimate.
+For any normalised trial function $psi$,
+
+$$
+E[psi] = chevron.l psi | H | psi chevron.r >= E_0
+$$
+
+The ground-state energy is a lower bound of every trial energy. A better guess
+gives a lower number. We build a trial function with a parameter, minimise $E$
+over it, and the minimum is our best estimate.
 
 ```exercise
 rayleigh-quotient
@@ -72,7 +76,7 @@ The curve has a minimum. A wide Gaussian ($alpha$ small) costs potential energy.
 A narrow one ($alpha$ large) costs kinetic energy. The best is a compromise at
 $alpha approx 0.91$. The formula $E = alpha slash 2 + 3 slash (16 alpha^2)$
 agrees with the grid. The exact ground energy is 0.6680, so the best Gaussian is
-within 2 percent and above it, as the principle says.
+about 2 percent above it, as the principle says.
 
 ## Many parameters
 
@@ -130,8 +134,9 @@ basis size   E0
 ```
 
 Adding a basis function never raises the energy, and it converges from above to
-the grid value 0.6679. One function is the plain oscillator ground state, with
-energy 1.0. Two functions already give 0.697.
+0.6680. The grid gives 0.6679, just below: its error can have either sign. One
+function is the plain oscillator ground state, with energy 1.0. Two functions
+already give 0.697.
 
 ### Before you run it, guess
 

@@ -11,10 +11,10 @@ the units of length.
 
 ## A move that keeps the tour valid
 
-A tour is an order of visits. We cannot move one city alone, because the tour
-would stop visiting every city once. The 2-opt move reverses a segment between
-positions $i$ and $j$. It removes two edges and adds two others, so the change
-in length costs four distances, not $N$.
+A tour is an order of visits. We cannot change one entry alone, because the tour
+would visit one city twice and miss another. The 2-opt move reverses a segment
+between positions $i$ and $j$. It removes two edges and adds two others, so the
+change in length costs four distances, not $N$.
 
 ```exercise
 reverse-segment
@@ -86,7 +86,7 @@ anneal beats quench on average: True
 anneal's worst beats quench's worst: True
 ```
 
-Both reduce the length from 22 to about 6. The quench walker accepts only
+Both reduce the length from 22 to about 6. The quench walker accepts almost only
 shorter tours, so it stops in the first local minimum it reaches. The annealed
 walker starts hot, accepts longer tours and leaves those minima behind. Its
 worst walker beats the quench's worst, and its mean is shorter.
@@ -125,8 +125,8 @@ walker by under 0.01 percent.
 
 ## What the table shows
 
-- A 2-opt move changes the length through four edges, so one move costs $O(1)$
-  and not $O(N)$.
+- A 2-opt move changes the length through four edges, so testing a move costs
+  $O(1)$ and not $O(N)$.
 - The quench ends in the nearest local minimum. The anneal escapes some of them.
 - The temperature schedule is a choice. Slower is better, and never certain.
 

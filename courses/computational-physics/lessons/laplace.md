@@ -17,9 +17,9 @@ $$
 nabla^2 T = (partial^2 T) / (partial x^2) + (partial^2 T) / (partial y^2) = 0
 $$
 
-Replace each second derivative with a difference, as in the heat lesson. On a
-square grid the equation reduces to one sentence: each interior point equals the
-mean of its four neighbours.
+Replace each second derivative with a difference. On a square grid the equation
+reduces to one sentence: each interior point equals the mean of its four
+neighbours.
 
 $$
 T_(i,j) = 1/4 (T_(i+1,j) + T_(i-1,j) + T_(i,j+1) + T_(i,j-1))

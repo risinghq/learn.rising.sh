@@ -32,8 +32,8 @@ E = 1/2 (p_x^2 + p_y^2) + V(x, y)
 $$
 
 stays fixed. For $E < 1/6$ the orbit cannot leave the triangle, since the
-potential is a bowl with a lip at $E = 1/6$. Within the bowl the orbit has three
-tools of regularity to lose, and the section shows which it keeps.
+potential is a bowl with a lip at $E = 1/6$. Within the bowl an orbit can be
+regular or chaotic, and the section shows which.
 
 ## Why a section
 
@@ -113,9 +113,9 @@ $$
 f = (- x_0) / (x_1 - x_0)
 $$
 
-and apply it to $y$ and $p_y$, as the zero-crossing lesson did to the time. The
-error is of order $Delta t^2$ times a curvature, which is far smaller than the
-size of a cell in our tables.
+and apply it to $y$ and $p_y$, as the damped oscillator lesson did to the time.
+The error is of order $Delta t^2$ times a curvature, which is far smaller than
+the size of a cell in our tables.
 
 ```exercise
 section-crossings
@@ -127,6 +127,27 @@ We now collect 500 crossings for a few starts. To count how much of the plane an
 orbit uses, we cut the $(y, p_y)$ plane into squares of side $0.05$ and count
 the squares that hold a point. A curve touches few squares. An area touches
 many.
+
+### Before you run it, guess
+
+Two orbits have the same energy, $1/8$. One starts at $y = 0.1$ and the other at
+$y = -0.1$. The first touches 21 squares. How many does the second touch?
+
+1. About as many, since the energy is the same.
+2. A few more, maybe 30.
+3. Several times as many.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. At $E = 1/8$ the start at $y = 0.1$ sits on a torus: its $500$
+crossings fall on a closed curve and touch only $21$ squares. The start at $y =
+-0.1$ is in the chaotic sea, and its crossings fill $166$ squares. The energy
+cannot tell them apart. At $E = 1/12$ almost every start is regular, and at $E =
+1/6$ almost every start is chaotic. In between, the plane holds both, islands of
+order in a sea of chaos.
+
+</details>
 
 ```python playground
 from math import sqrt
@@ -190,28 +211,6 @@ E = 1/8,  y = 0.1  cells: 21
 E = 1/8,  y = -0.1 cells: 166
 E = 1/6,  y = -0.1 cells: 305
 ```
-
-### Before you run it, guess
-
-The first two rows share a bowl and nearly share a start. The third row has the
-same energy as the second and a start only $0.2$ away in $y$. How different are
-their counts?
-
-1. About the same, since the energy is the same.
-2. The third is a bit larger, maybe $30$ against $21$.
-3. The third is several times larger.
-
-<details data-answer="3">
-<summary>Result</summary>
-
-The third. At $E = 1/8$ the start at $y = 0.1$ sits on a torus: its $500$
-crossings fall on a closed curve and touch only $21$ squares. The start at $y =
--0.1$ is in the chaotic sea, and its crossings fill $166$ squares. The energy
-cannot tell them apart. At $E = 1/12$ almost every start is regular, and at $E =
-1/6$ almost every start is chaotic. In between, the plane holds both, islands of
-order in a sea of chaos.
-
-</details>
 
 ## What the tables show
 

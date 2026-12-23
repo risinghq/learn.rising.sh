@@ -87,7 +87,7 @@ before it repeats? Is that enough for $10^(12)$ walkers with $10^3$ steps each?
 
 At most $2^(31) approx 2 times 10^9$. A run needs $10^(15)$ numbers, so the
 stream would repeat half a million times over. Large runs need a longer period.
-NumPy's default generator has a period near $2^(19937)$.
+NumPy's default generator has a period of $2^(128)$.
 
 - The period is at most $2^(31)$, about $2 times 10^9$.
 - The run needs $10^(15)$ numbers, far more than the period.
@@ -164,8 +164,8 @@ A generator has to pass tests that match its use. Four are cheap:
 - A histogram of triples in the unit cube, as RANDU shows.
 
 Use a tested generator, and seed it when you want a repeat.
-`np.random.default_rng(seed)` does both. Every later lesson in this unit draws
-from it.
+`np.random.default_rng(seed)` does both. The sampling, random walk and
+percolation lessons draw from it.
 
 ## What the tables show
 
