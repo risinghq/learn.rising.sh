@@ -4,7 +4,7 @@ Every program that runs on a quantum computer follows the same recipe, from a
 toy example to a large-scale experiment. Here you walk through it with a program
 that runs on your own computer.
 
-You need the previous lesson, where you built and ran a Bell state.
+You need the first unit, where you built and ran a Bell state.
 
 ## The four steps
 

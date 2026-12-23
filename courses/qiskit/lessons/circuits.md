@@ -171,9 +171,9 @@ return?
 <details>
 <summary>Result</summary>
 
-3. Layer 1: H, X and Y at once, on different qubits. Layer 2: the CX between 0
-   and 1, with the Z on qubit 2 in parallel. Layer 3: the H on qubit 1, which
-   waits for the CX. If you said 6, you counted gates, not layers.
+The depth is 3. Layer 1: H, X and Y at once, on different qubits. Layer 2: the
+CX between 0 and 1, with the Z on qubit 2 in parallel. Layer 3: the H on qubit
+1, which waits for the CX. If you said 6, you counted gates, not layers.
 
 </details>
 
@@ -209,8 +209,8 @@ device.
 <details>
 <summary>Answer</summary>
 
-3. Layer 1: the H. Layer 2: the first CX. Layer 3: the second CX, and the X on
-   qubit 0 fits in the same layer because it uses another qubit.
+The depth is 3. Layer 1: the H. Layer 2: the first CX. Layer 3: the second CX,
+and the X on qubit 0 fits in the same layer because it uses another qubit.
 
 </details>
 

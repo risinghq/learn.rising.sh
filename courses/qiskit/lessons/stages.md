@@ -101,8 +101,8 @@ native SWAP. How many two-qubit gates do they add?
 <details>
 <summary>Answer</summary>
 
-12. Each SWAP is 3 CNOTs, so $4 times 3 = 12$. That is why minimizing SWAPs is
-    one of the main goals of the transpiler.
+They add 12: each SWAP is 3 CNOTs, and $4 times 3 = 12$. That is why minimizing
+SWAPs is one of the main goals of the transpiler.
 
 </details>
 

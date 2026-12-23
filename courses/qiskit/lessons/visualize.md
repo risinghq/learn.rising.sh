@@ -4,7 +4,7 @@ To see a circuit you can print it or draw it; to see a state or some results
 there are plots and matplotlib functions. Here you walk through them and use
 them to look at your spin chain.
 
-You need the lessons of this unit: Sampler, Estimator and `SparsePauliOp`.
+You need `SparsePauliOp`, Sampler and Estimator, from the earlier lessons.
 
 ## Drawing a circuit
 

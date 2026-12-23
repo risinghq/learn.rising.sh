@@ -204,8 +204,9 @@ print(Statevector(broken).expectation_value(magnetization(4)).real)
 - **An empty circuit.** A magnetization of exactly 1.0 after several steps means
   nothing ran. Write `qc.compose(s, inplace=True)` or `qc = qc.compose(s)`.
 - **Half the angle.** `rzz(theta)` applies $e^(-i theta Z Z / 2)$, so the angle
-  for $e^(-i J d t Z Z)$ is $2 J d t$. Passing $J d t$ simulates half the time,
-  and the curve looks smooth and plausible.
+  for $e^(-i J d t Z Z)$ is $2 J d t$, and `rx` works the same way. Without the
+  2 in both gates the circuit simulates half the time, and the curve looks
+  smooth and plausible.
 - **A missing `num_qubits`.** `from_sparse_list` cannot guess the width from the
   terms. Without `num_qubits` it raises an error, and a wrong width makes the
   observable and the circuit disagree.

@@ -50,11 +50,11 @@ three. With `optimization_level=3`, how many `ecr` gates does the result have?
 <details>
 <summary>Result</summary>
 
-3. Levels 0 and 1 give 6: the unitary and the SWAP are translated separately,
-   three each. Levels 2 and 3 merge them into a single two-qubit block, and any
-   two-qubit unitary can be built with at most three entangling gates. The
-   numbers can vary a little between machines. What does not change is the limit
-   of three at levels 2 and 3.
+It has 3. Levels 0 and 1 give 6: the unitary and the SWAP are translated
+separately, three each. Levels 2 and 3 merge them into a single two-qubit block,
+and any two-qubit unitary can be built with at most three entangling gates. The
+numbers can vary a little between machines. What does not change is the limit of
+three at levels 2 and 3.
 
 </details>
 

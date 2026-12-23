@@ -168,9 +168,9 @@ opts["resilience_level"] = 2
 <details data-kind="number" data-answer="1">
 <summary>Answer</summary>
 
-1. The primitive copies the dictionary when it is created, so the later change
-   to `opts` does not reach it. To change it you would need
-   `estimator.options.resilience_level = 2`.
+Level 1. The primitive copies the dictionary when it is created, so the later
+change to `opts` does not reach it. To change it you would need
+`estimator.options.resilience_level = 2`.
 
 </details>
 
