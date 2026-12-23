@@ -25,6 +25,7 @@ export function outline(course: Course): Outline {
     tagline: course.tagline,
     summary: course.summary,
     art: course.art,
+    video: course.video,
     authors: course.authors,
     units: course.units,
     lessons: course.lessons.map(lessonRef),

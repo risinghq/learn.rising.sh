@@ -13,6 +13,9 @@ const SERVED: [RegExp, string][] = [
   [/^course\.tar\.gz$/, "application/gzip"],
   [/^figures\/[\w-]+\.js$/, "text/javascript; charset=utf-8"],
   [/^art\/[\w-]+\.webp$/, "image/webp"],
+  [/^intro\.mp4$/, "video/mp4"],
+  [/^intro\.vtt$/, "text/vtt; charset=utf-8"],
+  [/^intro\.webp$/, "image/webp"],
 ];
 
 const ASSETS: Record<string, string> = {

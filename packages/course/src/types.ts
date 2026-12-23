@@ -62,6 +62,8 @@ export type Course = {
   summary: string;
   /** The cover picture's stem under `art/`. */
   art: string | null;
+  /** The bucket folder of the intro video, its poster and captions. Older revisions lack it. */
+  video?: string | null;
   authors: Author[];
   units: Unit[];
   lessons: Lesson[];
@@ -105,6 +107,7 @@ export type Outline = Pick<
   | "tagline"
   | "summary"
   | "art"
+  | "video"
   | "authors"
   | "units"
 > & {

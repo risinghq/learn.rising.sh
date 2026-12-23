@@ -11,5 +11,5 @@ export const GET: APIHandler = async (event) => {
   const type = contentType(file);
   if (!type || !isName(slug) || !isName(rev))
     return new Response("Not found", { status: 404 });
-  return revisionFile(slug, rev, file, type);
+  return revisionFile(slug, rev, file, type, event.request);
 };

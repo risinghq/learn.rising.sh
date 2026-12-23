@@ -1,6 +1,7 @@
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 import { GetStarted } from "../../components/GetStarted";
 import { ArrowIcon } from "../../components/Icons";
+import { IntroVideo } from "../../components/IntroVideo";
 import { LanguageTag } from "../../components/LanguageTag";
 import { PageHead } from "../../components/PageHead";
 import { SiteHeader } from "../../components/SiteHeader";
@@ -223,6 +224,15 @@ export default function CourseHome() {
         </div>
       </Show>
       <main class={["page", styles.home]}>
+        <Show when={course.outline.video}>
+          {(folder) => (
+            <IntroVideo
+              slug={course.outline.slug}
+              title={course.outline.title}
+              folder={folder()}
+            />
+          )}
+        </Show>
         <Show when={!course.progress && count().exercises > 0}>
           <GetStarted
             example={course.outline.slug}

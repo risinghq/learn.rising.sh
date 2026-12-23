@@ -112,8 +112,9 @@ export async function revisionFile(
   rev: string,
   file: string,
   type: string,
+  request: Request,
 ): Promise<Response> {
-  return unchanging(objectKey(slug, rev, file), type);
+  return unchanging(objectKey(slug, rev, file), type, request);
 }
 
 /** A script, style or font of another build. */
@@ -123,14 +124,40 @@ export async function keptAsset(name: string): Promise<Response> {
   return unchanging(assetKey(name), type);
 }
 
-async function unchanging(key: string, type: string): Promise<Response> {
-  const object = await env.COURSES.get(key);
-  if (!object) return new Response("Not found", { status: 404 });
-  return new Response(object.body, {
-    headers: {
-      "content-type": type,
-      "cache-control": "public, max-age=31536000, immutable",
-      etag: object.httpEtag,
-    },
+const RANGE = /^bytes=(\d+)-(\d*)$/;
+
+/** Safari plays a video only from a server that answers with the bytes it asked for. */
+async function unchanging(
+  key: string,
+  type: string,
+  request?: Request,
+): Promise<Response> {
+  const [, from, to] = RANGE.exec(request?.headers.get("range") ?? "") ?? [];
+  const headers = new Headers({
+    "content-type": type,
+    "cache-control": "public, max-age=31536000, immutable",
+    "accept-ranges": "bytes",
   });
+  if (from === undefined) {
+    const object = await env.COURSES.get(key);
+    if (!object) return new Response("Not found", { status: 404 });
+    headers.set("etag", object.httpEtag);
+    return new Response(object.body, { headers });
+  }
+  const size = (await env.COURSES.head(key))?.size;
+  if (size === undefined) return new Response("Not found", { status: 404 });
+  const offset = Number(from);
+  const end = Math.min(to ? Number(to) : size - 1, size - 1);
+  if (offset > end)
+    return new Response(null, {
+      status: 416,
+      headers: { "content-range": `bytes */${size}` },
+    });
+  const length = end - offset + 1;
+  const part = await env.COURSES.get(key, { range: { offset, length } });
+  if (!part) return new Response("Not found", { status: 404 });
+  headers.set("etag", part.httpEtag);
+  headers.set("content-range", `bytes ${offset}-${end}/${size}`);
+  headers.set("content-length", String(length));
+  return new Response(part.body, { status: 206, headers });
 }
