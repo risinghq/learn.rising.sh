@@ -41,7 +41,7 @@ function PullError() {
     <Terminal
       title="analysis"
       class={styles.terminal}
-      scroll={moves(fixed, { y: -50 }, 0)}
+      scroll={moves(fixed, { y: -46 }, 0)}
     >
       <Command at={at("4a", 0.85)} pace={0.06}>
         git pull

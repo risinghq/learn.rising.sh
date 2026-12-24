@@ -18,7 +18,7 @@
     "@fontsource/stix-two-math": "5.3.1",
     "@learn/course": "workspace:*",
     "@lezer/highlight": "^1.2.5",
-    "@risinghq/ui": "0.0.13",
+    "@risinghq/ui": "0.0.20",
     "@solidjs/meta": "2.0.0",
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.4",

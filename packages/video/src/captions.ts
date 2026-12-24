@@ -6,7 +6,8 @@ export interface Word {
   end: number;
 }
 
-const LONGEST_CAPTION = 62;
+/** One line of the player, or two short ones on a phone held upright. */
+const LONGEST_CAPTION = 50;
 const SHORTEST_CLAUSE = 24;
 
 function clock(seconds: number) {
@@ -17,41 +18,52 @@ function clock(seconds: number) {
 
 const text = (words: Word[]) => words.map((word) => word.show).join(" ");
 
-/** A caption ends with a sentence, with a clause once it is long enough, or before it gets too long. */
-function split(words: Word[]) {
-  const lines: Word[][] = [];
+/** A phrase ends with a sentence, or with a clause once it is long enough. */
+function phrases(words: Word[]) {
+  const found: Word[][] = [];
   let current: Word[] = [];
 
   for (const word of words) {
-    if (
-      current.length > 0 &&
-      text(current).length + word.show.length > LONGEST_CAPTION
-    ) {
-      lines.push(current);
-      current = [];
-    }
-
     current.push(word);
     const line = text(current);
-    if (
+    const ends =
       /[.?]$/.test(line) ||
-      (line.endsWith(",") && line.length >= SHORTEST_CLAUSE)
-    ) {
-      lines.push(current);
+      (line.endsWith(",") && line.length >= SHORTEST_CLAUSE);
+
+    if (ends) {
+      found.push(current);
       current = [];
     }
   }
 
-  return current.length > 0 ? [...lines, current] : lines;
+  return current.length > 0 ? [...found, current] : found;
+}
+
+/** Cuts a long phrase into lines of about one length, so no word is left alone. */
+function lines(phrase: Word[]): Word[][] {
+  const { length } = text(phrase);
+  if (length <= LONGEST_CAPTION || phrase.length === 1) return [phrase];
+
+  const wanted = length / Math.ceil(length / LONGEST_CAPTION);
+  const size = (count: number) => text(phrase.slice(0, count)).length;
+  let count = 1;
+  while (
+    size(count + 1) <= LONGEST_CAPTION &&
+    Math.abs(size(count + 1) - wanted) <= Math.abs(size(count) - wanted)
+  ) {
+    count += 1;
+  }
+
+  return [phrase.slice(0, count), ...lines(phrase.slice(count))];
 }
 
 /** The spoken words as WebVTT. */
 export function captions(words: Word[]) {
-  const lines = split(words);
+  const all = phrases(words).flatMap(lines);
 
-  const cues = lines.map((line, index) => {
+  const cues = all.map((line, index) => {
     const starts = line[0].start + LEAD;
-    const next = lines[index + 1]?.[0].start ?? Infinity;
+    const next = all[index + 1]?.[0].start ?? Infinity;
     const ends = Math.min(line[line.length - 1].end + LEAD + 0.3, next + LEAD);
     return `${clock(starts)} --> ${clock(ends)}\n${text(line)}\n`;
   });

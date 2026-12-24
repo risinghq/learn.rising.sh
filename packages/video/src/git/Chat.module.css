@@ -4,10 +4,11 @@
 }
 
 .terminal {
+  --terminal-line: 46px;
   left: 90px;
-  top: 95px;
+  top: 50px;
   width: 1740px;
-  height: 890px;
+  height: 850px;
 }
 
 /* One picture, 1920 px, to the right of the terminal. */
