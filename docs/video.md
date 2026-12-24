@@ -17,7 +17,9 @@ The video itself is not in git. The R2 bucket `learn-courses` holds it in
 `courses/COURSE/FOLDER/`, as `intro.mp4`, with `intro.vtt` and the poster
 `intro.webp`. `FOLDER` is the first 12 characters of a SHA-256 over the three
 files. Browsers keep these files for a year, so a new cut goes in a new folder.
-`video = "FOLDER"` in `course.toml` shows it on the course page.
+`video = "FOLDER"` in `course.toml` puts a "Watch the intro" button in the
+course page's hero, which plays the video in a dialog. The player is
+`VideoPlayer` from [@risinghq/ui](https://ui.rising.sh/components/video-player).
 
 ## Script
 

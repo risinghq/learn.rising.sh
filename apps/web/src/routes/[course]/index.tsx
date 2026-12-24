@@ -178,6 +178,15 @@ export default function CourseHome() {
                   </Show>
                 )}
               </Show>
+              <Show when={course.outline.video}>
+                {(folder) => (
+                  <IntroVideo
+                    slug={course.outline.slug}
+                    title={course.outline.title}
+                    folder={folder()}
+                  />
+                )}
+              </Show>
               <Show
                 when={complete() && course.progress}
                 fallback={<span class={styles.note}>Free certificate</span>}
@@ -224,15 +233,6 @@ export default function CourseHome() {
         </div>
       </Show>
       <main class={["page", styles.home]}>
-        <Show when={course.outline.video}>
-          {(folder) => (
-            <IntroVideo
-              slug={course.outline.slug}
-              title={course.outline.title}
-              folder={folder()}
-            />
-          )}
-        </Show>
         <Show when={!course.progress && count().exercises > 0}>
           <GetStarted
             example={course.outline.slug}

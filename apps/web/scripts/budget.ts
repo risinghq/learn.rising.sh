@@ -22,8 +22,8 @@ const budgets: { name: string; match: RegExp; limit: number; gzip: boolean }[] =
       gzip: true,
     },
     {
-      name: "shared runtime (account)",
-      match: /^account-.*\.js$/,
+      name: "shared runtime (query)",
+      match: /^query-.*\.js$/,
       limit: 60 * KB,
       gzip: true,
     },
