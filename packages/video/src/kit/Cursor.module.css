@@ -2,12 +2,11 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 40px;
+  width: 35px;
   overflow: visible;
-  fill: var(--ink);
-  stroke: var(--surface);
-  stroke-width: 2.4;
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.05;
   stroke-linejoin: round;
-  paint-order: stroke;
-  filter: drop-shadow(0 4px 5px #1c185859);
+  filter: drop-shadow(0 3px 4px #1c185840);
 }
