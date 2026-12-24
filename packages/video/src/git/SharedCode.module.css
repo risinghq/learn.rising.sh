@@ -2,9 +2,15 @@
   inset: 0;
 }
 
-.command {
+.commands {
   position: absolute;
+  left: 275px;
   top: 770px;
+  display: flex;
+  gap: 40px;
+}
+
+.command {
   width: 430px;
   padding: 30px 0;
   border: 2px solid var(--line);
@@ -12,18 +18,6 @@
   background: var(--surface);
   font: 600 50px var(--mono);
   text-align: center;
-}
-
-.command:nth-of-type(1) {
-  left: 275px;
-}
-
-.command:nth-of-type(2) {
-  left: 745px;
-}
-
-.command:nth-of-type(3) {
-  left: 1215px;
 }
 
 .git {

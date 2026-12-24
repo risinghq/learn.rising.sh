@@ -4,11 +4,9 @@
   border-radius: 34px 34px 8px 34px;
   background: var(--accent);
   color: #fff;
-  font: 600 var(--bubble-size, 50px) / 1.25 var(--sans);
+  font: var(--bubble-weight, 600) var(--bubble-size, 50px) / 1.25 var(--sans);
 }
 
-.quote {
-  margin-top: 14px;
-  color: var(--accent-faint);
-  font: 500 30px/1.4 var(--mono);
+.pasted {
+  margin-top: 18px;
 }

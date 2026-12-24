@@ -7,14 +7,28 @@
 
 .file {
   --lit: 0;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 32px;
   height: 132px;
   padding: 0 44px;
   border-bottom: 2px solid var(--paper);
-  background: color-mix(in srgb, #ecebfc calc(var(--lit) * 100%), transparent);
+  background: color-mix(in srgb, #ecebfc calc(var(--lit) * 100%), var(--surface));
   font: 600 54px var(--sans);
+}
+
+/* A copy slides out from under the row above it. */
+.file:nth-last-child(1) {
+  z-index: 1;
+}
+
+.file:nth-last-child(2) {
+  z-index: 2;
+}
+
+.file:nth-last-child(3) {
+  z-index: 3;
 }
 
 .icon {

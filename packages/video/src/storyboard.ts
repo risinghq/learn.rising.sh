@@ -8,7 +8,10 @@ interface Moment {
 }
 
 interface Scene<Label extends string> {
-  /** Keyed by label: "2a" is the first moment of scene 2. */
+  /**
+   * Keyed by label: "2a" is the first moment of number 2. A scene holds two
+   * numbers when one drawing goes on from the first to the second.
+   */
   moments: { [label in Label]?: Moment };
   /** When it starts to leave, in seconds of the voice. The last scene stays. */
   ends?: number;
@@ -29,18 +32,31 @@ export interface Storyboard<Label extends string = string> {
   at: (label: Label, after?: number) => number;
 }
 
-function checkLabels(scene: Scene<string>, number: number) {
-  const labels = Object.keys(scene.moments);
-  const wrong = labels.find((label) => Number.parseInt(label, 10) !== number);
+const numberOf = (label: string) => Number.parseInt(label, 10);
 
-  if (labels.length === 0) throw new Error(`scene ${number} has no moment`);
-  if (wrong) throw new Error(`moment ${wrong} is in scene ${number}`);
+/** The numbers count up from 1, and each scene starts a new one. */
+function checkLabels(scenes: Scene<string>[]) {
+  let number = 0;
+
+  for (const scene of scenes) {
+    const labels = Object.keys(scene.moments);
+    if (labels.length === 0) {
+      throw new Error(`the scene after number ${number} has no moment`);
+    }
+
+    labels.forEach((label, index) => {
+      const next = numberOf(label) === number + 1;
+      const same = index > 0 && numberOf(label) === number;
+      if (!next && !same) throw new Error(`moment ${label} is out of order`);
+      number = numberOf(label);
+    });
+  }
 }
 
 export function defineStoryboard<const Label extends string>(
   board: Board<Label>,
 ): Storyboard<Label> {
-  board.scenes.forEach((scene, index) => checkLabels(scene, index + 1));
+  checkLabels(board.scenes);
 
   const moments = board.scenes.flatMap((scene) =>
     Object.entries<Moment | undefined>(scene.moments).flatMap(

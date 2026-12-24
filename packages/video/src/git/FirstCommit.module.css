@@ -20,8 +20,3 @@
   color: var(--muted);
   font: 500 44px var(--sans);
 }
-
-.branches {
-  left: 60px;
-  top: 135px;
-}
