@@ -1,3 +1,8 @@
+.windows {
+  position: absolute;
+  inset: 0;
+}
+
 .terminal {
   left: 90px;
   top: 95px;
@@ -5,8 +10,9 @@
   height: 890px;
 }
 
+/* One picture, 1920 px, to the right of the terminal. */
 .chat {
-  left: 260px;
+  left: calc(1920px + 260px);
   top: 170px;
   width: 1400px;
   height: 720px;

@@ -4,18 +4,16 @@ import { Cursor } from "../kit/Cursor.tsx";
 import { FolderIcon } from "../kit/Icons.tsx";
 import {
   appears,
-  fadesIn,
-  fadesOut,
   glows,
   lights,
   type Motions,
   moves,
-  presses,
   pulses,
   rises,
   settles,
   slides,
   travels,
+  unlights,
 } from "../kit/motion.ts";
 import styles from "./Folder.module.css";
 import { at } from "./storyboard.ts";
@@ -25,10 +23,16 @@ const FIRST_COPY = at("1b");
 const SECOND_COPY = at("1b", 2.2);
 
 /** Where the pointer rests, clear of the longest name. */
-const DATA = { x: 960, y: 290 };
-const ANALYSIS = { x: 860, y: 415 };
+const DATA = { x: 960, y: 268 };
+const ANALYSIS = { x: 860, y: 400 };
 
 const copied = (start: number) => [appears(start), slides(start, { y: -ROW })];
+
+/** A folder is lit from the click until its copy has been dragged out. */
+const dragged = (start: number) => [
+  lights(start - 0.45, 0.1),
+  unlights(start + 0.6, 0.25),
+];
 
 function File(props: {
   name: string;
@@ -50,20 +54,18 @@ function File(props: {
   );
 }
 
-/** It looks over the folders, drags two copies out of `analysis`, and points at the odd date. */
+/** It looks over the folders, drags out a copy and a copy of that, and points at the odd date. */
 function Hand() {
   return (
     <Cursor
       ref={[
-        travels(0, { x: 1250, y: 960 }, 0),
-        fadesIn(at("1a", 0.6), 0.25),
-        travels(at("1a", 0.7), DATA, 1.3),
-        travels(at("1a", 2.9), ANALYSIS, 0.7),
-        presses(at("1a", 3.95)),
+        travels(0, { x: 1500, y: 1110 }, 0),
+        travels(at("1a", 0.2), DATA, 1.6),
+        travels(at("1a", 3.3), ANALYSIS, 0.8),
         moves(FIRST_COPY, { y: ANALYSIS.y + ROW }, 0.6),
         moves(SECOND_COPY, { y: ANALYSIS.y + 2 * ROW }, 0.6),
-        travels(at("1b", 3.4), { x: 1570, y: ANALYSIS.y + 2 * ROW + 20 }, 1),
-        fadesOut(at("1c", 1.6)),
+        travels(at("1b", 3.4), { x: 1590, y: ANALYSIS.y + 2 * ROW + 24 }, 1),
+        travels(at("1c", 2), { x: 1960, y: 960 }, 1),
       ]}
     />
   );
@@ -83,19 +85,19 @@ export function Folder() {
           name="data"
           date="3 Feb"
           age="old"
-          ref={[rises(0.35, 30), glows(at("1a", 1.8))]}
+          ref={[rises(0.35, 30), glows(at("1a", 1.5))]}
         />
         <File
           name="analysis"
           date="11 Mar"
           age="used"
-          ref={[rises(0.55, 30), glows(at("1a", 4))]}
+          ref={[rises(0.55, 30), ...dragged(FIRST_COPY)]}
         />
         <File
           name="analysis_final"
           date="28 Apr"
           age="recent"
-          ref={copied(FIRST_COPY)}
+          ref={[...copied(FIRST_COPY), ...dragged(SECOND_COPY)]}
         />
         <File
           name="analysis_final_2"
