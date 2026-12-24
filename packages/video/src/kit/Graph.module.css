@@ -1,0 +1,55 @@
+.graph {
+  position: absolute;
+}
+
+/* What each branch is drawn in: a line, and darker dots on it. */
+.main {
+  --branch: var(--accent);
+  --commit: var(--accent);
+}
+
+.violet {
+  --branch: var(--accent-soft);
+  --commit: #7f79ee;
+}
+
+.mauve {
+  --branch: #c9b6d8;
+  --commit: #a78fbd;
+}
+
+.orange {
+  --branch: #ff922b;
+  --commit: #e8740c;
+}
+
+/* pathLength is 1000, so an offset of 1000 hides any line and 0 shows it all. */
+.track {
+  fill: none;
+  stroke: var(--branch);
+  stroke-dasharray: 1000;
+  stroke-linecap: round;
+  stroke-width: 12;
+}
+
+.commit {
+  fill: var(--commit);
+  stroke: var(--paper);
+  stroke-width: 7;
+}
+
+.label {
+  fill: var(--ink);
+  font: 600 46px var(--sans);
+  text-anchor: middle;
+}
+
+.pointer {
+  fill: var(--accent);
+}
+
+.pointerName {
+  fill: #fff;
+  font: 600 42px var(--mono);
+  text-anchor: middle;
+}

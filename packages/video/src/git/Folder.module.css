@@ -1,0 +1,52 @@
+.folder {
+  left: 260px;
+  top: 110px;
+  width: 1400px;
+  height: 640px;
+}
+
+.file {
+  --lit: 0;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 132px;
+  padding: 0 44px;
+  border-bottom: 2px solid var(--paper);
+  background: color-mix(in srgb, #ecebfc calc(var(--lit) * 100%), transparent);
+  font: 600 54px var(--sans);
+}
+
+.icon {
+  display: contents;
+  color: var(--icon);
+  font-size: 72px;
+}
+
+.date {
+  --lit: 0;
+  margin-left: auto;
+  padding: 8px 20px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bad-soft) calc(var(--lit) * 100%), transparent);
+  color: color-mix(in srgb, var(--bad) calc(var(--lit) * 100%), var(--muted));
+  font-size: 44px;
+  font-weight: 500;
+}
+
+.old {
+  --icon: var(--accent-faint);
+}
+
+.used {
+  --icon: var(--accent-soft);
+}
+
+.recent {
+  --icon: var(--accent);
+}
+
+.question {
+  right: 260px;
+  top: 830px;
+}

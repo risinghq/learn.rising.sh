@@ -1,0 +1,14 @@
+.snippet {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 22px 36px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  font: 600 50px var(--mono);
+}
+
+.danger {
+  color: var(--bad);
+  font-weight: 700;
+}

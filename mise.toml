@@ -59,10 +59,10 @@ run = [
 ]
 
 [tasks."typecheck:ts"]
-description = "Check the TypeScript of the app, its tests, its build scripts, the Worker config, the course compiler, the CLI and the verifier with tsc"
+description = "Check the TypeScript of the app, its tests, its build scripts, the Worker config, the course compiler, the course videos, the CLI and the verifier with tsc"
 # cf workers types writes the ignored apps/web/.cloudflare/types that declare
 # cloudflare:workers and the Worker's bindings.
-run = ["cd apps/web && cf workers types", "tsc -p apps/web", "tsc -p apps/web/e2e", "tsc -p packages/course", "tsc -p apps/cli", "tsc -p apps/verify"]
+run = ["cd apps/web && cf workers types", "tsc -p apps/web", "tsc -p apps/web/e2e", "tsc -p packages/course", "tsc -p packages/video", "tsc -p apps/cli", "tsc -p apps/verify"]
 
 [tasks."build:font"]
 description = "Cut the STIX Two Math font to the glyphs the courses use (403 KB to 176 KB)"
@@ -137,6 +137,10 @@ run = [
   "bun build src/play/runner.ts --format=iife --minify --define 'process.env.NODE_ENV=\"development\"' --outfile public/play.js",
   "bun build src/play/python.worker.ts --format=esm --minify --outfile public/python.js",
 ]
+
+[tasks."build:video"]
+description = "Build a course video's page and captions from its voice: mise run build:video git MEDIA_DIR"
+run = "bun packages/video/src/build.ts"
 
 [tasks.dev]
 description = "Run the site on vite with the working tree's courses in its local bucket"

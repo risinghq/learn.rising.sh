@@ -1,0 +1,36 @@
+/* The colours and fonts of learn.rising.sh in its light theme. */
+@font-face {
+  font-family: "Figtree Variable";
+  font-weight: 300 900;
+  src: url("@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-weight: 100 800;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2");
+}
+
+:root {
+  --sans: "Figtree Variable";
+  --mono: "JetBrains Mono Variable";
+
+  --ink: #16161d;
+  --muted: #53536a;
+  --paper: #f3f3f6;
+  --surface: #fff;
+  --line: #e3e3e9;
+
+  --accent: #3d36d6;
+  --accent-soft: #a9a4ff;
+  --accent-faint: #d4d1ff;
+
+  --good: #1b7a48;
+  --bad: #b3261e;
+  --bad-soft: #fbe9e8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}

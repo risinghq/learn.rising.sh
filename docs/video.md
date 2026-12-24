@@ -33,6 +33,37 @@ Every scene is drawn in the course page's own style, without screenshots or
 photos. The words in it are real: terminal output, commit messages and commands
 come from a real run or source.
 
+## Scenes
+
+The picture is code, in `packages/video/src/`:
+
+- `COURSE/storyboard.ts`: the length, and when each numbered moment starts in
+  the voice.
+- `COURSE/`: one component per scene, with its layout in a stylesheet beside it.
+  `index.tsx` lists them in order.
+- `kit/`: what every course shares. The windows, terminal, chat bubble, commit
+  graph and icons, the colours and fonts in `tokens.css`, and every movement in
+  `motion.ts`.
+
+An element says how it moves in its `ref`, and counts its time from a moment:
+
+```tsx
+<Terminal title="analysis" ref={rises(at("4a", 0.2))}>
+  <Command at={at("4a", 0.85)} pace={0.06}>
+    git pull
+  </Command>
+</Terminal>
+```
+
+So a new start for 4a in the storyboard moves everything that counts from 4a. A
+scene holds no colour, font or easing of its own. When it needs a new part or
+movement, add it to `kit/`.
+
+`mise run build:video COURSE MEDIA_DIR` reads `cut/voice.mp3` and
+`cut/words.json` (each word with its start and end) from `MEDIA_DIR`. It writes
+the page to `work/` for the [HyperFrames](https://hyperframes.heygen.com)
+renderer, and the captions to `cut/`.
+
 ## Steps
 
 1. Write `intro.md` from the lesson text. Cut every scene that repeats a page.

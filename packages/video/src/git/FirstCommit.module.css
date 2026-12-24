@@ -1,0 +1,27 @@
+.heading {
+  top: 190px;
+}
+
+.commit {
+  left: 210px;
+  top: 350px;
+  width: 1500px;
+  height: 380px;
+  padding: 62px 70px;
+}
+
+.message {
+  font: 600 62px/1.3 var(--mono);
+  letter-spacing: -0.03em;
+}
+
+.author {
+  margin-top: 34px;
+  color: var(--muted);
+  font: 500 44px var(--sans);
+}
+
+.branches {
+  left: 60px;
+  top: 135px;
+}
