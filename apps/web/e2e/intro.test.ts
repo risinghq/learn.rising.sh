@@ -13,8 +13,8 @@ test("the hero opens the course's intro, and closing it stops the video", async 
   expect(await dialog.locator(":focus").count()).toBe(1);
 
   await page.keyboard.press("Escape");
-  await dialog.waitFor({ state: "hidden" });
-  expect(await page.locator("video").count()).toBe(0);
+  await page.locator("video").waitFor({ state: "detached" });
+  expect(await dialog.isVisible()).toBe(false);
   expect(await page.locator(":focus").textContent()).toContain(
     "Watch the intro",
   );
