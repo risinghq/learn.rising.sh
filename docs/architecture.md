@@ -8,13 +8,14 @@ code.
 
 ## Folders
 
-| Folder             | Contents                                                                           |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| `courses/`         | One folder per course: lessons, figures, exercises with their tests and solutions. |
-| `packages/course/` | The course compiler: a course folder to its exercise pack and its site content.    |
-| `apps/cli/`        | The `rising` command, in TypeScript, compiled to one native binary per system.     |
-| `apps/web/`        | The Solid app: the site Worker, the install script and the publish script.         |
-| `apps/verify/`     | The course authors' check, which drives the built `rising` binary.                 |
+| Folder             | Contents                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `courses/`         | One folder per course: lessons, figures, exercises with their tests and solutions.         |
+| `packages/course/` | The course compiler: a course folder to its exercise pack and its site content.            |
+| `packages/video/`  | The course videos: the shared drawing and motion kit, and one folder of scenes per course. |
+| `apps/cli/`        | The `rising` command, in TypeScript, compiled to one native binary per system.             |
+| `apps/web/`        | The Solid app: the site Worker, the install script and the publish script.                 |
+| `apps/verify/`     | The course authors' check, which drives the built `rising` binary.                         |
 
 ## Layers
 

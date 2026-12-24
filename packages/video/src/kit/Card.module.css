@@ -1,0 +1,19 @@
+.card {
+  position: absolute;
+  overflow: hidden;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 18px 50px #1c185814;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 92px;
+  padding: 0 44px;
+  border-bottom: 2px solid var(--line);
+  color: var(--muted);
+  font: 600 38px var(--sans);
+}

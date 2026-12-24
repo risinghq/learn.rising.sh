@@ -1,0 +1,31 @@
+.graph {
+  inset: 0;
+}
+
+.command {
+  position: absolute;
+  top: 770px;
+  width: 430px;
+  padding: 30px 0;
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  font: 600 50px var(--mono);
+  text-align: center;
+}
+
+.command:nth-of-type(1) {
+  left: 275px;
+}
+
+.command:nth-of-type(2) {
+  left: 745px;
+}
+
+.command:nth-of-type(3) {
+  left: 1215px;
+}
+
+.git {
+  color: var(--accent);
+}

@@ -1,0 +1,14 @@
+.stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}

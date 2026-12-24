@@ -1,0 +1,32 @@
+.body {
+  padding: 30px 44px;
+  font: 500 var(--terminal-size, 35px) / var(--terminal-line, 50px) var(--mono);
+  font-variant-ligatures: none;
+}
+
+.line {
+  --lit: 0;
+  width: max-content;
+  border-radius: 4px;
+  background: color-mix(in srgb, #d9d6fb calc(var(--lit) * 100%), transparent);
+  white-space: pre;
+}
+
+.prompt {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.good,
+.bad {
+  font-weight: 700;
+}
+
+.good,
+.tick {
+  color: var(--good);
+}
+
+.bad {
+  color: var(--bad);
+}
