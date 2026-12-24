@@ -7,13 +7,11 @@ re-record.
 
 ## Files
 
-A course keeps its video sources in `courses/COURSE/video/`:
+`courses/COURSE/video/intro.md` holds the script, with numbered scenes and what
+each one shows. A letter names a moment inside a scene, as in 4b.
 
-- `intro.md`: the script, with numbered scenes and what each one shows. A letter
-  names a moment inside a scene, as in 4b.
-- `intro.vtt`: the captions, required.
-
-The video itself is not in git. The R2 bucket `learn-courses` holds it in
+The video itself is not in git, and neither are its captions, which the build
+makes from the voice. The R2 bucket `learn-courses` holds it in
 `courses/COURSE/FOLDER/`, as `intro.mp4`, with `intro.vtt` and the poster
 `intro.webp`. `FOLDER` is the first 12 characters of a SHA-256 over the three
 files. Browsers keep these files for a year, so a new cut goes in a new folder.
@@ -62,6 +60,11 @@ So a new start for 4a in the storyboard moves everything that counts from 4a. A
 scene holds no colour, font or easing of its own. When it needs a new part or
 movement, add it to `kit/`.
 
+The player lays the captions and its controls over the bottom of the picture. A
+scene keeps its content above y = 900 of the 1080, and only a line or a
+background may cross the strip below. A caption is one line of up to 50
+characters.
+
 `mise run build:video COURSE MEDIA_DIR` reads `cut/voice.mp3` and
 `cut/words.json` (each word with its start and end) from `MEDIA_DIR`. It writes
 the page to `work/` for the [HyperFrames](https://hyperframes.heygen.com)
@@ -72,9 +75,9 @@ renderer, and the captions to `cut/`.
 1. Write `intro.md` from the lesson text. Cut every scene that repeats a page.
 2. Record the voice, then time the picture to its words. Use the colours, fonts
    and cover of the course page.
-3. Export the `.vtt` file and 1080p H.264 with its index at the front
-   (`-movflags +faststart`). Keep captions out of the picture: the player shows
-   them.
+3. Export the captions as `.vtt` and the picture as 1080p H.264 with its index
+   at the front (`-movflags +faststart`). Keep captions out of the picture: the
+   player shows them.
 4. Name the folder:
    `cat intro.mp4 intro.vtt intro.webp | sha256sum | cut -c1-12`.
 5. Upload each file from `apps/web`, with its type (`video/mp4`, `text/vtt`,

@@ -23,8 +23,8 @@ const FIRST_COPY = at("1b");
 const SECOND_COPY = at("1b", 2.2);
 
 /** Where the pointer rests, clear of the longest name. */
-const DATA = { x: 960, y: 268 };
-const ANALYSIS = { x: 860, y: 400 };
+const DATA = { x: 960, y: 218 };
+const ANALYSIS = { x: 860, y: 350 };
 
 const copied = (start: number) => [appears(start), slides(start, { y: -ROW })];
 

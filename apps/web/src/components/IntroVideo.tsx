@@ -58,17 +58,14 @@ export function IntroVideo(props: {
             seconds={SECONDS}
             autoplay
           />
-          <div class={styles.head}>
-            <p>{props.title}: the intro</p>
-            <button
-              type="button"
-              class={["icon-button", styles.close]}
-              aria-label="Close the video"
-              onClick={() => setOpen(false)}
-            >
-              <CloseIcon />
-            </button>
-          </div>
+          <button
+            type="button"
+            class={styles.close}
+            aria-label="Close the video"
+            onClick={() => setOpen(false)}
+          >
+            <CloseIcon />
+          </button>
         </Show>
       </dialog>
     </>

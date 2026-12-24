@@ -30,26 +30,18 @@
   font-weight: 400;
 }
 
-/* As wide as the window's height leaves room for: --rows is what stands above and below the
-   picture. A phone on its side scrolls instead of shrinking the picture to a stamp. */
+/* The picture alone on the dark page, as wide as the window's height leaves room for: --rows
+   is the close button and the space above and below. */
 .dialog {
-  --rows: 250px;
-  width: min(
-    100vw - 24px,
-    1120px,
-    max(480px, (100dvh - var(--rows)) * 16 / 9)
-  );
+  --rows: 92px;
+  width: min(100vw - 24px, 1280px, (100dvh - var(--rows)) * 16 / 9);
   max-width: none;
-  max-height: calc(100dvh - 24px);
+  max-height: none;
   margin: auto;
   padding: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.35);
+  overflow: visible;
+  background: none;
+  border: 0;
 }
 
 .dialog[open] {
@@ -59,7 +51,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(10 10 20 / 0.7);
+  background: rgb(10 10 20 / 0.85);
 }
 
 @keyframes rise {
@@ -69,29 +61,33 @@
   }
 }
 
-.head {
-  display: flex;
-  order: -1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 4px 4px 16px;
-  font-weight: 600;
-}
-
-.close {
-  width: 44px;
-  height: 44px;
-}
-
-/* The kit's player in this site's colours. */
 .player {
   --primary: var(--accent);
   --on-primary: var(--on-accent);
-  --fg: var(--text);
-  --fg-muted: var(--text2);
-  --surface-hover: var(--sunk);
-  --focus-ring: 0 0 0 2px var(--accent);
-  --video-radius: 0;
-  flex: none;
+}
+
+/* Above the picture, whose corners belong to the player. */
+.close {
+  display: grid;
+  order: -1;
+  place-items: center;
+  align-self: flex-end;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: none;
+  font-size: 22px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+}
+
+.close:focus-visible {
+  outline-color: #fff;
 }
