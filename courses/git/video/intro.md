@@ -3,44 +3,70 @@
 Length: 59 seconds. The commit message and the terminal output are real. The
 chat is drawn, and its commands are ones ChatGPT really gave.
 
-## 1. The folders (16 s)
+The numbers name the scenes, and the letters name the moments inside one.
+
+## 1. The folders (0:00)
 
 Voice: A lot of research code already has version control. There's a folder
 called analysis, another one called analysis final, and a third called analysis
 final two, which is somehow older than analysis final. And it works, as long as
 nobody else has to understand it.
 
-Screen: the folder list grows, and the date of `analysis_final_2` turns red. A
-message asks which one made Figure 2.
+- 1a: a paper's folder, with `data` and `analysis`.
+- 1b: `analysis_final` and `analysis_final_2` arrive.
+- 1c: the date of `analysis_final_2` turns red.
+- 1d: a message asks which one made Figure 2.
 
-## 2. Where Git comes from (12 s)
+## 2. Where Git comes from (0:16)
 
 Voice: Git wasn't made for research. It was made for the people who write Linux,
-so they could all work on the same code. But if you write code for your
-research, you have a small version of the same problem, so it's worth borrowing.
+so they could all work on the same code.
 
-Screen: the message of Git's first commit, with its author. Many branches on one
-line, then two people on one line.
+- 2a: the message of Git's first commit, with its author.
+- 2b: many branches grow on one line.
 
-## 3. The confusing part (17 s)
+## 3. The small version (0:23)
 
-Voice: The everyday commands are quick to learn. The confusing part comes later,
-when Git prints something you've never seen, so you paste it into ChatGPT, and
-it gives you a command to run. Often that works. But some of those commands
-throw work away, so it helps if at least one of you knows what's going on.
+Voice: But if you write code for your research, you have a small version of the
+same problem, so it's worth borrowing. The everyday commands are quick to learn.
 
-Screen: `git pull` on divergent branches. The chat answers `git pull --rebase`,
-which works, then `git reset --hard`. Two commits leave `main`, and `git reflog`
-still lists them.
+- 3a: your branch.
+- 3b: your co-author's branch.
+- 3c: the drawing makes room for `git add`, `git commit` and `git push`.
 
-## 4. The course (14 s)
+## 4. The confusing part (0:31)
+
+Voice: The confusing part comes later, when Git prints something you've never
+seen, so you paste it into ChatGPT, and it gives you a command to run. Often
+that works.
+
+- 4a: `git pull` on divergent branches, and its message selected.
+- 4b: the message pasted into a chat.
+- 4c: the answer, `git pull --rebase`, which works.
+
+## 5. The risky command (0:40)
+
+Voice: But some of those commands throw work away, so it helps if at least one
+of you knows what's going on.
+
+- 5a: the chat suggests `git reset --hard`.
+- 5b: two commits leave `main`.
+- 5c: `git reflog` still lists them.
+
+## 6. The course (0:45)
 
 Voice: That's what this course is for. We give you repositories that are already
 in trouble, you repair them on your own computer, and a test tells you when
-they're fixed. It takes about six hours, and you can do it one lesson at a time.
+they're fixed.
 
-Screen: four exercises, then `rising test` passing on `reflog-rescue`. The
-course cover and the address.
+- 6a: four exercises.
+- 6b: `rising test` passes on `reflog-rescue`.
+
+## 7. The end card (0:54)
+
+Voice: It takes about six hours, and you can do it one lesson at a time.
+
+The course cover and the address.
 
 ## Credits
 
