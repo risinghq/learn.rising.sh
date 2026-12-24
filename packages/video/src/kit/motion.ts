@@ -77,17 +77,70 @@ export const settles = (start: number) =>
     { y: 0, scale: 1, duration: 1.4, ease: "power2.out" },
   );
 
-/** Draw a line of the graph from where it starts. */
-export const draws = (start: number, duration = 0.6) =>
+/** Slide in from a place nearby, as a copy leaves its original. */
+export const slides = (start: number, from: Pose, duration = 0.6) =>
+  arrive(start, from, { x: 0, y: 0, duration, ease: "power2.inOut" });
+
+/** Pop out of its own centre, as a commit lands on a line. */
+export const pops = (start: number) =>
   arrive(
     start,
-    { strokeDashoffset: 1000 },
-    { strokeDashoffset: 0, duration, ease: "power1.inOut" },
+    { autoAlpha: 0, scale: 0, transformOrigin: "50% 50%" },
+    { autoAlpha: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" },
   );
+
+/**
+ * How the pen speeds up and brakes, and the share of the time it needs for a
+ * share of the line. "first" and "last" draw one line in two colours.
+ */
+const PENS = {
+  whole: {
+    ease: "power1.inOut",
+    time: (share: number) =>
+      share < 0.5 ? Math.sqrt(share / 2) : 1 - Math.sqrt((1 - share) / 2),
+  },
+  first: { ease: "power1.in", time: (share: number) => Math.sqrt(share) },
+  last: {
+    ease: "power1.out",
+    time: (share: number) => 1 - Math.sqrt(1 - share),
+  },
+};
+
+/** Draw a line of the graph, and tell when the pen reaches a share of it. */
+export function stroke(
+  start: number,
+  duration: number,
+  pen: keyof typeof PENS = "whole",
+) {
+  const { ease, time } = PENS[pen];
+
+  return {
+    draws: arrive(
+      start,
+      { strokeDashoffset: 1000 },
+      { strokeDashoffset: 0, duration, ease },
+    ),
+    reaches: (share: number) => start + duration * time(share),
+  };
+}
 
 /** Travel or change while on screen. */
 export const moves = (start: number, to: Pose, duration = 0.5) =>
   change(start, { ...to, duration, ease: "power2.inOut" });
+
+/** Travel along a slight curve, as a hand does. */
+export const travels = (
+  start: number,
+  to: { x: number; y: number },
+  duration: number,
+): Motion => {
+  const across = change(start, { x: to.x, duration, ease: "power2.inOut" });
+  const along = change(start, { y: to.y, duration, ease: "sine.out" });
+  return (element) => {
+    across(element);
+    along(element);
+  };
+};
 
 export const fadesOut = (start: number, duration = 0.3) =>
   change(start, { autoAlpha: 0, duration, ease: "none" });
@@ -100,9 +153,22 @@ export const pulses = (start: number) =>
     { scale: 1.12, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" },
   );
 
+/** Give way a little and come back, as a pointer does when it clicks. */
+export const presses = (start: number) =>
+  change(start, {
+    scale: 0.82,
+    duration: 0.12,
+    yoyo: true,
+    repeat: 1,
+    ease: "power2.out",
+  });
+
 /** Take `--lit` from 0 to 1. The component's styles say what being lit looks like. */
 export const lights = (start: number, duration = 0) =>
   change(start, { "--lit": 1, duration });
+
+export const unlights = (start: number, duration = 0) =>
+  change(start, { "--lit": 0, duration });
 
 /** Be lit for a moment. */
 export const glows = (start: number) =>

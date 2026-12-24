@@ -1,9 +1,34 @@
 import { Bubble } from "../kit/Bubble.tsx";
 import { Card } from "../kit/Card.tsx";
+import { Cursor } from "../kit/Cursor.tsx";
 import { FolderIcon } from "../kit/Icons.tsx";
-import { glows, lights, type Motions, pulses, rises } from "../kit/motion.ts";
+import {
+  appears,
+  fadesIn,
+  fadesOut,
+  glows,
+  lights,
+  type Motions,
+  moves,
+  presses,
+  pulses,
+  rises,
+  settles,
+  slides,
+  travels,
+} from "../kit/motion.ts";
 import styles from "./Folder.module.css";
 import { at } from "./storyboard.ts";
+
+const ROW = 132;
+const FIRST_COPY = at("1b");
+const SECOND_COPY = at("1b", 2.2);
+
+/** Where the pointer rests, clear of the longest name. */
+const DATA = { x: 960, y: 290 };
+const ANALYSIS = { x: 860, y: 415 };
+
+const copied = (start: number) => [appears(start), slides(start, { y: -ROW })];
 
 function File(props: {
   name: string;
@@ -25,29 +50,58 @@ function File(props: {
   );
 }
 
+/** It looks over the folders, drags two copies out of `analysis`, and points at the odd date. */
+function Hand() {
+  return (
+    <Cursor
+      ref={[
+        travels(0, { x: 1250, y: 960 }, 0),
+        fadesIn(at("1a", 0.6), 0.25),
+        travels(at("1a", 0.7), DATA, 1.3),
+        travels(at("1a", 2.9), ANALYSIS, 0.7),
+        presses(at("1a", 3.95)),
+        moves(FIRST_COPY, { y: ANALYSIS.y + ROW }, 0.6),
+        moves(SECOND_COPY, { y: ANALYSIS.y + 2 * ROW }, 0.6),
+        travels(at("1b", 3.4), { x: 1570, y: ANALYSIS.y + 2 * ROW + 20 }, 1),
+        fadesOut(at("1c", 1.6)),
+      ]}
+    />
+  );
+}
+
 /** "analysis final two, which is somehow older than analysis final" */
 export function Folder() {
   return (
     <>
-      <Card title="my-paper" aside="Modified" class={styles.folder}>
-        <File name="data" date="3 Feb" age="old" />
+      <Card
+        title="my-paper"
+        aside="Modified"
+        class={styles.folder}
+        ref={settles(0)}
+      >
+        <File
+          name="data"
+          date="3 Feb"
+          age="old"
+          ref={[rises(0.35, 30), glows(at("1a", 1.8))]}
+        />
         <File
           name="analysis"
           date="11 Mar"
           age="used"
-          ref={glows(at("1a", 3.6))}
+          ref={[rises(0.55, 30), glows(at("1a", 4))]}
         />
         <File
           name="analysis_final"
           date="28 Apr"
           age="recent"
-          ref={rises(at("1b"), 14)}
+          ref={copied(FIRST_COPY)}
         />
         <File
           name="analysis_final_2"
           date="16 Apr"
           age="recent"
-          ref={rises(at("1b", 2.2), 14)}
+          ref={copied(SECOND_COPY)}
           dateRef={[lights(at("1c")), pulses(at("1c"))]}
         />
       </Card>
@@ -55,6 +109,8 @@ export function Folder() {
       <Bubble class={styles.question} ref={rises(at("1d"))}>
         Which one made Figure 2?
       </Bubble>
+
+      <Hand />
     </>
   );
 }

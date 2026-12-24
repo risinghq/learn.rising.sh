@@ -5,7 +5,7 @@
   border: 2px solid var(--line);
   border-radius: 18px;
   background: var(--paper);
-  font: 600 50px var(--mono);
+  font: 600 1em var(--mono);
 }
 
 .danger {

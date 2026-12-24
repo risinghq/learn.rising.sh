@@ -1,0 +1,12 @@
+/* The tip of the icon is 3/24 of its width in from its corner. */
+.cursor {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  color: var(--ink);
+  font-size: 80px;
+  line-height: 0;
+  stroke: var(--surface);
+  stroke-width: 1.6;
+  paint-order: stroke;
+}

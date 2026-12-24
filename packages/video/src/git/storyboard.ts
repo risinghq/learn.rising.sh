@@ -17,11 +17,6 @@ export const storyboard = defineStoryboard({
       moments: {
         "2a": { at: 16, title: "Git's first commit" },
         "2b": { at: 19, title: "Many branches" },
-      },
-      ends: 22.1,
-    },
-    {
-      moments: {
         "3a": { at: 22.2, title: "You" },
         "3b": { at: 24.3, title: "Your co-author" },
         "3c": { at: 27.55, title: "Everyday commands" },
@@ -32,14 +27,15 @@ export const storyboard = defineStoryboard({
       moments: {
         "4a": { at: 30.25, title: "The error" },
         "4b": { at: 34.95, title: "The chat" },
-        "4c": { at: 36.35, title: "The answer" },
+        "4c": { at: 36.2, title: "The answer" },
+        "4d": { at: 37.5, title: "The result" },
       },
       ends: 38.95,
     },
     {
       moments: {
         "5a": { at: 39.05, title: "The risky command" },
-        "5b": { at: 40.3, title: "Two commits lost" },
+        "5b": { at: 40.5, title: "Two commits lost" },
         "5c": { at: 42.9, title: "The reflog" },
       },
       ends: 44.6,

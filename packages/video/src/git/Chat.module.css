@@ -7,13 +7,14 @@
 
 .chat {
   left: 260px;
-  top: 110px;
+  top: 170px;
   width: 1400px;
-  height: 820px;
+  height: 720px;
 }
 
 .question {
   --bubble-size: 44px;
+  --bubble-weight: 500;
   right: 50px;
   top: 140px;
   width: 960px;
@@ -23,21 +24,5 @@
   position: absolute;
   left: 54px;
   top: 430px;
-  font: 500 48px/1.35 var(--sans);
-}
-
-.result {
-  position: absolute;
-  left: 54px;
-  top: 680px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  color: var(--good);
-  font: 600 38px var(--mono);
-}
-
-.icon {
-  display: contents;
-  font-size: 54px;
+  font: 500 44px/1.35 var(--sans);
 }

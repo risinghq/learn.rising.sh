@@ -1,5 +1,12 @@
+/* The space above the text is outside the scrolled part, so no line shows half. */
+.screen {
+  height: calc(100% - 122px);
+  margin-top: 30px;
+  overflow: hidden;
+}
+
 .body {
-  padding: 30px 44px;
+  padding: 0 44px;
   font: 500 var(--terminal-size, 35px) / var(--terminal-line, 50px) var(--mono);
   font-variant-ligatures: none;
 }

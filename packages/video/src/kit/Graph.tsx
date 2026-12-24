@@ -36,30 +36,37 @@ function Track(props: { path: string; tone: Tone; ref?: Motions }) {
   );
 }
 
-/** A straight stretch of a branch. */
-export function Line(props: {
+interface LineShape {
   from: number;
   to: number;
   y: number;
-  tone?: Tone;
-  ref?: Motions;
-}) {
+}
+
+/** A line's `d`, for a scene that reshapes it. */
+export const linePath = ({ from, to, y }: LineShape) => `M${from} ${y}H${to}`;
+
+/** A straight stretch of a branch. */
+export function Line(
+  props: LineShape & {
+    tone?: Tone;
+    ref?: Motions;
+  },
+) {
   return (
-    <Track
-      path={`M${props.from} ${props.y}H${props.to}`}
-      tone={props.tone ?? "main"}
-      ref={props.ref}
-    />
+    <Track path={linePath(props)} tone={props.tone ?? "main"} ref={props.ref} />
   );
 }
 
-function branchPath(
-  from: number,
-  to: number,
-  y: number,
-  lane: number,
-  bend: number,
-) {
+interface BranchShape extends LineShape {
+  lane: number;
+  /** Width of each of the two curves. */
+  bend?: number;
+}
+
+const BEND = 190;
+
+/** A branch's `d`, for a scene that reshapes it. */
+export function branchPath({ from, to, y, lane, bend = BEND }: BranchShape) {
   const leave = bend * 0.53;
   const land = bend * 0.36;
 
@@ -71,30 +78,23 @@ function branchPath(
   ].join("");
 }
 
+/** The share of a branch that lies before `x`, a point on its lane. */
+export function shareAt(shape: BranchShape, x: number) {
+  const { from, to, y, lane, bend = BEND } = shape;
+  const curve = Math.hypot(bend, lane - y) * 1.05;
+  const straight = to - from - 2 * bend;
+
+  return (curve + x - from - bend) / (2 * curve + straight);
+}
+
 /** A branch that leaves the line at `y`, runs along `lane` and merges back. */
-export function Branch(props: {
-  from: number;
-  to: number;
-  y: number;
-  lane: number;
-  tone: Tone;
-  /** Width of each of the two curves. */
-  bend?: number;
-  ref?: Motions;
-}) {
-  return (
-    <Track
-      path={branchPath(
-        props.from,
-        props.to,
-        props.y,
-        props.lane,
-        props.bend ?? 190,
-      )}
-      tone={props.tone}
-      ref={props.ref}
-    />
-  );
+export function Branch(
+  props: BranchShape & {
+    tone: Tone;
+    ref?: Motions;
+  },
+) {
+  return <Track path={branchPath(props)} tone={props.tone} ref={props.ref} />;
 }
 
 export function Commit(props: {

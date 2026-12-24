@@ -40,7 +40,8 @@ The picture is code, in `packages/video/src/`:
 - `COURSE/storyboard.ts`: the length, and when each numbered moment starts in
   the voice.
 - `COURSE/`: one component per scene, with its layout in a stylesheet beside it.
-  `index.tsx` lists them in order.
+  `index.tsx` lists them in order. Two numbers share a component when one
+  drawing carries on from the first to the second.
 - `kit/`: what every course shares. The windows, terminal, chat bubble, commit
   graph and icons, the colours and fonts in `tokens.css`, and every movement in
   `motion.ts`.
