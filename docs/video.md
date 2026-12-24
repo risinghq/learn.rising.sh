@@ -9,7 +9,8 @@ re-record.
 
 A course keeps its video sources in `courses/COURSE/video/`:
 
-- `intro.md`: the script, with what each scene shows.
+- `intro.md`: the script, with numbered scenes and what each one shows. A letter
+  names a moment inside a scene, as in 4b.
 - `intro.vtt`: the captions, required.
 
 The video itself is not in git. The R2 bucket `learn-courses` holds it in
