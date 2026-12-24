@@ -1,13 +1,6 @@
 import { Bubble } from "../kit/Bubble.tsx";
 import { Card } from "../kit/Card.tsx";
-import {
-  fadesOut,
-  lights,
-  type Motion,
-  moves,
-  rises,
-  unlights,
-} from "../kit/motion.ts";
+import { lights, type Motion, moves, rises, unlights } from "../kit/motion.ts";
 import { Snippet } from "../kit/Snippet.tsx";
 import { Command, Output, Terminal } from "../kit/Terminal.tsx";
 import styles from "./Chat.module.css";
@@ -33,25 +26,21 @@ const FIX = "git pull --rebase";
 
 const prints = (line: number) => at("4a", 2.15 + line * 0.05);
 
-/** A line is selected to be copied, and steps back once the fix has run. */
+/** A line is selected to be copied, and steps back while the fix is typed. */
 const copied = (line: number): Motion[] => [
-  lights(at("4a", 3.85 + line * 0.03), 0.12),
-  unlights(at("4b", 0.3)),
-  moves(at("4d", 0.1), { opacity: 0.35 }, 0.3),
+  lights(at("4a", 3.4 + line * 0.03), 0.12),
+  unlights(at("4b", 1)),
+  moves(at("4d", 0.4), { opacity: 0.35 }, 0.3),
 ];
 
-/** It waits behind the chat, and then runs the answer. */
+/** It shows the error, and later runs the answer. */
 function PullError() {
-  const fixed = at("4d", 0.7);
+  const fixed = at("4d", 1.2);
 
   return (
     <Terminal
       title="analysis"
       class={styles.terminal}
-      ref={[
-        moves(at("4b"), { opacity: 0.3 }, 0.3),
-        moves(at("4d"), { opacity: 1 }, 0.3),
-      ]}
       scroll={moves(fixed, { y: -50 }, 0)}
     >
       <Command at={at("4a", 0.85)} pace={0.06}>
@@ -64,7 +53,7 @@ function PullError() {
         tone="bad"
         motions={() => copied(HINT.length)}
       />
-      <Command prompt={prints(HINT.length)} at={at("4d", 0.3)} pace={0}>
+      <Command prompt={prints(HINT.length)} at={at("4d", 0.5)} pace={0.033}>
         {FIX}
       </Command>
       <Output
@@ -76,21 +65,27 @@ function PullError() {
   );
 }
 
-/** "Git prints something you've never seen, so you paste it into ChatGPT" */
+/**
+ * "Git prints something you've never seen, so you paste it into ChatGPT"
+ *
+ * The two windows stand side by side, and the picture shows one at a time.
+ */
 export function Chat() {
   return (
-    <>
+    <div
+      class={styles.windows}
+      ref={[
+        moves(at("4b"), { x: -1920 }, 0.6),
+        moves(at("4d"), { x: 0 }, 0.55),
+      ]}
+    >
       <PullError />
 
-      <Card
-        title="New chat"
-        class={styles.chat}
-        ref={[rises(at("4b", 0.1), 40), fadesOut(at("4d"), 0.25)]}
-      >
+      <Card title="New chat" class={styles.chat}>
         <Bubble
           class={styles.question}
           pasted="hint: You have divergent branches and need to specify how to reconcile them…"
-          ref={rises(at("4b", 0.35))}
+          ref={rises(at("4b", 0.55))}
         >
           What do I do with this?
         </Bubble>
@@ -100,6 +95,6 @@ export function Chat() {
           <Snippet>{FIX}</Snippet>
         </div>
       </Card>
-    </>
+    </div>
   );
 }

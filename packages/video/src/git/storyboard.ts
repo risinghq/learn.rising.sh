@@ -26,16 +26,16 @@ export const storyboard = defineStoryboard({
     {
       moments: {
         "4a": { at: 30.25, title: "The error" },
-        "4b": { at: 34.95, title: "The chat" },
-        "4c": { at: 36.2, title: "The answer" },
-        "4d": { at: 37.5, title: "The result" },
+        "4b": { at: 34.4, title: "The chat" },
+        "4c": { at: 35.9, title: "The answer" },
+        "4d": { at: 37.25, title: "The result" },
       },
-      ends: 38.95,
+      ends: 39.25,
     },
     {
       moments: {
-        "5a": { at: 39.05, title: "The risky command" },
-        "5b": { at: 40.5, title: "Two commits lost" },
+        "5a": { at: 39.35, title: "The risky command" },
+        "5b": { at: 40.7, title: "Two commits lost" },
         "5c": { at: 42.9, title: "The reflog" },
       },
       ends: 44.6,

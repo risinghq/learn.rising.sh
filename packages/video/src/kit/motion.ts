@@ -153,16 +153,6 @@ export const pulses = (start: number) =>
     { scale: 1.12, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" },
   );
 
-/** Give way a little and come back, as a pointer does when it clicks. */
-export const presses = (start: number) =>
-  change(start, {
-    scale: 0.82,
-    duration: 0.12,
-    yoyo: true,
-    repeat: 1,
-    ease: "power2.out",
-  });
-
 /** Take `--lit` from 0 to 1. The component's styles say what being lit looks like. */
 export const lights = (start: number, duration = 0) =>
   change(start, { "--lit": 1, duration });

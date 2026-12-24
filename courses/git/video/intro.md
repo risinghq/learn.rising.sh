@@ -12,7 +12,8 @@ called analysis, another one called analysis final, and a third called analysis
 final two, which is somehow older than analysis final. And it works, as long as
 nobody else has to understand it.
 
-- 1a: a paper's folder opens, and a pointer looks over `data` and `analysis`.
+- 1a: a paper's folder opens. A pointer comes in from the edge of the picture
+  and looks over `data` and `analysis`.
 - 1b: it drags out two copies, `analysis_final` and `analysis_final_2`.
 - 1c: it points at the date of `analysis_final_2`, which turns red.
 - 1d: a message asks which one made Figure 2.
@@ -41,9 +42,10 @@ seen, so you paste it into ChatGPT, and it gives you a command to run. Often
 that works.
 
 - 4a: `git pull` on divergent branches, and its message selected.
-- 4b: the message pasted into a chat, over the terminal.
+- 4b: the terminal slides away to the left, and the message is pasted into the
+  chat that takes its place.
 - 4c: the answer, `git pull --rebase`.
-- 4d: the same terminal again, where the answer is pasted and works.
+- 4d: the same terminal slides back. The answer is typed there, and works.
 
 ## 5. The risky command (0:40)
 
