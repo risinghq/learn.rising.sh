@@ -173,3 +173,66 @@ the component is meant to ignore later changes. Name it to say so, as in
 ```exercise
 fix-copied-prop
 ```
+
+## A key starts a component over
+
+You are writing to Ana, and the message is about your boss. Halfway through, you
+open your boss's chat to check something. The app renders one chat, for whoever
+is open:
+
+```jsx
+function Chat({ person }) {
+  const [draft, setDraft] = useState("");
+  return (
+    <label>
+      Message to {person.name}
+      <input value={draft} onChange={(e) => setDraft(e.target.value)} />
+    </label>
+  );
+}
+
+<Chat person={person} />;
+```
+
+What is in the box now?
+
+1. Nothing, because this is another person's chat.
+2. Your message to Ana.
+3. Nothing, but Ana's message comes back when you return to Ana.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. The label says your boss's name, and the box holds what you wrote
+about them.
+
+</details>
+
+React does not know that a chat with Ana and a chat with your boss are two
+things. It sees a `Chat` before the click and a `Chat` after it, in the same
+place in the tree. The same component in the same place keeps its state, and a
+new `person` is one more changed prop.
+
+In a list, a key tells React which item is which. It does the same for a single
+component:
+
+```jsx
+<Chat key={person.id} person={person} />
+```
+
+When the key changes, React removes the old `Chat`, with all of its state, and
+creates a new one. The box starts empty, and so does any other state `Chat`
+holds, now or after someone adds more.
+
+An effect that calls `setDraft("")` when `person` changes looks like it does the
+same. It has to name every piece of state, so the next one you add is forgotten.
+It also runs after React has already rendered your boss's chat with Ana's
+message in it.
+
+The key throws the draft away. If your message should be there when you come
+back to Ana, it has to outlive the chat, so lift it: keep one draft per person
+in the parent, as in `drafts[person.id]`.
+
+```exercise
+fix-chat-draft
+```
