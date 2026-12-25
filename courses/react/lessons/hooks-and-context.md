@@ -1,67 +1,48 @@
-# Hooks and context
+# Context
 
-The product page and the header both need the cart, so you move its state into a
-function, `useCart()`, and call it in both. You add a coffee. The product page
-says "1 in your cart", and the header says 0.
+`App` holds the cart, and the header shows how many things are in it. Between
+them sit `Page`, `TopBar` and `Menu`. None of the three uses the cart. Each one
+takes `cart` as a prop and hands it to the next.
+
+Then the header needs a button that empties the cart, and you edit five files to
+add it. A week later you use `Menu` on another page, forget the prop, and the
+page is white:
+
+```text
+TypeError: Cannot read properties of undefined (reading 'length')
+```
+
+A hook of your own does not help. As the last lesson showed, the header would
+get an empty cart of its own. There are two ways out, and the first needs
+nothing new.
+
+## Props first
+
+Passing a prop through two levels is fine. When a middle component only forwards
+a prop it never reads, hand it the finished element instead:
 
 ```jsx
-function useCart() {
-  const [items, setItems] = useState([]);
-  const add = (item) => setItems((old) => [...old, item]);
-  return { items, add };
+function Layout({ sidebar, children }) {
+  return (
+    <div className="layout">
+      <aside>{sidebar}</aside>
+      <main>{children}</main>
+    </div>
+  );
 }
+
+<Layout sidebar={<Avatar user={user} />}>
+  <Feed user={user} />
+</Layout>;
 ```
 
-Both components run the same code, and each has a cart of its own. `useCart` is
-a good hook. It was asked to do the job of something else, context, and this
-lesson covers both.
+`Layout` never sees `user`. The page that owns the user writes `<Avatar>`
+itself, so a new prop for the avatar changes one file.
 
-## Your own hook
-
-Take the code that uses `useState` and `useEffect` together, move it into a
-function, and return what the component needs:
-
-```jsx
-import { useEffect, useState } from "react";
-
-function useWindowWidth() {
-  const [width, setWidth] = useState(window.innerWidth);
-
-  useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  return width;
-}
-```
-
-Every component that calls `useWindowWidth()` gets its own state and its own
-listener. A hook shares code, not state.
-
-The rules of hooks: call them at the top level of a component or another hook,
-never inside a condition or a loop. React matches each call to its state by
-order.
-
-```exercise
-use-debounced
-```
-
-## Initial state from a function
-
-`useState(read())` calls `read` on every render and throws the result away after
-the first. Pass the function itself and React calls it once:
-
-```jsx
-const [saved, setSaved] = useState(() =>
-  JSON.parse(localStorage.getItem("saved")),
-);
-```
-
-```exercise
-use-local-storage
-```
+The cart is harder. The header reads it, and so do the checkout and a button on
+every product, all at different depths. The theme, the signed-in user and the
+language are like that too. For those there is context. It has a price: the
+props of a component no longer show everything it depends on.
 
 ## Context
 
@@ -87,8 +68,12 @@ function useUser() {
 
 The state lives once, in the provider. Components below it call `useUser()`, and
 all of them see the same name. Give the cart a provider like this one, and the
-header counts the coffee too. The default `null` and the check in `useUser` turn
-a forgotten provider into a clear error and not a crash on `undefined`.
+header counts the coffee too, while `Page`, `TopBar` and `Menu` forget that a
+cart exists.
+
+The default `null` and the check in `useUser` are for the day somebody forgets
+the provider. The error then says what is missing, which `reading 'length'` did
+not.
 
 Try it. Two components read one name. Click the button and both change.
 
@@ -180,27 +165,3 @@ by hand. The exercises run without it, so you see what it does.
 ```exercise
 fix-context-value
 ```
-
-## Props first
-
-Context hides where a value comes from. Passing a prop through two levels is
-fine. When a middle component only forwards a prop it never reads, hand it the
-finished element instead:
-
-```jsx
-function Layout({ sidebar, children }) {
-  return (
-    <div className="layout">
-      <aside>{sidebar}</aside>
-      <main>{children}</main>
-    </div>
-  );
-}
-
-<Layout sidebar={<Avatar user={user} />}>
-  <Feed user={user} />
-</Layout>;
-```
-
-`Layout` never sees `user`. Reach for context when many components at different
-depths read the same value: the theme, the signed-in user, the language.

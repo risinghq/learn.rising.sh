@@ -1,4 +1,5 @@
 import c from "@shikijs/langs/c";
+import css from "@shikijs/langs/css";
 import julia from "@shikijs/langs/julia";
 import jsx from "@shikijs/langs/jsx";
 import python from "@shikijs/langs/python";
@@ -15,6 +16,7 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
  * first word is missing here fails the build, so no block renders uncoloured. */
 const SHOWN = {
   c: { label: "C", grammar: "c" },
+  css: { label: "CSS", grammar: "css" },
   jsx: { label: "JSX", grammar: "jsx" },
   julia: { label: "Julia", grammar: "julia" },
   python: { label: "Python", grammar: "python" },
@@ -43,7 +45,7 @@ const KIND = /^var\(--code-token-([a-z-]+)\)$/;
 
 const shiki = createHighlighterCoreSync({
   themes: [theme],
-  langs: [c, julia, jsx, python, shellscript, toml],
+  langs: [c, css, julia, jsx, python, shellscript, toml],
   engine: createJavaScriptRegexEngine(),
 });
 
