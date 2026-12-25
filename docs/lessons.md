@@ -144,6 +144,24 @@ the terminal and `readme.md` show no markup. Spell multi-letter names as strings
   there. The exercise step shows the task (`readme.md`), the `rising pull` and
   `rising test` commands, the hints (`hints.md`) and, to a signed-in learner,
   whether it is solved.
+- A question sits where the lesson needs its answer, and the learner can answer
+  it before the result shows. It always has an answer, because someone who
+  learns alone has nobody to ask. A lesson does not end in a list of open
+  questions, and the build refuses a section that says `**Think.**`, "Guess
+  first" or "Guess before" with no question after it. A question is a
+  `<details>` block with a one-line `<summary>`, then a blank line, in one of
+  three forms:
+  - **Pick:** a numbered list of options, directly followed by
+    `<details data-answer="2">`. The number is the right option, and the block
+    holds the explanation.
+  - **Number:**
+    `<details data-kind="number" data-answer="1/8" data-rel="0.01">`. `data-abs`
+    and `data-rel` are the absolute and relative error it accepts.
+  - **Written:** `<details data-kind="written" data-id="drag">`. It holds the
+    reference answer, then a bullet list of the points a good answer makes,
+    which the learner ticks.
+- A `<details>` without these attributes is a plain reveal, for an aside. Its
+  summary says what it holds. "Result" and "Answer" are kept for questions.
 - In a course with a runtime, the verifier runs a lesson's code blocks in the
   course's language (`python`, `julia`) in order as one program, and a `text`
   block right after one must hold what it prints. Mark a block `python no-run`

@@ -156,13 +156,10 @@ start use fewer stages, but the recursion is the easy one to derive.
 
 </details>
 
-## To think about
+## A force that depends on the velocity
 
-Write your answer first. Then compare it with the reference and tick the points
-you made.
-
-**Drag.** Why can leapfrog not be used for a force that depends on the velocity,
-such as drag? Does Yoshida change that?
+**Think.** Why can leapfrog not be used for a force that depends on the
+velocity, such as drag? Does Yoshida change that?
 
 <details data-kind="written" data-id="drag">
 <summary>Answer</summary>
