@@ -1,10 +1,11 @@
 title = "React"
 language = "react"
 level = "beginner"
+hours = 6
 art = "cover"
 video = "22bbec4d7086"
 tagline = "Build interfaces from components that own their state."
-summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, and render lists that filter as you type. Then we run effects that clean up, move state into reducers, and share it through hooks and context, each checked by tests that click and type like a user."
+summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, and render lists that filter as you type. Then we run effects that clean up, move state into reducers, and share it through hooks and context. At the end we build an app of our own with Vite that splits the costs of a trip. Tests that click and type like a user check each step."
 
 [[units]]
 title = "Components and state"
@@ -29,4 +30,15 @@ remember = [
   "Use one `status` field for a request, not separate loading and error flags. Flags allow states that mean nothing, such as a spinner beside an error.",
   "A custom hook shares code, not state. Call hooks at the top level, never inside a condition or a loop.",
   "When a context value changes, every reader renders, and `memo` does not stop it. Keep an object value stable with `useMemo`.",
+]
+
+[[units]]
+title = "An app of your own"
+summary = "We take a form back from the browser, turn its text into numbers, move the cursor with a ref and stop a stopwatch that would not stop. Then we start a project with Vite and build an app that splits the costs of a trip, checked by the same kind of tests."
+lessons = ["forms-and-refs", "your-own-app"]
+remember = [
+  "A form submits on a click and on Enter, and the browser then loads the page again. Handle `onSubmit` and call `event.preventDefault()`.",
+  "A field's value is always text. Convert it once, on submit, and check the number you got.",
+  "A ref keeps a value without rendering. Use it for a DOM element or a timer id. If the page shows a value, it belongs in state.",
+  "Before you write an app, list its state. Leave out everything you can compute from the rest.",
 ]
