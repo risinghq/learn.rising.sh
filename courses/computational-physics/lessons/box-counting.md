@@ -82,6 +82,15 @@ The attractor lies between a curve and a region. What is $D$?
 2. Between $1$ and $2$.
 3. Exactly $2$, since the orbit never repeats.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. The count grows by a factor of $2.3$ to $2.4$ at each halving, not
+by $2$ as for a line or by $4$ as for a region. The fit gives $D = 1.23$.
+Careful counts with finer boxes and many more points give about $1.26$.
+
+</details>
+
 ```python playground
 import math
 
@@ -129,15 +138,6 @@ size 0.00313  boxes   5860
 size 0.00156  boxes  13607
 D = 1.23
 ```
-
-<details>
-<summary>Result</summary>
-
-The second. The count grows by a factor of $2.3$ to $2.4$ at each halving, not
-by $2$ as for a line or by $4$ as for a region. The fit gives $D = 1.23$.
-Careful counts with finer boxes and many more points give about $1.26$.
-
-</details>
 
 ## Too few points
 

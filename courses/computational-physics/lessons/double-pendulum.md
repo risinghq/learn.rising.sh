@@ -113,6 +113,17 @@ from $0.5$ to $3.0$ rad. What happens to the time of the first flip?
 2. It is none for small angles, then jumps around with no pattern.
 3. It is the same for all angles above the threshold.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. At $0.5$ and $1.0$ rad the outer arm does not flip in $30$ s. From
+$1.5$ rad up, the time is $10.2$, $4.8$, $6.6$, $2.9$, $2.6$, $7.0$, $0.6$ s.
+More energy does not give a sooner flip: $2.2$ rad takes longer than $2.0$ rad,
+and $2.8$ takes longer than $2.6$. One number at a time cannot be read as a
+trend.
+
+</details>
+
 ```python playground
 import math
 
@@ -187,17 +198,6 @@ theta0 = 2.6  first flip: 2.6 s
 theta0 = 2.8  first flip: 7.0 s
 theta0 = 3.0  first flip: 0.6 s
 ```
-
-<details>
-<summary>Result</summary>
-
-The second. At $0.5$ and $1.0$ rad the outer arm does not flip in $30$ s. From
-$1.5$ rad up, the time is $10.2$, $4.8$, $6.6$, $2.9$, $2.6$, $7.0$, $0.6$ s.
-More energy does not give a sooner flip: $2.2$ rad takes longer than $2.0$ rad,
-and $2.8$ takes longer than $2.6$. One number at a time cannot be read as a
-trend.
-
-</details>
 
 ## The exponent
 

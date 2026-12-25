@@ -121,7 +121,7 @@ a factor of about 26000, where a second-order rule would only divide it by 4.
 $5 times 10^(- 1)$, $10^(- 2)$ and $4 times 10^(- 7)$ for the same $n$. Why does
 the higher-order rule lose?
 
-<details>
+<details data-kind="written" data-id="simpson-loses">
 <summary>Answer</summary>
 
 Simpson's weights 1, 4, 2, 4, 1 treat the points unequally. On a periodic
@@ -132,6 +132,11 @@ term left to cancel, so the mix only brings back a third of the error of $T_(n /
 2)$, the rule with half the points: $4 times 10^(- 7)$ is a third of $1.3 times
 10^(- 6)$. For periodic data such as angles, orbits or signals, the plain
 trapezoid rule is the right choice.
+
+- On a full period every point counts the same, and Simpson weights them
+  unequally.
+- The trapezoid rule has no $h^2$ error left there for Simpson to cancel.
+- Simpson mixes in the rule with half the points, and a third of its error.
 
 </details>
 

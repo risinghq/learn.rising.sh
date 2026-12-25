@@ -60,11 +60,13 @@ the last addition dropped. Feed it back into the next term.
    add. This is what fell off.
 4. `total = t`.
 
+The Kahan result matches `math.fsum`, which is exact to the last bit. `np.sum`
+takes a cheaper way: over a long array it adds in pairs, then adds the pairs, so
+each number goes through few additions and loses little.
+
 ```exercise
 kahan-sum
 ```
-
-The Kahan result matches `math.fsum`, which is exact to the last bit.
 
 ### Before you run it, guess
 
@@ -130,13 +132,6 @@ error of the method.
 - Or keep the run short enough that the loss stays below the method's error.
 
 </details>
-
-## To think about
-
-- Rounding errors behave like a random walk when their signs vary. How would the
-  naive sum's error grow with $N$ then, and why is it worse here?
-- Why does `numpy.sum` add pairwise and lose less than a plain loop?
-- When is a formula with a cancellation worth rewriting?
 
 ## Summary
 

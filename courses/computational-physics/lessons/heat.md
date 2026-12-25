@@ -174,12 +174,31 @@ Stable does not mean accurate. At large $eta$ the Crank-Nicolson answer
 oscillates around the right one, with slowly decaying ripples. It is still
 useful, because it stays bounded, and a smaller step removes the ripples.
 
+**Think.** Crank-Nicolson solves a set of equations at every step, so each step
+costs more than a forward step. When is it still the cheaper method?
+
+<details data-kind="written" data-id="implicit-worth">
+<summary>Answer</summary>
+
+When the grid is fine and you want the slow, late part of the cooling. The
+forward step is held to $Delta t prop Delta x^2$ by a zigzag that dies early and
+that you do not care about. Crank-Nicolson can take steps that follow the slow
+change instead. A tridiagonal solve costs only a few times more than a forward
+step, so a step ten times longer already wins. If you need the first fast
+moments in detail, you need small steps anyway, and the forward step is simpler.
+
+- It wins when the stability limit is much smaller than the step you need.
+- That happens on a fine grid and at late times.
+- A tridiagonal solve costs only a few times a forward step.
+
+</details>
+
 ## Your turn
 
-Calculate. A rod holds $[0, 0, 100, 0, 0]$ with both ends fixed at 0. What is
-the middle point after one forward step with $eta = 0.25$?
+**Calculate.** A rod holds $[0, 0, 100, 0, 0]$ with both ends fixed at 0. What
+is the middle point after one forward step with $eta = 0.25$?
 
-<details>
+<details data-kind="number" data-answer="50" data-rel=".01">
 <summary>Answer</summary>
 
 The curvature is $0 + 0 - 200 = -200$. The new value is $100 + 0.25 times
@@ -194,16 +213,6 @@ heat-step
 ftcs-stable
 crank-nicolson
 ```
-
-## To think about
-
-- At $eta = 0.5$ the middle point of a spike drops to 0 and its neighbours
-  become 50. The next step puts 50 back in the middle and 0 beside it. What does
-  that say about the limit?
-- An implicit step solves a matrix at every step. In what situation is that cost
-  worth the freedom to take big steps?
-- The method uses the same $eta$ for every point. What would change if $K$ were
-  different in two halves of the rod?
 
 ## Summary
 

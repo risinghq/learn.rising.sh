@@ -4,7 +4,7 @@ A quadrature rule places its points on purpose. A Monte Carlo rule scatters them
 at random and lets the average do the work. For a one-dimensional integral that
 is a poor trade. The reason to learn it is that the error does not care how many
 dimensions the integral has. The partition function of a magnet is an integral
-over thousands of dimensions. Nothing else can do it.
+over thousands of dimensions. No grid can do it.
 
 You need the random walk lesson, for the idea of a seeded random generator.
 
@@ -208,19 +208,28 @@ Both estimators are right on average. The weighted one scatters seven times
 less, which is worth about fifty times more points. The price is that you must
 know how to draw from $p$.
 
+**Think.** You use flat sampling on this $f$ and quote the error bar $s /
+sqrt(N)$ from the last section. Can you trust it? Look at the integral of $f^2$.
+
+<details data-kind="written" data-id="infinite-variance">
+<summary>Answer</summary>
+
+No. Near zero $f^2$ behaves like $1/x$, and its integral over $[0, 1]$ is
+infinite. So the true spread of $f$ is infinite, and the $s$ you measure never
+settles: it jumps each time a point lands closer to zero than any before. The
+mean still converges, but slower than $1 / sqrt(N)$, and the error bar is too
+small most of the time. Dividing by $p$ removes the singularity, so $s$ is
+finite again.
+
+- The integral of $f^2$ diverges, so the variance is infinite.
+- The measured $s$ never settles, so the error bar is not reliable.
+- The ratio $f / p$ is bounded, so importance sampling repairs it.
+
+</details>
+
 ```exercise
 importance-sample
 ```
-
-## To think about
-
-- The stone-throwing estimate of $pi$ has an error of about $1 / sqrt(N)$. Why
-  is it a poor way to compute $pi$ and a fine way to compute a 10-dimensional
-  volume?
-- An error bar of $s / sqrt(N)$ assumes the samples are independent. What
-  happens to it when each point is a small step from the last one?
-- If $p$ is chosen badly, so that $f / p$ is large where $p$ is tiny, the
-  estimate gets worse. What does the sum look like then?
 
 ## Summary
 

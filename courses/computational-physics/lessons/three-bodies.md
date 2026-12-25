@@ -1,9 +1,9 @@
 # Project: three bodies in a figure eight
 
-Two bodies follow an ellipse forever. Three bodies have no general solution, and
-most starting points end in chaos. A few special starts repeat. In the most
-famous one, three equal stars chase each other along a figure eight. You will
-build a simulator for any number of bodies and find that orbit.
+Two bound bodies follow ellipses forever. Three bodies have no such simple
+formula, and most starting points end in chaos. A few special starts repeat. In
+the most famous one, three equal stars chase each other along a figure eight.
+You will build a simulator for any number of bodies and find that orbit.
 
 You need the leapfrog loop from the Kepler lesson and to know what a NumPy array
 is.
@@ -51,19 +51,38 @@ body 2 one unit up.
 
 The formula divides `d` by `r**3`. What does the diagonal, where $j = i$, give?
 
-<details>
+1. Zero, since a body does not pull itself.
+2. `inf`, since the distance is zero.
+3. `nan`, and it spoils the whole sum.
+4. A `ZeroDivisionError`.
+
+<details data-answer="3">
 <summary>Result</summary>
 
-$0 / 0$, which NumPy turns into `nan` with a warning. One `nan` in a sum makes
-the whole acceleration `nan`, and the next step spreads it to every body. The
-sum must skip $j = i$. Setting the diagonal of `r**3` to infinity makes those
-terms exactly zero.
+The third. It is $0 / 0$, which NumPy turns into `nan` with a warning. One `nan`
+in a sum makes the whole acceleration `nan`, and the next step spreads it to
+every body. The sum must skip $j = i$. Setting the diagonal of `r**3` to
+infinity makes those terms exactly zero.
 
 </details>
 
 ```exercise
 pairwise-gravity
 ```
+
+**Calculate.** The array `d` has shape `(N, N, 2)` and each number takes 8
+bytes. How many terabytes would it need for a galaxy of a million stars?
+
+<details data-kind="number" data-answer="16" data-rel=".1">
+<summary>Answer</summary>
+
+$10^6 times 10^6 times 2 times 8 = 1.6 times 10^13$ bytes, or 16 TB. Working
+through the array in blocks of rows fixes the memory and leaves $10^12$ pairs to
+compute at every step. Galaxy codes reduce the pairs instead: a tree code treats
+a distant clump of stars as one heavy star, which brings the cost to about $N
+log N$.
+
+</details>
 
 ## What the simulation must keep
 
@@ -107,8 +126,8 @@ system-energy
 ## The figure eight
 
 In 2000, Alain Chenciner and Richard Montgomery proved that three equal masses
-can share one figure-eight path. Carles Simó had found it numerically a few
-years before. With $G = m = 1$ the orbit starts here:
+can share one figure-eight path. Cristopher Moore had found it on a computer
+in 1993. Carles Simó computed the precise start below, for $G = m = 1$:
 
 | Body | Position                        | Velocity                          |
 | ---- | ------------------------------- | --------------------------------- |
@@ -141,13 +160,6 @@ on the eight.
 ```exercise
 figure-eight
 ```
-
-## To think about
-
-- Change one starting coordinate in the eighth decimal and run ten periods. Is
-  the orbit stable, or does a small error grow?
-- Your `accelerations` builds an `(N, N, 2)` array. For a galaxy of a million
-  stars, how much memory would that take? What would you do instead?
 
 ## Summary
 

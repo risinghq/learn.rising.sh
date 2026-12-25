@@ -154,6 +154,18 @@ The last lines show the other limit. With 1 second of samples a 5.5 Hz tone
 reads as 5 Hz. Record for 2 seconds and the bins are 0.5 Hz apart, so 5.5 Hz has
 its own bin. A short window makes a wide peak.
 
+**Calculate.** You do not know a tone's frequency in advance. How many seconds
+must you record so that the nearest bin is always within 0.05 Hz of it?
+
+<details data-kind="number" data-answer="10" data-rel=".01">
+<summary>Answer</summary>
+
+Bins are $1/T$ apart, so the nearest one is at most $1/(2 T)$ away. Setting
+$1/(2 T) = 0.05$ gives $T = 10$ s. A faster sample rate does not help: it adds
+bins at the top of the range and leaves the spacing alone.
+
+</details>
+
 ## Practice
 
 Write the transform, find the strongest frequency, and predict an alias.
@@ -163,15 +175,6 @@ dft
 peak-frequency
 alias
 ```
-
-## To think about
-
-- Why does the first half of the bins hold all of the information for a real
-  signal?
-- A tone sits at 7.3 Hz and you record for 1 second. Which bins are largest? How
-  long must you record to put the peak within 0.05 Hz of the truth?
-- A sensor samples at 100 Hz. Mains hum at 60 Hz is in the signal. At what
-  frequency does it appear?
 
 ## Summary
 

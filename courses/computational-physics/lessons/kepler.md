@@ -1,7 +1,8 @@
 # Integrating a planet: the Kepler orbit
 
 A planet's orbit has two quantities that do not change: the energy and the
-angular momentum. Leapfrog respects them. Euler does not.
+angular momentum. A simulation should keep them too, so they test your code even
+when you do not know the orbit.
 
 You need the leapfrog method and to know what position and velocity vectors are.
 
@@ -131,6 +132,24 @@ $Delta t^2 thin arrow(v) times arrow(a) != 0$.
 
 </details>
 
+**Think.** You mistype the acceleration and divide by $r^2$ instead of $r^3$.
+The run still keeps $L$ to the last digits. What has that test proved, and which
+test finds the mistake?
+
+<details data-kind="written" data-id="what-l-checks">
+<summary>Answer</summary>
+
+It proved only that the force points at the Sun. The argument above never used
+the size of the force, so $L$ is blind to it. The energy is not: with the
+mistake, $E$ moves by 0.10 on every lap, against 0.0001 with the right force.
+Check every conserved quantity you have, since each one is blind to something.
+
+- $L$ stays constant for any force along $arrow(r)$, whatever its size.
+- So a constant $L$ says nothing about the strength of the force.
+- The energy finds the mistake.
+
+</details>
+
 ## The third law
 
 The period depends only on the ellipse's semi-major axis $a$:
@@ -152,16 +171,6 @@ $Delta t = 0.01$ that is 396 steps.
 ```exercise
 orbit
 ```
-
-## To think about
-
-Keeping a quantity is a test of the simulation, and also a clue about the
-method.
-
-- If you did not know the solution, how would you use $E$ and $L$ to tell
-  whether your simulation of an orbit is reliable?
-- Leapfrog keeps $L$ for any force that points at the Sun, whatever its size.
-  What does that tell you about what $L$ checks and what it does not?
 
 ## Summary
 

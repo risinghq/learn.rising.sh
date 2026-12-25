@@ -136,6 +136,14 @@ is accepted?
 2. About 0.5.
 3. About 0.75.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2. The area under the density is 1 and the area of the box is 2, so half
+of the points land under the curve.
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -167,14 +175,8 @@ variance 1.286  exact 1.290
 P(|x| < 1) 0.587  exact 0.586
 ```
 
-<details>
-<summary>Result</summary>
-
-Option 2. The accepted area over the box area is $1 slash 2$. The sample
-variance and the probability inside $|x| < 1$ match the exact values $pi^2 slash
-3 - 2$ and $(1 + sin 1) slash pi$ to within 1 percent.
-
-</details>
+The sample variance and the probability inside $|x| < 1$ match the exact values
+$pi^2 slash 3 - 2$ and $(1 + sin 1) slash pi$ to within 1 percent.
 
 The efficiency is the ratio of the two areas. A tight box wastes little. A
 peaked density in a wide box wastes almost every draw, and then we choose a

@@ -128,13 +128,18 @@ above $z / (pi / 2)$, with $z = a sqrt(V_0)$. Make the well shallower with the
 slider and the highest level disappears into the continuum. A one-dimensional
 well always keeps at least one level, however shallow.
 
-## To think about
+**Calculate.** With $a = 1$, how deep must the well be before a fifth level
+appears?
 
-- The ground state of the finite well lies above $-V_0$. Why? Compare the box.
-- Why does a wrong $E$ make $psi(x_"max")$ blow up, and does the sign of the
-  blow-up say which side of the level you are on?
-- A harmonic potential has levels $E_n = n + 1/2$ in suitable units. Which
-  change to the code finds them?
+<details data-kind="number" data-answer="39.5" data-rel=".01">
+<summary>Answer</summary>
+
+A fifth level needs $z / (pi / 2) > 4$, so $z > 2 pi$ and $V_0 > 4 pi^2 approx
+39.5$. The new level is born at $E = 0$ and sinks as the well deepens. Just
+after it appears its wave reaches far outside the well, so a grid that ends at
+$x = 8$ would place it badly or miss it.
+
+</details>
 
 ## Summary
 

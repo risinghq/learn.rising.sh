@@ -184,6 +184,22 @@ costs three RK4 steps, so even counting those the cost is under 500 steps
 against 5000. The step ranges from 0.002 at the near point to 0.27 far away: a
 factor of 150.
 
+**Calculate.** At a distance $r$ from the Sun, the time in which the motion
+changes goes as $r^(3 / 2)$. This orbit goes from $r = 0.1$ to $r = 1.9$. By
+what factor does that time change?
+
+<details data-kind="number" data-answer="83" data-rel=".03">
+<summary>Answer</summary>
+
+$(1.9 / 0.1)^(3 / 2) approx 83$. Nobody told the program about the third law. It
+found steps with a range of the same order by watching its own error.
+
+</details>
+
+In your own work you will rarely write this loop. `scipy.integrate.solve_ivp`
+runs the same idea with a cheaper estimate: two formulas, of orders 4 and 5,
+share their slopes, so an accepted step costs six evaluations and not eleven.
+
 ## Local error is not global error
 
 The tolerance bounds the error of one step. Over many steps the errors add, and
@@ -192,14 +208,6 @@ The table shows it: $10^(-6)$ gave a miss of $10^(-3)$. Treat `tol` as a dial
 that moves the answer's error in the right direction, and confirm the final
 error with a run at half the tolerance, as the convergence lesson did with the
 step.
-
-## To think about
-
-- At the near point the step falls to 0.002. What in the equations forces that?
-- Step doubling throws away the whole-step answer. What would you gain by using
-  a pair of methods of orders 4 and 5 that share their slopes, as the
-  Dormand-Prince pair in `scipy.integrate.solve_ivp` does?
-- Why does a symplectic method like leapfrog not mix well with a changing step?
 
 ## Summary
 

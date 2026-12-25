@@ -43,8 +43,8 @@ lesson. Leapfrog kept the energy within 1% for ever. After 1000 steps, $t =
 <details data-answer="2">
 <summary>Result</summary>
 
-The second. RK4 is far more accurate per step than leapfrog. But look at the
-longer runs below.
+The second. RK4 is far more accurate per step than leapfrog. Its small loss
+always has the same sign, though, so it adds up, as the longer runs below show.
 
 </details>
 
@@ -89,6 +89,18 @@ The step is the same as the one that made Euler's energy grow sevenfold, and RK4
 keeps five digits. If you let the same loop run for $10^5$ steps, the energy
 goes on falling: 0.499931 at $t = 1000$ and 0.499307 at $t = 10000$.
 
+**Calculate.** With the same step, leapfrog's energy never dips more than
+0.00125 below 0.5. At about what time has RK4 lost that much?
+
+<details data-kind="number" data-answer="18000" data-rel=".06">
+<summary>Answer</summary>
+
+RK4 loses 0.000693 in 10000 time units, so it needs $10000 times 0.00125 /
+0.000693 approx 18000$, some 2900 laps. Until then RK4 has the better energy.
+After that leapfrog does, with a quarter of the force evaluations.
+
+</details>
+
 **Think.** Leapfrog's energy error is larger at $t = 100$ than RK4's, but it
 never grows. RK4's is tiny and does not stop growing. Which would you pick for a
 planet that must stay in orbit for a billion years?
@@ -123,12 +135,6 @@ reuse it for the chaotic system in the Lorenz lesson.
 rk4-step
 fix-rk4
 ```
-
-## To think about
-
-- RK4 costs four evaluations per step. Leapfrog costs one. At equal cost, which
-  steps can be bigger, and by how much for the oscillator at $t = 1$?
-- Why does `rk4_step` build new lists instead of changing `y` in place?
 
 ## Summary
 

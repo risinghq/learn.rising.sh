@@ -145,20 +145,29 @@ gap of $10^(-10)$ reaches size 1 after about $23 / 0.35 approx 66$ steps. After
 that the start tells you nothing about $x$. This is why a forecast fails past a
 limit however good the computer is.
 
+**Think.** In the figure, $lambda$ dives toward $-infinity$ near $mu = 2$ and
+again near $mu = 3.236$. What is special about the orbit there?
+
+<details data-kind="written" data-id="superstable">
+<summary>Answer</summary>
+
+The factor $mu (1 - 2 x)$ is zero at $x = 1/2$, the top of the hump. At $mu = 2$
+the fixed point sits exactly there, and at $mu = 1 + sqrt(5) approx 3.236$ one
+point of the 2-cycle does. One zero in the product wipes out the gap, and its
+logarithm is $-infinity$. The orbit settles faster there than anywhere else.
+
+- The orbit passes through $x = 1/2$.
+- The slope of the map is zero there, so the logarithm goes to $-infinity$.
+- Nearby starts come together fastest at those values.
+
+</details>
+
 ## Practice
 
 ```exercise
 lyapunov
 period-doubling
 ```
-
-## To think about
-
-- At $mu = 2.8$ the exponent is $ln |2 - mu| = ln 0.8 = -0.223$. Why does it
-  match the table?
-- Why does $lambda$ dive toward $-infinity$ near $mu = 2$ and $mu = 3.236$,
-  where a cycle passes through $x = 0.5$?
-- The band of chaos has windows. What does the exponent do at the start of each?
 
 ## Summary
 

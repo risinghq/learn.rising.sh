@@ -106,19 +106,29 @@ method and `observed_order` gives 1, there is a bug, even if the plots look
 fine. A wrong method often still gives a plausible curve. It rarely gives the
 right exponent.
 
+**Think.** Most problems have no exact solution, so people compare each run with
+their own finest run. Yours gives a clean $p = 2$. What does that prove, and
+what can still be wrong?
+
+<details data-kind="written" data-id="right-order-wrong-answer">
+<summary>Answer</summary>
+
+It proves that the runs approach a single answer at the rate the method
+promises. It does not prove that the answer is the right one. Type the wrong
+spring constant and the runs converge just as neatly, to the motion of another
+spring. So also run the code on a case with a known answer, or check a conserved
+quantity.
+
+- The step is implemented correctly for the equation you typed.
+- The equation itself can still be wrong.
+- A case with a known answer, or a conserved quantity, tests that.
+
+</details>
+
 ```exercise
 final-error
 order
 ```
-
-## To think about
-
-A higher order is not always better.
-
-- A second-order method with a large constant $C$ can lose to a first-order one
-  with a small $C$ at a coarse step. When does the higher order win?
-- From $Delta t = 0.5$ to $0.25$, leapfrog measures $p = 2.03$ and Euler 1.24.
-  For which of the two is that step already small?
 
 ## Summary
 

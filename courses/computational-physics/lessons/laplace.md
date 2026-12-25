@@ -198,13 +198,31 @@ At $omega = 1.8$ the change falls to $10^(-4)$. At 2.0 it never shrinks. At 2.05
 it explodes. The boundary at 2 is sharp. Because the best $omega$ depends on the
 grid size, a real solver often measures it on the fly.
 
+**Think.** You have a graphics card that updates thousands of points at once.
+Which of the two can use it as written, Jacobi or Gauss-Seidel?
+
+<details data-kind="written" data-id="parallel-sweep">
+<summary>Answer</summary>
+
+Jacobi. Each new value reads only the old grid, so all points can be updated
+together. Gauss-Seidel reads values computed earlier in the same sweep, so the
+points form a queue. There is a repair: colour the grid like a chessboard. A
+black point has only white neighbours, so you can update all the black points at
+once and then all the white ones. This keeps the speed of Gauss-Seidel and SOR.
+
+- Jacobi, because it reads only the old grid.
+- Gauss-Seidel needs values from the same sweep, in order.
+- A chessboard colouring makes Gauss-Seidel parallel.
+
+</details>
+
 ## Your turn
 
-Calculate. Take a plate with a 4 by 4 grid whose edge values are $[1,2,3,4]$,
-$[5,.,.,6]$, $[7,.,.,8]$ and $[9,10,11,12]$, with 0 in the four interior points.
-What is the top-left interior value after one Jacobi sweep?
+**Calculate.** Take a plate with a 4 by 4 grid whose edge values are
+$[1,2,3,4]$, $[5,.,.,6]$, $[7,.,.,8]$ and $[9,10,11,12]$, with 0 in the four
+interior points. What is the top-left interior value after one Jacobi sweep?
 
-<details>
+<details data-kind="number" data-answer="1.75" data-rel=".01">
 <summary>Answer</summary>
 
 Its neighbours are 2 above, 5 to the left, and 0 to the right and below. The
@@ -220,16 +238,6 @@ jacobi-sweep
 sor-sweep
 sweeps-needed
 ```
-
-## To think about
-
-- Jacobi can update all points in any order, or all at once on a parallel
-  machine. Gauss-Seidel depends on the order. Which one would you give to a
-  thousand processors?
-- The error after a sweep is about a fixed fraction of the error before it. Why
-  does a finer grid make that fraction closer to 1?
-- Two problems share a grid but have different edge values. Do they need the
-  same $omega$?
 
 ## Summary
 

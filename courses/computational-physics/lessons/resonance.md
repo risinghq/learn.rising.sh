@@ -178,19 +178,19 @@ the push. Away from 1 the push and the mass go out of step, and the swing trades
 energy back and forth instead of collecting it. You can see this as beats in the
 time plot.
 
-**Calculate.** The peak is at $omega = sqrt(1 - b^2 / 2)$. Is it exactly at the
+**Think.** The peak is at $omega = sqrt(1 - b^2 / 2)$. Is it exactly at the
 natural frequency?
 
 <details data-kind="written" data-id="peak-vs-natural">
 <summary>Answer</summary>
 
 No. For $b = 0.2$ it is $0.990$, a little below 1. Friction pulls the peak down.
-For the small $b$ in a clock or a string this is below any measurement, so
-people say the peak is at the natural frequency.
+For the small $b$ of a clock or a string the shift is tiny, so people say the
+peak is at the natural frequency.
 
 - No, the peak sits below the natural frequency.
 - For $b = 0.2$ it is at $0.990$.
-- For small $b$ the shift is too small to measure, so it is called the natural
+- For small $b$ the shift is too small to matter, so it is called the natural
   frequency.
 
 </details>
@@ -249,13 +249,6 @@ breaks. The model only fits while the swing is small.
 steady-amplitude
 ring-down
 ```
-
-## To think about
-
-- A soldier's march sets up a bridge in step with its natural frequency. How
-  would you choose the marching rhythm to be safe, using the formula?
-- The measured and formula columns agree. If they did not, which of the two
-  would you doubt first, and what would you change in the simulation to decide?
 
 ## Summary
 

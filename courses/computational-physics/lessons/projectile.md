@@ -123,13 +123,15 @@ The two curves share their start and their first moments. They part as drag
 takes the horizontal speed away. Nothing gives it back, so the ball comes down
 steeper than it went up.
 
-**Calculate.** At $theta = 45$ with $c = 0$, the range is $v_0^2 / g$. What is
-it for $v_0 = 10$?
+**Calculate.** Drop the same ball, with $c = 0.05$, from very high. At what
+speed does it stop speeding up?
 
-<details data-kind="number" data-answer="10.20" data-rel=".01">
+<details data-kind="number" data-answer="14" data-rel=".01">
 <summary>Answer</summary>
 
-$100 / 9.8 = 10.20$. The table gives the same range for $c = 0$.
+When drag balances gravity: $c thin v^2 = g$, so $v = sqrt(9.8 / 0.05) = 14$.
+The throw at 10 is not far below that speed, so drag starts at half the size of
+gravity. That is why it costs a quarter of the range.
 
 </details>
 
@@ -139,14 +141,6 @@ $100 / 9.8 = 10.20$. The table gives the same range for $c = 0$.
 landing-range
 best-angle
 ```
-
-## To think about
-
-- Why does the range at 15 and 75 degrees match with no drag, and not with drag?
-- Drag grows as the square of the speed. What changes in the code if it grows
-  linearly, $- c thin v_x$?
-- The landing line uses two points. How would you find the landing with a
-  smaller step, and does the table change in the third digit?
 
 ## Summary
 

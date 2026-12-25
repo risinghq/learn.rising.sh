@@ -98,6 +98,19 @@ gamma 2.0  settles at t = 17.46
 critical: RK4 0.199148, exact (1+t)e^-t 0.199148
 ```
 
+**Calculate.** For $gamma = 2$, try $x = e^(-s t)$ in the equation. Two rates
+$s$ come out. Which value sets the slow creep in the last row?
+
+<details data-kind="number" data-answer="0.268" data-rel=".02">
+<summary>Answer</summary>
+
+$s^2 - 4 s + 1 = 0$ gives $s = 2 plus.minus sqrt(3)$, so 3.73 and 0.268. The
+fast part dies at once and the slow one is left: $ln(100) / 0.268 approx 17$,
+close to the 17.46 of the table. More friction makes the slow rate slower still,
+which is why a stiffer shock absorber does not give a better ride.
+
+</details>
+
 ## A spring that stiffens
 
 A real spring is only linear for small stretches. Add a cubic term to the force:
@@ -189,8 +202,8 @@ small oscillation 2 pi = 6.2832
 - With a nonlinear force, the period depends on the amplitude. The frequency is
   no longer a property of the oscillator alone.
 
-This second point matters for the next lesson. A resonance needs a fixed
-frequency to match, and an anharmonic oscillator does not have one.
+The last point matters for the next lesson. A resonance needs a fixed frequency
+to match, and an anharmonic oscillator does not have one.
 
 **Think.** A pendulum clock keeps good time as its swing decays slowly. The
 clock's swing is small. Why does a clock maker care about this?
@@ -209,15 +222,6 @@ Small swings keep the period constant.
 - A small swing keeps the period constant while the swing decays.
 
 </details>
-
-## To think about
-
-- Plot $x(t)$ for $gamma = 0.1$. The envelope is $e^(-gamma t)$. How long until
-  the amplitude is half?
-- A car's shock absorber is tuned near critical damping. Why not much higher?
-- A hard spring has a period that falls with amplitude. A soft spring has a
-  limit, an amplitude at which the period becomes infinite. What is it for the
-  pendulum?
 
 ## Summary
 

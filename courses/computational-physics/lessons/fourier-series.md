@@ -148,19 +148,29 @@ square wave has only odd weights, $4/(pi n)$. Its even weights are zero because
 the wave looks the same after a shift of half a period with the sign flipped.
 The pattern of weights is a fingerprint of the shape.
 
+**Think.** A triangle wave has weights that fall as $1/n^2$, not $1/n$. What in
+its shape makes them fall faster, and what does that do to the overshoot?
+
+<details data-kind="written" data-id="triangle-weights">
+<summary>Answer</summary>
+
+A triangle wave has corners but no jumps. Only a jump needs strong high sines,
+so its weights fall one power of $n$ faster. The sum $sum 1/n^2$ converges, so
+the error shrinks everywhere at once and there is no Gibbs overshoot. Ten terms
+of a triangle look finished. Ten terms of a square wave still ring.
+
+- The triangle has corners and no jumps.
+- It needs far fewer terms for the same fit.
+- It has no Gibbs overshoot.
+
+</details>
+
 ## Practice
 
 ```exercise
 sawtooth-sum
 sine-coefficient
 ```
-
-## To think about
-
-- The square wave has weights $4/(pi n)$ and drops as $1/n$. A triangle wave has
-  weights that drop as $1/n^2$. Which one needs fewer terms for a good fit?
-- A cosine is even in $t$. Why do the cosine weights of the sawtooth vanish?
-- A violin and a flute play the same note. What is different in their weights?
 
 ## Summary
 

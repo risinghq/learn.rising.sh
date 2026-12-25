@@ -79,6 +79,19 @@ At $mu = 3$ the slope is $-1$. The error flips sign at each step and no longer
 shrinks. The rest value has lost its stability, and the orbit must go somewhere
 else.
 
+**Calculate.** At $mu = 2.8$ an error shrinks a thousand times in 31 steps. How
+many does it take at $mu = 2.99$?
+
+<details data-kind="number" data-answer="687" data-rel=".02">
+<summary>Answer</summary>
+
+The slope is $-0.99$, so you need $0.99^n = 10^(-3)$, which gives $n = ln(1000)
+/ -ln(0.99) approx 687$. Close to the point where the behaviour changes,
+everything settles slowly. If you skip too few steps there, a slow approach
+looks like a cycle that does not exist.
+
+</details>
+
 ## Cycles
 
 Above 3 the orbit alternates between two values $a$ and $b$, with $f(a) = b$ and
@@ -151,14 +164,6 @@ flip sign on each step. The cobweb spirals in.
 attractor
 cycle-length
 ```
-
-## To think about
-
-- Why must $x$ stay in the unit interval for $mu <= 4$? Where is the maximum of
-  $mu x (1 - x)$?
-- The start value is 0.2. Does the long-run table change if you start at 0.7?
-  Try a few starts, and 0 and 1 as well.
-- Why does the orbit take many more steps to settle near $mu = 3$ than at 2.8?
 
 ## Summary
 

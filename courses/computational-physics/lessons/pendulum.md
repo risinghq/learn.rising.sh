@@ -20,15 +20,19 @@ full equation has no solution in elementary functions. You have to integrate.
 
 ### Before you measure, guess
 
-You release the pendulum at rest from 90°. Compared with $2 pi$, is its period
-the same, shorter or longer? By how much?
+You release the pendulum at rest from 90°. How does its period compare with $2
+pi$?
 
-<details>
+1. The same.
+2. About 18% shorter.
+3. About 18% longer.
+4. Twice as long.
+
+<details data-answer="3">
 <summary>Result</summary>
 
-It is longer: 18% more than $2 pi$. Far from the vertical, $sin theta$ is
-smaller than $theta$: the force that pulls the mass back is weaker than the
-spring's, and the trip takes longer.
+The third. Far from the vertical, $sin theta$ is smaller than $theta$: the force
+that pulls the mass back is weaker than the spring's, and the trip takes longer.
 
 </details>
 
@@ -120,14 +124,17 @@ period
 fix-period
 ```
 
-## To think about
+**Calculate.** A pendulum clock is set to keep time with a swing of 5°. You make
+it swing 30° instead. How many minutes does it lose in a day? Use the table.
 
-An approximation that is good at one point can be bad far from it.
+<details data-kind="number" data-answer="24" data-rel=".04">
+<summary>Answer</summary>
 
-- Wear makes a pendulum clock go from swinging 5° to 30°. Does it run fast or
-  slow? Use the table.
-- You measured with a second-order method and a step of 0.001. How would you
-  check that the step is small enough?
+Each swing takes $1.0174 / 1.0005 = 1.0169$ times as long, so the clock counts
+fewer of them. It loses $1440 thin (1 - 1 / 1.0169) approx 24$ minutes. An
+effect of 1.7% looks harmless in a table and ruins a clock.
+
+</details>
 
 ## Summary
 

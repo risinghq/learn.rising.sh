@@ -97,7 +97,7 @@ print(ceil(log2(2 / 1e-6)))
 **Calculate.** How many steps does a width below $10^(- 12)$ need, from the same
 interval?
 
-<details>
+<details data-kind="number" data-answer="41">
 <summary>Answer</summary>
 
 $log_2 ( 2 / 10^(- 12) ) approx 40.9$, so 41 steps. Six more correct digits cost
@@ -116,6 +116,15 @@ arithmetic that never happens. How many halvings does Python do?
 2. About 20.
 3. About 50.
 4. About 1000.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third: 53 halvings. A float near 1.4 carries 53 bits, so after 53 halvings
+`lo` and `hi` are two neighbouring floats with nothing between them. Their
+midpoint rounds back onto one of them.
+
+</details>
 
 ```python
 lo, hi = 0.0, 2.0
@@ -136,15 +145,6 @@ print(halvings, lo, hi)
 ```text
 53 1.414213562373095 1.4142135623730951
 ```
-
-<details>
-<summary>Result</summary>
-
-53 halvings. A float near 1.4 carries 53 bits, so after 53 halvings `lo` and
-`hi` are two neighbouring floats with nothing between them. Their midpoint
-rounds back onto one of them.
-
-</details>
 
 So a stopping rule like `hi - lo > 1e-20` never becomes false here: the width
 cannot fall below $2.2 times 10^(- 16)$, the gap between floats near 1.4. The
@@ -187,14 +187,23 @@ print(bisect(f, 0.0, 2.0, 1e-30))
 
 The second call asks for more than floats can give and still returns.
 
-## To think about
+**Think.** $f ( x ) = ( x - 0.1 ) ( x - 0.2 ) ( x - 0.9 )$ has three roots in $[
+0 , 1 ]$. Which one does `bisect` return, and does it tell you about the others?
 
-Bisection is slow but it cannot be fooled about where the root is.
+<details data-kind="written" data-id="three-roots">
+<summary>Answer</summary>
 
-- A function has three roots in $[ a , b ]$. Which one does bisection find, and
-  can you predict it?
-- $f ( x ) = ( x - 1 )^2$ touches zero without crossing it. What does bisection
-  do with it?
+It returns 0.9. The value is negative at 0, positive at 1 and negative at the
+midpoint 0.5, so the first step keeps the right half and throws away two roots.
+Nothing in the output says so. If a function may have several roots, scan it on
+a grid first and run `bisect` once for each sign change. Even a scan misses two
+roots that sit closer than its step.
+
+- It returns 0.9, because the sign at 0.5 picks the right half.
+- It never reports that there were others.
+- Scan for sign changes first, then bisect each one.
+
+</details>
 
 ## Summary
 

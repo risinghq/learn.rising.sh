@@ -35,6 +35,24 @@ min-image
 It is valid when the cutoff of the force is below $L/2$. Then an atom never sees
 two images of the same neighbour.
 
+**Think.** You shrink the box to 32 atoms at density 0.8, so $L / 2 = 1.71$, and
+keep a cutoff of 2.5. The program runs without a complaint. What is wrong?
+
+<details data-kind="written" data-id="cutoff-half-box">
+<summary>Answer</summary>
+
+Two images of the same atom can now sit within 2.5 of you, one on each side. The
+minimum image keeps only the nearer one, so the force from the other is lost. As
+an atom crosses the halfway point its image switches sides and the force jumps.
+The result is the physics of no real system, and nothing in the output says so.
+Use a bigger box or a shorter cutoff, and let the program refuse $r_c > L / 2$.
+
+- Some pairs inside the cutoff are missed.
+- The force jumps when the nearest image switches sides.
+- The code should check that $r_c$ is at most $L / 2$.
+
+</details>
+
 ## Starting lattice and temperature
 
 Random positions would put some atoms almost on top of each other, and the force
@@ -50,6 +68,10 @@ $k = 1$ and the equipartition theorem gives
 $$
 3 / 2 N T = chevron.l sum 1/2 m v^2 chevron.r quad => quad T = (sum_i v_i^2) / (3 N)
 $$
+
+Removing the average velocity takes away 3 of the $3 N$ degrees of freedom, so
+the strict count is $3 N - 3$. For 108 atoms the difference is 1%, and we keep
+$3 N$.
 
 ```exercise
 temperature
@@ -225,15 +247,6 @@ Each atom has three quadratic degrees of freedom, each worth $T / 2$. So $K /
 N = 3 T / 2 = 0.78$ in units of $epsilon$.
 
 </details>
-
-## To think about
-
-- The potential is cut at $r_c = 2.5$ without a shift. What does that do to the
-  pressure and to the energy, and how could we repair it?
-- We removed the mean velocity. Which quantity is then conserved, and why would
-  an extra drift hide a failure of the code?
-- The box here has 108 atoms and $L / 2 = 2.56$. With 32 atoms at the same
-  density $L / 2 = 1.71$. What goes wrong with $r_c = 2.5$?
 
 ## Summary
 
