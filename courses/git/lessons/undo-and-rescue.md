@@ -31,8 +31,9 @@ happens to the index and the working tree:
 | `--mixed` | moves  | matches `COMMIT` | unchanged        |
 | `--hard`  | moves  | matches `COMMIT` | matches `COMMIT` |
 
-`--hard` is the only one that deletes uncommitted work. That work is in no
-object, so the reflog cannot rescue it.
+`--hard` is the only one that deletes uncommitted work, and the reflog cannot
+bring it back, because it lists commits. What you had staged is still in
+`.git/objects` as a blob. What you never staged is gone.
 
 The table comes from the code. Open `builtin/reset.c`:
 

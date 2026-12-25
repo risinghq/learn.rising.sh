@@ -23,9 +23,10 @@ the history, and a clone brings the history.
 
 Git keeps every version of every file, and every clone downloads all of them.
 When it packs the repository, it stores a version as a delta against a similar
-one. That works for text, where a change touches a few lines. It fails for a
-compressed or binary file: one changed value rewrites the whole byte stream, so
-the delta is as large as the file.
+one. That works when a change touches a few bytes, as it does in text. It fails
+for compressed files, and `.png`, `.xlsx` and `.npz` are compressed too: one
+changed value rewrites most of the bytes after it, so the delta is about as
+large as the file.
 
 We measured it on a CSV of 40,000 rows, 1.33 MB, which zlib packs to 574 KB.
 Each commit changed 1% of the rows. After `git gc --aggressive`, the history
@@ -94,6 +95,29 @@ Where large data goes wrong:
 ```exercise
 large-data
 ```
+
+## What `git status` costs
+
+You copy a repository to another disk, and `git status` is suddenly slow. The
+index is the reason. For every file it keeps the size and the modification time
+git saw the last time it read the file. `git status` compares those with the
+file system and reads only the files that look different. A copy, an unpacked
+archive or a sync tool can change every modification time at once.
+
+On git's own source (4,691 files, 46.6 MB) the numbers were these:
+
+| Situation                                | First run | Next run |
+| ---------------------------------------- | --------- | -------- |
+| every modification time changed          | 0.29 s    | 0.02 s   |
+| the same, with `git --no-optional-locks` | 0.28 s    | 0.26 s   |
+
+On the first run git reads all 46.6 MB to learn that nothing changed. Then it
+writes the new times into the index, so the next run is quick again.
+
+`--no-optional-locks` skips that write, so git reads everything every time.
+Tools that check the status in the background use it to stay out of your way. If
+your editor or your prompt stays slow after a copy, run a plain `git status`
+once.
 
 ## Notebooks
 

@@ -1,13 +1,13 @@
 # Inside git
 
-When git fails, the usual move is to paste the error into a search engine and
-run the first command that comes up. Sometimes that works. Other times the case
-was different and the command deletes work. If you know what git stores, you can
-judge a fix before you run it.
+When git prints an error you don't understand, you probably paste it into an AI
+chat and run the command it gives you. Often that works. But the chat knows only
+what you pasted, and some of those commands throw work away. If you know what
+git stores, you can judge a fix before you run it.
 
-Git is a database of objects whose names are hashes. Once you know the four
-object types, the commands stop being magic. In this lesson you open `.git` and
-read what is there, byte by byte.
+Git is a database of objects whose names are hashes, and there are only four
+types of object. In this lesson you open `.git` and read what is there, byte by
+byte.
 
 ## Open the .git directory
 
@@ -250,13 +250,9 @@ differences between similar versions. That is compression on disk. When git
 reads an object from a pack it rebuilds it whole, and the model is still full
 snapshots.
 
-Deltas work only when two versions share bytes. A 949 KB CSV committed 40 times,
-each time with 200 of its 40,000 rows changed, grew the pack by about 4 KB per
-commit after `git gc --aggressive`. The same data compressed with `gzip -9` (383
-KB) grew it by 373 KB per commit: a small change scrambles the whole compressed
-stream, so git stores every version in full. Commit text, not archives or
-compressed binaries. "Git in a research group" covers what to do with the large
-files.
+Deltas work only when two versions share bytes. "Git in a research group"
+measures what that means for data: a CSV with a few changed rows adds little to
+the pack, and the same CSV compressed adds its full size every time.
 
 ```sh
 git gc
