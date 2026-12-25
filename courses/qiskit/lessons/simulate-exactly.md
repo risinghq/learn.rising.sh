@@ -69,7 +69,7 @@ optimize.
 **Calculate.** Check the first value. With $theta = 0$ the circuit prepares the
 Bell state and the observable is $I I + X X - Y Y + Z Z$.
 
-<details>
+<details data-kind="number" data-answer="4">
 <summary>Answer</summary>
 
 For the Bell state, $chevron.l X X chevron.r = 1$, $chevron.l Y Y chevron.r = -
@@ -89,6 +89,15 @@ we ask for `precision=0.05` in `run`, what will the three values look like?
 3. Much further off the larger $theta$ is.
 4. All zero.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2: they come out close to the exact ones, with errors of a few
+hundredths. The `precision` argument introduces the sampling noise a real
+experiment would have. It is set in `run`, for all PUBs or PUB by PUB.
+
+</details>
+
 ```python
 estimator = StatevectorEstimator(seed=1)
 noisy = estimator.run([(circuit, observable, parameter_values)], precision=0.05).result()
@@ -98,15 +107,6 @@ print(noisy[0].data.evs)
 ```text
 [4.01727921 3.77313171 2.01652185]
 ```
-
-<details>
-<summary>Result</summary>
-
-It was option 2: they come out close to the exact ones, with errors of a few
-hundredths. The `precision` argument introduces the sampling noise a real
-experiment would have. It is set in `run`, for all PUBs or PUB by PUB.
-
-</details>
 
 ### What `precision` adds
 
@@ -253,18 +253,6 @@ set-precision
 four-pubs
 shot-noise
 ```
-
-## To think about
-
-- If exact simulation gives the perfect value, what is the use of simulating
-  with sampling noise before going to a QPU?
-- If you multiply the shots by four, what happens to the error? Bet and check it
-  with your `errors_by_shots` function.
-- `precision` and real shots agree near $chevron.l Z chevron.r = 0$. For which
-  kinds of circuits would the difference near $plus.minus 1$ change a
-  conclusion?
-- The Sampler's cost does not depend on the shots. What would a sampler have to
-  do differently to cost only as much as the shots it draws?
 
 ## Summary
 

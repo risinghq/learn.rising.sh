@@ -60,7 +60,11 @@ We test the formula with the smallest circuit we know: a Bell state, with one
 Hadamard, one CNOT and the measurement. We run it with 4096 shots on Fez, which
 is a fast processor. How many QPU seconds do you think it will use?
 
-<details>
+1. Less than 1.
+2. Between 3 and 4.
+3. About 40.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 A little over 3 seconds, which we round up to 4.
@@ -100,7 +104,7 @@ close to a quarter of a millisecond each.
 **Calculate.** A PUB with a circuit and parameters of shape `(4, 1)`, with 2000
 shots. How many runs does it count?
 
-<details>
+<details data-kind="number" data-answer="8000">
 <summary>Answer</summary>
 
 8000: broadcasting generates 4 circuits, and $4 times 2000 = 8000$.
@@ -222,13 +226,6 @@ pub-runs
 estimate-usage
 shots-for-budget
 ```
-
-## To think about
-
-- Your Open plan has 10 minutes and an experiment is estimated at 30 seconds.
-  Which other costs would you take into account before sending it?
-- What would you reduce first to spend less: shots, circuits or depth? Justify
-  with the formula.
 
 ## Summary
 

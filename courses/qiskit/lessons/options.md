@@ -45,7 +45,11 @@ from qiskit_ibm_runtime.fake_provider import FakeManilaV2
 You will create a local `Estimator` and print two options: the resilience level
 and the default shots. What value do you think each one has?
 
-<details>
+1. Both are `None`: you set nothing.
+2. The level is 1 and the shots are `None`.
+3. The level is 0 and the shots are 4096.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 `resilience_level` is 1 and `default_shots` stays `None`. Not everything you
@@ -253,13 +257,6 @@ options-copy
 create-estimator
 shot-budget
 ```
-
-## To think about
-
-- More control is also more responsibility. What do you lose by going down from
-  `Estimator` to `Executor`? What do you gain?
-- An unset option uses the service default. When is it better to leave it as
-  `None`, and when should you set it by hand?
 
 ## Summary
 

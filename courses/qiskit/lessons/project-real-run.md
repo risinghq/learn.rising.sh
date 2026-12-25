@@ -59,7 +59,7 @@ shots and the number of jobs set the bill; the depth sets the noise.
 **Calculate.** You send 8 time steps, one job each, with 4000 shots. About how
 many seconds of QPU do you use?
 
-<details>
+<details data-kind="number" data-answer="32" data-abs="8">
 <summary>Answer</summary>
 
 About 32. Each job costs $ceil.l 2 + 4000 times 252 thin mu s ceil.r = 4$
@@ -192,13 +192,6 @@ fractional-chain
 batch-time-steps
 usage-guard
 ```
-
-## To think about
-
-- The bill depends on shots and jobs, and the noise on depth. Which would you
-  cut first if a run did not fit your plan?
-- A guard reads a fake backend's durations. What could make the real job cost
-  more than the estimate?
 
 ## Summary
 

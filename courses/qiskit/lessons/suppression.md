@@ -37,6 +37,14 @@ We will fill the gaps with the XX sequence. What do you expect?
 3. 4 X pulses and the same operation.
 4. 2 X pulses and a different operation.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2. The pass fills one gap with the sequence. That is two X pulses, and
+two X in a row are the identity.
+
+</details>
+
 ```python
 from qiskit import QuantumCircuit, transpile
 from qiskit.circuit.library import XGate
@@ -76,16 +84,10 @@ X pulses added: 2
 same operation: True
 ```
 
-<details>
-<summary>Result</summary>
-
-It was option 2. `ALAPScheduleAnalysis` schedules the circuit and
-`PadDynamicalDecoupling` fills the gaps with the two-X sequence: 2 pulses are
-added and the operation is the same. Decoupling only fills waits with an
-identity; whether it helps on a real device depends on how well calibrated those
-pulses are.
-
-</details>
+`ALAPScheduleAnalysis` schedules the circuit and `PadDynamicalDecoupling` fills
+the gaps with the two-X sequence. Decoupling only fills waits with an identity;
+whether it helps on a real device depends on how well calibrated those pulses
+are.
 
 ## The sequence depends on the device
 
@@ -138,6 +140,15 @@ implement exactly the same operation as a CNOT alone?
 3. Only those that pick the identity before.
 4. None: they are different circuits.
 
+<details data-answer="1">
+<summary>Result</summary>
+
+Option 1: all 40 variants are equivalent to the CNOT, and they use 15 distinct
+Paulis before it. The circuits are different, but the operation is the same:
+what changes is how the gate's noise is spread.
+
+</details>
+
 ```python
 import numpy as np
 from qiskit.circuit.library import CXGate
@@ -167,15 +178,8 @@ equivalent to one CX: 40 of 40
 distinct Paulis before: 15
 ```
 
-<details>
-<summary>Result</summary>
-
-It was option 1: all 40 variants are equivalent to the CNOT, and they use 15
-distinct Paulis before it. `Pauli.evolve` computes the Pauli to put after,
-$P_R = "CX" thin P_L thin "CX"^(dagger)$. The circuits are different, but the
-operation is the same: what changes is how the gate's noise is spread.
-
-</details>
+`Pauli.evolve` computes the Pauli to put after, $P_R = "CX" thin P_L thin
+"CX"^(dagger)$.
 
 ### What twirling buys
 
@@ -245,6 +249,18 @@ see how the gap opens with the size of the over-rotation.
 ```figure
 twirl-accumulation
 ```
+
+**Calculate.** A better calibrated gate over-rotates by 0.01 rad. What
+percentage of the shots of the plain circuit is wrong after 20 of them?
+
+<details data-kind="number" data-answer="1" data-rel=".05">
+<summary>Answer</summary>
+
+About 1%: $sin^2 (20 times 0.01 \/ 2) = sin^2 (0.1) approx 0.01$. Twirling would
+bring it down to 0.05%. The ratio is the same as before, about 20, but now it
+takes many shots to see the difference.
+
+</details>
 
 ## Turning on the options
 
@@ -367,18 +383,6 @@ four-pulses
 twirling-variant
 pauli-twirl
 ```
-
-## To think about
-
-- Both techniques add operations that, in the ideal case, do nothing. Why can
-  they then change the result you measure on a QPU?
-- In which circuit of your Ising project do you think dynamical decoupling would
-  make things worse? How would you check?
-- At 0.1 rad per gate, twirling cut the error after 20 CNOTs from 71% to 5%. At
-  0.01 rad, what are the two errors? Is twirling worth its variants there?
-- The `pauli-twirl` exercise turns a coherent error into its Pauli channel. What
-  channel does a Hadamard applied by mistake become, and why can no later Pauli
-  correct it?
 
 ## Summary
 

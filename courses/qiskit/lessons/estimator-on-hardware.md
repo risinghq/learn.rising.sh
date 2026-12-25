@@ -76,7 +76,12 @@ job = estimator.run([(isa, mapped, params)])
 The parameters have shape `(20, 2)` and the observables `(3, 1)`. What shape
 will `data.evs` have?
 
-<details>
+1. `(3, 1, 20, 2)`
+2. `(3, 20)`
+3. `(20, 3)`
+4. `(3, 20, 2)`
+
+<details data-answer="2">
 <summary>Result</summary>
 
 `(3, 20)`. The observables and the sweep align from the right and combine by
@@ -361,13 +366,6 @@ adjust-precision
 s-value
 violation-shots
 ```
-
-## To think about
-
-- Each hundredth of precision is paid for with processor time. How do you decide
-  how much precision your experiment deserves?
-- The error of an expected value is not only statistical: with ZNE it can come
-  from the fit. What would you look at before trusting a mitigated result?
 
 ## Summary
 

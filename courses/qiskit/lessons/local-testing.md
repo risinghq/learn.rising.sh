@@ -138,6 +138,14 @@ Bell state would give $chevron.l Z Z chevron.r = 1$. What values do you expect?
 3. Unmitigated, close to 0.99; mitigated, close to 0.87.
 4. Both close to 0.5.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2: without mitigation the result is 0.864, and with `measure_mitigation`
+it rises to 0.982.
+
+</details>
+
 ```python
 from qiskit.quantum_info import SparsePauliOp
 from qiskit_ibm_runtime.executor_estimator import Estimator
@@ -158,19 +166,12 @@ False 0.8642578125
 True 0.9817262725501472
 ```
 
-<details>
-<summary>Result</summary>
+Mitigation adds memory and time: to keep local tests manageable, use small
+backends, noiseless simulators or Clifford simulation.
 
-It was option 2: without mitigation the result is 0.864, and with
-`measure_mitigation` it rises to 0.982. Mitigation adds memory and time: to keep
-local tests manageable, use small backends, noiseless simulators or Clifford
-simulation.
-
-Mitigation also has a price in precision. The standard error rises from 0.0085
-to 0.0096, about 14%, at the same 4096 shots. It pays here: the unmitigated
-value is 0.136 below 1, which is 16 standard errors of bias.
-
-</details>
+It also has a price in precision. The standard error rises from 0.0085 to
+0.0096, about 14%, at the same 4096 shots. It pays here: the unmitigated value
+is 0.136 below 1, which is 16 standard errors of bias.
 
 ## Goodbye to cloud simulators
 
@@ -304,17 +305,6 @@ noiseless-run
 noise-mitigation
 schmidt-ranks
 ```
-
-## To think about
-
-- In your own words: why does IBM recommend simulating locally and running on
-  hardware, if a noisy simulator already looks like the QPU?
-- A fake backend carries the noise of a real QPU's snapshot. What can still
-  differ when you run on that QPU today?
-- A 100-qubit GHZ runs in under a second with MPS. Which change to the circuit
-  would make the same 100 qubits impossible, without adding a single qubit?
-- Mitigation raised the standard error by 14%. When would you rather keep the
-  biased, tighter estimate?
 
 ## Summary
 

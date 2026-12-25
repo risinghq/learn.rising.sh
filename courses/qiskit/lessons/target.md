@@ -30,11 +30,16 @@ talks to the next, and the last to the first.
 
 ### Before you run it, bet
 
-At level 0 and with only the coupling map of `FakeSherbrooke`, the trivial
-layout puts qubits one, two, three... in a line on the chip. How many `swap`
-gates does routing insert?
+A circuit entangles 12 qubits in a ring: each with the next, and the last with
+the first. At level 0 and with only the coupling map of `FakeSherbrooke`, the
+trivial layout puts them on qubits 0 to 11, which form a line on the chip. How
+many `swap` gates does routing insert?
 
-<details>
+1. None: the qubits are in a line.
+2. Two or three.
+3. More than twenty.
+
+<details data-answer="3">
 <summary>Result</summary>
 
 Twenty-some. With level 1, `VF2Layout` and `SabreLayout` find a layout that is
@@ -296,17 +301,6 @@ broken-ring
 chain-n
 circuit-success
 ```
-
-## To think about
-
-- A qubit on your chip becomes noisy in the middle of the day. What would you
-  change in the `Target` so that the transpiler avoids it, and what would you
-  lose?
-- Your Ising chain has neighbors in a line. What would a `Target` need so that
-  the transpiler needs no SWAP with it?
-- The errors in a `Target` were measured at one calibration. A circuit
-  transpiled this morning runs this afternoon. When does the layout it chose
-  stop being the best one?
 
 ## Summary
 

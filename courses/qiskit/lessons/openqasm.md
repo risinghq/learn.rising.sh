@@ -108,7 +108,11 @@ In OpenQASM 2 a measurement is written with an arrow,
 `measure q[0] -> meas[0];`. You will export the same circuit to OpenQASM 3. How
 do you think the measurement of the first qubit will be written?
 
-<details>
+1. `measure q[0] -> meas[0];`, the same.
+2. `meas[0] = measure q[0];`
+3. `measure(q[0], meas[0]);`
+
+<details data-answer="2">
 <summary>Result</summary>
 
 As an assignment: `meas[0] = measure q[0];`. The arrow disappears and the bit
@@ -218,7 +222,11 @@ To save a circuit exactly as it is, with all its Qiskit objects, use QPY, the
 binary serialization format. `qpy.dump` writes a circuit to a file opened in
 binary mode and `qpy.load` reads it back. What do you think `qpy.load` returns?
 
-<details>
+1. The circuit.
+2. A list with the circuit inside.
+3. The text of the circuit in OpenQASM.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 A list of circuits, even if you saved only one. You have to take element zero.
@@ -376,14 +384,6 @@ legacy-qasm
 qpy-round-trip
 exact-text
 ```
-
-## To think about
-
-- When would you choose OpenQASM and when QPY to save a circuit? Answer
-  according to who will read it.
-- You want to save the Trotter circuit of your project to run it later on real
-  hardware. Which format would you use, and what could go wrong if you choose
-  the other?
 
 ## Summary
 

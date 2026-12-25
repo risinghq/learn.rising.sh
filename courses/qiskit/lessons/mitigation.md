@@ -117,6 +117,16 @@ The line through those points: what value does it give at factor 0?
 3. More than 1.05: it overshoots.
 4. 0.94: the same as without extrapolating.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2: the line gives 0.9898, better than the unmitigated 0.94 but short
+of 1. With depolarizing noise each gate multiplies the value by a fixed factor,
+so the points follow an exponential, $E ( c ) = E_0 thin e^(- gamma c)$, not a
+line.
+
+</details>
+
 ```python
 import numpy as np
 
@@ -134,18 +144,10 @@ line: 0.9898
 exponential: 1.0000
 ```
 
-<details>
-<summary>Result</summary>
-
-It was option 2: the line gives 0.9898, better than the unmitigated 0.94 but
-short of 1. With depolarizing noise each gate multiplies the value by a fixed
-factor, so the points follow an exponential, $E ( c ) = E_0 thin e^(- gamma c)$.
-And an exponential is a line in the logarithm: we fit `np.log` of the values and
+An exponential is a line in the logarithm: we fit `np.log` of the values and
 undo it with `np.exp`. It comes out exactly 1 because this noise is exactly
 depolarizing; on a real QPU the curve is only an approximation. That is why you
 should choose the extrapolation model with care.
-
-</details>
 
 ## PEA learns before amplifying
 
@@ -290,16 +292,6 @@ exponential-zne
 pec-weights
 zne-variance
 ```
-
-## To think about
-
-- The exponential gave exactly 1 in the exercise. Why does that guarantee
-  nothing on a real QPU?
-- PEC has no bias but its cost grows very fast with depth; ZNE is cheap but
-  biased. For your Ising chain with many Trotter steps, which would you try
-  first?
-- The quadratic fit through 1, 3 and 5 needs about five times the shots of the
-  line. When is its smaller bias worth that?
 
 ## Summary
 

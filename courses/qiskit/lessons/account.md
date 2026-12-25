@@ -92,7 +92,11 @@ You have two instances with the same key: A, on the Open plan, free, and B,
 paid. You ask for a processor that only the paid instance can access, without
 naming any instance. Which one will the service use?
 
-<details>
+1. A, since the free one goes first.
+2. B, and it costs money.
+3. Neither: you get an error until you name one.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 B: the only one that can use that processor, even though it costs money.
@@ -161,7 +165,11 @@ You already pay per use and you set a cost limit on the instance. A long job is
 running and, halfway through, the spend reaches the limit. What happens to that
 job?
 
-<details>
+1. It finishes, and you pay for the excess.
+2. It pauses until you raise the limit.
+3. It is cancelled.
+
+<details data-answer="3">
 <summary>Result</summary>
 
 Jobs in progress are cancelled, with the reason "Ran too long", and no new job
@@ -272,13 +280,6 @@ default-account
 free-minutes
 find-keys
 ```
-
-## To think about
-
-- Your API key leaks in a public repository. Describe, step by step, what you
-  would do and in which order.
-- Your project runs on a real QPU with a budget of one minute. Which plan would
-  you use and which limit would you set before sending anything?
 
 ## Summary
 

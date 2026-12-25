@@ -98,7 +98,11 @@ encoder. You read them back with `RuntimeDecoder`.
 We save a local result to disk and read it back. What object do you think we get
 at the end, and what happens to the counts?
 
-<details>
+1. A dictionary with the counts.
+2. A `PrimitiveResult` with the same counts.
+3. A `PrimitiveResult` without the counts, which stay on the service.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 It is a `PrimitiveResult` again, with the same counts. The encoder serializes
@@ -223,15 +227,6 @@ add-tag
 save-by-tag
 archive-jobs
 ```
-
-## To think about
-
-- Your archive script runs every night. Which jobs must it visit again, and
-  which can it skip without asking the service for their result?
-- "Running" includes preprocessing and waiting for the QPU. How would you
-  explain to someone why their job of seconds took twenty minutes?
-- Tags are the memory of your experiments. What information would you put in the
-  tags of your project?
 
 ## Summary
 

@@ -81,10 +81,13 @@ rebuilds the short circuit.
 
 The six-spin chain with four steps has twelve layers. The magnetization
 observable $M = ( 1 / n ) sum_i Z_i$ has 6 terms. If you absorb the last four
-layers into the observable, how many terms will it have: fewer than 10, about 60
-or about 700?
+layers into the observable, how many terms will it have?
 
-<details>
+1. Fewer than 10.
+2. About 60.
+3. About 700.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 About 60 (exactly 64). Each absorbed layer multiplies the terms. Absorbing all
@@ -217,6 +220,22 @@ smallest at $k = 6$, and at $k = 10$ it is worse than with no OBP at all: 165
 groups share the shots, about 25 each. With 65536 shots $k = 10$ wins. The best
 cut depends on the shots you can pay for, so choose the shots first.
 
+You move to a QPU with half the CZ error and keep the 4096 shots. Where is the
+best cut now?
+
+1. At fewer absorbed layers.
+2. At the same $k = 6$.
+3. At more absorbed layers.
+
+<details data-answer="1">
+<summary>Result</summary>
+
+Fewer. Each CZ you remove now takes away half as much bias, while the extra
+groups cost the same statistical error as before. Halve the bias column of the
+table and $k = 4$ comes out ahead of $k = 6$.
+
+</details>
+
 ### Drop the smallest terms
 
 Many of those terms have tiny coefficients. `truncation_error_budget` lets
@@ -281,13 +300,6 @@ operator-budget
 best-layers
 stop-absorbing
 ```
-
-## To think about
-
-- On a QPU with half the CZ error, would the best cut for 4096 shots absorb more
-  layers or fewer?
-- Your observable has a single $Z$ term on one qubit. Do you think OBP would
-  grow as fast as with the average magnetization? Why?
 
 ## Summary
 

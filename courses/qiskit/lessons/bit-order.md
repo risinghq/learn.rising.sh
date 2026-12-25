@@ -19,7 +19,11 @@ bottom.
 This circuit puts an X on qubit 1, the one at the bottom, and measures both.
 Which string does `get_counts()` return?
 
-<details>
+1. `'01'`
+2. `'10'`
+3. Each of them half of the time.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 `'10'`. Qubit 0 is the least significant bit and goes on the right of the
@@ -241,21 +245,29 @@ qubit 0 and qubit 3 give the same counts, so a reversed index passes every
 check. Test the order on a state that tells the qubits apart, like the X on
 qubit 0 above, before you trust a result on one that does not.
 
+The state is not enough: the observable must tell the qubits apart too. You
+start a chain of four spins with only spin 0 flipped. Which of these comes out
+wrong if your code reads the spins backwards?
+
+1. The mean of $Z$ over the four spins.
+2. The sum of $Z_i Z_(i + 1)$ over the three neighbour pairs.
+3. The value of $Z$ on spin 0.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. Read backwards, spin 0 gives $+ 1$ instead of $- 1$. The mean is $1 /
+2$ and the sum over pairs is 1 in both directions, so neither can catch the
+mistake.
+
+</details>
+
 ```exercise
 read-bitstring
 prepare-011
 prepare-index
 prepare-index-fix
 ```
-
-## To think about
-
-- In the diagram qubit 0 is at the top, but in the string it goes on the right.
-  How would you explain it to someone so they do not get confused when reading
-  counts?
-- In the project of this course each qubit is a spin, and you measure them all.
-  If you start the chain with only spin 0 flipped, which observables would catch
-  a reversed index, and which would agree either way?
 
 ## Summary
 

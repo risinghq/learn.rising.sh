@@ -47,7 +47,7 @@ SWAP, on `FakeSherbrooke`, whose two-qubit gate is the ECR.
 A SWAP costs three two-qubit gates, and a random two-qubit unitary costs up to
 three. With `optimization_level=3`, how many `ecr` gates does the result have?
 
-<details>
+<details data-kind="number" data-answer="3">
 <summary>Result</summary>
 
 It has 3. Levels 0 and 1 give 6: the unitary and the SWAP are translated
@@ -346,15 +346,6 @@ ecr-per-level
 approximate-unitary
 noisy-fidelity
 ```
-
-## To think about
-
-- Today level 3 was the best on ECRs, but it is not always. How would you decide
-  which level to use in your Ising project?
-- `approximation_degree` trades exactness for fewer gates. Under what hardware
-  conditions would you accept a 1% synthesis error?
-- Level 3 lost to level 2 in 9 of 40 seeds. How many seeds would you run before
-  you call one level better, and what statistic would you compare?
 
 ## Summary
 

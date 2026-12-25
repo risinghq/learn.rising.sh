@@ -44,19 +44,19 @@ the equivalent conventional gate, because they are not measured separately yet.
 
 The guide simulates the dynamics of an Ising chain: layers of `rx` followed by
 layers of `rzz` between neighbors, three time steps and five qubits. Each step
-applies four `rzz`, one per pair of neighbors, and without fractional gates each
-`rzz` decomposes into two `cz`.
+applies one `rzz` per pair of neighbors, and without fractional gates each `rzz`
+decomposes into two `cz`.
 
-### Before you transpile, bet
+### Before you transpile, calculate
 
-Twelve `rzz` in total and two `cz` for each. How many `cz` do you think the
-conventional backend will need?
+How many `cz` does the conventional backend need for the whole circuit?
 
-<details>
+<details data-kind="number" data-answer="24">
 <summary>Result</summary>
 
-Twenty-four, and almost nine microseconds of duration. With fractional gates:
-twelve `rzz`, no `cz` and $1.2$ microseconds, about seven times shorter.
+Twenty-four: four pairs, three steps, two `cz` each. The circuit lasts almost
+nine microseconds. With fractional gates: twelve `rzz`, no `cz` and $1.2$
+microseconds, about seven times shorter.
 
 </details>
 
@@ -247,13 +247,6 @@ special-angle
 ising-chain
 fold-rzz
 ```
-
-## To think about
-
-- A more expressive gate also changes what the transpiler can optimize. What
-  would you check before trusting a circuit with fractional gates?
-- Fractional gates replace the work that used to be done with pulses. What is
-  lost when such a low level of control disappears?
 
 ## Summary
 

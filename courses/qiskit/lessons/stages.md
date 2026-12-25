@@ -71,6 +71,18 @@ keep the best circuit.
 For efficiency, layout and routing are computed together by default, although
 they are logically distinct.
 
+The Ising chain of your project has ten spins, and each one interacts only with
+its two neighbors. How many SWAPs does it need on a chip whose map contains a
+line of ten connected qubits?
+
+<details data-kind="number" data-answer="0">
+<summary>Answer</summary>
+
+None. Put spin $k$ on the $k$-th qubit of that line and every pair that
+interacts is already connected. `VF2Layout` exists to find such a layout.
+
+</details>
+
 ## Translation
 
 You write with whatever gates you want, but the chip only knows how to do a few:
@@ -98,7 +110,7 @@ noise.
 **Calculate.** Routing inserted 4 SWAPs in your circuit, and the chip has no
 native SWAP. How many two-qubit gates do they add?
 
-<details>
+<details data-kind="number" data-answer="12">
 <summary>Answer</summary>
 
 They add 12: each SWAP is 3 CNOTs, and $4 times 3 = 12$. That is why minimizing
@@ -132,7 +144,11 @@ qubits are in a line: each one only sees its two neighbors. The original circuit
 has 14 CNOTs, and qubit 0 has to interact with all of them. At level 0, how many
 CNOTs will the result have?
 
-<details>
+1. 14, the same.
+2. About 25.
+3. About 60.
+
+<details data-answer="3">
 <summary>Result</summary>
 
 A number quite a bit higher than the ones you wrote: around 62. At level 1 it
@@ -296,17 +312,6 @@ cx-ghz-line
 star-layout
 best-of-seeds
 ```
-
-## To think about
-
-- You tried several seeds. How many do you think are worth trying before you
-  stop searching, and why?
-- Your Ising chain has neighbors in a line, and so does the chip. Which layout
-  do you expect the transpiler to find, and how many SWAPs do you think it will
-  need?
-- Routing crossed a coupler with error 1 because the coupling map still listed
-  it. Where in the pass manager would you remove such edges, and what would that
-  cost if the coupler recovered at the next calibration?
 
 ## Summary
 

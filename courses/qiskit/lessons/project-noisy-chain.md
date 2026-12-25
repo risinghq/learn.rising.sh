@@ -62,7 +62,7 @@ exponentially with depth.
 **Calculate.** The ratio keeps falling by 6% per step. Roughly what ratio do you
 expect after 10 steps?
 
-<details>
+<details data-kind="number" data-answer="0.54" data-rel=".03">
 <summary>Answer</summary>
 
 About 0.54, because $0.94^10 approx 0.54$. Half the signal is gone.
@@ -154,13 +154,6 @@ noise-bias
 trex-by-hand
 zne-by-folding
 ```
-
-## To think about
-
-- Depolarizing noise on `cx` gates is a simple model. What does it miss compared
-  with the noise of a fake backend, and how would you check?
-- How much of the remaining error do you attribute to noise and how much to
-  Trotter? How would you separate them with a measurement?
 
 ## Summary
 

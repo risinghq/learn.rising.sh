@@ -140,13 +140,6 @@ value-with-error
 write-report
 ```
 
-## To think about
-
-- Which mistakes in your module would a noiseless simulator catch before you
-  spend QPU time, and which show up only with a fake backend?
-- Your report fixes the seeds. Which numbers would still change if someone ran
-  it on a real QPU next month, and how would you report that spread?
-
 ## Summary
 
 - OBP shortens the circuit by growing the observable, within a term limit.

@@ -178,7 +178,7 @@ In local mode the list is empty. In a real job it holds the QPU times.
 A `Sampler` with `default_shots = 500` in the options, but `shots=128` in the
 call to `run`. How many shots does each PUB get?
 
-<details>
+<details data-kind="number" data-answer="128">
 <summary>Result</summary>
 
 128, in both. The `run` argument takes priority over the options.
@@ -313,13 +313,6 @@ job-per-shots
 error-fraction
 compare-fractions
 ```
-
-## To think about
-
-- A noisy count is also a result. What fraction of faulty shots would you accept
-  in your project, and how would you measure it?
-- In a batch, all the PUBs of a job share the shots. Why do you think the
-  service requires that rule?
 
 ## Summary
 

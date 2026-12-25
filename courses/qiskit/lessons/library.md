@@ -57,7 +57,7 @@ two_local = n_local(3, "rx", "cz")
 By default the block repeats several times. How many parameters do you think
 `two_local` has?
 
-<details>
+<details data-kind="number" data-answer="12">
 <summary>Result</summary>
 
 Twelve. The block repeats three times and ends with a layer of rotations: four
@@ -92,7 +92,7 @@ n-local
 
 **Compute.** How many parameters does `n_local(5, "ry", "cz", reps=2)` have?
 
-<details>
+<details data-kind="number" data-answer="15">
 <summary>Answer</summary>
 
 15: with `reps=2` there are three rotation layers, one more than the
@@ -181,7 +181,7 @@ We prepare $a = 6$ and $b = 5$, which add up to 11. Since `b` has only three
 bits, which number do you expect to read when you measure `b` together with
 `cout` in a four-bit register?
 
-<details>
+<details data-kind="number" data-answer="11">
 <summary>Result</summary>
 
 Eleven. The three low bits stay in `b` and the fourth, the carry, in `cout`. If
@@ -308,13 +308,6 @@ nlocal-parameters
 cheap-nlocal
 add-integers
 ```
-
-## To think about
-
-- Why does the final rotation layer not get entanglement after it?
-- To load 1,024 numbers into 10 qubits only amplitude encoding works, at 1,013
-  CX. Angle encoding uses one qubit per number. When is the wider circuit the
-  better trade?
 
 ## Summary
 

@@ -115,7 +115,11 @@ for iterative workloads) and a batch (`batch`, to send everything at once). One
 of them is not available on the free plan, the Open plan. Which one do you think
 it is?
 
-<details>
+1. The single job.
+2. The session.
+3. The batch.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 The session. With the Open plan you can send single jobs and batches, but not
@@ -251,14 +255,6 @@ z-on-qubit-0
 exact-expectation
 largest-statevector
 ```
-
-## To think about
-
-- Explain in your own words the difference between the `qiskit` SDK and the IBM
-  Quantum Compute service. What would you install for each?
-- Think of a problem that interests you, such as chemistry or optimization.
-  Which part of the map would you use: only the SDK, an addon or a Function?
-  Why?
 
 ## Summary
 

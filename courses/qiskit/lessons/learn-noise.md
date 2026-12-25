@@ -41,6 +41,15 @@ $chevron.l Z Z chevron.r$ after 1, 2, 4 and 8 layers. How does the value drop?
 3. It hardly changes.
 4. It oscillates up and down.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2: each layer multiplies the value by the same number, 0.9409, which is
+called the Pauli fidelity. It is an exponential, $chevron.l Z Z chevron.r ( d
+) = f^d$.
+
+</details>
+
 ```python
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import DensityMatrix, SparsePauliOp
@@ -71,16 +80,9 @@ print("ratio 2 layers / 1 layer:", round(zz_after(2) / zz_after(1), 4))
 ratio 2 layers / 1 layer: 0.9409
 ```
 
-<details>
-<summary>Result</summary>
-
-It was option 2: the ratio between consecutive layers is constant, 0.9409, which
-is $( 1 - 0.03 )^2$: each layer multiplies the value by the same Pauli fidelity.
-It is an exponential, $chevron.l Z Z chevron.r ( d ) = f^d$. That is why you fit
-a line to the logarithm: the slope gives the fidelity, and the fidelity gives
-the model's rate, $f = e^(- 2 r)$.
-
-</details>
+The ratio between consecutive layers is $( 1 - 0.03 )^2$. That is why you fit a
+line to the logarithm: the slope gives the fidelity, and the fidelity gives the
+model's rate, $f = e^(- 2 r)$.
 
 ### Which depths to measure
 
@@ -153,6 +155,23 @@ $$
 
 Two qubits have 15 error terms, so the full model needs the fidelities of 15
 Paulis. A learning job therefore prepares and measures in several bases.
+
+**Think.** You can afford one more depth or one more Pauli. Which do you add if
+you suspect that the decay is not an exponential? And if you suspect that one
+qubit is much worse than the other?
+
+<details data-kind="written" data-id="depth-or-pauli">
+<summary>Answer</summary>
+
+For the first, a depth: an exponential goes through any two points, so only a
+third one can show that it does not fit. For the second, a Pauli such as $Z I$,
+which sees the errors of one qubit and not those of the other. More depths of $Z
+Z$ would only give the same mixture with more precision.
+
+- Adds a depth to test the shape of the decay.
+- Adds a Pauli that acts on one qubit to compare the qubits.
+
+</details>
 
 ## From `NoiseLearner` to `NoiseLearnerV3`
 
@@ -275,14 +294,6 @@ amplify-noise
 learn-layer-fidelity
 rates-from-fidelities
 ```
-
-## To think about
-
-- You can afford one more depth or one more Pauli in your learning job. Which
-  one do you add if you suspect that the decay is not an exponential? And if you
-  suspect that one qubit is much worse than the other?
-- How often do you think you would have to learn the model again if you run your
-  Ising chain over several days? What would change it?
 
 ## Summary
 

@@ -35,9 +35,9 @@ timing = result[0].metadata["compilation"]["scheduler_timing"]["timing"]
 ### Before you read it, bet
 
 The circuit has an `rz`, an `sx` and a measurement on the same qubit. The `sx`
-lasts 9 `dt` and the measurement 64. How long do you think the `rz` lasts?
+lasts 9 `dt` and the measurement 64. How many `dt` do you think the `rz` lasts?
 
-<details>
+<details data-kind="number" data-answer="0">
 <summary>Result</summary>
 
 Zero. The `rz` is a phase change that the controller computes without a pulse,
@@ -278,16 +278,6 @@ finish-in-nanoseconds
 isa-schedule
 critical-path
 ```
-
-## To think about
-
-- A qubit waits 1 µs in the middle of your circuit, and no reordering removes
-  it. What could you run on that qubit during the wait, and what would it cost?
-- The reported time is not the billed time. What is the difference between the
-  time your circuit takes on the schedule and the time the QPU is blocked for
-  you?
-- The Hub channel appears in dynamic circuits. What cost does it make visible
-  that a `timeline` drawing does not show?
 
 ## Summary
 

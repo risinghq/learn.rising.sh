@@ -85,7 +85,7 @@ starts and `scheduling` computes timings.
 **Calculate.** Routing inserts 5 SWAPs and the chip's basis only has `cx` as a
 two-qubit gate. How many `cx` gates do they add?
 
-<details>
+<details data-kind="number" data-answer="15">
 <summary>Answer</summary>
 
 They add 15: each SWAP is translated to 3 `cx`, and $5 times 3 = 15$.
@@ -112,7 +112,7 @@ steps fit and the eighth goes over.
 **Calculate.** With a budget of 200 and the same 16 layers per step, how many
 steps fit?
 
-<details>
+<details data-kind="number" data-answer="10">
 <summary>Answer</summary>
 
 Ten steps fit. Seven take 139 layers. Three more take $139 + 3 times 16 = 187$,
@@ -209,15 +209,6 @@ max-steps
 steps-for-accuracy
 routing-swaps
 ```
-
-## To think about
-
-- With a budget of 150, the 6-spin chain allows 7 steps. What do you expect to
-  happen with `FakeSherbrooke`, whose basis and connectivity are different?
-- Noise grows with depth, and the Trotter error shrinks with more steps. Where
-  do you expect the best step count to sit on a real chip?
-- Your chip's best qubits are scattered and not neighbors. When is placing the
-  chain on them worth the SWAPs it costs?
 
 ## Summary
 

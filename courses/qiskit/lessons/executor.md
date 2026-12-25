@@ -70,7 +70,12 @@ The `CircuitItem` carries ten sets of two parameters, the program uses 1024
 shots and the circuit measures three bits. What shape does the array
 `result[0]["meas"]` have?
 
-<details>
+1. `(10, 1024, 3)`
+2. `(1024, 10, 3)`
+3. `(10, 2, 1024)`
+4. `(10, 8)`, the counts of each bit string
+
+<details data-answer="1">
 <summary>Result</summary>
 
 `(10, 1024, 3)`: ten configurations, 1024 shots and three bits. The sweep axes
@@ -337,13 +342,6 @@ more-randomizations
 undo-flips
 randomization-error
 ```
-
-## To think about
-
-- `Executor` does not decide for you: whatever is corrected, you correct. What
-  advantage does that give over `Sampler` in a reproducible experiment?
-- Twirling turned an error of 0.71 into one of 0.05. With a single gate the two
-  errors are equal. Why does the gain grow with the depth?
 
 ## Summary
 

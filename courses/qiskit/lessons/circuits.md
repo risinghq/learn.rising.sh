@@ -168,7 +168,7 @@ This circuit has six gates: an H on qubit 0, an X on qubit 1, a Y on qubit 2, a
 CX from 0 to 1, a Z on qubit 2 and another H on qubit 1. What does `qc.depth()`
 return?
 
-<details>
+<details data-kind="number" data-answer="3">
 <summary>Result</summary>
 
 The depth is 3. Layer 1: H, X and Y at once, on different qubits. Layer 2: the
@@ -206,7 +206,7 @@ device.
 
 **Work it out.** And this one? `h(0)`, `cx(0, 1)`, `cx(1, 2)` and `x(0)`.
 
-<details>
+<details data-kind="number" data-answer="3">
 <summary>Answer</summary>
 
 The depth is 3. Layer 1: the H. Layer 2: the first CX. Layer 3: the second CX,
@@ -249,6 +249,23 @@ shots that land on all zeros or all ones:
 Depth is a good first estimate of cost on a small circuit. On a device, check
 `count_ops()` on the transpiled circuit too: the two-qubit gate count after
 routing is the number that decides.
+
+**Think.** On a processor where every qubit connects to every other, as in some
+trapped-ion machines, which GHZ circuit would you run at 16 qubits, and why?
+
+<details data-kind="written" data-id="ghz-all-to-all">
+<summary>Answer</summary>
+
+The tree. With no SWAPs to add, both circuits use 15 two-qubit gates, so the
+gate errors are about equal. The tree finishes in 5 layers instead of 16, so its
+qubits have less time to decay. It only wins if the machine can run gates on
+different pairs at the same time.
+
+- Picks the tree.
+- Says that without SWAPs both use the same number of two-qubit gates.
+- Says the lower depth leaves the qubits less time to decay.
+
+</details>
 
 ## Circuits with parameters
 
@@ -328,15 +345,6 @@ depth-bet
 shallower-ghz
 theta-family
 ```
-
-## To think about
-
-- The tree GHZ is shallower than the chain, yet the chain gives more correct
-  shots at 16 qubits. On a device where every qubit connected to every other,
-  which would win, and why?
-- This unit ends with a project: two spins that evolve in small time steps. Each
-  step is the same circuit, and its angles depend on the step length. How would
-  you use `compose` and `Parameter` to build 10 steps?
 
 ## Summary
 

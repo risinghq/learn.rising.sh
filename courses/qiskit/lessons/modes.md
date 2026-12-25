@@ -95,7 +95,11 @@ sent finish.
 We will open a batch and ask for its details. But with a simulated backend there
 is no service behind it. What do you think `batch.details()` prints?
 
-<details>
+1. The details of an open batch.
+2. `None`.
+3. Nothing: it raises an error.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 `None`. In local test mode the syntax works, but modes are ignored. There is no
@@ -246,6 +250,19 @@ calibrations can run between your iterations. The session pays to avoid that. It
 is a fair price when the classical step takes one second, and a bad one when it
 takes a minute.
 
+**Calculate.** Another optimizer tries the same 25 points in 5 iterations, with
+5 points in each job. How many seconds does its session last, with 10 s between
+jobs?
+
+<details data-kind="number" data-answer="113" data-rel=".02">
+<summary>Answer</summary>
+
+113 seconds, against 353. Each job lasts $2 + 5 times 2.52 = 14.6$ s, so the
+five take 73 s, and there are only 4 waits, 40 s. The price is that the 5 points
+of a job are chosen at once, without seeing each other's results.
+
+</details>
+
 ## What goes wrong
 
 **Your classical step takes longer than the interactive TTL.** The session
@@ -281,15 +298,6 @@ split-circuits
 choose-mode
 session-bill
 ```
-
-## To think about
-
-- The right mode depends on the shape of the workload, not on the experiment.
-  What three questions would you ask before choosing?
-- A session charges its active time even if it runs nothing. What habit would
-  avoid paying for an empty window?
-- An optimizer needs 25 iterations, or 5 iterations that each try 5 points in
-  one job. Which one costs less in a session, and what do you give up?
 
 ## Summary
 

@@ -76,7 +76,11 @@ You will transpile the circuit of a Hadamard followed by a Toffoli for
 `FakeFez`, a simulator with the basis gates of an IBM chip. Which gates are left
 in the result?
 
-<details>
+1. `h` and `ccx`, the ones you wrote.
+2. `h` and `cz`.
+3. `cz`, `rz` and `sx`.
+
+<details data-answer="3">
 <summary>Result</summary>
 
 Only `cz`, `rz` and `sx`, the basis gates of `FakeFez`. The Hadamard and the
@@ -269,18 +273,6 @@ cz-per-level
 complete-pass-manager
 is-isa
 ```
-
-## To think about
-
-- Why do you think IBM requires ISA circuits instead of transpiling them itself
-  in every case?
-- An `mcx` with 8 controls costs 442 CZs on `FakeFez`. With one extra clean
-  ancilla qubit the decomposition can be linear in the number of controls. How
-  would you check whether the ancilla pays for itself once routing is counted?
-- The padded observable returned almost zero. Which observable would have
-  returned a believable but still wrong value, and why is that worse?
-- Your Ising project uses `rzz`, which `FakeFez` does not have. What will it
-  turn into, and how will it affect the depth?
 
 ## Summary
 

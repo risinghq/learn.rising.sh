@@ -29,12 +29,15 @@ A Hadamard and a measurement: the bit comes out 0 or 1 at random. If it came out
 1, an X is applied and the qubit is measured again. What comes out in the second
 measurement?
 
-<details>
+1. 0 or 1 at random again.
+2. Always 0.
+3. Always 1.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 Always 0. If the first measurement gave 1, the X returns the qubit to 0. If it
-gave 0, it was already there. The `if` corrects the chance with feedforward. If
-you bet on chance, you forgot that the `if` acts before the second measurement.
+gave 0, it was already there. The `if` corrects the chance with feedforward.
 
 </details>
 
@@ -110,7 +113,11 @@ while a condition holds. Careful: it repeats _while_, not _until_ it holds.
 The circuit applies a Hadamard to two qubits and measures them, and repeats
 while `11` comes out. When it ends, how often do you think `11` will appear?
 
-<details>
+1. Every time: that is what it waits for.
+2. About a quarter of the time.
+3. Never.
+
+<details data-answer="3">
 <summary>Result</summary>
 
 Never: the loop ends only when something else comes out. The other three results
@@ -275,6 +282,22 @@ So the fraction of good shots falls as $0.98^(n - 1)$. The flat circuit wins
 only when the time that it saves costs the chain more than that. The next lesson
 counts that time.
 
+You only care about the last data qubit. A single middle bit is read wrong.
+Which one has to be wrong for the last qubit to come out flipped?
+
+1. Only the first.
+2. Only the last, the one next to it.
+3. Any of them.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+Any of them. The last qubit is corrected with the parity of all the middle bits,
+and one wrong bit changes the parity wherever it is. The first data qubit is the
+opposite: it gets no correction, so no middle bit can harm it.
+
+</details>
+
 ## `stretch`: relative times
 
 On hardware, times matter. Since Qiskit 2.0, a `delay` can have a `stretch`
@@ -317,7 +340,7 @@ of the form $X dot "stretch" + Y$ and never negative delays.
 **Calculate.** Qubit 0 waits `delay(60)` and qubit 1 carries
 `a, X, a, X, a, X, a`, with each X of 8 units. What is `a`?
 
-<details>
+<details data-kind="number" data-answer="9">
 <summary>Answer</summary>
 
 $4 a + 3 dot 8 = 60$, so $a = 9$.
@@ -360,14 +383,6 @@ always-one
 until-one
 bounded-retry
 ```
-
-## To think about
-
-- Measuring in the middle changes what a circuit can do. Which circuit that you
-  already know would gain from a mid-circuit measurement?
-- In the flat GHZ circuit, one wrong middle bit flips all the qubits after it.
-  Which middle bit does the most damage to a measurement of $Z$ on the last
-  qubit? Does the answer change for the fraction of good shots?
 
 ## Summary
 

@@ -113,7 +113,11 @@ qc3.append(Measure(), [0], [0])
 The first circuit puts an X on qubits 0, 1 and 4 and measures all five. Which
 string does `get_counts()` always return?
 
-<details>
+1. `'11001'`
+2. `'10011'`
+3. `'00111'`
+
+<details data-answer="2">
 <summary>Result</summary>
 
 `'10011'`. Qiskit writes bit 0 on the right of the string, so bits 0, 1 and 4
@@ -198,7 +202,7 @@ The new register has 2 bits, not 3.
 **Work it out.** `QuantumCircuit(4)` with `h(0)`, `cx(0, 2)` and
 `measure_active()`. How many bits does the new register have?
 
-<details>
+<details data-kind="number" data-answer="2">
 <summary>Answer</summary>
 
 It has 2 bits. Only qubits 0 and 2 have operations, so two are measured.
@@ -211,6 +215,25 @@ A rule you will use all course. Circuits you send to `Sampler` must include
 measurements: `Sampler` returns exactly those bits. Circuits you send to
 `Estimator` must not include them: `Estimator` adds by itself whatever is needed
 to measure the observables you ask for.
+
+**Think.** The project of this course simulates a chain of spins, one qubit
+each. You want the mean of $Z$ over the qubits. Which primitive do you use, and
+what do you pass to it?
+
+<details data-kind="written" data-id="mean-z-primitive">
+<summary>Answer</summary>
+
+`Estimator`, with the circuit without measurements and one observable: the sum
+of $Z$ on each qubit, divided by the number of qubits. `Sampler` also works,
+since $Z$ is what a measurement reads: you measure every qubit and average the
+bits yourself, counting 0 as $+ 1$ and 1 as $- 1$.
+
+- Picks `Estimator`, or `Sampler` with the average done by hand.
+- Says the circuit for `Estimator` has no measurements.
+- Gives the observable as the sum of $Z$ over the qubits, divided by their
+  number.
+
+</details>
 
 On IBM hardware you can also measure in the middle of a circuit. You will see
 that with dynamic circuits.
@@ -240,14 +263,6 @@ qubit-to-bit
 bell-on-1-and-3
 undo-readout
 ```
-
-## To think about
-
-- Why does `Sampler` need the circuit to end in measurements while `Estimator`
-  does not accept them? Think about what each one returns.
-- The project of this course simulates a chain of spins, one qubit each. You
-  want their average magnetization, the mean of $Z$ over the qubits. Would you
-  use `Sampler` or `Estimator`, and what would you pass to it?
 
 ## Summary
 

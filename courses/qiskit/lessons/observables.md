@@ -29,7 +29,7 @@ hamiltonian = SparsePauliOp.from_sparse_list(interactions + field, num_qubits=n)
 
 How many terms will `hamiltonian` have?
 
-<details>
+<details data-kind="number" data-answer="7">
 <summary>Result</summary>
 
 Seven: three neighbor pairs plus four fields. If you said eight, you counted
@@ -98,7 +98,11 @@ This $4 times 4$ matrix turns out to be $- Z$ on qubit 0, plus $1/2 X$ on qubit
 **Compute.** How do you write the projector onto $| 0 chevron.r$ in the Pauli
 basis? Its matrix has a 1 in the top left corner and zeros everywhere else.
 
-<details>
+1. $1/2 ( I + Z )$
+2. $1/2 ( I - Z )$
+3. $1/2 ( X + Z )$
+
+<details data-answer="1">
 <summary>Answer</summary>
 
 $1/2 ( I + Z )$. The coefficients of $X$ and $Y$ are zero, and those of $I$ and
@@ -165,6 +169,22 @@ print(StatevectorSampler(seed=7).run([in_y], shots=512).result()[0].data.meas.ge
 {'0': 512}
 ```
 
+Suppose you write the two gates the other way around, `h` and then `sdg`. What
+do 512 shots give?
+
+1. Still `0` every time.
+2. `1` every time.
+3. About half `0` and half `1`.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third. Right before a measurement, `sdg` only changes the phase of the 1,
+and a phase does not change the counts. What is left is the `h`, so you measured
+$X$, and $| (+ i) chevron.r$ gives a fair coin in $X$.
+
+</details>
+
 If you use Estimator, these basis changes happen on their own.
 
 ## One circuit per group, not per term
@@ -224,7 +244,7 @@ CX and one CZ.
 If we compute its matrix and synthesize it again, how many two-qubit gates will
 be left?
 
-<details>
+<details data-kind="number" data-answer="1">
 <summary>Result</summary>
 
 A single CX, surrounded by single-qubit rotations. A two-qubit matrix never
@@ -313,13 +333,6 @@ measure-y
 magnetization
 measurement-bases
 ```
-
-## To think about
-
-- The Hamiltonian of a closed chain joins the last spin to the first. How many
-  terms would it have with $n$ spins?
-- Measuring in $Y$ uses `sdg` and `h`, in that order. What would happen if you
-  wrote them the other way around?
 
 ## Summary
 

@@ -40,7 +40,12 @@ where the results land.
 You will measure both qubits 1024 times. Which bit strings will appear, and how
 many times each?
 
-<details>
+1. All four, about 256 times each.
+2. `00` and `11`, about 512 times each.
+3. `01` and `10`, about 512 times each.
+4. Only `11`, 1024 times.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 Only `00` and `11`, about 512 times each. `01` and `10` never appear.
@@ -108,7 +113,7 @@ and half 1. Together they always agree.
 **Work it out.** If you measure only qubit 0, with what probability do you get
 1?
 
-<details>
+<details data-kind="number" data-answer="0.5">
 <summary>Answer</summary>
 
 1/2. Qubit 0 is 1 only in $| 11 chevron.r$, with probability $| 1 /
@@ -181,6 +186,24 @@ print(sampler.run([ghz], shots=1024).result()[0].data.meas.get_counts())
 {'111': 507, '000': 517}
 ```
 
+Now measure it in the X basis, as you did with the coins: an `h` on each of the
+three qubits before `measure_all`. Which strings appear?
+
+1. Only `000` and `111`, as before.
+2. All eight, about equally often.
+3. The four with an even number of 1s.
+4. Only `000`.
+
+<details data-answer="3">
+<summary>Result</summary>
+
+The third: `000`, `011`, `101` and `110`, a quarter of the shots each. The `h`
+gates turn `000` into the sum of all eight strings, and `111` into the same sum
+with a minus sign on every string with an odd number of 1s. Added together,
+those cancel. Three rigged coins that agree would give all eight.
+
+</details>
+
 ## See the histogram
 
 `plot_histogram` draws the counts. In a notebook the figure shows up on its own.
@@ -215,13 +238,6 @@ ghz
 bell-broken
 coins-or-bell
 ```
-
-## To think about
-
-- Why does `01` never come out of the Bell state? Explain it without formulas.
-- The rigged coins give four strings in the X basis. What would the GHZ state
-  give if you applied `h` to all three qubits before measuring? Count which
-  strings can appear, then run it.
 
 ## Summary
 
