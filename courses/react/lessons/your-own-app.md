@@ -92,10 +92,11 @@ cd src
 rising pull react/trip-expenses
 ```
 
-Now render it. Replace what is in `src/App.jsx`:
+You get a new folder, `src/react/trip-expenses`, with the start of `Trip` in it.
+Render it: replace what is in `src/App.jsx` with this.
 
 ```jsx
-import { Trip } from "./trip-expenses/trip-expenses.jsx";
+import { Trip } from "./react/trip-expenses/trip-expenses.jsx";
 
 export default function App() {
   return <Trip people={["Ana", "Luis", "Mei"]} />;
@@ -103,10 +104,10 @@ export default function App() {
 ```
 
 Keep `bun run dev` running and the page open. In another terminal, go to
-`src/trip-expenses` and run `rising watch`. The tests are numbered in the order
-of the steps above, more or less, so work from the first one that fails.
+`src/react/trip-expenses` and run `rising watch`. It runs the tests each time
+you save. Test 1 wants both lists on the page, so it passes only after step 2.
 
-`Trip` may use other files. Put them in `trip-expenses`, next to it, and import
+`Trip` may use other files. Put them in the same folder, next to it, and import
 them as usual. That works for a `.css` file too, and the tests do not look at
 your styles, so make it look the way you want.
 
