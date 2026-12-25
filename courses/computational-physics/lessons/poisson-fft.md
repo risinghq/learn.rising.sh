@@ -56,6 +56,17 @@ with $-rho$. Which solver leaves a residual?
 2. Only the continuous $k^2$ leaves a residual.
 3. Neither leaves a residual.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2. The difference symbol solves the grid's own equation, so the residual
+is rounding error. The continuous $k^2$ solves a slightly different equation,
+and it is wrong by 0.3 next to a unit charge. The error is small for long waves
+and large for waves of a few grid spacings, where $2 - 2 cos k$ and $k^2$ part
+ways.
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -102,17 +113,6 @@ difference symbol     residual < 1e-12
 continuous k squared  residual 0.303
 potential at +1: 0.725   at -1: -0.725   midway: 0
 ```
-
-<details>
-<summary>Result</summary>
-
-Option 2. The difference symbol solves the grid's own equation, so the residual
-is rounding error. The continuous $k^2$ solves a slightly different equation,
-and it is wrong by 0.3 next to a unit charge. The error is small for long waves
-and large for waves of a few grid spacings, where $2 - 2 cos k$ and $k^2$ part
-ways.
-
-</details>
 
 The potential is $+0.725$ at the positive charge, $-0.725$ at the negative
 charge, and zero halfway between. It is the field of a dipole.

@@ -42,6 +42,16 @@ Which piece length shows exactly two peaks and the smoothest floor?
 2. About 1 s, so that 15 pieces average out and the bins are 1 Hz apart.
 3. The shortest, 0.5 s, since it averages the most pieces.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2, though 2 s and 4 s pieces also show two peaks. The whole record shows
+four peaks, two more than there are tones, and its floor scatters by 100%. At
+0.5 s the Hann window is about 4 Hz wide, so the two tones merge into one peak.
+The shortest piece that still resolves both tones gives the smoothest floor.
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -82,16 +92,6 @@ segment  count  bin width  floor scatter  tone/floor  peaks
    1000     15    1.000 Hz          0.26        17.4      2
     500     31    2.000 Hz          0.19         9.2      1
 ```
-
-<details>
-<summary>Result</summary>
-
-Option 2, though 2 s and 4 s pieces also show two peaks. The whole record shows
-four peaks, two more than there are tones, and its floor scatters by 100%. At
-0.5 s the Hann window is about 4 Hz wide, so the two tones merge into one peak.
-The shortest piece that still resolves both tones gives the smoothest floor.
-
-</details>
 
 **Calculate.** The tones are 3 Hz apart. A Hann window of length $T$ has a main
 lobe about $2 / T$ wide, from the windowing lesson. What is the longest piece

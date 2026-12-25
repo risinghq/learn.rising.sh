@@ -145,13 +145,20 @@ formula gives 7.1 percent for the mean energy. The packet gets a little more
 because it holds a spread of energies. The transmission rises faster and faster
 with $E$, so the fast part gains more than the slow part loses.
 
-## To think about
+**Calculate.** The barrier above is $a = 1.074$ wide and $kappa = sqrt(3)$. What
+does the plane-wave formula give for a barrier twice as wide?
 
-- Halve $Delta t$ and check how the norm and the width change. Which of them is
-  exact whatever the step?
-- The box has periodic ends in Fourier space. What happens when the packet
-  reaches the edge, and how large a box do you need?
-- Make the barrier twice as wide. Predict the transmission before you run it.
+<details data-kind="number" data-answer="0.00176" data-rel=".05">
+<summary>Answer</summary>
+
+About 0.0018, forty times less for twice the width. For a thick barrier $sinh^2
+(kappa a) approx e^(2 kappa a) / 4$, so each extra length $a$ multiplies the
+transmission by $e^(-2 kappa a) approx 0.024$. This is why a tunnelling
+microscope can feel the height of a single atom. A packet gets more through than
+the formula says, because a thick barrier lets its fastest waves pass far more
+easily than its average ones.
+
+</details>
 
 ## Summary
 

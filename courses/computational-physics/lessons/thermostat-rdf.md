@@ -119,7 +119,7 @@ rdf-histogram
 
 Three runs of 108 atoms use the same code and differ only in density and
 temperature: a solid ($rho = 1.2$, $T = 0.4$), a liquid ($0.8$, $1.0$) and a gas
-($0.1$, $1.5$). Each equilibrates for 200 steps, then averages $g(r)$ over 30
+($0.1$, $1.5$). Each equilibrates for 200 steps, then averages $g(r)$ over 20
 snapshots.
 
 ```python playground
@@ -186,7 +186,7 @@ def rdf(pos, L, nbins, rmax):
 def simulate(rho, T, M=3, equil=200, sample=200, seed=7):
     pos, L = fcc(M, rho)
     v = maxwell(len(pos), T, seed)
-    rc, dt = 2.5, 0.005
+    rc, dt = min(2.5, L / 2), 0.005
     force, _ = forces(pos, L, rc)
     g, count = 0, 0
     for n in range(equil + sample):
@@ -217,12 +217,12 @@ for k in range(2, 11):
 1.3    0.02    1.18    1.51
 1.5    0.86    0.68    1.07
 1.7    0.64    0.75    0.99
-1.9    1.69    1.02    1.11
-2.1    0.88    1.20    1.17
+1.9    1.70    1.02    1.11
+2.1    0.89    1.20    1.17
 ```
 
-Below $r = 0.9$ every column is zero, because the repulsive wall forbids it. The
-columns then separate:
+Each row is a shell 0.2 wide, labelled by its middle. The first two are empty in
+every column, because the repulsive wall forbids it. The columns then separate:
 
 - **Solid.** A tall peak of 3.15 at $r = 1.1$, then $g = 0.02$ at 1.3: almost no
   atom sits between the first and second shell. The peak at 1.9, the third
@@ -240,7 +240,7 @@ The integral of $4 pi rho r^2 g(r)$ over the first peak gives the number of
 nearest neighbours, 12 for a perfect fcc solid. This is how experiments read
 structure from neutron and X-ray scattering.
 
-**Calculate.** In which column is $g(1.1) / g(1.3)$ largest?
+**Think.** In which column is $g(1.1) / g(1.3)$ largest?
 
 <details data-kind="written" data-id="rdf-largest-ratio">
 <summary>Answer</summary>
@@ -255,14 +255,19 @@ shells.
 
 </details>
 
-## To think about
+**Calculate.** The table stops at $r = 2.2$. For the solid, 108 atoms at density
+1.2, what is the largest $r$ at which $g(r)$ still means something?
 
-- The solid at $T = 0.4$ and $rho = 1.2$ keeps its lattice. What would a much
-  longer run show if the density were 0.9?
-- The box is 108 atoms, so $L / 2$ is small. Up to which $r$ is $g(r)$ then
-  meaningful?
-- Rescaling gives the right mean temperature, but it removes all fluctuations of
-  the kinetic energy. Which property would then be wrong?
+<details data-kind="number" data-answer="2.24" data-rel=".01">
+<summary>Answer</summary>
+
+Half the box. $L = (108 / 1.2)^(1/3) = 4.48$, so $L / 2 = 2.24$. A sphere wider
+than that sticks out of the box, the minimum image finds no pairs in the part
+outside, and $g(r)$ falls for no physical reason. The cutoff of the force has
+the same limit, which is why the code takes the smaller of 2.5 and $L / 2$. To
+see further shells you need more atoms.
+
+</details>
 
 ## Summary
 

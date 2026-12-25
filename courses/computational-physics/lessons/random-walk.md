@@ -72,7 +72,7 @@ The ratio $"MSD" / n$ stays at 1, within the noise of 20000 walkers. The mean
 position is 0.165, close to 0 for a spread of 20. Each result carries a
 statistical error of about $sqrt(2 / "walkers")$, here 1%.
 
-**Calculate.** The ratio at $n = 400$ is 0.987, 1.3% from the exact 1. Is that
+**Think.** The ratio at $n = 400$ is 0.987, 1.3% from the exact 1. Is that
 consistent with the noise?
 
 <details data-kind="written" data-id="walk-ratio-noise">
@@ -99,17 +99,24 @@ slope between 1 and 2 means something in between.
 The same walk is behind the spread of heat, of a drop of ink and of a molecule
 in a cell.
 
+**Calculate.** A biased walker steps $+ 1$ with chance 0.6 and $- 1$ with chance
+0.4. What is its $"MSD"$ after 100 steps?
+
+<details data-kind="number" data-answer="496" data-rel=".01">
+<summary>Answer</summary>
+
+The mean step is $0.6 - 0.4 = 0.2$, so the walkers drift to 20 on average, which
+gives $20^2 = 400$. Each step has a variance of $1 - 0.2^2 = 0.96$, which adds
+96 for the spread around the drift. The total is 496. At small $n$ the spread
+wins and the slope on log axes is near 1. At large $n$ the drift wins and it
+goes to 2.
+
+</details>
+
 ```exercise
 walk
 msd
 ```
-
-## To think about
-
-- Change the walk to move $- 1$ with chance 0.4 and $+ 1$ with chance 0.6. How
-  do the mean position and the MSD change with $n$?
-- A walker that never visits a site twice is called self-avoiding. Would its MSD
-  be larger or smaller than $n$?
 
 ## Summary
 

@@ -142,14 +142,19 @@ drift by 4, so it is about $4.23 times 10^(-3) / 4 = 1.06 times 10^(-3)$.
 
 </details>
 
-## To think about
+**Calculate.** Start the pair at rest at $r = 0.5$ instead, with $Delta t =
+0.02$. How far does the separation change in the first step?
 
-- At what distance is the force 1% of its value at $r = 1$? What does that say
-  about the cutoff?
-- The force grows as $r^(-13)$ at short range. What happens to a simulation that
-  starts two atoms very close, with a step of 0.02?
-- Why do we integrate the relative coordinate for two atoms, and the whole
-  vector for many?
+<details data-kind="number" data-answer="156" data-rel=".02">
+<summary>Answer</summary>
+
+At $r = 0.5$, $r^(-6) = 64$, so $F = 24 (2 times 64^2 - 64) / 0.5 approx 3.9
+times 10^5$. The relative acceleration is twice that, and $1/2 a Delta t^2
+approx 156$. The atoms jump 156 diameters apart in one step. No integrator
+survives a start like this, which is why the next lesson places the atoms on a
+lattice and not at random.
+
+</details>
 
 ## Summary
 

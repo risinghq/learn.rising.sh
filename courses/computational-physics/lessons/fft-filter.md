@@ -151,21 +151,29 @@ cutoff 30 Hz: error 0.469
 A cutoff of 5 Hz removes about two thirds of the error. A cutoff of 2 Hz costs
 more than it saves, because the 3 and 5 Hz sines are gone.
 
+**Think.** The table compares each result with the clean signal. Real data comes
+without one. How would you choose the cutoff then?
+
+<details data-kind="written" data-id="blind-cutoff">
+<summary>Answer</summary>
+
+Plot $|Y_n|$ before you filter. Random noise makes a floor of about the same
+height at every frequency, and the signal stands above it as peaks. Put the
+cutoff just past the last peak. Then look at what you removed: it should look
+like noise. If a pattern is left in it, the cutoff is too low.
+
+- Look at the spectrum first.
+- The signal is the part that stands above a flat noise floor.
+- Check that the removed part looks like noise.
+
+</details>
+
 Write the fast transform and the filter.
 
 ```exercise
 fft
 low-pass
 ```
-
-## To think about
-
-- A filter that zeroes bins is sharp. What does it do to a signal with a sudden
-  jump? The overshoot in the Fourier series lesson is a hint.
-- You have 1000 samples. Which is faster, a 1000-point DFT or a 1024-point FFT
-  after padding with zeros? Count products.
-- The cutoff in the figure is chosen by looking at the true signal. How would
-  you choose it for real data that has no true answer?
 
 ## Summary
 

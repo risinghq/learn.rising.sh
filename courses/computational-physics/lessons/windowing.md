@@ -38,6 +38,16 @@ For 20.5 cycles, how much does the Hann window cut the far leakage?
 2. By about 10.
 3. By more than 1000.
 
+<details data-answer="3">
+<summary>Result</summary>
+
+Option 3. The far leakage falls from $7.5 times 10^(-3)$ to $5.4 times 10^(-6)$,
+a factor of about 1400. Blackman gains another factor of 2.5. For a whole number
+of cycles no window is needed, and all three give noise at the level of rounding
+error.
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -68,16 +78,6 @@ cycles  window    far leakage
   20.5  hann      5.4e-06
   20.5  blackman  2.2e-06
 ```
-
-<details>
-<summary>Result</summary>
-
-Option 3. The far leakage falls from $7.5 times 10^(-3)$ to $5.4 times 10^(-6)$,
-a factor of about 1400. Blackman gains another factor of 2.5. For a whole number
-of cycles no window is needed, and all three give noise at the level of rounding
-error.
-
-</details>
 
 ## What the window costs
 

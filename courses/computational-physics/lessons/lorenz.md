@@ -21,9 +21,9 @@ which lobe it is in at a given time looks random.
 
 ### Before you run it, guess
 
-You start two copies at $( 1 , 1 , 1 )$ and $( 1.000001 , 1 , 1 )$. A million
-times closer than the size of the lobes. You integrate both with RK4. When are
-they as far apart as the lobes themselves?
+You start two copies at $( 1 , 1 , 1 )$ and $( 1.000001 , 1 , 1 )$, one
+millionth apart, and integrate both with RK4. When are they as far apart as the
+lobes themselves?
 
 1. Never. A tiny difference stays tiny.
 2. After about 5 time units.
@@ -120,17 +120,29 @@ case $epsilon.alt = 10^(- 6)$ gives 25.2, not 24.6. The simulation is also
 chaotic, so the error of each step is amplified in the same way. A single
 trajectory is not a result. The horizon, and the shape of the attractor, are.
 
+**Think.** You and a colleague run the same Lorenz code from the same start on
+two different computers. At $t = 20$ the results agree. At $t = 60$ they have
+nothing in common. Does one of you have a bug?
+
+<details data-kind="written" data-id="two-computers">
+<summary>Answer</summary>
+
+Probably not. Two machines can round the last bit of a sum differently, a gap of
+about $2 times 10^(-16)$. At a rate of 0.9 it grows to 1 in $ln(5 times 10^15) /
+0.9 approx 40$ time units. So past $t = 40$ neither trajectory can be
+reproduced. Compare what chaos does not touch: the shape of the attractor, its
+averages, the exponent.
+
+- No bug is needed: a difference in the last bit is enough.
+- It takes about 40 time units to reach the size of the answer.
+- Compare averages or the attractor, not single trajectories.
+
+</details>
+
 ```exercise
 lorenz-rhs
 divergence
 ```
-
-## To think about
-
-- Why does the gap stay near $10^(- 6)$ for the first 10 time units instead of
-  growing from the start?
-- A forecast says it will rain on day 12. Which of the numbers above would you
-  want before you trust it?
 
 ## Summary
 

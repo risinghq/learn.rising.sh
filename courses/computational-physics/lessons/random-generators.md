@@ -35,6 +35,15 @@ longest possible. What do we get?
 2. 8, half the states.
 3. 4, the stream loops quickly.
 
+<details data-answer="1">
+<summary>Result</summary>
+
+Option 1. For this choice of $a$ and $c$ every state is visited once before the
+stream repeats. A bad choice, such as $a = 4$ or $c = 0$, gives a shorter loop.
+The Hull–Dobell theorem lists the conditions for a full period.
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -64,15 +73,6 @@ period of a = 5, c = 1, m = 16: 16
  good LCG  mean 0.500  lag-1 correlation +0.002
     RANDU  mean 0.503  lag-1 correlation +0.003
 ```
-
-<details>
-<summary>Result</summary>
-
-Option 1. For this choice of $a$ and $c$ every state is visited once before the
-stream repeats. A bad choice, such as $a = 4$ or $c = 0$, gives a shorter loop.
-The Hull–Dobell theorem lists the conditions for a full period.
-
-</details>
 
 The last two lines of the output compare two real generators over 30 000
 numbers. Both have the mean 0.5 of a uniform stream and almost no correlation

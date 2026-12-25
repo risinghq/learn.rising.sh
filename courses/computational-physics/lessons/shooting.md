@@ -144,14 +144,19 @@ The first three levels match $(n pi)^2$ to better than $10^(-5)$ with only 200
 steps. Bisection gains one binary digit per step, so $10^(-10)$ costs about 35
 evaluations of the mismatch.
 
-## To think about
+**Calculate.** With 25 steps across the box, the error of $E_3$ is $-7.5 times
+10^(-3)$. With 50 steps it is $-4.7 times 10^(-4)$, and with 100 steps $-2.9
+times 10^(-5)$. What is the order of the method over the whole box?
 
-- The scan step was 1 in $E$. What goes wrong if two levels lie closer than the
-  step? When do levels get that close?
-- Numerov costs one more line than Euler. Why is this worth it? Halve $h$ and
-  watch how the error of $E_1$ changes.
-- The right wall is a boundary condition we impose. Where would you evaluate the
-  mismatch in a well with no right wall?
+<details data-kind="number" data-answer="4" data-abs=".1">
+<summary>Answer</summary>
+
+Halving $h$ divides the error by 16, which is $2^4$, so the order is 4. The
+error per step is of order $h^6$. An equation with a second derivative loses two
+powers on the way from one step to the whole range, not one: an early error in
+$psi$ also tilts everything after it.
+
+</details>
 
 ## Summary
 

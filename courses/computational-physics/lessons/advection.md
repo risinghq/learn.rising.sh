@@ -45,6 +45,17 @@ We send a smooth bump and a square pulse once around a 200-point box at $C =
 2. Upwind is best, because it looks where the flow comes from.
 3. Lax-Wendroff is best on the bump. No scheme is good on the square pulse.
 
+<details data-answer="3">
+<summary>Result</summary>
+
+Option 3. FTCS blows up at any Courant number: every wave grows a little each
+step, and the ones about four cells long grow fastest. Upwind is stable, but it
+flattens the bump from 1 to 0.87. Lax-Wendroff keeps the bump to 0.998 of its
+height. On the square pulse it overshoots to 1.195 and dips to -0.195, because
+it cannot represent a sharp edge without ringing.
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -98,17 +109,6 @@ square pulse  FTCS                              blows up
 square pulse  upwind           0.998    0.000     0.1214
 square pulse  Lax-Wendroff     1.195   -0.195     0.0974
 ```
-
-<details>
-<summary>Result</summary>
-
-Option 3. FTCS blows up at any Courant number: every wave grows a little each
-step, and the ones about four cells long grow fastest. Upwind is stable, but it
-flattens the bump from 1 to 0.87. Lax-Wendroff keeps the bump to 0.998 of its
-height. On the square pulse it overshoots to 1.195 and dips to -0.195, because
-it cannot represent a sharp edge without ringing.
-
-</details>
 
 ## Upwind is a diffusion in disguise
 

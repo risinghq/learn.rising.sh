@@ -124,19 +124,29 @@ time units, and the step is $9.43 / 200 approx 0.047$.
 
 </details>
 
+**Think.** Suppose you kept 40 points at random times instead of one per push.
+What would the plot show at $f = 0.1$, where the swing follows the push?
+
+<details data-kind="written" data-id="random-section">
+<summary>Answer</summary>
+
+A closed loop. The swing passes through every position and speed of its cycle,
+and random times catch it anywhere along the way. A period-2 swing would give a
+loop as well, so the count would no longer tell order from chaos. Sampling in
+step with the push removes the motion you already know about, and what is left
+is the pattern from one push to the next.
+
+- The points spread along a closed loop.
+- The number of points no longer tells the period.
+- Sampling at the period of the push removes the push from the picture.
+
+</details>
+
 ## Practice
 
 ```exercise
 section-points
 ```
-
-## To think about
-
-- Why do we wrap $theta$ before we compare points? What would you see without
-  it?
-- Start the pendulum at $theta = 3$ instead of 0.2. Does the count at $f = 0.9$
-  change?
-- Why is the section taken once per push and not at random times?
 
 ## Summary
 

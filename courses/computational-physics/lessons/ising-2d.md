@@ -245,18 +245,27 @@ too small. At $k T = 2.27 J$ the autocorrelation is still 0.63 after 10 sweeps.
 The naive bar of 0.0026 is five times too small. The blocked bar of 0.014 is the
 real one. A run that quotes the naive bar claims a precision it does not have.
 
+**Think.** We used blocks of 200 without saying why. How would you pick the size
+from the data?
+
+<details data-kind="written" data-id="block-size">
+<summary>Answer</summary>
+
+Compute the bar for sizes 1, 2, 4, 8 and so on. It grows while the blocks are
+shorter than the memory of the series, then levels off. Use a size on the flat
+part. Keep at least 20 or so blocks, since a bar made from a handful of means is
+itself noisy. If the bar is still growing when you run out of blocks, the run is
+too short to give an honest bar.
+
+- Plot the error bar against the block size.
+- Take a size where the bar has stopped growing.
+- Keep enough blocks, about 20 or more.
+
+</details>
+
 ```exercise
 block-error
 ```
-
-## To think about
-
-- The 16 by 16 grid shows a rounded drop instead of a jump. What would you run
-  next to see the sharp transition emerge?
-- Starting from all spins up keeps the grid in the up state below $T_c$. A
-  random start can freeze in stripes. Which start is safer, and why?
-- Blocks of size 1 give the naive bar and blocks of the whole series give no bar
-  at all. How would you pick the size from the data?
 
 ## Summary
 

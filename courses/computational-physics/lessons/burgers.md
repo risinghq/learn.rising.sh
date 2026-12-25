@@ -58,6 +58,17 @@ The other writes it as a difference of fluxes. Which one finds the shock?
 2. Only the flux form finds it.
 3. Only the $u u_x$ form finds it.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2. The $u u_x$ form leaves the shock where it started. At the jump, the
+cell on the right has $u = 0$, so the update $u (u_j - u_(j-1))$ is zero there
+and nothing moves. The flux form puts the shock at 1.51, within a cell of the
+exact 1.5, and its total is 1.500: the total rose by exactly the flux that
+entered.
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -104,17 +115,6 @@ time 1.00  exact shock position 1.50
 u u_x form  shock at 1.01  total 1.000
 flux form   shock at 1.51  total 1.500
 ```
-
-<details>
-<summary>Result</summary>
-
-Option 2. The $u u_x$ form leaves the shock where it started. At the jump, the
-cell on the right has $u = 0$, so the update $u (u_j - u_(j-1))$ is zero there
-and nothing moves. The flux form puts the shock at 1.51, within a cell of the
-exact 1.5, and its total is 1.500: the total rose by exactly the flux that
-entered.
-
-</details>
 
 Two forms that agree for smooth $u$ disagree at a shock. A scheme must be
 written in the form that conserves the quantity.

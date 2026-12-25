@@ -40,6 +40,15 @@ values of $r$. Where does the scheme fail?
 2. At $r = 0.25$, the edge of the average.
 3. Just above $r = 0.25$.
 
+<details data-answer="3">
+<summary>Result</summary>
+
+Option 3. At 0.25 the centre weight is exactly zero and the scheme still holds.
+At 0.26 the checkerboard mode grows by a factor $|1 - 8 r|$ each step, which is
+1.08, and 400 steps turn that into a blow-up. The 1-D limit does not carry over.
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -73,15 +82,6 @@ for r in (0.10, 0.24, 0.25, 0.26, 0.30, 0.40):
             0.30                     blows up
             0.40                     blows up
 ```
-
-<details>
-<summary>Result</summary>
-
-Option 3. At 0.25 the centre weight is exactly zero and the scheme still holds.
-At 0.26 the checkerboard mode grows by a factor $|1 - 8 r|$ each step, which is
-1.08, and 400 steps turn that into a blow-up. The 1-D limit does not carry over.
-
-</details>
 
 **Calculate.** In $d$ dimensions the cell keeps $1 - 2 d r$ of itself. What is
 the largest $r$ in three dimensions?

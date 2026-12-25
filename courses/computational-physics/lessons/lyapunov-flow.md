@@ -120,6 +120,17 @@ For the four starts below, what does $lambda$ look like?
    fourth.
 3. Zero for all four, since energy is conserved.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. Energy conservation says nothing about neighbouring orbits. The two
+orbits on tori, at $E = 1/12$ and the first one at $E = 1/8$, give $lambda = 0$
+to three digits: on a torus a neighbour drifts away only linearly. The orbit in
+the chaotic sea at $E = 1/8$ gives $0.046$, and at $E = 1/6$, the escape energy,
+the rate is almost three times larger.
+
+</details>
+
 ```python playground
 import math
 
@@ -172,17 +183,6 @@ E = 1/8  y0 = +0.1  lambda = 0.000
 E = 1/8  y0 = -0.1  lambda = 0.046
 E = 1/6  y0 = -0.1  lambda = 0.132
 ```
-
-<details>
-<summary>Result</summary>
-
-The second. Energy conservation says nothing about neighbouring orbits. The two
-orbits on tori, at $E = 1/12$ and the first one at $E = 1/8$, give $lambda = 0$
-to three digits: on a torus a neighbour drifts away only linearly. The orbit in
-the chaotic sea at $E = 1/8$ gives $0.046$, and at $E = 1/6$, near the escape
-energy, the rate is almost three times larger.
-
-</details>
 
 A finite run never gives exactly zero for a regular orbit. It gives a value that
 shrinks toward zero as the run grows. A chaotic orbit gives a value that stops

@@ -183,14 +183,18 @@ leapfrog
 fix-euler
 ```
 
-## To think about
+**Calculate.** You shrink Euler's step to 0.001 and run a million steps. By what
+factor has the energy grown?
 
-A method is not only wrong: it is wrong in one direction.
+<details data-kind="number" data-answer="2.72" data-rel=".02">
+<summary>Answer</summary>
 
-- Euler and leapfrog cost almost the same per step. What would you look at to
-  choose one for a simulation of millions of steps?
-- Leapfrog also changes the energy. What is the difference between an error that
-  oscillates and one that piles up?
+$(1 + 10^(-6))^(10^6) approx e = 2.72$. Each step is wrong by one part in a
+million, always in the same direction, so a million of them nearly triple the
+energy. Leapfrog's error with a step a hundred times larger swings back and
+forth and stays under 0.3%.
+
+</details>
 
 ## Summary
 

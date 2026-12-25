@@ -120,6 +120,25 @@ The optical band starts at $sqrt(2k/m_1)$, set by the light atom. Between them
 lies a gap, $1.00$ to $1.41$ here. No wave of those frequencies runs through the
 chain.
 
+**Think.** Make the two masses equal. What happens to the gap, and how can there
+still be two branches when all the atoms are the same?
+
+<details data-kind="written" data-id="equal-masses">
+<summary>Answer</summary>
+
+The gap closes: both edges sit at $sqrt(2k / m)$. The two branches are the
+single branch of the first section, folded in half. We still count two atoms per
+cell, so the cell is twice as long as it needs to be and $q$ covers half the
+range. The upper branch holds the short waves, up to $2 sqrt(k / m)$ at $q = 0$,
+where neighbours move against each other. Nothing physical changed, only the
+bookkeeping.
+
+- The gap closes at $sqrt(2k / m)$.
+- The two branches are one branch folded back.
+- The fold comes from a cell twice as long as needed.
+
+</details>
+
 ## What the tables show
 
 - A periodic lattice has plane waves as modes, and $omega(q)$ is the whole
@@ -144,13 +163,6 @@ unit cell. Here it is $2 times 2$, however long the chain.
 - Each small problem has the size of the unit cell.
 
 </details>
-
-## To think about
-
-- Compare the three-atom chain frequencies with $omega(q)$ at $q = j pi / (n +
-  1)$.
-- Set $m_1 = m_2$. The gap should close. What do the two branches become?
-- What happens to the optical branch when $m_2$ grows very large?
 
 ## Summary
 

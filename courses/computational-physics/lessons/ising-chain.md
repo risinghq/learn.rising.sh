@@ -236,14 +236,24 @@ The warm value agrees. The cold ones are 7 and 19 percent high. A variance needs
 many independent samples, and sweeps at low temperature are far from
 independent. The 2-D lesson measures that.
 
-## To think about
+**Think.** All spins on a long ring point up. What does it cost to turn a block
+of 10 neighbours over? A block of 1000? What does that say about order in a
+chain at $T > 0$?
 
-- The chain has no phase transition. Why can a single flipped bond not hold an
-  ordered state together at any $T > 0$?
-- Cooling a chain to $k T = 0.1 J$ makes the Metropolis rule almost never flip
-  anything. How would you speed it up?
-- The rule needs only $Delta E$ and $T$, never $E$ itself. What does that buy on
-  a lattice with a million spins?
+<details data-kind="written" data-id="no-order-in-1d">
+<summary>Answer</summary>
+
+Both cost $4 J$. Only the two bonds at the ends of the block break, whatever its
+length. A longer ring has more places to put such a block, so at any $T > 0$ a
+long enough ring has some, and they destroy the order. The chain therefore has
+no phase transition. On a square grid the border of a block grows with the
+block, so large blocks are expensive and order can survive.
+
+- Both blocks cost $4 J$, two broken bonds.
+- A long chain always has such blocks at $T > 0$, so it never stays ordered.
+- In two dimensions the cost grows with the block.
+
+</details>
 
 ## Summary
 

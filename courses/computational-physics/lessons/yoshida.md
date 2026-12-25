@@ -180,24 +180,6 @@ for a symplectic method to protect.
 
 </details>
 
-**A billion years.** RK4 and Yoshida are both fourth order. Which would you
-trust for a solar-system run over a billion years?
-
-<details data-kind="written" data-id="long-run">
-<summary>Answer</summary>
-
-Yoshida. At equal order the first orbits look alike. Over many orbits RK4's
-energy error grows steadily in one direction, while a symplectic step keeps the
-energy error bounded and oscillating. The position still picks up a phase error
-that grows with time, so a long run asks for a small step either way.
-
-- Names Yoshida, the symplectic method.
-- RK4's energy error drifts one way and keeps growing.
-- The symplectic energy error stays bounded.
-- Both are fourth order, so the short-run error is similar.
-
-</details>
-
 **Backwards in time.** A negative step reverses time. Would that be allowed for
 a heat equation?
 

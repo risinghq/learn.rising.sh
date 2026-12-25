@@ -241,14 +241,9 @@ except ValueError as error:
 no convergence in 50 steps
 ```
 
-## To think about
-
-- Newton's method needs $f '$. What do you do when you only have a program that
-  computes $f$?
-- Bisection never fails on a sign change, and Newton's method is fast near the
-  root. How would you combine them?
-
-The next two lessons answer these.
+Two problems are left. Newton's method needs $f '$, and often you only have a
+program that computes $f$. And you still have to choose between a method that is
+safe and one that is fast. The next two lessons solve them in that order.
 
 ## Summary
 

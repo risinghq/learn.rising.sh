@@ -47,6 +47,16 @@ padding and transform at length 200?
 2. The first 49 samples are wrong and the other 151 are correct.
 3. Every sample is wrong by a small amount.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2. The last 49 samples of the true result wrap around and land on the
+first 49 samples. The samples from 49 to 199 saw the kernel fully inside the
+record, so they are right. With padding, all 249 samples match the direct sum to
+rounding error.
+
+</details>
+
 ```python playground
 import numpy as np
 
@@ -80,16 +90,6 @@ no padding, size 200: result has 200 samples, direct has 249
 samples 49 to 199 still agree: yes
 first 49 samples agree: no
 ```
-
-<details>
-<summary>Result</summary>
-
-Option 2. The last 49 samples of the true result wrap around and land on the
-first 49 samples. The samples from 49 to 199 saw the kernel fully inside the
-record, so they are right. With padding, all 249 samples match the direct sum to
-rounding error.
-
-</details>
 
 ## Why bother
 

@@ -1,8 +1,8 @@
 # Waves on a string
 
 Pluck a guitar string and a bump runs along it, bounces off the end and comes
-back upside down. The wave equation is the oldest in physics, and it needs one
-more thing than the heat equation: the shape of the string and how fast each
+back upside down. The wave equation is one of the oldest in physics. It needs
+one more thing than the heat equation: the shape of the string and how fast each
 point is moving. This lesson steps it forward and meets a stability limit in a
 new form.
 
@@ -121,12 +121,25 @@ At small $C$ the wave picks up a slight ripple behind it. The scheme still
 works, it just disperses short waves at the wrong speed. $C = 1$ gives the
 cleanest result.
 
+**Calculate.** You halve $Delta x$ and run at the same $C$ to the same final
+time. By what factor does the work grow?
+
+<details data-kind="number" data-answer="4" data-rel=".01">
+<summary>Answer</summary>
+
+Twice as many points, and $Delta t$ falls by 2, so twice as many steps: 4 times
+the work. The forward step for heat needed 8 times, because its $Delta t$ falls
+with $Delta x^2$. That difference is why waves are often stepped explicitly and
+diffusion often is not.
+
+</details>
+
 ## Your turn
 
-Calculate. A string with 5 points holds the shape $[0, 1, 2, 1, 0]$ at rest. For
-$C = 1$, what is the middle point after the first step?
+**Calculate.** A string with 5 points holds the shape $[0, 1, 2, 1, 0]$ at rest.
+For $C = 1$, what is the middle point after the first step?
 
-<details>
+<details data-kind="number" data-answer="1" data-rel=".01">
 <summary>Answer</summary>
 
 The curvature is $1 - 4 + 1 = -2$. Half of $C^2$ times it is $-1$. The middle
@@ -139,15 +152,6 @@ Write the whole pluck, from the half step to the loop.
 ```exercise
 pluck
 ```
-
-## To think about
-
-- A wave on the grid moves one point per step at $C = 1$. What does the first
-  step look like with a kick instead of a half step?
-- The heat limit asked for $Delta t$ to fall as $Delta x^2$. This limit asks for
-  $Delta t$ to fall as $Delta x$. Which is cheaper at high resolution?
-- Both ends are fixed. A free end gives a wave that returns right side up. How
-  would you write a free end?
 
 ## Summary
 

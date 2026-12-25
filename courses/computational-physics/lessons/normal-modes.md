@@ -173,13 +173,23 @@ would repeat exactly.
 
 </details>
 
-## To think about
+**Think.** Now you pluck only the middle mass. Which mode stays silent, and how
+could you know without a computer?
 
-- A system with two modes of nearly equal frequency shows beats. Pluck two
-  weakly coupled pendulums and sketch the motion of each.
-- You push the middle mass of the three-mass chain alone. Which mode can you not
-  excite, and why?
-- What changes in $K$ if the masses are different? Does `eigh` still apply?
+<details data-kind="written" data-id="pluck-middle">
+<summary>Answer</summary>
+
+The second, with frequency 1.41. In that mode the outer masses move in opposite
+directions and the middle one stands still, so its weight, $bold(v)_2 dot
+bold(x)_0$, is zero. Symmetry says the same: the pluck looks identical from both
+ends, and that mode does not. A guitar works this way. Pluck a string at its
+middle and every second overtone is missing.
+
+- The second mode, the one with frequency 1.41.
+- The middle mass does not move in it, so the overlap is zero.
+- The pluck is symmetric and the mode is not.
+
+</details>
 
 ## Summary
 
