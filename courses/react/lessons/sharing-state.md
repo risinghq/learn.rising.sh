@@ -1,14 +1,9 @@
 # Sharing state
 
-Each component keeps its own state. When two components must agree on a value,
-one of them has to own it and the other has to read it. This lesson covers where
-state should live: high enough that every reader sees it, low enough that a
-change renders only what depends on it.
-
-## Lifting state up
-
-An accordion shows one open panel at a time. Give each panel its own state and
-they cannot agree:
+A page of questions should show one answer at a time. You open "Shipping", then
+"Returns", and now both are open. You go looking for the line that closes the
+other panel. There is none, and when you try to write it, there is nowhere to
+put it:
 
 ```jsx
 function Panel({ title, children }) {
@@ -22,8 +17,13 @@ function Panel({ title, children }) {
 }
 ```
 
-Opening the second panel leaves the first one open, because neither knows the
-other exists. A panel cannot read or set another panel's state.
+Each panel keeps its own `open`. A panel cannot read or set another panel's
+state, and does not even know there is one. The panels are fine, and the state
+is in the wrong place. This lesson is about finding the right one: high enough
+that every reader sees it, low enough that a change renders only what depends on
+it.
+
+## Lifting state up
 
 Move the state to the closest component that renders both, and pass it down. The
 parent keeps which panel is open, and each panel gets `open` and a function to

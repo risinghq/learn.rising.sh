@@ -1,7 +1,15 @@
 # Reducers
 
-When state has several parts that change in related ways, `useState` spreads the
-rules over many handlers. A reducer puts every change in one function.
+An upload fails, and the page says "Could not upload". You press Retry. Now a
+spinner turns above the words "Could not upload", and both stay there until the
+file is up.
+
+The Retry button sets `isLoading` to true, as it should. Setting `isError` back
+to false is a second line, in a second place, and it is missing. Each handler
+has to know every rule of the screen, and this one forgot a rule.
+
+A reducer puts those rules in one function. It starts here with a counter and
+comes back to the upload once you can write the version that cannot show both.
 
 ## useReducer
 
@@ -155,9 +163,8 @@ const [data, setData] = useState(null);
 ```
 
 Loading or not, failed or not, data or not: that makes eight combinations, and
-this screen has only four states. Forget to clear `isError` when a retry starts,
-and the screen shows the spinner and the error at once. A single `status` field
-makes those states impossible to write:
+this screen has only four states. The upload with a spinner over its error was
+one of the other four. A single `status` field makes those impossible to write:
 
 ```jsx
 function request(state, action) {

@@ -1,8 +1,19 @@
 # Components and props
 
-A React interface is a tree of components. A component is a function that takes
-its inputs, the props, and returns what the screen should show. This lesson
-covers JSX, props and conditional output.
+You read your last message, and a `0` appears at the bottom of the inbox. You
+search the code for a zero and there is none. This is the line that draws that
+part of the page:
+
+```jsx
+{
+  unread && <p>{unread} unread</p>;
+}
+```
+
+It reads well: when there are unread messages, show how many. To see where the
+`0` comes from, you need to know what that line is, a piece of a component. A
+component is a function that takes its inputs, the props, and returns what the
+screen should show. A React interface is a tree of them.
 
 You need to know JavaScript functions, objects and arrow functions.
 
@@ -62,9 +73,9 @@ function Status({ online, unread }) {
 }
 ```
 
-React shows nothing for `false`, `null` and `undefined`, but it shows numbers.
-So `{unread && <p>…</p>}` puts a lone `0` on the page when `unread` is zero.
-Compare first: `unread > 0`.
+The inbox had `unread &&` without the `> 0`. In JavaScript, `0 && x` is `0`, not
+`false`. React shows nothing for `false`, `null` and `undefined`, but it shows
+numbers, so the count itself landed on the page. Compare first: `unread > 0`.
 
 ```exercise
 greeting

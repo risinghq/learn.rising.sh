@@ -1,8 +1,16 @@
 # Lists and derived values
 
-Most screens show a collection: messages, products, search results. This lesson
-covers rendering an array, keys, controlled inputs, and values you compute
-instead of storing.
+A todo app says "3 done" above a list with two ticks in it. Add a task and tick
+it, and the header goes to 4, one too many again. Reload the page and both
+agree.
+
+The person who reported it had deleted a finished task. The code that ticks a
+task updates the count, and so does the code that unticks one. The code that
+deletes was written a month later, and nobody remembered the count.
+
+You could add the missing line. This lesson ends up removing the other two. On
+the way it covers what a list needs: rendering an array, keys and inputs that
+filter it.
 
 ## Rendering an array
 
@@ -134,9 +142,10 @@ it during the render:
 const done = todos.filter((todo) => todo.done).length;
 ```
 
-A second piece of state for `done` would have to be updated wherever `todos`
-changes, and one missed update shows a wrong number. A computed value is always
-in step.
+The todo app that said "3 done" kept that number in state of its own, so every
+change to `todos` had to update it too, and the delete button did not. With the
+line above there is nothing to update. Delete a task, and the next render counts
+the ones that are left.
 
 ```exercise
 filter-list
