@@ -1,0 +1,42 @@
+.swings {
+  left: 0;
+  top: 0;
+}
+
+.rod {
+  stroke: var(--muted);
+  stroke-width: 8;
+}
+
+.bob {
+  fill: var(--accent);
+}
+
+.further .rod {
+  stroke: var(--accent-soft);
+}
+
+.further .bob {
+  fill: var(--accent-soft);
+}
+
+.pivot {
+  fill: var(--ink);
+}
+
+.start {
+  right: 70px;
+  top: 640px;
+}
+
+.end {
+  left: 940px;
+  top: 640px;
+}
+
+.derivative {
+  left: 940px;
+  right: 40px;
+  top: 760px;
+  text-align: center;
+}

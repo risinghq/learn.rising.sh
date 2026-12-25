@@ -16,7 +16,7 @@ function Ending() {
       course="qiskit"
       cover={cover}
       starts={at("5")}
-      length={at("5", 0.7)}
+      length={at("5", 0.4)}
       pace={at("5", 2)}
     />
   );

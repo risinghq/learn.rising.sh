@@ -1,6 +1,6 @@
 # Numerical Methods intro
 
-Length: 62 seconds. The curves, their errors and the output of `curve.py` are
+Length: 63 seconds. The curves, their errors and the output of `curve.py` are
 computed. The paper is real, and its card is drawn.
 
 The numbers name the scenes, and the letters name the moments inside one.
@@ -25,29 +25,30 @@ and people still test their methods on his example.
 - 2a: the title of his paper.
 - 2b: his function, `1 / (1 + 25x²)`, and its curve.
 
-## 3. The confusing part (0:28)
+## 3. No bug (0:28)
 
-Voice: The confusing part is that your code has no bug. The points were equally
-spaced, and that was the problem. If you take the same number of points, but put
-more of them near the ends, the error almost goes away.
+Voice: So you go looking for the bug in your code, and there isn't one. The
+points were equally spaced, and that was the problem. If you take the same
+number of points, but put more of them near the ends, the error almost goes
+away.
 
-- 3a: the code that draws the curve, with no bug in it.
+- 3a: the code that draws the curve, read line by line, with no bug in it.
 - 3b: the twenty-one equally spaced points again.
 - 3c: the same number of points move towards the ends, and the curve is off by
   0.015.
 
-## 4. A library (0:40)
+## 4. A library (0:41)
 
 Voice: There are libraries that do this for you, and they're good. But when the
 answer looks strange, it helps to know what they're doing.
 
 SciPy draws the same curve and answers -58.5, where the real value is 0.04.
 
-## 5. The course (0:46)
+## 5. The course (0:47)
 
-Voice: That's what this course is for. You write the methods yourself in plain
-Python, for finding roots, fitting curves, and working out derivatives and
-integrals, and a test on your own computer checks each one.
+Voice: So here you write them yourself in plain Python, for finding roots,
+fitting curves, and working out derivatives and integrals, and a test on your
+own computer checks each one.
 
 - 5a: four exercises.
 - 5b: `rising test` passes on `lagrange`.

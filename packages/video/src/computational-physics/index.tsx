@@ -22,7 +22,7 @@ function Exercises() {
           "Close the figure eight",
         ]}
         starts={at("5a", 1)}
-        step={0.75}
+        step={0.6}
         leaves={at("5b", -0.2)}
       />
       <Stars />
@@ -52,7 +52,7 @@ function Ending() {
       cover={cover}
       starts={at("6")}
       length={at("6", 0.7)}
-      pace={at("6", 2.2)}
+      pace={at("6", 2.4)}
     />
   );
 }

@@ -2,7 +2,7 @@ title = "Computational physics"
 language = "python"
 level = "intermediate"
 art = "cover"
-video = "93d981df2450"
+video = "2964698f0d96"
 tagline = "Simulate physics in Python, from the pendulum to quantum scattering and three stars in a figure eight."
 summary = "A hands-on course in computational physics for physics graduates. We integrate equations of motion and see why one method keeps the energy and another does not. We study oscillators, chaos, Fourier methods and fields, then random numbers, data fitting, statistical mechanics and molecular dynamics. We solve the Schrödinger equation on a grid and in time, and finish with a NumPy simulator for any number of bodies."
 

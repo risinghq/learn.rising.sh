@@ -2,9 +2,24 @@
   --code-size: 42px;
   --code-line: 1.9;
   left: 100px;
-  top: 190px;
+  top: 70px;
   width: 1720px;
   height: 580px;
+}
+
+.python,
+.numba {
+  left: 100px;
+  right: 100px;
+  text-align: center;
+}
+
+.python {
+  top: 690px;
+}
+
+.numba {
+  top: 780px;
 }
 
 .errors {

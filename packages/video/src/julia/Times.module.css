@@ -1,0 +1,59 @@
+.python,
+.julia {
+  left: 160px;
+  width: 1600px;
+  height: 370px;
+}
+
+.python {
+  top: 60px;
+}
+
+.julia {
+  top: 480px;
+}
+
+.rows {
+  padding: 32px 50px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 100px;
+  font: 600 42px var(--sans);
+  white-space: nowrap;
+}
+
+.name {
+  width: 430px;
+}
+
+/* 88 px for a second. */
+.bar {
+  --swept: 0;
+  width: calc(var(--swept) * var(--seconds) * 88px);
+  height: 56px;
+  border-radius: 6px;
+}
+
+.plain {
+  --seconds: 1.49;
+  background: var(--accent-soft);
+}
+
+.sloped {
+  --seconds: 10.09;
+  background: var(--bad);
+}
+
+.float {
+  --seconds: 0.19;
+  background: var(--accent-soft);
+}
+
+.dual {
+  --seconds: 0.25;
+  background: var(--accent);
+}

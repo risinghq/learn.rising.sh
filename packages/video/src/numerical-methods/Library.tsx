@@ -21,10 +21,10 @@ export function Library() {
           {"print(curve(0.97))\n\n"}
         </Source>
         <span class={styles.answer} ref={appears(at("4", 2.7))}>
-          <Source ref={lights(at("4", 3.2), 0.2)}>-58.54470773129228</Source>
+          <Source ref={lights(at("4", 3.6), 0.2)}>-58.54470773129228</Source>
         </span>
       </Code>
-      <Note tone="bad" class={styles.truth} ref={rises(at("4", 3.6))}>
+      <Note tone="bad" class={styles.truth} ref={rises(at("4", 4.1))}>
         The real value is 0.04
       </Note>
     </>

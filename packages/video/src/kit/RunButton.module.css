@@ -1,0 +1,21 @@
+.button {
+  overflow: hidden;
+  margin-right: -20px;
+  border-radius: 16px;
+  color: #fff;
+  font: 650 34px/1 var(--sans);
+}
+
+.face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 168px;
+  height: 64px;
+  background: var(--accent);
+}
+
+.stop {
+  background: var(--bad);
+}

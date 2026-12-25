@@ -1,57 +1,78 @@
 # Julia intro
 
-Length: 62 seconds. The sum and its two times come from real runs, and the
-quotes are from the post that announced Julia.
+Length: 72 seconds. The slopes, the times and the sizes come from real runs, and
+the quotes are from the post that announced Julia. `Dual` also needs
+subtraction, conversion and promotion to run; the video leaves them out, and the
+lesson has them.
 
 The numbers name the scenes, and the letters name the moments inside one.
 
-## 1. Two versions (0:00)
+## 1. The pendulum (0:00)
 
-Voice: You have an idea for a simulation, so you write it in Python. It works,
-but the loop is slow, so you rewrite that part in C. Now there are two versions,
-and the one you can read isn't the one that runs.
+Voice: You wrote a function that simulates a pendulum. You give it a starting
+angle, and it tells you where the pendulum ends up. Now you want to know how
+much that answer changes if you start a tiny bit further out, so you need a
+derivative.
 
-- 1a: a short simulation in Python.
-- 1b: its loop is marked.
-- 1c: the same function is typed in C beside it.
-- 1d: a note under each: the one you can read, and the one that runs.
+- 1a: `swing` in `pendulum.jl`, and a pendulum that starts at 1 and ends at
+  -0.9992.
+- 1b: a second pendulum starts a little further out, and an arc marks how far
+  apart the two end.
 
-## 2. Greedy (0:13)
+## 2. A new kind of number (0:13)
 
-Voice: In twenty twelve, four people announced a language called Julia, and they
-said they made it because they were greedy. They wanted the speed of C, in
-something as usable as Python.
+Voice: In Julia, you can make a new kind of number for that, one that carries
+its own slope. You write down how to add it, how to multiply it, and how to take
+its sine. Then you give it to the same function, without changing a single line,
+and the derivative comes out, right to fourteen digits.
 
-- 2a: "Why We Created Julia", with its authors and date.
-- 2b: two of the things they wanted.
+- 2a: `dual.jl`: a number with a value and a slope.
+- 2b: how to add it, multiply it and take its sine.
+- 2c: back at the same function, unchanged. It gets a `Dual` and gives the
+  slope, right to 14 digits.
 
-## 3. The confusing part (0:23)
+## 3. Compiled again (0:28)
 
-Voice: And it mostly works, which is the confusing part. You move your code
-over, it looks about the same, it gives you the same answer, and sometimes it's
-still slow. The reason is usually small, like a list that's allowed to hold
-anything, so Julia has to check what each number is before it can add it.
+Voice: Python can do this too, but it gets a lot slower. Julia compiles your
+function again for the new number, so ten million steps take a quarter of a
+second.
 
-- 3a: a sum over a list, which takes 0.52 seconds.
-- 3b: the list opens beside it, and every number in it is asked what it is.
-- 3c: `[]` becomes `Float64[]`, the questions go, and the same sum takes 0.014
-  seconds.
+- 3a: ten million steps in Python: 1.5 s with plain numbers, 10.1 s with a
+  slope.
+- 3b: in Julia: 0.19 s compiled for `Float64`, 0.25 s compiled for `Dual`.
 
-## 4. The course (0:40)
+## 4. Greedy (0:38)
 
-Voice: That's what this course is for. You already know how to program, so we
-start with what's different. You repair a type that slows everything down, you
-write a small number that works out derivatives on its own, and you solve an
-equation so big that the full matrix wouldn't fit in your computer. A test tells
-you when it's right.
+Voice: The four people who made Julia said they did it because they were greedy.
+They wanted the speed of C, in something as usable as Python.
 
-- 4a: four exercises.
-- 4b: a matrix with three diagonals: 320 GB in full, 5 MB without its zeros.
-- 4c: `rising test` passes on `poisson`.
+- 4a: "Why We Created Julia", with its authors and date.
+- 4b: two of the things they wanted.
 
-## 5. The end card (0:57)
+## 5. A list of anything (0:46)
 
-Voice: It takes about three hours, and you can do it one lesson at a time.
+Voice: But that speed depends on Julia knowing your types. If you put your
+numbers in a list that's allowed to hold anything, the same sum takes almost
+forty times longer.
+
+- 5a: a sum over a `Float64[]` list, which takes 0.014 s.
+- 5b: `Float64[]` becomes `[]`, and every number in the list is asked what it
+  is.
+- 5c: the same sum takes 0.52 s.
+
+## 6. The course (0:55)
+
+Voice: So in this course you write that number yourself, you repair code that
+hides its types, and you solve an equation so big that the full matrix wouldn't
+fit in your computer.
+
+- 6a: four exercises.
+- 6b: a matrix with three diagonals: 320 GB in full, 5 MB without its zeros.
+- 6c: `rising test` passes on `poisson`.
+
+## 7. The end card (1:09)
+
+Voice: It takes about three hours, and a test tells you when each one is right.
 
 The course cover and the address.
 

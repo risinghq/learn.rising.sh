@@ -2,41 +2,44 @@ import { defineStoryboard } from "../storyboard.ts";
 
 /** The scenes that courses/julia/video/intro.md describes, timed to its voice. */
 export const storyboard = defineStoryboard({
-  seconds: 62,
+  seconds: 72,
   scenes: [
     {
       moments: {
-        "1a": { at: 0, title: "The Python version" },
-        "1b": { at: 3.9, title: "The slow loop" },
-        "1c": { at: 6, title: "The C version" },
-        "1d": { at: 8.5, title: "Two versions" },
+        "1a": { at: 0, title: "The pendulum" },
+        "1b": { at: 6.2, title: "A little further out" },
+        "2a": { at: 12.6, title: "A new kind of number" },
+        "2b": { at: 17.6, title: "Its arithmetic" },
+        "2c": { at: 21.7, title: "The same function" },
+        "3a": { at: 28.3, title: "In Python" },
+        "3b": { at: 32.2, title: "Compiled again" },
       },
-      ends: 12.55,
+      ends: 38.15,
     },
     {
       moments: {
-        "2a": { at: 12.7, title: "Greedy" },
-        "2b": { at: 18.7, title: "What they wanted" },
+        "4a": { at: 38.3, title: "Greedy" },
+        "4b": { at: 42, title: "What they wanted" },
       },
-      ends: 22.35,
+      ends: 45.7,
     },
     {
       moments: {
-        "3a": { at: 22.5, title: "Same answer, still slow" },
-        "3b": { at: 31.9, title: "A list of anything" },
-        "3c": { at: 37.7, title: "A list of numbers" },
+        "5a": { at: 45.85, title: "A list of numbers" },
+        "5b": { at: 48.9, title: "A list of anything" },
+        "5c": { at: 51.8, title: "Forty times longer" },
       },
-      ends: 39.45,
+      ends: 54.45,
     },
     {
       moments: {
-        "4a": { at: 39.6, title: "The exercises" },
-        "4b": { at: 49.3, title: "The matrix" },
-        "4c": { at: 54, title: "The test" },
+        "6a": { at: 54.6, title: "The exercises" },
+        "6b": { at: 60.1, title: "The matrix" },
+        "6c": { at: 66.2, title: "The test" },
       },
-      ends: 56.5,
+      ends: 69,
     },
-    { moments: { "5": { at: 56.65, title: "The end card" } } },
+    { moments: { "7": { at: 69.1, title: "The end card" } } },
   ],
 });
 

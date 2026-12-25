@@ -2,47 +2,38 @@ import { defineStoryboard } from "../storyboard.ts";
 
 /** The scenes that courses/react/video/intro.md describes, timed to its voice. */
 export const storyboard = defineStoryboard({
-  seconds: 60.5,
+  seconds: 67.4,
   scenes: [
     {
       moments: {
-        "1a": { at: 0, title: "The scoreboard" },
-        "1b": { at: 4.3, title: "Adds one, three times" },
-        "1c": { at: 8.9, title: "The click" },
-        "1d": { at: 11.4, title: "No error" },
+        "1a": { at: 0, title: "A message to Ana" },
+        "1b": { at: 4.5, title: "The other chat" },
+        "1c": { at: 10.7, title: "No error" },
+        "2a": { at: 14.7, title: "Before the click" },
+        "2b": { at: 18.2, title: "After the click" },
+        "2c": { at: 22.2, title: "The same chat" },
+        "3a": { at: 28.3, title: "The key" },
+        "3b": { at: 34.2, title: "An empty box" },
       },
-      ends: 13.15,
+      ends: 39,
     },
     {
       moments: {
-        "2a": { at: 13.3, title: "Too complicated" },
-        "2b": { at: 21.6, title: "What React does" },
+        "4a": { at: 39.1, title: "The ads tools" },
+        "4b": { at: 43.2, title: "What React does" },
       },
-      ends: 27.35,
+      ends: 52.7,
     },
     {
       moments: {
-        "3a": { at: 27.5, title: "Two runs" },
-        "3b": { at: 35.2, title: "The same old number" },
+        "5a": { at: 52.85, title: "The exercises" },
+        "5b": { at: 55.4, title: "The cart" },
+        "5c": { at: 57.4, title: "The chat" },
+        "5d": { at: 59.5, title: "The test" },
       },
-      ends: 39.3,
+      ends: 62.6,
     },
-    {
-      moments: {
-        "4a": { at: 39.45, title: "The fix" },
-        "4b": { at: 41.8, title: "The cart" },
-        "4c": { at: 44.2, title: "The chat" },
-      },
-      ends: 47.95,
-    },
-    {
-      moments: {
-        "5a": { at: 48.1, title: "The exercises" },
-        "5b": { at: 52.6, title: "The test" },
-      },
-      ends: 55.45,
-    },
-    { moments: { "6": { at: 55.6, title: "The end card" } } },
+    { moments: { "6": { at: 62.7, title: "The end card" } } },
   ],
 });
 

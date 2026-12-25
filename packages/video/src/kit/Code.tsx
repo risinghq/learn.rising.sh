@@ -2,7 +2,14 @@ import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import { Card } from "./Card.tsx";
 import styles from "./Code.module.css";
-import { appears, type Motions } from "./motion.ts";
+import {
+  appears,
+  inserts,
+  type Motion,
+  type Motions,
+  removes,
+  vanishes,
+} from "./motion.ts";
 
 type Kind = "plain" | "comment" | "text" | "keyword" | "decorator";
 
@@ -14,6 +21,9 @@ const TOKENS = new RegExp(
   `(${COMMENT})|(${TEXT})|(${KEYWORD})|(${DECORATOR})`,
   "g",
 );
+
+/** Seconds between two letters that go under the backspace key. */
+const BACKSPACE = 0.13;
 
 /** Cut code where its colour changes. */
 function tokens(code: string) {
@@ -54,12 +64,19 @@ export function Code(props: {
   );
 }
 
-/** A run of code, with its own line breaks. It can be lit, and typed from `at`. */
+/**
+ * A run of code, with its own line breaks. It can be lit, and typed from `at`.
+ * An edit is two runs side by side: one with `erased`, then one that `inserts`.
+ */
 export function Source(props: {
   /** When typing starts. Without it, the code is there from the start. */
   at?: number;
   /** Seconds per letter. */
   pace?: number;
+  /** Take no space before it is typed, so the code after it moves along. */
+  inserts?: boolean;
+  /** When it is deleted, letter by letter from its end. It needs `at`. */
+  erased?: number;
   ref?: Motions;
   children: string;
 }) {
@@ -67,6 +84,16 @@ export function Source(props: {
     tokens(props.children).flatMap(({ text, kind }) =>
       [...text].map((letter) => ({ letter, kind })),
     );
+  const motions = (index: number): Motion[] => {
+    const typed = (props.at ?? 0) + index * (props.pace ?? 0.03);
+    const fromEnd = letters().length - 1 - index;
+    return [
+      props.inserts ? inserts(typed) : appears(typed),
+      ...(props.erased === undefined
+        ? []
+        : [removes(props.erased + fromEnd * BACKSPACE)]),
+    ];
+  };
 
   return (
     <span class={styles.source} ref={props.ref}>
@@ -80,15 +107,31 @@ export function Source(props: {
       >
         <For each={letters()}>
           {({ letter, kind }, index) => (
-            <span
-              class={styles[kind]}
-              ref={appears((props.at ?? 0) + index() * (props.pace ?? 0.03))}
-            >
+            <span class={styles[kind]} ref={motions(index())}>
               {letter}
             </span>
           )}
         </For>
       </Show>
     </span>
+  );
+}
+
+/** Code that a pointer selects: give it `sweeps`, then `removes` for one key press. */
+export function Selection(props: { ref?: Motions; children: JSX.Element }) {
+  return (
+    <span class={styles.selection} ref={props.ref}>
+      {props.children}
+    </span>
+  );
+}
+
+/** Where the next letter goes. It stands after the runs of an edit. */
+export function Caret(props: { from: number; to: number }) {
+  return (
+    <span
+      class={styles.caret}
+      ref={[appears(props.from), vanishes(props.to)]}
+    />
   );
 }

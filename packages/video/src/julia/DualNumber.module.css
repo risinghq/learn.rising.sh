@@ -1,0 +1,33 @@
+.function {
+  --code-size: 40px;
+  --code-line: 1.75;
+  left: 70px;
+  top: 140px;
+  width: 800px;
+  height: 650px;
+}
+
+.number {
+  --code-size: 36px;
+  --code-line: 1.65;
+  left: 110px;
+  top: 50px;
+  width: 1700px;
+  height: 820px;
+}
+
+.session {
+  --code-size: 38px;
+  --code-line: 1.75;
+  left: 910px;
+  top: 140px;
+  width: 950px;
+  height: 480px;
+}
+
+.right {
+  left: 910px;
+  top: 680px;
+  width: 950px;
+  text-align: center;
+}
