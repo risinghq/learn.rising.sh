@@ -156,7 +156,7 @@ start use fewer stages, but the recursion is the easy one to derive.
 
 </details>
 
-## A force that depends on the velocity
+## Where this step does not fit
 
 **Think.** Why can leapfrog not be used for a force that depends on the
 velocity, such as drag? Does Yoshida change that?
@@ -177,8 +177,8 @@ for a symplectic method to protect.
 
 </details>
 
-**Backwards in time.** A negative step reverses time. Would that be allowed for
-a heat equation?
+**Think.** A negative step reverses time. Would that be allowed for a heat
+equation?
 
 <details data-kind="written" data-id="heat">
 <summary>Answer</summary>
