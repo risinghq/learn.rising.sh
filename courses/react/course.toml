@@ -1,11 +1,11 @@
 title = "React"
 language = "react"
 level = "beginner"
-hours = 7
+hours = 9
 art = "cover"
 video = "22bbec4d7086"
 tagline = "Build interfaces from components that own their state."
-summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, render lists that filter as you type, and style what we build. Then we run effects that clean up, move state into reducers, and share it through hooks and context. At the end we build an app of our own with Vite that splits the costs of a trip. Tests that click and type like a user check each step."
+summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, render lists that filter as you type, and style what we build. Then we run effects that clean up, move state into reducers, and share it through hooks and context. We write forms, tabs, dialogs and messages that work with a keyboard and a screen reader. At the end we build an app of our own with Vite that splits the costs of a trip. Tests that click and type like a user check each step."
 
 [[units]]
 title = "Components and state"
@@ -33,12 +33,23 @@ remember = [
 ]
 
 [[units]]
-title = "An app of your own"
-summary = "We take a form back from the browser, turn its text into numbers, move the cursor with a ref and stop a stopwatch that would not stop. Then we start a project with Vite and build an app that splits the costs of a trip, checked by the same kind of tests."
-lessons = ["forms-and-refs", "your-own-app"]
+title = "Forms and shared parts"
+summary = "We take a form back from the browser, turn its text into numbers and move the cursor with a ref. Then we write the parts other people build with: a field whose label finds it, a star rating the page can control, tabs that follow the arrow keys, a dialog that asks before it deletes, and messages that wait while you read them. We fix a stopwatch that would not stop, a button that lost its click, and a form that adds expenses nobody added."
+lessons = ["forms-and-refs", "reusable-components", "dialogs-and-toasts"]
 remember = [
   "A form submits on a click and on Enter, and the browser then loads the page again. Handle `onSubmit` and call `event.preventDefault()`.",
   "A field's value is always text. Convert it once, on submit, and check the number you got.",
   "A ref keeps a value without rendering. Use it for a DOM element or a timer id. If the page shows a value, it belongs in state.",
+  "The attribute that comes last wins. Put `{...rest}` after your defaults, and take out `className` and `onClick` by name when both yours and the page's should count.",
+  "Open a dialog with `showModal()`, which holds the focus and closes on Escape. Listen to `onClose`, or your state still says it is open.",
+]
+
+[[units]]
+title = "An app of your own"
+summary = "We start a project with Vite and build an app that splits the costs of a trip, checked by the same kind of tests."
+lessons = ["your-own-app"]
+remember = [
   "Before you write an app, list its state. Leave out everything you can compute from the rest.",
+  "In development, `StrictMode` runs each effect twice, so an effect without a cleanup shows itself early.",
+  "`bun run build` writes plain files to `dist`. Any host that serves files can serve the app.",
 ]
