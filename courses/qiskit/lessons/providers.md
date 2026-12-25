@@ -82,7 +82,7 @@ qubit 2. But on our QPU those two qubits are not connected: there are only links
 between 0 and 1, and between 1 and 2. How many CZ gates do you think the
 transpiled circuit will have?
 
-<details>
+<details data-kind="number" data-answer="1">
 <summary>Result</summary>
 
 Just one. The transpiler placed the logical qubits on neighboring physical ones;
@@ -289,14 +289,6 @@ target-durations
 simulated-run
 missing-properties
 ```
-
-## To think about
-
-- If the `Target` of `MyQPU` declared `CX` instead of `CZ`, what would change in
-  the transpiled circuit and what would not? Which part of the provider stays
-  the same?
-- A `BackendV2` only describes the hardware and the execution goes in `run`. Why
-  do you think Qiskit separates those two things?
 
 ## Summary
 

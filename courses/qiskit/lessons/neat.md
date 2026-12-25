@@ -43,6 +43,14 @@ as a percentage. What will it be with six layers?
 3. Between 15% and 20%.
 4. More than 90%.
 
+<details data-answer="3">
+<summary>Result</summary>
+
+Option 3: the mean difference grows with depth, from 2.8% with one layer to
+17.2% with six.
+
+</details>
+
 ```python
 import random
 import numpy as np
@@ -96,14 +104,8 @@ for n, (i, r) in enumerate(zip(ideal, noisy), 1):
 6 17.19
 ```
 
-<details>
-<summary>Result</summary>
-
-It was option 3: the mean difference grows with depth, from 2.8% with one layer
-to 17.2% with six. We fixed the simulator seed, so the numbers repeat; without
-it they would change a little on each run, because the noisy simulation samples.
-
-</details>
+We fixed the simulator seed, so the numbers repeat; without it they would change
+a little on each run, because the noisy simulation samples.
 
 ## How to read the difference
 
@@ -235,13 +237,6 @@ custom-noise-model
 suggest-techniques
 informative-difference
 ```
-
-## To think about
-
-- At a time step of 0.9 the chain's ideal values became 0. Which observables
-  would you add so that NEAT can still see the noise?
-- The difference between ideal and noisy grows with the layers. Which rule of
-  thumb would you apply first to a circuit three times as deep?
 
 ## Summary
 

@@ -71,7 +71,7 @@ Each of the six stages also has a stage before it, `pre_*`, and one after it,
 How many stages will the pass manager see in total, counting the `pre_` and
 `post_` ones?
 
-<details>
+<details data-kind="number" data-answer="18">
 <summary>Result</summary>
 
 18: six stages, each with its `pre_` and its `post_`.
@@ -153,6 +153,23 @@ echo
 
 This works only for noise that stays put while the qubit idles. Noise that
 changes faster than the pulses come is not undone.
+
+**Think.** In one run, the qubit's frequency jumps to a new value right after
+the X pulse. Where does its phase end, and what could you do about it?
+
+<details data-kind="written" data-id="echo-jump">
+<summary>Answer</summary>
+
+It does not come back to the start. The pulse turns the first half's phase
+around, but the second half now adds phase at another speed, so the two do not
+cancel. Pulses closer together help: the frequency then has less time to change
+between one pulse and the next.
+
+- Says the phase does not return to the start.
+- Says the two halves cancel only if the frequency is the same in both.
+- Proposes more pulses, closer together.
+
+</details>
 
 ## The DD pass manager
 
@@ -277,17 +294,6 @@ cancel-pairs
 dd-pass-manager
 idle-fractions
 ```
-
-## To think about
-
-- `PadDynamicalDecoupling` needs the gate durations. What information in the
-  `Target` would an invented chip need so that you could use it?
-- In your Ising chain, the qubits at the ends wait while those in the middle
-  work. At which stage of the pass manager would you put a pass to take
-  advantage of that, and why there?
-- In the figure, the echo returns every dot because each one keeps its own
-  frequency for the whole 6 µs. What would happen to a dot whose frequency
-  jumped to a new value right after the first pulse?
 
 ## Summary
 

@@ -51,6 +51,14 @@ noise?
 3. Between 0.50 and 0.60.
 4. Close to 0.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2: the result is 0.7247, far from the exact value. A 2% error per gate
+looks small, but it adds up over 21 gates.
+
+</details>
+
 ```python
 from qiskit_aer.noise import NoiseModel, depolarizing_error
 
@@ -64,14 +72,7 @@ print(round(float(noisy_estimator.run([pub]).result()[0].data.evs), 4))
 0.7247
 ```
 
-<details>
-<summary>Result</summary>
-
-It was option 2: the result is 0.7247, far from the exact value. A 2% error per
-gate looks small, but it adds up over 21 gates. The model is passed to the Aer
-primitives through `backend_options`.
-
-</details>
+The model is passed to the Aer primitives through `backend_options`.
 
 ## A quick estimate
 
@@ -136,10 +137,23 @@ whole state, and it is a floor for one observable.
 **Calculate.** A circuit has 50 CX gates, each with a 1% depolarizing error.
 What survival probability do you expect, approximately?
 
-<details>
+<details data-kind="number" data-answer="0.605" data-rel=".02">
 <summary>Answer</summary>
 
 $0.99^50 approx 0.605$. With 100 CX gates it would drop to $approx 0.37$.
+
+</details>
+
+A depolarizing error on two qubits applies one of the 16 two-qubit Paulis at
+random. If it strikes right before the measurement, how many of the 16 leave the
+measured bits as they were?
+
+<details data-kind="number" data-answer="4">
+<summary>Answer</summary>
+
+Four: `II`, `IZ`, `ZI` and `ZZ`. A `Z` changes only a phase, while an `X` or a
+`Y` on either qubit flips its bit. This is one more reason why counting every
+gate is pessimistic: some errors never reach the counts.
 
 </details>
 
@@ -373,15 +387,6 @@ halve-error
 readout-error
 damping-gates
 ```
-
-## To think about
-
-- In the halve-error exercise, the estimate $( 1 - p )^m$ came out more
-  pessimistic than the simulation, even though every CX of the GHZ chain
-  matters. Which outcomes of a depolarizing error leave the measured bits
-  unchanged?
-- In your Ising project, each Trotter step adds CX gates. How do you expect the
-  noisy magnetization curve to change as the simulated time advances?
 
 ## Summary
 

@@ -146,7 +146,11 @@ We draw the Bell state, the most entangled two-qubit state, with
 `plot_bloch_multivector`, which shows one sphere per qubit. What do you expect
 to see?
 
-<details>
+1. Two arrows that point up, at $| 0 chevron.r$.
+2. Two arrows on the equator, along X.
+3. Two spheres with no arrow.
+
+<details data-answer="3">
 <summary>Result</summary>
 
 Two spheres with vectors of length zero. Each qubit, looked at on its own, is
@@ -335,13 +339,6 @@ text-drawing
 expectation-bars
 bloch-vector
 ```
-
-## To think about
-
-- Why is `plot_bloch_multivector` no good for showing an entangled state? Which
-  plot is?
-- `fold=40` only changes the drawing, never the circuit. What does it change in
-  text and what in matplotlib?
 
 ## Summary
 

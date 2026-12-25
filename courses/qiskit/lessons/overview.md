@@ -77,6 +77,14 @@ a simple model: each CNOT has a 1% depolarizing error and each readout is wrong
 3. About 170 (4%).
 4. About 800 (20%).
 
+<details data-answer="3">
+<summary>Result</summary>
+
+Option 3: there are 173 wrong shots, 4.3%. It is not the 1% of the CNOT: the
+gate error and the readout errors of both qubits add up.
+
+</details>
+
 ```python
 from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -101,15 +109,6 @@ print(f"wrong shots: {(counts['01'] + counts['10']) / 4000:.1%}")
 {'00': 1912, '01': 79, '10': 94, '11': 1915}
 wrong shots: 4.3%
 ```
-
-<details>
-<summary>Result</summary>
-
-It was option 3: there are 173 wrong shots, 4.3%. It is not the 1% of the CNOT:
-the gate error and the readout errors of both qubits add up. That is why a whole
-unit on noise is needed.
-
-</details>
 
 ### How the error grows with depth
 
@@ -162,6 +161,24 @@ the gate share dominates deep ones. And the wrong fraction tends to 50%, not
 100%: past a few hundred gates the output is a coin flip, and the coin carries
 no trace of the circuit. That is the limit from the previous section, in
 numbers.
+
+**Think.** Another circuit should give its four outcomes a quarter of the time
+each. You run it on a noisy processor and that is what comes out. What does it
+tell you about the noise?
+
+<details data-kind="written" data-id="uniform-hides-noise">
+<summary>Answer</summary>
+
+Nothing. A processor that has lost the state completely also gives the four
+outcomes a quarter of the time each. To measure the noise you need a circuit
+whose right answer is concentrated in a few outcomes, like the Bell state, or
+another observable whose ideal value is not zero.
+
+- Says the result tells you nothing about the noise.
+- Says a fully random state gives the same counts.
+- Proposes a circuit or an observable whose ideal answer noise would change.
+
+</details>
 
 ## Simulating is not measuring the QPU
 
@@ -217,16 +234,6 @@ noisy-bell
 more-cx-noise
 tv-distance
 ```
-
-## To think about
-
-- With 51 CNOTs the circuit gave 22.8% wrong shots. If the readout error went to
-  zero, how much would remain? Use the formula before you run it.
-- The wrong fraction stops at 50%. For a circuit whose ideal output is spread
-  over all 4 outcomes, what would the fully noisy limit look like, and could you
-  tell it apart from the ideal one?
-- Of the four responses (suppress, mitigate, learn, postselect), which would you
-  try first on your Ising chain, and why?
 
 ## Summary
 

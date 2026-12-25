@@ -89,6 +89,15 @@ of 500 bits, how many will be distinct?
 3. All 1024: every one distinct.
 4. None: the simulator fails.
 
+<details data-answer="3">
+<summary>Result</summary>
+
+Option 3: all 1024 strings are distinct, each of 500 bits, in about 12 seconds
+on a laptop. A Clifford state can have an enormous distribution, not just two
+strings like a GHZ. The state vector would have asked for $2^500$ amplitudes.
+
+</details>
+
 ```python
 import numpy as np
 from qiskit.circuit.library import efficient_su2
@@ -111,16 +120,6 @@ print(len(counts), len(next(iter(counts))))
 ```text
 1024 500
 ```
-
-<details>
-<summary>Result</summary>
-
-It was option 3: all 1024 strings are distinct, each of 500 bits, in about 12
-seconds on a laptop. A Clifford state can have an enormous distribution, not
-just two strings like a GHZ. The state vector would have asked for $2^500$
-amplitudes.
-
-</details>
 
 Aer's `SamplerV2` takes the method through `backend_options`, and the circuit is
 transpiled for the simulator with `generate_preset_pass_manager`.
@@ -194,6 +193,25 @@ print(float(estimator.run([pub]).result()[0].data.evs))
 ```text
 0.0
 ```
+
+You run the same Clifford circuit on a real processor, and $chevron.l Z_0 Z_1
+chevron.r$ comes out 0.62, with an error of 0.01. What is the value without
+noise?
+
+1. 0.62, within the error.
+2. Most likely 1.
+3. Most likely 0.
+4. You cannot say anything.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2. The exact value can only be $- 1$, 0 or 1. Noise usually pulls a value
+towards 0, and it rarely builds a 0.62 out of nothing. So the exact value is 1,
+and the missing 0.38 is the noise. That is why Clifford circuits are good for
+testing a processor.
+
+</details>
 
 ## What each shot costs
 
@@ -284,18 +302,6 @@ clifford-rz
 to-clifford
 pauli-through-gates
 ```
-
-## To think about
-
-- Why can a rotation of $pi / 2$ be simulated with five hundred qubits and one
-  of $pi / 4$ cannot, with the same method?
-- Your QPU reproduces the Clifford version of a 100-qubit circuit well. What do
-  you know about the original circuit from that, and what do you not know?
-- A circuit has 1000 qubits and you want $chevron.l Z_0 Z_1 chevron.r$ to three
-  decimals. Would you sample or use the Estimator, and how many shots would
-  sampling need?
-- A circuit has 40 `t` gates. Each can double the strings the simulator tracks.
-  How does that compare with the $2^n$ amplitudes of a 40-qubit state vector?
 
 ## Summary
 

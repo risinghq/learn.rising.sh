@@ -169,7 +169,7 @@ Your `settings.conf` sets the default optimization level to 0. You transpile,
 without naming a level, a circuit with two Hadamards in a row. Two Hadamards in
 a row cancel each other. How many are left in the transpiled circuit?
 
-<details>
+<details data-kind="number" data-answer="2">
 <summary>Result</summary>
 
 Both. At level 0 the transpiler optimizes nothing.
@@ -342,14 +342,6 @@ notebook-code
 new-notebook
 version-pins
 ```
-
-## To think about
-
-- What advantage does a virtual environment per project give you? Explain it
-  with an example of something that could go wrong without it.
-- A marimo notebook is a `.py` file; a Jupyter one is an `.ipynb`. What
-  advantage do you see in the first, and when would you need to convert it to
-  Jupyter?
 
 ## Summary
 

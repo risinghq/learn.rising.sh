@@ -102,7 +102,11 @@ For an ideal Bell state, ZZ is 1 and XX is 1: the sum should be exactly 2. But
 `FakeBelemV2` includes a model of the noise of the real processor. What do you
 think the program will print?
 
-<details>
+1. Exactly 2.
+2. A little less than 2.
+3. Close to 0: the noise destroys the state.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 A number near 1.9, not 2. The gap is the noise of the model, and a good part of
@@ -245,13 +249,6 @@ ideal-value
 estimator-pattern
 map-observable
 ```
-
-## To think about
-
-- What happens if you run the PUB without `apply_layout` on the observable, when
-  the transpiler permuted the qubits?
-- The same four steps serve for a simulator and for a QPU. In which step do you
-  think the program changes most between the two?
 
 ## Summary
 

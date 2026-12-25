@@ -73,7 +73,12 @@ For the Bell state, what is $chevron.l Z Z chevron.r$? And $chevron.l I Z
 chevron.r$, which measures a single qubit? Remember that $Z$ is $+ 1$ if the bit
 comes out 0 and $- 1$ if it comes out 1.
 
-<details>
+1. Both close to 1.
+2. `ZZ` close to 1 and `IZ` close to 0.
+3. `ZZ` close to 0 and `IZ` close to 1.
+4. Both close to 0.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 The four single-qubit observables give zero: each qubit, on its own, is
@@ -281,13 +286,6 @@ more-shots
 entanglement-witness
 ghz-correlations
 ```
-
-## To think about
-
-- A number without its uncertainty is only half the result. What does `stds` add
-  to the expected value that the counts of a `Sampler` do not give you?
-- The correlations $chevron.l Z_0 Z_i chevron.r$ decay with distance in the GHZ
-  state. Which is worse for your project: more qubits or more Trotter steps?
 
 ## Summary
 

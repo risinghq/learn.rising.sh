@@ -148,6 +148,18 @@ True
 The `ZZ` terms commute with each other, so the order changes no amplitude. The
 gate count stays at 90 and the layers fall from 34 to 20.
 
+Close the chain into a ring of 5 spins, where the last also couples to the
+first. How many layers of `rzz` does a step need now?
+
+<details data-kind="number" data-answer="3">
+<summary>Answer</summary>
+
+Three. The ring has 5 bonds, and one layer holds at most 2 of them, since each
+bond uses two of the 5 spins. Two layers hold 4 bonds, so one is left over. A
+ring with an even number of spins still needs only two.
+
+</details>
+
 The order saves time but not gates, and every CZ fails with some probability. At
 the median FakeFez error of 0.39%, a run of $r$ steps survives its gates with
 probability $0.9961^(2 (n - 1) r)$. It is right only when it survives and the
@@ -225,15 +237,6 @@ trotter-circuit
 trotter-curve
 step-budget
 ```
-
-## To think about
-
-- Point $k = 0$ also counts in the curve. What must it always equal, and why?
-- With $h = 0$ the magnetization stays at 1. What does that tell you about the
-  Trotter circuit?
-- The layered step runs the even bonds before the odd ones. For a ring, where
-  the last spin also couples to the first, how many layers does a step need when
-  $n$ is odd?
 
 ## Summary
 

@@ -40,9 +40,11 @@ twice the coefficient: the term $J thin d t$ calls for `rzz(2*J*dt, 0, 1)` and
 each $h thin d t$ calls for `rx(2*h*dt, q)`.
 
 The two terms do not commute, so the step has an error. It shrinks as $d t$
-shrinks. To check it, compute the exact state with `expm` from `scipy.linalg`,
-which two spins allow. The fidelity $| chevron.l psi_(e x a c t) | psi_(T r o t
-t e r) chevron.r |^2$ measures it: 1 means the two states are the same.
+shrinks. With no field, $h = 0$, only one term is left and a single step is
+exact. To check the error, compute the exact state with `expm` from
+`scipy.linalg`, which two spins allow. The fidelity $| chevron.l psi_(e x a c
+t) | psi_(T r o t t e r) chevron.r |^2$ measures it: 1 means the two states are
+the same.
 
 ## How many steps
 
@@ -167,14 +169,6 @@ two-spin-hamiltonian
 trotter-step
 trotter-fidelity
 ```
-
-## To think about
-
-- Why `rzz(2*J*dt, 0, 1)` and not `rzz(J*dt, 0, 1)`? Explain it with the
-  definition of the gate.
-- How does the fidelity change when you halve `dt`? And when $h = 0$?
-- At a CZ error of 1% the best is three steps. Where does the minimum move when
-  the run lasts to $T = 2$?
 
 ## Summary
 

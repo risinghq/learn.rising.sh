@@ -198,18 +198,9 @@ only one gate inside.
 The classic dynamic circuit: a superposition with a Hadamard, a measurement into
 bit 0, an X if it came out 1, and a second measurement into bit 1.
 
-### Before you run, bet
-
-What will you see in the second measurement, the one after the correction?
-
-<details>
-<summary>Result</summary>
-
-Always zero. When the first measurement gave 1, the X returned the qubit to 0;
-when it gave 0, it was already there. This is what the hardware computes in real
-time, and the reason dynamic circuits exist.
-
-</details>
+You know from the previous lesson that the second measurement always gives 0 on
+a perfect machine. The hardware has to compute the correction in real time,
+while the qubit waits.
 
 ```python
 from qiskit import QuantumCircuit
@@ -289,13 +280,6 @@ single-if-register
 validate-if-limits
 count-broadcasts
 ```
-
-## To think about
-
-- Suppose that the readout error falls to 0.001 and the rest stays the same.
-  Does the flat GHZ circuit win earlier? Change the number and look.
-- `store` does not return its value. What does that mean when you debug a
-  dynamic circuit?
 
 ## Summary
 

@@ -166,7 +166,11 @@ checking small circuits and gates. Observables and Hamiltonians stay
 **Compute.** If `A` is the operator $Y$ and `B` is $X$, which Pauli string
 equals `A.compose(B)`?
 
-<details>
+1. `Z`
+2. `iZ`
+3. `-iZ`
+
+<details data-answer="2">
 <summary>Answer</summary>
 
 `A.compose(B)` is $X dot Y = i Z$: the string `iZ`. Think of a circuit: what is
@@ -220,7 +224,10 @@ matrix.
 Multiplying a gate by $e^(i / 2)$ only adds a global phase: physically it is the
 same operation. What does `==` answer?
 
-<details>
+1. `True`
+2. `False`
+
+<details data-answer="2">
 <summary>Result</summary>
 
 False. Two unitaries that differ only by a global phase are not equal for `==`,
@@ -305,12 +312,6 @@ compose-qargs
 heisenberg-chain
 commutator
 ```
-
-## To think about
-
-- Why does `Operator` not work for an observable on 100 qubits, while
-  `SparsePauliOp` does?
-- Why `process_fidelity` and not `==` when you compare two transpiled circuits?
 
 ## Summary
 

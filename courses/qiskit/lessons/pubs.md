@@ -84,6 +84,15 @@ What shape does `evs` have?
 3. `(24,)`
 4. Error: they are incompatible
 
+<details data-answer="1">
+<summary>Result</summary>
+
+Option 1: `(4, 6)`. Each of the four observables is combined with each of the
+six values, an outer product. All in one call: this is how huge sweeps are done
+efficiently.
+
+</details>
+
 ```python
 import numpy as np
 from qiskit import QuantumCircuit
@@ -108,15 +117,8 @@ print(r1[0].data.evs.shape, r2[0].data.evs.shape)
 (5,) (4, 6)
 ```
 
-<details>
-<summary>Result</summary>
-
-It was option 1: `(4, 6)`. The first `run` pairs five observables with five
-values, one to one: shape `(5,)`. The second combines each of the four
-observables with each of the six values: outer product, shape `(4, 6)`. All in
-one call: this is how huge sweeps are done efficiently.
-
-</details>
+The first `run` pairs five observables with five values, one to one: shape
+`(5,)`. The second is the case you bet on.
 
 **Think.** The parameter values have shape `(10, 2)`, ten sets of two
 parameters, and the observables `(3, 1)`. What shape does `evs` have?
@@ -180,6 +182,21 @@ circuit and the default precision of 0.015625, which is 4,096 shots per circuit:
 the three. `XX` needs the X basis, a second circuit. Splitting the PUBs tripled
 the shots for the same three numbers at the same precision. On hardware, shots
 are the bill.
+
+Which of these lists, sent in one PUB, also runs a single circuit?
+
+1. `[XX, YY, ZZ]`
+2. `[ZX, ZI, IX]`
+3. `[ZZ, ZX, IX]`
+
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2. Measure qubit 1 in the Z basis and qubit 0 in the X basis, and the
+three values come from the same shots. In the third list, `ZZ` needs qubit 0 in
+Z and `ZX` needs it in X. In the first, every pair clashes on both qubits.
+
+</details>
 
 Broadcasting also saves time where shots cost nothing. `StatevectorEstimator`
 took 0.17 s for one PUB with three observables against 200 parameter values, and
@@ -343,18 +360,6 @@ result-shapes
 observables-3x10
 probability-one
 ```
-
-## To think about
-
-- Explain in your own words why observables of shape `(3, 1)` and parameters of
-  shape `(10,)` give `(3, 10)` and not `(10, 3)`.
-- You want to estimate `ZZ` and `ZI` of the same circuit. Would you put them in
-  the same PUB or in different PUBs? Why?
-- Your sweep has four observables and four parameter values, and `evs` came back
-  with four numbers. Was that what you wanted? How would you check before
-  reading the numbers?
-- `[ZZ, ZI, XX]` ran two circuits. Which list of three two-qubit Paulis, other
-  than all-Z ones, would run in one?
 
 ## Summary
 

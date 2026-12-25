@@ -25,6 +25,14 @@ have?
 2. 1: TREX.
 3. 2: TREX + ZNE + twirling.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2: level 1 is the default. An `Estimator` with no options already
+mitigates readout error.
+
+</details>
+
 Options are validated locally, with no account: with a fake backend you can read
 them from the object itself.
 
@@ -43,15 +51,9 @@ print("measure_mitigation:", estimator.options.resilience.measure_mitigation)
 measure_mitigation: None
 ```
 
-<details>
-<summary>Result</summary>
-
-It was option 2: level 1 is the default. An `Estimator` with no options already
-mitigates readout error. `measure_mitigation` is `None`, which means "let the
-level decide". Level 2 usually takes more sampling than level 1, and the name
-_resilience_ does not mean the result is immune to noise.
-
-</details>
+`measure_mitigation` is `None`, which means "let the level decide". Level 2
+usually takes more sampling than level 1, and the name _resilience_ does not
+mean the result is immune to noise.
 
 ## Choosing a level
 
@@ -299,16 +301,6 @@ trex-and-zne
 level-shots
 prepare-primitive
 ```
-
-## To think about
-
-- You have a budget of 16384 shots. You can spend it on level 2 at the default
-  precision, or on level 0 at half the precision value. Which one would you
-  choose for a circuit with one CNOT, and which for one with nine?
-- The default level already applies TREX without you asking. What advantage and
-  what risk come from a mitigation being on by default?
-- For your Ising chain, would you start with level 1, level 2 or individual
-  options? What would you measure to decide?
 
 ## Summary
 

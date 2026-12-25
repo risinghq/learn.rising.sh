@@ -70,6 +70,17 @@ The sparse route reaches 20 spins, where the dense matrix would need 18 TB. It
 still pays for the $2^n$ amplitudes of the state, so each extra spin doubles the
 work. That wall is where an exact reference ends and a quantum computer begins.
 
+From the last two rows, estimate how many minutes 24 spins would take.
+
+<details data-kind="number" data-answer="46" data-rel=".1">
+<summary>Answer</summary>
+
+About 46 minutes. Four more spins took $117 / 5 approx 23$ times longer, so the
+next four take about $117 times 23.4 approx 2700$ s. The state alone is small,
+$2^24$ complex numbers or 268 MB: time stops you before memory does.
+
+</details>
+
 ## The Trotter curve as PUBs
 
 The Estimator takes a list of PUBs, one circuit and observable per time step,
@@ -133,7 +144,7 @@ step, and at $d t = 0.25$ it stays below until $t = 8.25$.
 **Calculate.** A circuit has 20 `cx` gates and each one goes wrong with
 probability $p = 0.02$. What is the probability that no error happens?
 
-<details>
+<details data-kind="number" data-answer="0.668" data-rel=".02">
 <summary>Answer</summary>
 
 $( 1 - 0.02 )^20 = 0.98^20 approx 0.668$. Each noisy gate multiplies the
@@ -201,15 +212,6 @@ exact-curve
 validity-time
 sparse-curve
 ```
-
-## To think about
-
-- On the same curve, does a tolerance of 0.02 or one of 0.1 last more steps?
-  Which tolerance would you choose for the experiment?
-- The sparse curve took 5 s at 16 spins and 117 s at 20. Estimate the time at 24
-  spins, and the memory for the state alone.
-- Halving $d t$ cuts the error by 4 and doubles the gates. On hardware, where
-  each gate adds noise, is the smallest $d t$ still the best?
 
 ## Summary
 

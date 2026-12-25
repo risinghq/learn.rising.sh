@@ -97,6 +97,14 @@ bits flipped. How many shots does `mask_node & mask_edge` keep, compared with
 3. The same as `edge`.
 4. More than `node` and than `edge`.
 
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2. Every shot that passes `node` already has all its bits flipped, so it
+also passes `edge`: the `&` adds no filter.
+
+</details>
+
 We check it on a four-qubit GHZ in a line, with the checks, in Aer with a 3%
 readout error and 2% per CNOT:
 
@@ -142,14 +150,7 @@ print(
 node: 78.5% · edge: 98.6% · node & edge: 78.5%
 ```
 
-<details>
-<summary>Result</summary>
-
-It was option 2: `node & edge` keeps exactly the same as `node`. Every shot that
-passes `node` already has all its bits flipped, so it also passes `edge`: the
-`&` adds no filter. The strict strategy is `node`; `edge` is the permissive one.
-
-</details>
+The strict strategy is `node`; `edge` is the permissive one.
 
 ## Did the result improve?
 
@@ -223,10 +224,22 @@ hundred at the same readout error.
 **Calculate.** You want 4000 useful shots from 20 qubits with a 3% readout
 error. How many do you submit?
 
-<details>
+<details data-kind="number" data-answer="13300" data-rel=".02">
 <summary>Answer</summary>
 
 About 13,300, because $4000 \/ 0.301 approx 13300$.
+
+</details>
+
+**Calculate.** One qubit has a 10% readout error. Of the shots where its first
+reading is wrong, what percentage still passes the check?
+
+<details data-kind="number" data-answer="10">
+<summary>Answer</summary>
+
+10%: those where the second reading is wrong too. The two mistakes cancel in the
+comparison, so the filter keeps a shot with a wrong bit. It makes these errors
+rarer, from 10% of the shots to 1%, but it cannot remove them all.
 
 </details>
 
@@ -277,13 +290,6 @@ node-mask
 edge-mask
 shots-to-keep
 ```
-
-## To think about
-
-- Two readout errors on the same qubit pass the check. How often does that
-  happen with a 10% readout error, and what would a third measurement change?
-- The guide showed a case where filtering made the fidelity slightly worse. What
-  checks would you run before using postselection on your Ising chain?
 
 ## Summary
 

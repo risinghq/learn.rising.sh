@@ -137,7 +137,7 @@ True
 are 16 two-qubit Paulis for $P_L$. How many valid pairs $( P_L , P_R )$ does the
 CX have?
 
-<details>
+<details data-kind="number" data-answer="16">
 <summary>Answer</summary>
 
 It has 16. For each $P_L$ there is exactly one $P_R = "CX"^(dagger) P_L "CX"$,
@@ -158,7 +158,7 @@ updating the layout.
 We have a line of 7 qubits and a circuit with a `cx` between qubits 0 and 4, and
 another between 6 and 1. How many `swap` gates does it insert in total?
 
-<details>
+<details data-kind="number" data-answer="8">
 <summary>Result</summary>
 
 It inserts 8. The first `cx` needs 3, because there are four hops between 0
@@ -278,16 +278,6 @@ swap-to-cx
 count-two-qubit-gates
 final-positions
 ```
-
-## To think about
-
-- A router returns a circuit equal to the input only up to a permutation. Why
-  must it also return the final layout, and what breaks in your counts if you
-  read the measured bits without it?
-- Qiskit separates analysis passes from transformation passes. What problems
-  does that separation spare you when you chain many passes?
-- In your Ising chain, each `rzz` costs two `cz` gates. Which pass would you
-  write, analysis or transformation, to save some?
 
 ## Summary
 

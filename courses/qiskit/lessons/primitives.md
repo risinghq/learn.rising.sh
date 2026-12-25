@@ -29,7 +29,14 @@ expectation values does it return?
 3. `[0, 0, 0]`
 4. `[1, 0, 0]`
 
-Pick one and run the code.
+<details data-answer="2">
+<summary>Result</summary>
+
+Option 2: `[1, 0, 1]`. `ZZ` is 1 because the two qubits always agree. `ZI` is 0
+because qubit 1 on its own is a perfect coin. `XX` is 1 because the agreement
+also holds in the X basis.
+
+</details>
 
 ```python
 from qiskit import QuantumCircuit
@@ -51,22 +58,13 @@ print(StatevectorSampler(seed=3).run([bell], shots=1024).result()[0].data.meas.g
 {'00': 515, '11': 509}
 ```
 
-<details>
-<summary>Result</summary>
-
-It was option 2: `[1, 0, 1]`. `ZZ` is 1 because the two qubits always agree.
-`ZI` is 0 because qubit 1 on its own is a perfect coin. `XX` is 1 because the
-agreement also holds in the X basis.
-
-</details>
-
 `Estimator` returns numbers. `Sampler` returns measured strings. It is the same
 state seen in two ways: the primitive you pick decides which question you ask.
 
 **Calculate.** Estimate $chevron.l Z Z chevron.r$ from the counts: each shot
 adds $+ 1$ if the two bits agree and $- 1$ if they differ.
 
-<details>
+<details data-kind="number" data-answer="1">
 <summary>Answer</summary>
 
 Exactly 1. All 1024 shots are `00` or `11`, where the bits agree, so the average
@@ -277,13 +275,6 @@ backend-sampler
 z-from-counts
 shots-for-precision
 ```
-
-## To think about
-
-- In the Bell state, why does `Estimator` give 0 for `ZI` and 1 for `ZZ`?
-  Explain it with what would come out in the `Sampler` counts.
-- `run` is the same in all the implementations, but the options are not. What
-  advantage and what risk do you see when moving from a simulator to a QPU?
 
 ## Summary
 

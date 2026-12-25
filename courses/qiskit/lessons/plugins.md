@@ -150,7 +150,11 @@ We pass that plugin to an `HLSConfig` followed by `greedy`, a method that Qiskit
 already ships. They are tried in order, and the first one that returns a circuit
 wins. With a 5-qubit Clifford, who synthesizes it?
 
-<details>
+1. My plugin, since it is first on the list.
+2. `greedy`.
+3. Nobody: it raises an error.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 `greedy`. My plugin only accepts up to 3 qubits and returns `None`. That is not
@@ -391,15 +395,6 @@ routing-method
 clifford-plugin
 fewest-cx
 ```
-
-## To think about
-
-- A plugin that tries four methods and keeps the best is four times slower than
-  one method. When is that worth paying for, and when is it not?
-- What advantage does publishing a plugin have over handing your loose pass to
-  each colleague? And what does it cost to maintain?
-- AI passes reduce CNOTs, but they are a black box. In which cases would you use
-  them in your Ising project, and what would you check before trusting them?
 
 ## Summary
 

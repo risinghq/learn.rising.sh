@@ -46,7 +46,11 @@ among the fastest things it does; measuring a qubit is slower, because the
 signal has to be read. We are going to query Fez. First, bet: how many times
 longer does a measurement last than a CZ?
 
-<details>
+1. About 2 times.
+2. About 20 times.
+3. About 200 times.
+
+<details data-answer="2">
 <summary>Result</summary>
 
 About 20 times: a measurement lasts $1.56 thin mu s$ and the CZ $84 thin n s$;
@@ -323,13 +327,6 @@ best-t1
 best-chain
 decay-while-waiting
 ```
-
-## To think about
-
-- For your spin chain, what weighs more when choosing the qubits: the `cz`
-  error, the readout error or the $T_1$? Justify.
-- Calibration data changes every day. What would you do to make your experiment
-  comparable between two days?
 
 ## Summary
 
