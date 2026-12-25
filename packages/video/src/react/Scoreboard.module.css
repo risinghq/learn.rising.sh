@@ -1,0 +1,37 @@
+/* It starts in the middle, and moves left when the code arrives. */
+.board {
+  left: 635px;
+  top: 130px;
+  width: 650px;
+  height: 640px;
+}
+
+.score {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 120px;
+  text-align: center;
+  font: 700 270px/1.15 var(--sans);
+}
+
+.add {
+  left: 160px;
+  top: 460px;
+}
+
+.code {
+  --code-size: 34px;
+  --code-line: 1.5;
+  left: 770px;
+  top: 50px;
+  width: 1080px;
+  height: 820px;
+}
+
+.quiet {
+  left: 70px;
+  top: 800px;
+  width: 650px;
+  text-align: center;
+}

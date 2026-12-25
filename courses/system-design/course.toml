@@ -2,6 +2,7 @@ title = "System design"
 language = "design"
 level = "intermediate"
 art = "cover"
+video = "5feca9c3d475"
 tagline = "Design services that hold up under load, one decision at a time."
 summary = "A hands-on start in system design for people who already build web applications. We turn a brief into requirements and numbers, shape an API and its data, put a cache in front of the database, then limit, queue and shard it as it grows, writing each design down and checking it against a rubric before we compare it with a worked answer."
 

@@ -1,0 +1,29 @@
+.chat {
+  left: 260px;
+  top: 130px;
+  width: 1400px;
+  height: 720px;
+}
+
+.question {
+  --bubble-size: 44px;
+  --bubble-weight: 500;
+  right: 50px;
+  top: 160px;
+}
+
+.answer {
+  position: absolute;
+  left: 54px;
+  top: 340px;
+  font: 500 44px/1.35 var(--sans);
+}
+
+.terminal {
+  --terminal-size: 52px;
+  --terminal-line: 96px;
+  left: 260px;
+  top: 190px;
+  width: 1400px;
+  height: 580px;
+}

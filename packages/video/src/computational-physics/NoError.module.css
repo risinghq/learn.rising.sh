@@ -1,0 +1,20 @@
+.terminal {
+  --terminal-size: 50px;
+  --terminal-line: 88px;
+  left: 260px;
+  top: 170px;
+  width: 1400px;
+  height: 540px;
+}
+
+.note {
+  left: 0;
+  right: 0;
+  top: 770px;
+  text-align: center;
+}
+
+.wrong {
+  left: 960px;
+  top: 394px;
+}

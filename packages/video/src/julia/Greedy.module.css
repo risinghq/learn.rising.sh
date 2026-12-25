@@ -1,0 +1,17 @@
+.post {
+  left: 210px;
+  top: 130px;
+  width: 1500px;
+  height: 720px;
+}
+
+.authors {
+  padding: 44px 54px 0;
+  color: var(--muted);
+  font: 500 38px/1.3 var(--sans);
+}
+
+.quote {
+  padding: 44px 54px 0;
+  font: 600 54px/1.3 var(--sans);
+}

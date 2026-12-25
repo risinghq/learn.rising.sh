@@ -42,9 +42,10 @@ The picture is code, in `packages/video/src/`:
 - `COURSE/`: one component per scene, with its layout in a stylesheet beside it.
   `index.tsx` lists them in order. Two numbers share a component when one
   drawing carries on from the first to the second.
-- `kit/`: what every course shares. The windows, terminal, chat bubble, commit
-  graph and icons, the colours and fonts in `tokens.css`, and every movement in
-  `motion.ts`.
+- `kit/`: what every course shares. The windows, terminal, code, chat bubble,
+  plot, box diagram, commit graph and icons, the colours and fonts in
+  `tokens.css`, and every movement in `motion.ts`. The last scenes of every
+  video are the same three parts: `ExerciseList`, `TestRun` and `EndCard`.
 
 An element says how it moves in its `ref`, and counts its time from a moment:
 

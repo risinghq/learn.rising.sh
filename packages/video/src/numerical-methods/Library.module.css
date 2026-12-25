@@ -1,0 +1,17 @@
+.code {
+  --code-size: 42px;
+  left: 210px;
+  top: 150px;
+  width: 1500px;
+}
+
+.answer {
+  font-weight: 700;
+}
+
+.truth {
+  left: 0;
+  right: 0;
+  top: 790px;
+  text-align: center;
+}

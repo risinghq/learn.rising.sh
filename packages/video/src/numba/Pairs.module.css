@@ -1,0 +1,36 @@
+.code {
+  --code-size: 32px;
+  --code-line: 1.9;
+  left: 70px;
+  top: 190px;
+  width: 960px;
+  height: 540px;
+}
+
+.field {
+  left: 1130px;
+  top: 110px;
+  overflow: visible;
+}
+
+.pairs {
+  fill: none;
+  stroke: var(--accent-soft);
+  stroke-opacity: 0.2;
+  stroke-width: 1.5;
+}
+
+.particle {
+  fill: var(--accent);
+}
+
+.tile {
+  fill: var(--accent-soft);
+}
+
+.count {
+  left: 1060px;
+  width: 800px;
+  top: 810px;
+  text-align: center;
+}

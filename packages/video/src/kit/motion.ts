@@ -142,8 +142,39 @@ export const travels = (
   };
 };
 
+/** Pass through a list of poses, evenly in time, as a calculated motion does. */
+export const follows = (
+  start: number,
+  duration: number,
+  poses: Record<string, number>[],
+) =>
+  change(start, {
+    keyframes: poses.map((pose) => ({ ...pose, ease: "none" })),
+    duration,
+    ease: "none",
+  });
+
+/** Take an SVG element through a list of shapes, evenly in time. */
+export const morphs = (
+  start: number,
+  duration: number,
+  shapes: Record<string, string | number>[],
+): Motion => {
+  const step = duration / shapes.length;
+  const changes = shapes.map((attr, index) =>
+    change(start + index * step, { attr, duration: step, ease: "none" }),
+  );
+  return (element) => {
+    for (const reshape of changes) reshape(element);
+  };
+};
+
 export const fadesOut = (start: number, duration = 0.3) =>
   change(start, { autoAlpha: 0, duration, ease: "none" });
+
+/** Be gone from one frame to the next. */
+export const vanishes = (start: number) =>
+  change(start, { autoAlpha: 0, duration: 0 });
 
 /** Grow and shrink once, to draw the eye. */
 export const pulses = (start: number) =>

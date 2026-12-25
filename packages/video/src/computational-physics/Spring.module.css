@@ -1,0 +1,45 @@
+.spring {
+  left: 0;
+  top: 0;
+}
+
+.wall {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-width: 12;
+}
+
+.coils {
+  fill: none;
+  stroke: var(--muted);
+  stroke-linejoin: round;
+  stroke-width: 7;
+  vector-effect: non-scaling-stroke;
+}
+
+.mass {
+  fill: var(--accent);
+}
+
+.code {
+  --code-size: 35px;
+  left: 550px;
+  top: 340px;
+  width: 820px;
+  height: 540px;
+}
+
+.plot {
+  left: 950px;
+  top: 340px;
+  width: 880px;
+  height: 540px;
+}
+
+.verdict {
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  text-align: center;
+}

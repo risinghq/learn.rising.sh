@@ -1,0 +1,21 @@
+.plot {
+  left: 0;
+  top: 0;
+}
+
+.count {
+  left: 90px;
+  top: 60px;
+}
+
+.error {
+  right: 340px;
+  top: 700px;
+}
+
+.truth {
+  left: 0;
+  right: 0;
+  top: 330px;
+  text-align: center;
+}

@@ -1,0 +1,26 @@
+.heading {
+  top: 180px;
+}
+
+.history {
+  left: 0;
+  top: 0;
+}
+
+.python {
+  --code-size: 32px;
+  --code-line: 1.9;
+  left: 70px;
+  top: 150px;
+  width: 940px;
+  height: 680px;
+}
+
+.machine {
+  --terminal-size: 32px;
+  --terminal-line: 58px;
+  left: 1050px;
+  top: 150px;
+  width: 800px;
+  height: 680px;
+}

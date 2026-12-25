@@ -2,6 +2,7 @@ title = "Numerical Methods"
 language = "python"
 level = "intermediate"
 art = "cover"
+video = "efbc110c3a0f"
 tagline = "Find roots, slopes, areas and curves with a few lines of Python."
 summary = "A hands-on course in the methods a computer uses when algebra stops. We find where a function crosses zero, estimate its slope and its area, and draw a curve through measured points. Each method is a short function you write, test and measure against the exact answer."
 

@@ -1,0 +1,35 @@
+.paper {
+  left: 260px;
+  top: 90px;
+  width: 1400px;
+  padding: 50px 64px;
+}
+
+.journal {
+  color: var(--muted);
+  font: 600 38px var(--sans);
+}
+
+.title {
+  margin-top: 26px;
+  font: 700 58px/1.2 var(--sans);
+  letter-spacing: -0.02em;
+}
+
+.author {
+  margin-top: 30px;
+  color: var(--accent);
+  font: 600 46px var(--sans);
+}
+
+.formula {
+  position: absolute;
+  left: 260px;
+  top: 660px;
+  font: 600 54px var(--mono);
+}
+
+.example {
+  left: 900px;
+  top: 540px;
+}

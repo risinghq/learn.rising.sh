@@ -1,0 +1,34 @@
+.code {
+  --code-size: 40px;
+  left: 260px;
+  top: 110px;
+  width: 1400px;
+}
+
+.verdict {
+  left: 0;
+  right: 0;
+  top: 800px;
+  text-align: center;
+}
+
+.plot {
+  left: 0;
+  top: 0;
+}
+
+.points {
+  left: 90px;
+  top: 60px;
+}
+
+.error,
+.fixed {
+  right: 340px;
+  top: 700px;
+}
+
+.fixed {
+  top: 60px;
+  right: 90px;
+}

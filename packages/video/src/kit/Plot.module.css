@@ -1,0 +1,10 @@
+.curve {
+  stroke-linejoin: round;
+  stroke-width: 7;
+}
+
+.axis {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 4;
+}

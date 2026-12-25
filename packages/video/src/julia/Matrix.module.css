@@ -1,0 +1,28 @@
+.matrix {
+  left: 240px;
+  top: 130px;
+}
+
+.zeros {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 3;
+}
+
+.rows,
+.full,
+.three {
+  left: 1060px;
+}
+
+.rows {
+  top: 330px;
+}
+
+.full {
+  top: 450px;
+}
+
+.three {
+  top: 570px;
+}

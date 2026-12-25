@@ -1,40 +1,63 @@
 # Numerical Methods intro
 
-Length: 2 to 4 minutes. One idea per scene.
+Length: 62 seconds. The curves, their errors and the output of `curve.py` are
+computed. The paper is real, and its card is drawn.
 
-## 1. Why (20 s)
+The numbers name the scenes, and the letters name the moments inside one.
 
-Voice: When algebra stops, a computer still finds the answer. This course is for
-anyone who knows a little Python and wants to see how. You write each method
-yourself, in a few lines.
+## 1. More data (0:00)
 
-Screen: the course title card.
+Voice: You measured something at a few points, and you want to know what happens
+in between, so you draw a curve that goes through all of them. With five points
+it looks rough. So you take eleven, because more data should give you a better
+curve, and it gets worse. With twenty one points, the curve is off by sixty, and
+the thing you're measuring never goes above one.
 
-## 2. What you build (40 s)
+- 1a: five points, and the curve through them.
+- 1b: eleven points, and a curve that swings up near both ends.
+- 1c: twenty-one points. The picture zooms out to fit a curve that is off by 60.
 
-Voice: You find where a curve crosses zero, by halving an interval and then by
-following tangent lines. You estimate a slope from nearby values, and an area
-from thin slices. At the end you draw the one curve that passes through a set of
-measured points. Each method is a short function, and you check it against the
-exact answer.
+## 2. Runge's example (0:21)
 
-Screen: the bisection figure closing in on the root, then the trapezoid slices,
-then the interpolation curve through its points.
+Voice: A mathematician called Carl Runge wrote about this in nineteen oh one,
+and people still test their methods on his example.
 
-## 3. The loop (60 s)
+- 2a: the title of his paper.
+- 2b: his function, `1 / (1 + 25x²)`, and its curve.
 
-Voice: Here is how every exercise works. I pull the first one, find root. It
-lands in this folder, with a readme and a test. I open the Python file and write
-the function. Then I run the test. One case fails, so I read the message, fix
-the loop, and run it again. It passes, and it counts as solved. You need no
-account and no server: the check runs on your own machine.
+## 3. The confusing part (0:28)
 
-Screen: the terminal running `rising pull numerical-methods/find-root`, the
-editor on `find_root.py`, `rising test` failing once and then passing.
+Voice: The confusing part is that your code has no bug. The points were equally
+spaced, and that was the problem. If you take the same number of points, but put
+more of them near the ends, the error almost goes away.
 
-## 4. Start (10 s)
+- 3a: the code that draws the curve, with no bug in it.
+- 3b: the twenty-one equally spaced points again.
+- 3c: the same number of points move towards the ends, and the curve is off by
+  0.015.
 
-Voice: Install the tool and start at learn dot rising dot sh, slash numerical
-methods.
+## 4. A library (0:40)
 
-Screen: learn.rising.sh/numerical-methods with the install command.
+Voice: There are libraries that do this for you, and they're good. But when the
+answer looks strange, it helps to know what they're doing.
+
+SciPy draws the same curve and answers -58.5, where the real value is 0.04.
+
+## 5. The course (0:46)
+
+Voice: That's what this course is for. You write the methods yourself in plain
+Python, for finding roots, fitting curves, and working out derivatives and
+integrals, and a test on your own computer checks each one.
+
+- 5a: four exercises.
+- 5b: `rising test` passes on `lagrange`.
+
+## 6. The end card (0:58)
+
+Voice: It takes about three hours, and you can do it one lesson at a time.
+
+The course cover and the address.
+
+## Credits
+
+Icons: Tabler Icons, MIT.
