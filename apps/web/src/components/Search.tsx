@@ -91,6 +91,7 @@ export function Search() {
 function Panel(props: { close: () => void }) {
   const navigate = useNavigate();
   const [query, setQuery] = createSignal("");
+  const [count, setCount] = createSignal(0);
   const [active, setActive] = createSignal(() => {
     query();
     return 0;
@@ -103,9 +104,12 @@ function Panel(props: { close: () => void }) {
           class={styles.input}
           type="search"
           role="combobox"
-          aria-expanded="true"
+          aria-label="Search lessons, exercises and commands"
+          aria-expanded={count() > 0 ? "true" : "false"}
           aria-controls="search-results"
-          aria-activedescendant={`search-hit-${active()}`}
+          aria-activedescendant={
+            count() > 0 ? `search-hit-${active()}` : undefined
+          }
           placeholder="Lessons, exercises, commands"
           autocomplete="off"
           spellcheck="false"
@@ -126,14 +130,14 @@ function Panel(props: { close: () => void }) {
         <Results
           query={query()}
           active={active()}
-          move={(by, count) =>
-            setActive((value) => (value + by + count) % Math.max(count, 1))
+          move={(by, total) =>
+            setActive((value) => (value + by + total) % Math.max(total, 1))
           }
           go={(hit) => {
             props.close();
             navigate(hit.href);
           }}
-          close={props.close}
+          onCount={setCount}
         />
       </Loading>
     </div>
@@ -145,7 +149,7 @@ function Results(props: {
   active: number;
   move: (by: number, count: number) => void;
   go: (hit: Hit) => void;
-  close: () => void;
+  onCount: (count: number) => void;
 }) {
   const index = createMemo(() => getSearchIndex());
   const hits = createMemo(() =>
@@ -176,43 +180,51 @@ function Results(props: {
         ?.scrollIntoView({ block: "nearest" });
     },
   );
+  createEffect(
+    () => hits().length,
+    (count) => {
+      props.onCount(count);
+    },
+  );
   return (
-    <Show
-      when={hits().length > 0}
-      fallback={
-        <p class={styles.note}>
-          Nothing matches <strong>{props.query.trim()}</strong>.
-        </p>
-      }
-    >
-      <ul class={styles.results} id="search-results" role="listbox">
+    <>
+      <div role="status">
+        <Show when={hits().length === 0}>
+          <p class={styles.note}>
+            Nothing matches <strong>{props.query.trim()}</strong>.
+          </p>
+        </Show>
+      </div>
+      <div
+        class={styles.results}
+        id="search-results"
+        role="listbox"
+        aria-label="Results"
+        hidden={hits().length === 0}
+      >
         <For each={hits()}>
           {(hit, at) => (
-            <li
+            <a
               id={`search-hit-${at()}`}
               role="option"
               aria-selected={at() === props.active ? "true" : "false"}
               class={styles.hit}
-              data-active={at() === props.active ? "" : undefined}
+              href={hit.href}
+              tabindex="-1"
+              onClick={(event) => {
+                event.preventDefault();
+                props.go(hit);
+              }}
             >
-              <a
-                href={hit.href}
-                tabindex="-1"
-                onClick={(event) => {
-                  event.preventDefault();
-                  props.go(hit);
-                }}
-              >
-                <span class={styles.kind}>{KIND[hit.kind]}</span>
-                <span class={styles.title}>
-                  <Ticks text={hit.title} />
-                </span>
-                <span class={styles.place}>{hit.place}</span>
-              </a>
-            </li>
+              <span class={styles.kind}>{KIND[hit.kind]}</span>
+              <span class={styles.title}>
+                <Ticks text={hit.title} />
+              </span>
+              <span class={styles.place}>{hit.place}</span>
+            </a>
           )}
         </For>
-      </ul>
-    </Show>
+      </div>
+    </>
   );
 }

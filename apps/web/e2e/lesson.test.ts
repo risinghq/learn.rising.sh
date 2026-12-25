@@ -16,33 +16,18 @@ const exerciseOpen = (page: Page, name: string) =>
 
 test("the notes drawer opens, closes on Escape and on the scrim", async () => {
   const { page, context } = await open();
-  const drawer = page.locator('aside[aria-label="Your notes"]');
-  expect(await drawer.getAttribute("inert")).not.toBeNull();
+  const opener = page.locator('header button[aria-label="Your notes"]');
+  const drawer = page.getByRole("dialog", { name: "Your notes" });
 
-  await page.locator('header button[aria-label="Your notes"]').click();
-  await page.waitForFunction(() =>
-    document
-      .querySelector('aside[aria-label="Your notes"]')
-      ?.hasAttribute("data-open"),
-  );
-  expect(await drawer.getAttribute("inert")).toBeNull();
-
+  await opener.click();
+  await drawer.waitFor();
   await page.keyboard.press("Escape");
-  await page.waitForFunction(
-    () =>
-      !document
-        .querySelector('aside[aria-label="Your notes"]')
-        ?.hasAttribute("data-open"),
-  );
+  await drawer.waitFor({ state: "hidden" });
 
-  await page.locator('header button[aria-label="Your notes"]').click();
+  await opener.click();
+  await drawer.waitFor();
   await page.mouse.click(10, 400);
-  await page.waitForFunction(
-    () =>
-      !document
-        .querySelector('aside[aria-label="Your notes"]')
-        ?.hasAttribute("data-open"),
-  );
+  await drawer.waitFor({ state: "hidden" });
   await context.close();
 });
 
@@ -50,7 +35,7 @@ test("the notes drawer takes the focus and gives it back", async () => {
   const { page, context } = await open();
   const opener = page.locator('header button[aria-label="Your notes"]');
   const closer = page
-    .locator('aside[aria-label="Your notes"]')
+    .getByRole("dialog", { name: "Your notes" })
     .getByRole("button", { name: "Close" });
   const focused = (label: string) =>
     page.waitForFunction(
@@ -165,7 +150,7 @@ test("search opens a section of another lesson at its heading", async () => {
   await page.keyboard.press("/");
   await page.keyboard.type("git worktree");
   await page
-    .locator("#search-results li")
+    .getByRole("option")
     .filter({ hasText: "A second working tree" })
     .waitFor();
   await page.keyboard.press("Enter");

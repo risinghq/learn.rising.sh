@@ -7,7 +7,7 @@ export function AuthPage(props: { children: JSX.Element }) {
   return (
     <>
       <SiteHeader account={false} />
-      <main class={styles.page}>
+      <main id="main" class={styles.page}>
         <div class={styles.box}>{props.children}</div>
       </main>
     </>

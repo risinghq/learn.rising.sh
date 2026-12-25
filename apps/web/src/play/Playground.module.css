@@ -48,6 +48,10 @@
 .run:active {
   transform: scale(0.97);
 }
+.run[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
 .run:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -225,11 +229,19 @@
 
 .console {
   height: 100%;
+  overflow: auto;
+  font: 400 12.5px/1.6 var(--mono);
+}
+.console ol {
   margin: 0;
   padding: 0;
-  overflow: auto;
   list-style: none;
-  font: 400 12.5px/1.6 var(--mono);
+}
+.console:focus-visible,
+.terminal:focus-visible,
+.expected pre:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 .console li {
   padding: 6px 12px;

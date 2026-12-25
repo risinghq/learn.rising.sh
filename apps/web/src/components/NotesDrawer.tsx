@@ -1,4 +1,4 @@
-import { For, Show, createEffect, createSignal } from "solid-js";
+import { createEffect, createSignal, flush, For, Show } from "solid-js";
 import { reveal } from "./Highlights";
 import { BookmarkIcon, CloseIcon } from "./Icons";
 import type { Note } from "../lib/saved";
@@ -9,47 +9,42 @@ export type Bookmarking = {
   toggle: () => void;
 };
 
-/** The notes saved on this lesson, in a panel that slides in from the right. */
+/** The notes saved on this lesson, in a dialog that slides in from the right. */
 export function NotesDrawer(props: {
   open: boolean;
   onClose: () => void;
   notes: Note[];
   bookmark: Bookmarking;
 }) {
-  const [closer, setCloser] = createSignal<HTMLButtonElement>();
-  const show = (item: Note) => {
-    props.onClose();
-    reveal(item);
-  };
+  const [dialog, setDialog] = createSignal<HTMLDialogElement>();
   createEffect(
-    () => (props.open ? closer() : undefined),
-    (button) => {
-      if (!button) return;
-      const opener = document.activeElement;
-      button.focus({ preventScroll: true });
-      return () => {
-        if (opener instanceof HTMLElement)
-          opener.focus({ preventScroll: true });
-      };
+    () => ({ open: props.open, node: dialog() }),
+    ({ open, node }) => {
+      if (!node) return;
+      if (open && !node.open) node.showModal();
+      if (!open && node.open) node.close();
     },
   );
+  const show = (item: Note) => {
+    props.onClose();
+    // The dialog gives the focus back as it closes, so it closes before the quote takes it.
+    flush();
+    reveal(item);
+  };
   return (
-    <>
-      <div
-        class={styles.scrim}
-        data-open={props.open ? "" : undefined}
-        onClick={() => props.onClose()}
-      />
-      <aside
-        class={styles.drawer}
-        data-open={props.open ? "" : undefined}
-        aria-label="Your notes"
-        inert={!props.open}
-      >
+    <dialog
+      ref={setDialog}
+      class={styles.drawer}
+      aria-label="Your notes"
+      onClose={() => props.onClose()}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) props.onClose();
+      }}
+    >
+      <div class={styles.panel}>
         <header class={styles.head}>
           <h2>Your notes</h2>
           <button
-            ref={setCloser}
             type="button"
             class="icon-button"
             aria-label="Close"
@@ -61,7 +56,6 @@ export function NotesDrawer(props: {
         <button
           type="button"
           class={styles.mark}
-          aria-pressed={props.bookmark.on ? "true" : "false"}
           onClick={() => props.bookmark.toggle()}
         >
           <BookmarkIcon size={16} filled={props.bookmark.on} />
@@ -98,7 +92,7 @@ export function NotesDrawer(props: {
             View all notes
           </a>
         </Show>
-      </aside>
-    </>
+      </div>
+    </dialog>
   );
 }

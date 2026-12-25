@@ -13,6 +13,7 @@ import {
   PROVIDER_NAMES,
   type Learner,
 } from "../lib/account";
+import { focusText } from "../lib/focus";
 import { toggleTheme } from "../lib/preferences";
 import { followAccount, signOut } from "../lib/shelf";
 import { Search } from "./Search";
@@ -32,23 +33,30 @@ export type Mark = {
 };
 
 /** Closes a menu on a press outside `root` or on Escape. */
-function dismissOutside(
-  root: () => HTMLElement | undefined,
-  close: () => void,
-) {
-  const handle = (event: Event) => {
-    if (event instanceof KeyboardEvent && event.key !== "Escape") return;
+function dismissable(root: () => HTMLElement | undefined, close: () => void) {
+  const press = (event: PointerEvent) => {
     if (event.target instanceof Node && root()?.contains(event.target)) return;
     close();
   };
+  const key = (event: KeyboardEvent) => {
+    if (event.key === "Escape") close();
+  };
   onSettled(() => {
-    document.addEventListener("pointerdown", handle);
-    document.addEventListener("keydown", handle);
+    document.addEventListener("pointerdown", press);
+    document.addEventListener("keydown", key);
     return () => {
-      document.removeEventListener("pointerdown", handle);
-      document.removeEventListener("keydown", handle);
+      document.removeEventListener("pointerdown", press);
+      document.removeEventListener("keydown", key);
     };
   });
+}
+
+/** The router takes over a link to `#main` and moves the page without the focus. */
+function skip(event: MouseEvent) {
+  event.preventDefault();
+  const main = document.querySelector<HTMLElement>("main");
+  focusText(main);
+  main?.scrollIntoView();
 }
 
 export function SiteHeader(props: {
@@ -58,6 +66,9 @@ export function SiteHeader(props: {
 }) {
   return (
     <header class={styles.siteHeader}>
+      <a class={["button", styles.skip]} href="#main" onClick={skip}>
+        Skip to content
+      </a>
       <div class={["page", styles.row, { wide: props.wide }]}>
         <a class={styles.brand} href="/">
           <BrandMark />
@@ -172,21 +183,28 @@ export function Avatar(props: { learner: Omit<Learner, "id">; size?: number }) {
 function AccountMenu(props: { learner: Learner }) {
   const [open, setOpen] = createSignal(false);
   const [root, setRoot] = createSignal<HTMLElement>();
-  dismissOutside(root, () => setOpen(false));
+  let button: HTMLButtonElement | undefined;
+  dismissable(root, () => {
+    const panel = root();
+    // The panel goes away, so the focus it holds returns to the button first.
+    if (open() && panel?.contains(document.activeElement)) button?.focus();
+    setOpen(false);
+  });
   return (
     <div class={styles.account} ref={setRoot}>
       <button
+        ref={(node) => (button = node)}
         type="button"
         class={styles.accountButton}
-        aria-label="Account"
         aria-expanded={open() ? "true" : "false"}
         onClick={() => setOpen(!open())}
       >
         <Avatar learner={props.learner} />
+        <span class="visually-hidden"> Account</span>
         <ChevronIcon size={14} />
       </button>
       <Show when={open()}>
-        <div class={styles.menu} role="menu">
+        <div class={styles.menu}>
           <div class={styles.menuHead}>
             <Avatar learner={props.learner} size={36} />
             <div>
@@ -200,15 +218,10 @@ function AccountMenu(props: { learner: Learner }) {
               </Show>
             </div>
           </div>
-          <a class={styles.menuItem} role="menuitem" href="/profile">
+          <a class={styles.menuItem} href="/profile">
             Profile
           </a>
-          <button
-            type="button"
-            class={styles.menuItem}
-            role="menuitem"
-            onClick={signOut}
-          >
+          <button type="button" class={styles.menuItem} onClick={signOut}>
             Sign out
           </button>
         </div>

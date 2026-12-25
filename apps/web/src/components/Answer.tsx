@@ -1,6 +1,7 @@
-import { createSignal, For, onSettled, Show } from "solid-js";
+import { createSignal, flush, For, onSettled, Show } from "solid-js";
 import { isCloseTo } from "@learn/course/answer";
 import { useCourse } from "../lib/course-context";
+import { focusText } from "../lib/focus";
 import { useShelf } from "../lib/shelf";
 import styles from "./Answer.module.css";
 
@@ -43,24 +44,22 @@ export function Checked(props: {
           Check
         </button>
       </form>
-      <Show when={verdict()}>
-        {(state) => (
-          <div
-            class={styles.verdict}
-            data-right={state() === "right"}
-            role="status"
-          >
-            <strong>
-              {state() === "right"
-                ? "Right."
-                : "Not quite. Check your reasoning and try again."}
-            </strong>
-            <Show when={state() === "right" || misses() >= 2}>
-              <div class={styles.why} innerHTML={props.reference} />
-            </Show>
-          </div>
-        )}
-      </Show>
+      <div role="status">
+        <Show when={verdict()}>
+          {(state) => (
+            <div class={styles.verdict} data-right={state() === "right"}>
+              <strong>
+                {state() === "right"
+                  ? "Right."
+                  : "Not quite. Check your reasoning and try again."}
+              </strong>
+              <Show when={state() === "right" || misses() >= 2}>
+                <div class={styles.why} innerHTML={props.reference} />
+              </Show>
+            </div>
+          )}
+        </Show>
+      </div>
     </div>
   );
 }
@@ -88,16 +87,27 @@ export function Written(props: {
       { lesson: props.lesson, question: props.question },
       { text: text(), ticks: next },
     );
+  let area: HTMLTextAreaElement | undefined;
+  let compared: HTMLElement | undefined;
+  /** Each of the two buttons goes away when it is pressed, so the focus moves to what it opened. */
   const reveal = () => {
     persist(ticks());
     setDraft(undefined);
+    flush();
+    focusText(compared);
+  };
+  const edit = () => {
+    setDraft(text());
+    flush();
+    area?.focus();
   };
   return (
     <div class={styles.answer}>
       <textarea
         // Hydration resets a textarea to `value` and drops what was typed before it.
-        ref={(area) => {
-          early = area.value;
+        ref={(node) => {
+          area = node;
+          early = node.value;
         }}
         class={styles.area}
         rows="4"
@@ -105,7 +115,7 @@ export function Written(props: {
         aria-label="Your answer"
         placeholder="Write your answer, then compare it with the reference."
         value={text()}
-        disabled={shown()}
+        readonly={shown()}
         onInput={(event) => setDraft(event.currentTarget.value)}
       />
       <Show
@@ -121,7 +131,12 @@ export function Written(props: {
           </button>
         }
       >
-        <div class={styles.verdict} role="status">
+        <div
+          ref={(node) => (compared = node)}
+          class={styles.verdict}
+          role="group"
+          aria-label="Reference answer"
+        >
           <strong>Reference answer</strong>
           <div class={styles.why} innerHTML={props.reference} />
           <p class={styles.ask}>Tick each point your answer made:</p>
@@ -147,11 +162,7 @@ export function Written(props: {
               )}
             </For>
           </ul>
-          <button
-            type="button"
-            class={styles.again}
-            onClick={() => setDraft(text())}
-          >
+          <button type="button" class={styles.again} onClick={edit}>
             Edit my answer
           </button>
         </div>

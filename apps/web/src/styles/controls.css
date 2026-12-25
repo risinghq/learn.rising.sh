@@ -41,6 +41,12 @@
   font-size: 14px;
 }
 
+/* `aria-disabled`, since `disabled` drops the focus of the button it is set on. */
+.button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* Hover only where a pointer hovers; on touch a tap would leave the style stuck. */
 @media (hover: hover) and (pointer: fine) {
   .icon-button:hover {

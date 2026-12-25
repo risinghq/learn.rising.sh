@@ -1,7 +1,8 @@
 import { useSearchParams, type RouteDefinition } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
-import { Show, createMemo, createSignal } from "solid-js";
+import { Show, createMemo, createSignal, flush } from "solid-js";
 import { cleanCode, getDevice } from "../lib/device";
+import { focusTitle } from "../lib/focus";
 import { PROVIDER_NAMES, getAccount, type Learner } from "../lib/account";
 import { AuthBadge, AuthHead, AuthPage } from "../components/AuthPage";
 import { Command } from "../components/Copy";
@@ -41,6 +42,8 @@ export default function Device() {
       },
     );
     setOutcome(response.ok ? (approve ? "approved" : "denied") : "failed");
+    flush();
+    focusTitle();
   }
 
   function view(): JSX.Element {

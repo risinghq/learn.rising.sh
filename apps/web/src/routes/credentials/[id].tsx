@@ -34,7 +34,7 @@ export default function CredentialRoute(props: RouteProps<"/credentials/:id">) {
                 content={`${credential().name} completed ${credential().title} on rising.sh / Learn.`}
               />
               <SiteHeader />
-              <main class={["page", styles.page]}>
+              <main id="main" class={["page", styles.page]}>
                 <article class={styles.card}>
                   <p
                     class={styles.status}

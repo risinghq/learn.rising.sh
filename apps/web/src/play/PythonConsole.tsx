@@ -24,6 +24,8 @@ export function PythonConsole(props: {
   const [status, setStatus] = createSignal<string>();
   const [ran, setRan] = createSignal(false);
   const [shortcut, setShortcut] = createSignal<string>();
+  let runner: HTMLButtonElement | undefined;
+  let stopper: HTMLButtonElement | undefined;
 
   const add = (entry: Entry) =>
     setEntries((all) => {
@@ -49,6 +51,8 @@ export function PythonConsole(props: {
     else {
       if (report.error)
         add({ kind: "text", stream: "error", text: report.error });
+      // Stop goes away with the run, so the focus it had moves on first.
+      if (stopper && document.activeElement === stopper) runner?.focus();
       setStatus(undefined);
     }
   };
@@ -73,27 +77,37 @@ export function PythonConsole(props: {
         <span class={styles.label} aria-live="polite">
           {status() ?? "Output"}
         </span>
-        <Show
-          when={status()}
-          fallback={
+        <div class={styles.actions}>
+          <Show when={status()}>
             <button
+              ref={(node) => (stopper = node)}
               type="button"
-              class={styles.run}
-              onClick={run}
-              title={shortcut()}
+              class="button ghost"
+              onClick={stop}
             >
-              <PlayIcon />
-              Run
+              Stop
             </button>
-          }
-        >
-          <button type="button" class="button ghost" onClick={stop}>
-            Stop
+          </Show>
+          <button
+            ref={(node) => (runner = node)}
+            type="button"
+            class={styles.run}
+            aria-disabled={status() ? "true" : undefined}
+            onClick={run}
+            title={shortcut()}
+          >
+            <PlayIcon />
+            Run
           </button>
-        </Show>
+        </div>
       </div>
       <div class={styles.panes}>
-        <div class={styles.terminal}>
+        <div
+          class={styles.terminal}
+          role="log"
+          aria-label="Program output"
+          tabindex="0"
+        >
           <For
             each={entries()}
             fallback={
@@ -124,7 +138,7 @@ export function PythonConsole(props: {
             role="group"
             aria-label="Expected output"
           >
-            <h4 class={styles.expectedLabel}>Expected</h4>
+            <p class={styles.expectedLabel}>Expected</p>
             <pre tabindex="0">{text()}</pre>
           </div>
         )}

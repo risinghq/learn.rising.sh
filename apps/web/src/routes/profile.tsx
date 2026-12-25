@@ -38,7 +38,7 @@ export default function ProfilePage() {
     <>
       <PrivateHead title="Profile" />
       <SiteHeader />
-      <main class={["page", styles.profile]}>
+      <main id="main" class={["page", styles.profile]}>
         <Show when={profile()} fallback={<SignedOut />}>
           {(current) => <Signed profile={current()} />}
         </Show>

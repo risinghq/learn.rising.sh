@@ -1,8 +1,9 @@
-import { Show, children, createSignal, onSettled } from "solid-js";
+import { Show, children, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { Place } from "@learn/course/home";
 import type { LessonRef } from "../lib/course";
 import { useCourse } from "../lib/course-context";
+import { focusTitle } from "../lib/focus";
 import { samePlace } from "../lib/saved";
 import { useSeen } from "../lib/seen";
 import { useShelf } from "../lib/shelf";
@@ -31,13 +32,10 @@ export function Shell(props: {
   const marked = () =>
     shelf.bookmarks().some((item) => samePlace(item, place()));
   const [notesOpen, setNotesOpen] = createSignal(false);
-  const close = (event: KeyboardEvent) => {
-    if (event.key === "Escape") setNotesOpen(false);
+  const dismiss = () => {
+    focusTitle();
+    seen.dismiss();
   };
-  onSettled(() => {
-    document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
-  });
   return (
     <div class={styles.desk}>
       <div class={styles.top}>
@@ -65,10 +63,10 @@ export function Shell(props: {
           bookmarks={shelf.bookmarks()}
           added={seen.additions()}
         />
-        <main class={styles.main}>
+        <main id="main" class={styles.main}>
           <div class={styles.sheet}>
             <Show when={seen.additions().length > 0}>
-              <Notice added={seen.additions()} onDismiss={seen.dismiss} />
+              <Notice added={seen.additions()} onDismiss={dismiss} />
             </Show>
             {props.children}
           </div>
