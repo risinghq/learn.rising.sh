@@ -8,12 +8,12 @@ summary = "A hands-on start in React for people who already write JavaScript. We
 
 [[units]]
 title = "Components and state"
-summary = "We write a component that greets the reader from its props, a counter that keeps state between renders, a list that filters and sorts as you type, a playlist that changes without mutating, and an accordion whose panels share one state. We fix a render that is not pure, a button that reads stale state and a price copied from a prop."
+summary = "We write a component that greets the reader from its props, a counter that keeps state between renders, a list that filters and sorts as you type, a playlist that changes without mutating, and an accordion whose panels share one state. We fix a render that is not pure, a button that reads stale state, a price copied from a prop and a message left in the wrong chat."
 lessons = ["components", "state", "lists", "sharing-state"]
 remember = [
   "A setter does not change the value in the current render. When the next state depends on the previous one, pass a function: `setCount((c) => c + 1)`.",
   "Never change state in place. After `todos.push(item)`, `setTodos(todos)` renders nothing, so pass a new array such as `[...todos, item]`.",
-  "Give each list item a stable id as its `key`. An index key makes React reuse the wrong item's state after a removal or filter.",
+  "A `key` decides which state a component keeps. Give each list item a stable id, never its index, and change the key when a component should start over.",
   "Do not store what you can compute from props or state. Compute it during the render, so it cannot fall out of step.",
   "Keep state in the lowest component that contains every reader. A change renders the owner and every component inside it.",
 ]
