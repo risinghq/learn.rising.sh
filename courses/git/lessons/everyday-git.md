@@ -1,7 +1,9 @@
 # Everyday git
 
-This lesson covers the commands you use every day. The goal is that you can
-predict what each one does before you run it.
+You change three things in an afternoon: a fix, an experiment that didn't work,
+and a file of notes. Only the fix should go into the next commit. This lesson
+covers the commands that let you choose, and by the end you can predict what
+each one does before you run it.
 
 ## Three places
 
@@ -73,29 +75,6 @@ three-places
 ```exercise
 three-places
 ```
-
-## What `git status` costs
-
-The index holds more than the staged content. For every file it keeps the size
-and the modification time it saw the last time it read the file. `git status`
-compares those with the file system and reads only the files whose metadata
-changed.
-
-On a copy of git's own source (4,691 files, 46.6 MB) the numbers were these:
-
-| Situation                                    | `git status`     |
-| -------------------------------------------- | ---------------- |
-| nothing touched                              | 3 ms             |
-| every file touched, content unchanged        | 0.27 s           |
-| run again                                    | 3 ms             |
-| every file touched, `git status --porcelain` | 0.29 s, each run |
-
-After `touch` changes every timestamp, git has to hash all 46.6 MB to learn that
-nothing changed. It then writes the new timestamps back into the index, so the
-next run is 90 times faster. `--porcelain` does not write the index, so a script
-that only calls `git status --porcelain` pays the full cost every time. Run a
-plain `git status` or `git update-index --refresh` once after anything that
-rewrites timestamps: a copy, an unpacked archive, a sync tool.
 
 ## Where work gets lost
 
