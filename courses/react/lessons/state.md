@@ -1,14 +1,31 @@
 # State
 
-Props come from the parent. State is what a component remembers itself: the text
-in a field, the count of clicks, whether a menu is open. This lesson covers
-`useState`, events and how React applies updates.
+This button should say "Saved" after a click:
+
+```jsx
+function SaveButton() {
+  let saved = false;
+
+  function handleClick() {
+    saved = true;
+    console.log(saved);
+  }
+
+  return <button onClick={handleClick}>{saved ? "Saved" : "Save"}</button>;
+}
+```
+
+Click it, and the console prints `true`. The button still says "Save". The
+variable changed, the handler ran, and nothing moved on the page.
+
+React put "Save" on the page when it called `SaveButton`, and nobody told it to
+call the function again. Even if it did, the first line would set `saved` back
+to `false`. The component needs a value that survives the next call and a way to
+ask for that call. That is state.
 
 ## useState
 
-A local variable resets on every call, and React calls the component again for
-each render. `useState` keeps a value between renders and gives a function that
-changes it:
+`useState` keeps a value between renders and gives a function that changes it:
 
 ```jsx
 import { useState } from "react";
@@ -20,8 +37,11 @@ function Toggle() {
 ```
 
 Calling `setOn` stores the new value and asks React to render `Toggle` again.
-That render reads the new `on`, so the label changes. Assigning to a plain
-variable changes nothing on screen, because nothing renders again.
+That render reads the new `on`, so the label changes.
+
+Use state for what a component has to remember by itself: the text in a field,
+the count of clicks, whether a menu is open. What the parent already knows comes
+in as props.
 
 ## Events
 

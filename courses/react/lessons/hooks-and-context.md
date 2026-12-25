@@ -1,8 +1,20 @@
 # Hooks and context
 
-A hook is a function whose name starts with `use` and that calls other hooks.
-Write your own to share logic between components. Context shares a value with a
-whole subtree without passing it through every prop.
+The product page and the header both need the cart, so you move its state into a
+function, `useCart()`, and call it in both. You add a coffee. The product page
+says "1 in your cart", and the header says 0.
+
+```jsx
+function useCart() {
+  const [items, setItems] = useState([]);
+  const add = (item) => setItems((old) => [...old, item]);
+  return { items, add };
+}
+```
+
+Both components run the same code, and each has a cart of its own. `useCart` is
+a good hook. It was asked to do the job of something else, context, and this
+lesson covers both.
 
 ## Your own hook
 
@@ -73,9 +85,10 @@ function useUser() {
 }
 ```
 
-Components below the provider call `useUser()`, and all of them see the same
-state. The default `null` and the check in `useUser` turn a forgotten provider
-into a clear error and not a crash on `undefined`.
+The state lives once, in the provider. Components below it call `useUser()`, and
+all of them see the same name. Give the cart a provider like this one, and the
+header counts the coffee too. The default `null` and the check in `useUser` turn
+a forgotten provider into a clear error and not a crash on `undefined`.
 
 Try it. Two components read one name. Click the button and both change.
 
