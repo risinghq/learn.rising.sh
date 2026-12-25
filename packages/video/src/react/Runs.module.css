@@ -1,0 +1,16 @@
+.first,
+.next {
+  --code-size: 46px;
+  --code-line: 1.7;
+  top: 160px;
+  width: 860px;
+  height: 580px;
+}
+
+.first {
+  left: 70px;
+}
+
+.next {
+  left: 990px;
+}

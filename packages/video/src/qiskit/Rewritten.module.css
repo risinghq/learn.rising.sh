@@ -1,0 +1,43 @@
+.laptop,
+.chip {
+  top: 30px;
+  width: 860px;
+  height: 400px;
+}
+
+.laptop {
+  left: 70px;
+}
+
+.chip {
+  left: 990px;
+}
+
+.rewritten {
+  left: 70px;
+  top: 460px;
+  width: 1780px;
+  height: 425px;
+}
+
+.drawing {
+  --gate-size: 32px;
+  left: 0;
+  top: 92px;
+}
+
+.connected {
+  fill: var(--accent-soft);
+}
+
+.link {
+  fill: none;
+  stroke: var(--accent-soft);
+  stroke-width: 12;
+}
+
+.name {
+  fill: var(--ink);
+  font: 600 36px var(--mono);
+  text-anchor: middle;
+}

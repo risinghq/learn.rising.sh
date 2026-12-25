@@ -25,10 +25,16 @@ export function Graph(props: {
   );
 }
 
-function Track(props: { path: string; tone: Tone; ref?: Motions }) {
+/** Any line that a pen can draw. */
+export function Track(props: {
+  path: string;
+  tone: Tone;
+  class?: string;
+  ref?: Motions;
+}) {
   return (
     <path
-      class={[styles.track, styles[props.tone]]}
+      class={[styles.track, styles[props.tone], props.class]}
       ref={props.ref}
       pathLength="1000"
       d={props.path}

@@ -1,0 +1,19 @@
+.design,
+.reference {
+  top: 80px;
+  height: 760px;
+}
+
+.design {
+  --code-size: 32px;
+  --code-line: 1.6;
+  left: 60px;
+  width: 1000px;
+}
+
+.reference {
+  --terminal-size: 32px;
+  --terminal-line: 72px;
+  left: 1100px;
+  width: 760px;
+}

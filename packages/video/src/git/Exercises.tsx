@@ -1,7 +1,5 @@
-import { For } from "solid-js";
-import { Heading } from "../kit/Heading.tsx";
-import { FailedIcon } from "../kit/Icons.tsx";
-import { fadesOut, moves, rises } from "../kit/motion.ts";
+import { ExerciseList } from "../kit/ExerciseList.tsx";
+import { rises } from "../kit/motion.ts";
 import { Command, Output, Terminal } from "../kit/Terminal.tsx";
 import styles from "./Exercises.module.css";
 import { at } from "./storyboard.ts";
@@ -46,28 +44,12 @@ function Repair() {
 export function Exercises() {
   return (
     <>
-      <Heading class={styles.heading} ref={fadesOut(at("6b"))}>
-        Repositories already in trouble
-      </Heading>
-      <div
-        class={styles.list}
-        ref={moves(at("6b"), { x: -90, autoAlpha: 0 }, 0.35)}
-      >
-        <For each={EXERCISES}>
-          {(name, index) => (
-            <div
-              class={styles.exercise}
-              ref={rises(at("6a", 1.8 + index() * 0.35))}
-            >
-              <span class={styles.icon}>
-                <FailedIcon />
-              </span>
-              {name}
-            </div>
-          )}
-        </For>
-      </div>
-
+      <ExerciseList
+        heading="Repositories already in trouble"
+        names={EXERCISES}
+        starts={at("6a", 1.8)}
+        leaves={at("6b")}
+      />
       <Repair />
     </>
   );

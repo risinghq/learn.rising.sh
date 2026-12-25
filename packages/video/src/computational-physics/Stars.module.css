@@ -1,0 +1,26 @@
+.sky {
+  left: 0;
+  top: 0;
+}
+
+.path {
+  stroke: var(--line);
+  stroke-width: 6;
+}
+
+.star {
+  stroke: var(--paper);
+  stroke-width: 7;
+}
+
+.main {
+  fill: var(--accent);
+}
+
+.orange {
+  fill: #ff922b;
+}
+
+.mauve {
+  fill: #a78fbd;
+}

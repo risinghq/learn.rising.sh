@@ -2,6 +2,7 @@ title = "React"
 language = "react"
 level = "beginner"
 art = "cover"
+video = "afecfc9e1cb7"
 tagline = "Build interfaces from components that own their state."
 summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, and render lists that filter as you type. Then we run effects that clean up, move state into reducers, and share it through hooks and context, each checked by tests that click and type like a user."
 

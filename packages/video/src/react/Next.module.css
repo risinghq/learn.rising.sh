@@ -1,0 +1,46 @@
+.fix {
+  --code-size: 52px;
+  --code-line: 1.8;
+  left: 360px;
+  top: 200px;
+  width: 1200px;
+  height: 460px;
+}
+
+.cart {
+  left: 510px;
+  top: 130px;
+  width: 900px;
+  height: 600px;
+}
+
+.add {
+  left: 285px;
+  top: 160px;
+}
+
+.empty {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 400px;
+  text-align: center;
+  color: var(--muted);
+  font: 500 46px var(--sans);
+}
+
+.chat {
+  --terminal-size: 44px;
+  --terminal-line: 66px;
+  left: 460px;
+  top: 90px;
+  width: 1000px;
+  height: 680px;
+}
+
+.note {
+  left: 0;
+  right: 0;
+  top: 795px;
+  text-align: center;
+}

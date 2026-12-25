@@ -2,6 +2,7 @@ title = "Julia"
 language = "julia"
 level = "beginner"
 art = "cover"
+video = "a78073c80f26"
 tagline = "Write numerical Julia that reads like the math and runs like C."
 summary = "A hands-on start in Julia for people who already write Python or MATLAB. We write functions and broadcast them over arrays, build a number type that differentiates any function through multiple dispatch, learn what makes the compiler produce fast code, then use it on a vibrating chain, a differential equation and a Monte Carlo estimate."
 

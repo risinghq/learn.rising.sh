@@ -2,6 +2,7 @@ title = "Numba"
 language = "python"
 level = "intermediate"
 art = "cover"
+video = "6cdad3da8d24"
 tagline = "Make Python loops run at the speed of compiled code."
 summary = "A hands-on course in Numba. We compile plain Python loops to machine code, learn what Numba can compile, do less work per loop, lay loops along memory, split them across cores, and measure every speedup against the same loop in plain Python."
 

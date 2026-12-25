@@ -1,0 +1,33 @@
+.code {
+  --code-size: 42px;
+  --code-line: 1.9;
+  left: 100px;
+  top: 190px;
+  width: 1720px;
+  height: 580px;
+}
+
+.errors {
+  --terminal-size: 30px;
+  --terminal-line: 39px;
+  left: 90px;
+  top: 30px;
+  width: 1740px;
+  height: 860px;
+}
+
+.histogram {
+  --terminal-size: 56px;
+  --terminal-line: 104px;
+  left: 360px;
+  top: 170px;
+  width: 1200px;
+  height: 500px;
+}
+
+.lost {
+  left: 0;
+  right: 0;
+  top: 740px;
+  text-align: center;
+}

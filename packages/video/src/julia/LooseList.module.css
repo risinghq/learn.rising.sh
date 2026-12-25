@@ -1,0 +1,43 @@
+.code {
+  --code-size: 42px;
+  --code-line: 1.75;
+  left: 510px;
+  top: 120px;
+  width: 900px;
+  height: 740px;
+}
+
+.slow,
+.fast {
+  font-weight: 700;
+}
+
+.slow {
+  color: var(--bad);
+}
+
+.fast {
+  color: var(--good);
+}
+
+.list {
+  left: 1060px;
+  top: 120px;
+  width: 780px;
+  height: 740px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 128px;
+  padding: 0 50px;
+  border-bottom: 2px solid var(--line);
+  font: 500 46px var(--mono);
+}
+
+.check {
+  color: var(--bad);
+  font: 600 42px var(--sans);
+}

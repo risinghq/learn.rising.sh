@@ -1,0 +1,17 @@
+.windows,
+.pane {
+  position: absolute;
+  inset: 0;
+}
+
+.pane:nth-child(2) {
+  transform: translateX(100%);
+}
+
+.pane:nth-child(3) {
+  transform: translateX(200%);
+}
+
+.pane:nth-child(4) {
+  transform: translateX(300%);
+}

@@ -1,0 +1,8 @@
+.code {
+  --code-size: 42px;
+  --code-line: 1.8;
+  left: 260px;
+  top: 190px;
+  width: 1400px;
+  height: 570px;
+}
