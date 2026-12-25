@@ -9,7 +9,7 @@ import { Runge } from "./Runge.tsx";
 import { Spacing } from "./Spacing.tsx";
 import { at, storyboard } from "./storyboard.ts";
 
-/** "You write the methods yourself, and a test on your own computer checks each one." */
+/** "you write them yourself in plain Python, and a test on your own computer checks each one" */
 function Exercises() {
   return (
     <>
@@ -21,7 +21,7 @@ function Exercises() {
           "Estimate a slope",
           "Add up the trapezoids",
         ]}
-        starts={at("5a", 1.7)}
+        starts={at("5a", 2.3)}
         step={1}
         leaves={at("5b")}
       />

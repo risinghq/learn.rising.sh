@@ -1,7 +1,7 @@
 import { For } from "solid-js";
 import { Code, Source } from "../kit/Code.tsx";
 import { Commit, Graph } from "../kit/Graph.tsx";
-import { fadesOut, morphs, pulses, rises } from "../kit/motion.ts";
+import { fadesOut, glows, morphs, pulses, rises } from "../kit/motion.ts";
 import { Note } from "../kit/Note.tsx";
 import { Curve } from "../kit/Plot.tsx";
 import { Pane, shows, Windows } from "../kit/Windows.tsx";
@@ -33,7 +33,7 @@ def lagrange(xs, ys, x):
             if j != i:
                 y = y * (x - other) / (xs[i] - other)
         total = total + y
-    return total`;
+    return total`.split("\n");
 
 /** The same 21 points, moved towards the ends until the curve calms down. */
 function Points() {
@@ -91,22 +91,30 @@ function Points() {
       <Note tone="bad" class={styles.error} ref={fadesOut(at("3c", 0.4), 0.2)}>
         off by 60
       </Note>
-      <Note tone="good" class={styles.fixed} ref={rises(at("3c", 3.5))}>
+      <Note tone="good" class={styles.fixed} ref={rises(at("3c", 3.9))}>
         off by 0.015
       </Note>
     </>
   );
 }
 
-/** "Your code has no bug. The points were equally spaced, and that was the problem." */
+/** "you go looking for the bug in your code, and there isn't one" */
 export function Spacing() {
   return (
     <Windows ref={shows(at("3b"), 1)}>
       <Pane>
         <Code title="lagrange.py" class={styles.code}>
-          <Source>{LAGRANGE}</Source>
+          <For each={LAGRANGE}>
+            {(line, index) => (
+              <div>
+                <Source ref={glows(at("3a", 0.4 + index() * 0.22))}>
+                  {line}
+                </Source>
+              </div>
+            )}
+          </For>
         </Code>
-        <Note tone="good" class={styles.verdict} ref={rises(at("3a", 1.4))}>
+        <Note tone="good" class={styles.verdict} ref={rises(at("3a", 2.5))}>
           No bug in here
         </Note>
       </Pane>

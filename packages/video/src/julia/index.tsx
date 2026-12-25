@@ -3,33 +3,33 @@ import { EndCard } from "../kit/EndCard.tsx";
 import { ExerciseList } from "../kit/ExerciseList.tsx";
 import { play } from "../kit/Stage.tsx";
 import { TestRun } from "../kit/TestRun.tsx";
+import { DualNumber } from "./DualNumber.tsx";
 import { Greedy } from "./Greedy.tsx";
 import { LooseList } from "./LooseList.tsx";
 import { Matrix } from "./Matrix.tsx";
 import { at, storyboard } from "./storyboard.ts";
-import { TwoVersions } from "./TwoVersions.tsx";
 
-/** "you repair a type, you write a small number, and you solve an equation" */
+/** "you write that number yourself, you repair code that hides its types" */
 function Exercises() {
   return (
     <>
       <ExerciseList
-        heading="Start with what's different"
+        heading="What you write"
         names={[
-          "Fix the type of a sum",
-          "Fix a loose struct",
           "Differentiate with dual numbers",
+          "Fix a loose struct",
+          "Fix the type of a sum",
           "Poisson in one dimension",
         ]}
-        starts={at("4a", 1)}
-        step={1.8}
-        leaves={at("4b", -0.2)}
+        starts={at("6a", 1.7)}
+        step={0.9}
+        leaves={at("6b", -0.2)}
       />
       <Matrix />
       <TestRun
         title="poisson"
-        starts={at("4c", 0.1)}
-        tests={at("4c", 0.3)}
+        starts={at("6c", 0.1)}
+        tests={at("6c", 0.3)}
         checks={[
           "constant source gives a parabola",
           "a sine source gives a sine",
@@ -41,7 +41,7 @@ function Exercises() {
   );
 }
 
-/** "It takes about three hours, and you can do it one lesson at a time." */
+/** The voice has said the hours, and this card keeps them. */
 function Ending() {
   return (
     <EndCard
@@ -49,11 +49,11 @@ function Ending() {
       hours={3}
       course="julia"
       cover={cover}
-      starts={at("5")}
-      length={at("5", 0.7)}
-      pace={at("5", 2)}
+      starts={at("7")}
+      length={at("7", 0.3)}
+      pace={at("7", 0.8)}
     />
   );
 }
 
-play(storyboard, [TwoVersions, Greedy, LooseList, Exercises, Ending]);
+play(storyboard, [DualNumber, Greedy, LooseList, Exercises, Ending]);

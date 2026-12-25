@@ -1,0 +1,14 @@
+.code {
+  --code-size: 38px;
+  left: 260px;
+  top: 40px;
+  width: 1400px;
+  height: 780px;
+}
+
+.quiet {
+  left: 0;
+  right: 0;
+  top: 834px;
+  text-align: center;
+}

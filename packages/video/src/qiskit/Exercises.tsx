@@ -5,7 +5,7 @@ import { TestRun } from "../kit/TestRun.tsx";
 import styles from "./Exercises.module.css";
 import { at } from "./storyboard.ts";
 
-/** "You build small circuits, some of them start out broken, and a test tells you when they're right." */
+/** "you build small circuits, and some of them start out broken" */
 export function Exercises() {
   return (
     <>

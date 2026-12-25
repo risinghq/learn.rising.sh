@@ -29,3 +29,19 @@
   color: var(--accent);
   font-weight: 700;
 }
+
+.selection {
+  --swept: 0;
+  background: linear-gradient(#c9c5ff, #c9c5ff) 0 0 /
+    calc(var(--swept) * 100%) 100% no-repeat;
+}
+
+/* It takes no space, so the code does not move when it appears. */
+.caret {
+  display: inline-block;
+  width: 4px;
+  height: 1.25em;
+  margin-right: -4px;
+  background: var(--accent);
+  vertical-align: -0.28em;
+}

@@ -9,7 +9,7 @@ import { Origin } from "./Origin.tsx";
 import { Pairs } from "./Pairs.tsx";
 import { at, storyboard } from "./storyboard.ts";
 
-/** "you fix them on your own computer, and a test checks that they're fast and still right" */
+/** "you fix them on your own computer, while a test checks that they're fast and still right" */
 function Exercises() {
   return (
     <>
@@ -21,8 +21,8 @@ function Exercises() {
           "A histogram on every core",
           "Escape time, faster",
         ]}
-        starts={at("5a", 1)}
-        step={0.75}
+        starts={at("5a", 1.4)}
+        step={0.8}
         leaves={at("5b", -0.2)}
       />
       <TestRun
@@ -39,7 +39,7 @@ function Exercises() {
   );
 }
 
-/** "It takes about three hours, and you can do it one lesson at a time." */
+/** "It takes about three hours." */
 function Ending() {
   return (
     <EndCard
@@ -48,8 +48,8 @@ function Ending() {
       course="numba"
       cover={cover}
       starts={at("6")}
-      length={at("6", 0.7)}
-      pace={at("6", 2)}
+      length={at("6", 0.4)}
+      pace={at("6", 1.4)}
     />
   );
 }

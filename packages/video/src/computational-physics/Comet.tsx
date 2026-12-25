@@ -17,13 +17,13 @@ const ellipse = curvePath(orbit(HALLEY, 0, 1, 1200).map(place));
 const track = orbit(HALLEY, 0.5, 1.004, 2000).map(place);
 
 const starts = at("3", 0.1);
-const LASTS = 4;
+const LASTS = 4.4;
 
 /** "Astronomers used it by hand, to work out the orbit of Halley's Comet." */
 export function Comet() {
   return (
     <>
-      <Heading class={styles.heading} ref={rises(at("3", 2.6))}>
+      <Heading class={styles.heading} ref={rises(at("3", 3.6))}>
         Halley's Comet
       </Heading>
       <Graph width={1920} height={900} class={styles.sky}>
@@ -40,7 +40,7 @@ export function Comet() {
           )}
         />
       </Graph>
-      <Note class={styles.date} ref={rises(at("3", 1))}>
+      <Note class={styles.date} ref={rises(at("3", 1.5))}>
         Worked out by hand, 1909
       </Note>
     </>

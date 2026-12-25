@@ -6,8 +6,8 @@ import styles from "./Card.module.css";
 /** A white window. `class` places it. */
 export function Card(props: {
   title?: string;
-  /** Said at the far end of the title bar. */
-  aside?: string;
+  /** What sits at the far end of the title bar. */
+  aside?: JSX.Element;
   class?: string;
   ref?: Motions;
   children: JSX.Element;

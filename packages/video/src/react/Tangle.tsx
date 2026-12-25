@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { Box, Wire, wire } from "../kit/Diagram.tsx";
+import { Box, Request, Wire, wire } from "../kit/Diagram.tsx";
 import { Graph } from "../kit/Graph.tsx";
 import { Heading } from "../kit/Heading.tsx";
 import { fadesOut, pops, rises } from "../kit/motion.ts";
@@ -24,6 +24,15 @@ const tangle = ROWS.flatMap((from) =>
   ROWS.map((to) => wire([events.exit, from], [parts.entry, to])),
 );
 
+/** One event after another, and the only part of the page that each one changes. */
+const changes = [
+  { from: 0, to: 0 },
+  { from: 2, to: 1 },
+  { from: 1, to: 2 },
+  { from: 3, to: 3 },
+  { from: 2, to: 0 },
+];
+
 const entry = (box: { x: number; width: number }): Point => [
   box.x - box.width / 2,
   MIDDLE,
@@ -33,31 +42,44 @@ const exit = (box: { x: number; width: number }): Point => [
   MIDDLE,
 ];
 
-/** "the code that kept those pages up to date had gotten too complicated" */
+/** Before React: "the tools for their ads" */
 function Direct() {
   return (
     <For each={tangle}>
       {(points, index) => (
         <Wire
           points={points}
-          starts={at("2a", 2.6 + index() * 0.3)}
-          lasts={0.6}
-          then={[fadesOut(at("2b", 0.1), 0.4)]}
+          starts={at("4a", 1.6 + index() * 0.12)}
+          lasts={0.4}
+          then={[fadesOut(at("4b", 0.1), 0.4)]}
         />
       )}
     </For>
   );
 }
 
-/** "You describe how it should look, and React changes it for you." */
+/** "you describe how the page should look, and React works out what to change" */
 function Described() {
   return (
     <>
+      <For each={changes}>
+        {({ from, to }, index) => (
+          <Request
+            points={[
+              ...wire([events.exit, ROWS[from]], entry(component)),
+              ...wire(exit(component), entry(react)),
+              ...wire(exit(react), [parts.entry, ROWS[to]]),
+            ]}
+            starts={at("4b", 4.7 + index() * 0.75)}
+            lasts={1.5}
+          />
+        )}
+      </For>
       <For each={ROWS}>
         {(row, index) => (
           <Wire
             points={wire([events.exit, row], entry(component))}
-            starts={at("2b", 1 + index() * 0.12)}
+            starts={at("4b", 1 + index() * 0.12)}
             lasts={0.5}
           />
         )}
@@ -65,7 +87,7 @@ function Described() {
       <Wire
         points={wire(exit(component), entry(react))}
         tone="main"
-        starts={at("2b", 3.4)}
+        starts={at("4b", 2.7)}
         lasts={0.3}
       />
       <For each={ROWS}>
@@ -73,7 +95,7 @@ function Described() {
           <Wire
             points={wire(exit(react), [parts.entry, row])}
             tone="main"
-            starts={at("2b", 4.1 + index() * 0.12)}
+            starts={at("4b", 3.3 + index() * 0.12)}
             lasts={0.5}
           />
         )}
@@ -82,11 +104,11 @@ function Described() {
         x={component.x}
         y={MIDDLE}
         width={component.width}
-        ref={pops(at("2b", 0.7))}
+        ref={pops(at("4b", 0.7))}
       >
         Your component
       </Box>
-      <Box x={react.x} y={MIDDLE} width={react.width} ref={pops(at("2b", 3.6))}>
+      <Box x={react.x} y={MIDDLE} width={react.width} ref={pops(at("4b", 2.9))}>
         React
       </Box>
     </>
@@ -96,7 +118,7 @@ function Described() {
 export function Tangle() {
   return (
     <>
-      <Heading class={styles.heading} ref={rises(at("2a", 0.1))}>
+      <Heading class={styles.heading} ref={rises(at("4a", 0.1))}>
         The ads tools at Facebook
       </Heading>
       <Graph width={1920} height={900} class={styles.graph}>
@@ -108,7 +130,7 @@ export function Tangle() {
               x={events.x}
               y={ROWS[index()]}
               width={WIDTH}
-              ref={pops(at("2a", 0.3 + index() * 0.2))}
+              ref={pops(at("4a", 0.3 + index() * 0.12))}
             >
               {name}
             </Box>
@@ -120,7 +142,7 @@ export function Tangle() {
               x={parts.x}
               y={ROWS[index()]}
               width={WIDTH}
-              ref={pops(at("2a", 1.3 + index() * 0.2))}
+              ref={pops(at("4a", 0.8 + index() * 0.12))}
             >
               {name}
             </Box>

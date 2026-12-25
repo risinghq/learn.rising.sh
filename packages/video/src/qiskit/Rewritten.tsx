@@ -1,14 +1,22 @@
 import { For } from "solid-js";
 import { Card } from "../kit/Card.tsx";
 import { Graph } from "../kit/Graph.tsx";
-import { appears, pops, rises, slides } from "../kit/motion.ts";
+import {
+  appears,
+  fadesOut,
+  pops,
+  rises,
+  slides,
+  stroke,
+} from "../kit/motion.ts";
+import { Note } from "../kit/Note.tsx";
 import { Gate, Joined, Qubit } from "./Circuit.tsx";
 import styles from "./Rewritten.module.css";
 import { at } from "./storyboard.ts";
 
 const QUBITS = [58, 148, 238];
 
-/** "a circuit that works on your laptop" */
+/** "the circuit that works on your laptop" */
 function Laptop() {
   const [q0, q1, q2] = QUBITS;
 
@@ -39,7 +47,7 @@ function Laptop() {
 
 const CONNECTED = [180, 430, 680];
 
-/** "The chip only knows a few operations, and only some of its qubits are connected" */
+/** "you try to send it to a real chip". "The chip only knows a few operations, and only some of its qubits are connected" */
 function Chip() {
   return (
     <Card
@@ -53,15 +61,17 @@ function Chip() {
             <Gate
               x={190 + index() * 160}
               y={80}
-              ref={pops(at("3b", 0.9 + index() * 0.2))}
+              ref={pops(at("3c", 0.5 + index() * 0.2))}
             >
               {name}
             </Gate>
           )}
         </For>
-        <g ref={rises(at("3b", 2.1))}>
+        <g ref={rises(at("3b", 0.9))}>
           <path
             class={styles.link}
+            pathLength="1000"
+            ref={[appears(at("3c", 2.3)), stroke(at("3c", 2.3), 0.7).draws]}
             d={`M${CONNECTED[0]} 220H${CONNECTED[CONNECTED.length - 1]}`}
           />
           <For each={CONNECTED}>
@@ -116,7 +126,7 @@ const PAIRS = [3, 7, 9, 11, 12].map((column) => ({
 }));
 
 const across = (column: number) => 200 + column * 100;
-const arrives = (column: number) => pops(at("3c", 0.35 + column * 0.06));
+const arrives = (column: number) => pops(at("3d", 0.35 + column * 0.06));
 
 /** "so your circuit has to be rewritten to fit" */
 function Fitted() {
@@ -125,7 +135,7 @@ function Fitted() {
       title="Rewritten for the chip"
       aside="25 gates"
       class={styles.rewritten}
-      ref={rises(at("3c", 0.05), 30)}
+      ref={rises(at("3d", 0.05), 30)}
     >
       <Graph width={1780} height={330} class={styles.drawing}>
         <For each={QUBITS}>
@@ -163,6 +173,13 @@ export function Rewritten() {
     <>
       <Laptop />
       <Chip />
+      <Note
+        tone="bad"
+        class={styles.refused}
+        ref={[rises(at("3b", 2.7)), fadesOut(at("3d", -0.2), 0.2)]}
+      >
+        It can't run as it is
+      </Note>
       <Fitted />
     </>
   );

@@ -21,13 +21,17 @@ course page's hero, which plays the video in a dialog. The player is
 
 ## Script
 
-About one minute and 170 words, in one voice. `courses/git/video/intro.md` is
-the model:
+About one minute and 170 to 210 words, in one voice. The script follows one
+problem from the learner's own work: what they did, what they saw, what they
+tried next, and what explained it. The order comes from the problem, so two
+courses need not have the same parts.
 
-1. A scene from the learner's own week that goes slightly wrong.
-2. Where the tool comes from, or why it is worth their time.
-3. The part that confuses people.
-4. What the course does about it, how long it takes, and the address.
+- Show the surprise. Do not announce it with "the confusing part is".
+- Make a case that somebody who knows the subject would accept. The Julia intro
+  shows a function that takes a new kind of number, which C and Python cannot do
+  as well. "Python is slow" was not enough.
+- Say where the tool comes from only where the story needs it.
+- End with what the learner does in the course and how long it takes.
 
 Every scene is drawn in the course page's own style, without screenshots or
 photos. The words in it are real: terminal output, commit messages and commands
@@ -42,10 +46,11 @@ The picture is code, in `packages/video/src/`:
 - `COURSE/`: one component per scene, with its layout in a stylesheet beside it.
   `index.tsx` lists them in order. Two numbers share a component when one
   drawing carries on from the first to the second.
-- `kit/`: what every course shares. The windows, terminal, code, chat bubble,
-  plot, box diagram, commit graph and icons, the colours and fonts in
-  `tokens.css`, and every movement in `motion.ts`. The last scenes of every
-  video are the same three parts: `ExerciseList`, `TestRun` and `EndCard`.
+- `kit/`: what every course shares. The windows, terminal, code and its edits,
+  run button, chat bubble, plot, box diagram, commit graph and icons, the
+  colours and fonts in `tokens.css`, and every movement in `motion.ts`. The last
+  scenes of every video are the same three parts: `ExerciseList`, `TestRun` and
+  `EndCard`.
 
 An element says how it moves in its `ref`, and counts its time from a moment:
 

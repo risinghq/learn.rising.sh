@@ -1,0 +1,10 @@
+.pages {
+  left: 0;
+  top: 0;
+}
+
+.draft {
+  fill: var(--bad);
+  font: 600 40px var(--sans);
+  text-anchor: middle;
+}

@@ -1,6 +1,6 @@
 # Numba intro
 
-Length: 64 seconds. The times, the error, the machine code and the wrong
+Length: 67 seconds. The times, the error, the machine code and the wrong
 histogram come from real runs. The chat is drawn.
 
 The numbers name the scenes, and the letters name the moments inside one.
@@ -35,29 +35,30 @@ translates it into machine code, and that's what you were waiting for.
 - 3a: Travis Oliphant's two projects on a line, NumPy in 2006 and Numba in 2012.
 - 3b: the function, and the machine code it becomes.
 
-## 4. The confusing part (0:36)
+## 4. A page of errors (0:37)
 
-Voice: The confusing part is when it doesn't work. You return a zero in one
-place and an array in another, which Python never minded, and now you get a page
-of errors. Or you run the loop on all your cores, and it's fast, and the answer
-is wrong.
+Voice: But on some functions, that same word gives you a page of strange errors.
+This one returns a zero in one place and an array in another, which Python never
+minded, but Numba needs to know which one it's getting. Or you run the loop on
+all your cores, and it's fast, and the answer is wrong.
 
-- 4a: `rescale.py`, with its two kinds of answer marked.
-- 4b: the page of errors.
+- 4a: `python rescale.py` prints Numba's own page of errors.
+- 4b: `rescale.py`, with its two kinds of answer marked. Python takes either
+  one, and Numba asks which.
 - 4c: a histogram of 10,000,000 values that counted 4,400,265.
 
-## 5. The course (0:50)
+## 5. The course (0:54)
 
-Voice: That's what this course is for. We give you functions that are slow, or
-that don't compile, you fix them on your own computer, and a test checks that
-they're fast and still right.
+Voice: So in this course we give you functions that are slow, or that don't
+compile, and you fix them on your own computer, while a test checks that they're
+fast and still right.
 
 - 5a: four exercises.
 - 5b: `rising test` passes on `pair-energy`.
 
-## 6. The end card (1:00)
+## 6. The end card (1:03)
 
-Voice: It takes about three hours, and you can do it one lesson at a time.
+Voice: It takes about three hours.
 
 The course cover and the address.
 

@@ -176,11 +176,45 @@ export const fadesOut = (start: number, duration = 0.3) =>
 export const vanishes = (start: number) =>
   change(start, { autoAlpha: 0, duration: 0 });
 
+/** Be back from one frame to the next, after `vanishes`. */
+export const returns = (start: number) =>
+  change(start, { autoAlpha: 1, duration: 0 });
+
+/** Take up space only from then on, as a typed letter does. */
+export const inserts = (start: number): Motion => {
+  const show = change(start, { display: "inline", duration: 0 });
+  return (element) => {
+    steps.push(() => gsap.set(element, { display: "none" }));
+    show(element);
+  };
+};
+
+/** Give the space back, as a deleted letter does. */
+export const removes = (start: number) =>
+  change(start, { display: "none", duration: 0 });
+
+/** Take `--swept` from 0 to 1 at the speed of a hand that selects text. */
+export const sweeps = (start: number, duration: number) =>
+  change(start, { "--swept": 1, duration, ease: "power2.inOut" });
+
+/** Lose the colour, as a program that was stopped. */
+export const greys = (start: number) =>
+  change(start, { filter: "grayscale(1)", opacity: 0.55, duration: 0.25 });
+
+export const colours = (start: number) =>
+  change(start, { filter: "grayscale(0)", opacity: 1, duration: 0.25 });
+
+/** Go down under the pointer and come back. */
+export const presses = (start: number): Motion[] => [
+  moves(start - 0.08, { scale: 0.92 }, 0.08),
+  moves(start + 0.04, { scale: 1 }, 0.16),
+];
+
 /** Grow and shrink once, to draw the eye. */
 export const pulses = (start: number) =>
   arrive(
     start,
-    { scale: 1 },
+    { scale: 1, transformOrigin: "50% 50%" },
     { scale: 1.12, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" },
   );
 
