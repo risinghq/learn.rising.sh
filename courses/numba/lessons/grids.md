@@ -1,9 +1,9 @@
-# Loops NumPy cannot vectorise
+# When each point stops on its own
 
-NumPy is fast when the same operation applies to every element. Some work does
-not fit that: each element needs a different number of steps, or a step depends
-on the one before. This lesson fills a grid where each point stops at its own
-time, and compares Numba with the NumPy way to write it.
+NumPy is fast when the same operation applies to every element. Some work fits
+that badly: each element needs a different number of steps, or a step depends on
+the one before. This lesson fills a grid where each point stops at its own time,
+and compares Numba with the NumPy way to write it.
 
 ## A grid of points
 
@@ -31,7 +31,7 @@ print(distance(np.array([0.0, 3.0]), np.array([0.0, 4.0])))
 It prints a 2 by 2 grid whose last entry is `5.0`, the distance of $3 + 4 i$
 from the origin. Numba compiles complex numbers as well as real ones.
 
-## Each point stops on its own
+## Count the steps to escape
 
 The Mandelbrot iteration starts from $z = 0$ and repeats $z <- z^2 + c$. Some
 points run away past $| z | = 2$ in a step or two; others never do.

@@ -95,8 +95,10 @@ A cached copy is stale once the database changes. Two tools bound how long:
   value. Delete rather than overwrite: two writers that overwrite in the wrong
   order leave the older value behind.
 
-Most designs use both: delete on change, and a TTL to catch a delete that was
-lost.
+Most designs use both: delete on change, and a TTL for what the delete misses.
+The delete itself can get lost. Or a slow reader fetches the old value just
+before the change and stores it just after the delete, and the old value is
+back.
 
 ## When the cache fails
 

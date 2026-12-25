@@ -51,7 +51,7 @@ write rate. Three common ways:
 | ------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Counter             | A shared counter, encoded in base 62        | Short and never collides, but the counter is one bottleneck and IDs are guessable. |
 | Hash of the content | The first characters of a hash of the input | The same input gives the same ID, but two inputs can collide.                      |
-| Random              | Random characters, retried on a collision   | Unguessable, and collisions are rare while the space is mostly empty.              |
+| Random              | Random characters, retried on a collision   | No order to follow, and collisions are rare while the space is mostly empty.       |
 
 A counter's bottleneck shrinks when each server takes a block of a thousand
 numbers at once and hands them out locally. A collision check is a conditional
@@ -110,8 +110,11 @@ about once every 15 seconds by the fifth year.
   retrying gives the same code again, since the input has not changed. The fix
   appends a counter or a salt to the input and hashes again.
 - **Guessable codes.** A counter hands out `x7Gq2`, then `x7Gq3`. Anyone can
-  walk the space and read every link, private ones included. Random codes, or a
-  counter passed through a keyed permutation, close that.
+  walk the space and read every link. Random codes, or a counter passed through
+  a keyed permutation, hide the order.
+- **A short code used as a secret.** With 0.17% of seven characters in use, one
+  random guess in 590 opens somebody's link. Limit how fast one client may miss,
+  and put a private link behind a login or a code of 22 characters.
 - **Characters that look alike.** `0` and `O`, `1`, `l` and `I` are misread when
   a code is printed or read aloud. Dropping those five leaves 57 characters;
   seven of them still give 57⁷ ≈ 1.95 × 10¹², 0.3% full after five years.

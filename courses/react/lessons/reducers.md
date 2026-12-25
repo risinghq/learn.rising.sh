@@ -150,7 +150,7 @@ const [data, setData] = useState(null);
 ```
 
 Loading or not, failed or not, data or not: that makes eight combinations, and
-only four of them mean anything. Forget to clear `isError` when a retry starts,
+this screen has only four states. Forget to clear `isError` when a retry starts,
 and the screen shows the spinner and the error at once. A single `status` field
 makes those states impossible to write:
 
@@ -168,6 +168,10 @@ function request(state, action) {
   }
 }
 ```
+
+A screen that keeps the old data visible while it loads new data has a fifth
+state. Give it a name of its own, such as `refreshing`, and carry the data with
+it.
 
 The reducer is also the place to refuse an action that makes no sense now. A
 `resolve` that arrives while nothing is loading is a late answer, and the

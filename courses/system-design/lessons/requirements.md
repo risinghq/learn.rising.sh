@@ -56,7 +56,7 @@ copies of the data triple it.
 
 | Operation                         | Time      |
 | --------------------------------- | --------- |
-| Read 1 MB from memory             | 10 µs     |
+| Read 1 MB from memory             | 100 µs    |
 | Random read from an SSD           | 100 µs    |
 | Round trip inside one data centre | 0.5 ms    |
 | Read 1 MB from an SSD             | 1 ms      |
@@ -81,8 +81,9 @@ A request that must pass through several parts works only when all of them work,
 so their availabilities multiply. Five parts at 99.9% each give 0.999⁵ ≈ 99.5%,
 five times the downtime of any one of them. Two copies of a part, either of
 which can answer, fail together with chance (1 − a)² if their failures are
-independent: two servers at 99.9% give 99.9999%. That is the whole reason to run
-replicas: a chain loses nines and redundancy wins them back.
+independent: two servers at 99.9% give 99.9999%. A chain loses nines and
+redundancy wins them back. Real failures are often shared, such as a bad deploy
+that reaches both servers, so treat the second figure as a ceiling.
 
 A part is in the chain only if its failure fails the request. A cache that the
 server skips when it does not answer, reading the database instead, is not in
@@ -128,7 +129,7 @@ cuts the fan-out.
 - **An average for a peak.** Traffic has a daily cycle and spikes: a link shared
   by a celebrity gets a month of opens in an hour. Size for the peak, and name
   the spike you plan to survive.
-- **A unit slip.** Bits for bytes, a 30-day month for a year, a million for a
+- **A unit slip.** Bits for bytes, a month's total for a year's, a million for a
   billion. Write the unit on every line of the arithmetic, so a slip shows.
 - **Data without its copies.** Three replicas, indexes and backups can make 3 TB
   of records into 15 TB of disks.

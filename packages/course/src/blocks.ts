@@ -97,7 +97,21 @@ const isTag = (token: Token, tag: string) =>
   token.type === "html_block" && token.content.startsWith(tag);
 
 const DETAILS = /^<details([^>]*)>\s*<summary>([^<]*)<\/summary>\s*$/;
+/** The words that ask the reader for an answer before they read on. */
+const PROMPT = /^\*\*Think\.\*\*|\bGuess (?:first|before)\b/;
 const ORDINALS = ["first", "second", "third", "fourth", "fifth"];
+
+/** The paragraph among these tokens that asks the reader for an answer. */
+const promptIn = (tokens: Token[]) =>
+  tokens.find((token) => token.type === "inline" && PROMPT.test(token.content))
+    ?.content;
+
+function refuseUnanswered(prompt: string | undefined): void {
+  if (prompt)
+    throw new Error(
+      `"${prompt.split("\n")[0]}" asks for an answer, but no question follows it`,
+    );
+}
 
 /** The option an explanation names in its first words, when it names one. */
 function stated(tokens: Token[]): number | undefined {
@@ -163,8 +177,10 @@ function question(
       return written(data.id ?? "", body);
     case undefined:
       if (data.answer) return pick(number("answer"), options, body);
-      if (options.length && label === "Result")
-        throw new Error("an option list with a Result needs data-answer");
+      if (label === "Result" || label === "Answer")
+        throw new Error(
+          `"${label}" is for a question, which needs data-answer`,
+        );
       return undefined;
     default:
       throw new Error(`unknown kind of question: ${data.kind}`);
@@ -177,6 +193,7 @@ export function blocks(text: string): Block[] {
   const found: Block[] = [];
   let start = 0;
   let list: number | undefined;
+  let prompt: string | undefined;
   let at = 0;
   const flush = (end: number) => {
     const html = renderTokens(tokens.slice(start, end));
@@ -194,8 +211,14 @@ export function blocks(text: string): Block[] {
       continue;
     }
     if (!isTag(token, "<details")) {
+      const next = after(tokens, at);
+      const asked = promptIn(tokens.slice(at, next));
+      if (asked) {
+        refuseUnanswered(prompt);
+        prompt = asked;
+      }
       list = token.type === "ordered_list_open" ? at : undefined;
-      at = after(tokens, at);
+      at = next;
       continue;
     }
     const tag = token.content.trim();
@@ -214,6 +237,7 @@ export function blocks(text: string): Block[] {
       if (block) {
         flush(block.kind === "pick" ? list! : at);
         found.push(block);
+        prompt = undefined;
         start = end + 1;
       }
     } catch (error) {
@@ -224,6 +248,7 @@ export function blocks(text: string): Block[] {
     list = undefined;
     at = end + 1;
   }
+  refuseUnanswered(prompt);
   flush(tokens.length);
   return found;
 }

@@ -61,8 +61,7 @@ faster is the loop than on one thread?
 <details data-answer="2">
 <summary>Result</summary>
 
-2.3 times. The two threads with the middle rows do most of the work, and the
-other two finish early and wait.
+2.3 times. The slowest thread decides when the loop ends.
 
 </details>
 
@@ -125,10 +124,11 @@ Numba sees that `s` is only ever added to. It gives each thread its own copy of
 `max` on a scalar. Float sums can differ in the last digits from the serial
 loop, because the additions happen in a different order.
 
-## Arrays are not
+## Array entries are not
 
-The same trick does not apply to an array entry. Here is the histogram from the
-nopython lesson with `prange`:
+Numba does the same for a whole array: `result += row` inside the loop gives
+each thread its own copy of `result`. It does not do it for one entry, picked by
+an index. Here is the histogram from the nopython lesson with `prange`:
 
 ```python no-run
 @njit(parallel=True)

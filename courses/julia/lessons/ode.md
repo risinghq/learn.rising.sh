@@ -98,10 +98,9 @@ println(round(final(rk4, stiff, 1.0, 0.1, 1.0); sigdigits = 3))
 2.34e11
 ```
 
-Both methods explode. Each Euler step multiplies `y` by `1 − 50·dt`, which is
-`−4` at `dt = 0.1`, and ten steps give `4¹⁰`. The error does not shrink with
-order here; the method has left the range where it is stable. Moving the slider
-shows where that range ends.
+Both methods explode, and the one of higher order explodes faster. Each has left
+the range of steps where it is stable. Moving the slider shows where that range
+ends.
 
 ```figure
 stiff-steps
@@ -119,8 +118,8 @@ past it both blow up:
 | 0.05 | 2.5  | 3330           | 1.7e-4       |
 | 0.1  | 5    | 1.0e6          | 2.3e11       |
 
-At `λ·dt = 2` Euler multiplies by exactly −1 each step and never decays. One
-step later it grows.
+Here `λ` is the decay rate, 50. At `λ·dt = 2` Euler multiplies by exactly −1
+each step and never decays. With any larger step it grows.
 
 The fix is to take the slope at the end of the step instead of the start. For
 this equation, `y_next = y − 50·dt·y_next` solves to `y / (1 + 50·dt)`, which

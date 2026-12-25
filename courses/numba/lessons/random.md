@@ -43,9 +43,29 @@ def draws(n, seed):
 print(draws(3, 1).tolist() == draws(3, 1).tolist())
 ```
 
-It prints `True`. Calling `np.random.seed(1)` in Python before the call would
-not do this: it seeds NumPy's generator, and the compiled function reads
-Numba's.
+It prints `True`.
+
+New NumPy code usually makes a generator with `np.random.default_rng` and passes
+it around. A compiled function accepts one as an argument, and then the seed set
+in Python does count:
+
+```python
+@njit
+def draws_from(rng, n):
+    out = np.empty(n)
+    for i in range(n):
+        out[i] = rng.random()
+    return out
+
+
+from_numba = draws_from(np.random.default_rng(1), 3)
+from_numpy = np.random.default_rng(1).random(3)
+print(from_numba.tolist() == from_numpy.tolist())
+```
+
+It prints `True`: both read the same stream. Do not share one such generator
+between the threads of a parallel loop, because Numba's support for it is not
+thread-safe. The exercises pass a seed instead.
 
 ## Estimate pi
 

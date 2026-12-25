@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { blocks } from "./blocks";
 
-const reveal = (attributes: string, body: string) =>
-  `<details${attributes}>\n<summary>Result</summary>\n\n${body}\n</details>`;
+const reveal = (attributes: string, body: string, label = "Result") =>
+  `<details${attributes}>\n<summary>${label}</summary>\n\n${body}\n</details>`;
 
 test("prose keeps its order around the blocks it surrounds", () => {
   const found = blocks(
@@ -82,7 +82,7 @@ test("an answer that opens with a number and a period fails instead of rendering
 });
 
 test("a plain reveal stays in the prose", () => {
-  const found = blocks(`Look.\n\n${reveal("", "Here.")}\n\nOn.`);
+  const found = blocks(`Look.\n\n${reveal("", "Here.", "Why?")}\n\nOn.`);
   expect(found).toHaveLength(1);
   expect(found[0]).toMatchObject({ kind: "prose" });
 });
@@ -98,6 +98,11 @@ test.each([
     "names 2",
   ],
   ["no answer", options + reveal("", "One."), "needs data-answer"],
+  [
+    "text between its options and its result",
+    `${options}Look.\n\n${reveal("", "One.")}`,
+    "needs data-answer",
+  ],
   [
     "no blank line",
     "<details>\n<summary>Result</summary>\n$x$\n</details>",
@@ -117,3 +122,17 @@ test.each([
 ])("a question with %s is an error", (_, text, message) => {
   expect(() => blocks(text)).toThrow(message);
 });
+
+test.each(["**Think.**", "Guess first.", "Guess before you read on."])(
+  "a section that says %s needs a question after it",
+  (words) => {
+    const prompt = `${words} How many?\n\n`;
+    const question = options + reveal(' data-answer="1"', "One.");
+    const message = "asks for an answer, but no question follows it";
+
+    expect(blocks(prompt + question)).toHaveLength(2);
+    expect(() => blocks(prompt)).toThrow(message);
+    expect(() => blocks(`${question}\n\n${prompt}`)).toThrow(message);
+    expect(() => blocks(prompt + prompt + question)).toThrow(message);
+  },
+);
