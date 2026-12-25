@@ -1,11 +1,11 @@
 title = "React"
 language = "react"
 level = "beginner"
-hours = 9
+hours = 11
 art = "cover"
 video = "22bbec4d7086"
 tagline = "Build interfaces from components that own their state."
-summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, render lists that filter as you type, and style what we build. Then we run effects that clean up, move state into reducers, and share it through hooks and context. We write forms, tabs, dialogs and messages that work with a keyboard and a screen reader. At the end we build an app of our own with Vite that splits the costs of a trip. Tests that click and type like a user check each step."
+summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, render lists that filter as you type, and style what we build. Then we run effects that clean up, move state into reducers, and share it through hooks and context. We write forms, tabs, dialogs and messages that work with a keyboard and a screen reader, and we load and save data without making the reader wait. At the end we build an app of our own with Vite that splits the costs of a trip. Tests that click and type like a user check each step."
 
 [[units]]
 title = "Components and state"
@@ -42,6 +42,18 @@ remember = [
   "A ref keeps a value without rendering. Use it for a DOM element or a timer id. If the page shows a value, it belongs in state.",
   "The attribute that comes last wins. Put `{...rest}` after your defaults, and take out `className` and `onClick` by name when both yours and the page's should count.",
   "Open a dialog with `showModal()`, which holds the focus and closes on Escape. Listen to `onClose`, or your state still says it is open.",
+]
+
+[[units]]
+title = "Data from a server"
+summary = "We write a cache that asks the server once, read its promises with `use`, keep the page alive when a request fails, and go from one album to the next without a blink. Then we save: a form that keeps your text when sending fails, and a heart that answers before the server does. We fix a page that never stops loading and a list that loses a comment."
+lessons = ["loading-data", "saving-data"]
+remember = [
+  "Keep promises in a cache outside the components. Two parts that ask at the same time then share one request. Drop a promise that failed.",
+  "`use` needs the same promise on every render. Make it in a cache or above the `Suspense`, never in the component that waits for it.",
+  "An error boundary catches what is thrown while rendering, not in a click handler. To try again, forget the failed request first.",
+  "Wrap a change in `startTransition` to keep the old content on the page while the new one loads.",
+  "Show a cheap change at once with `useOptimistic`, and let the server's answer correct it. For a payment, wait.",
 ]
 
 [[units]]
