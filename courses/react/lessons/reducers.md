@@ -138,6 +138,11 @@ export default function App() {
 }
 ```
 
+```exercise
+todos
+fix-mutation
+```
+
 ## One status, not three flags
 
 A request is idle, loading, done or failed. The first version most people write
@@ -175,16 +180,8 @@ it.
 
 The reducer is also the place to refuse an action that makes no sense now. A
 `resolve` that arrives while nothing is loading is a late answer, and the
-reducer can return `state` unchanged. You write that rule in `fetch-status`.
-
-## Exercises
-
-In `todos` you write the reducer of a todo list. In `fix-mutation` a cart does
-not update, and you find why. In `fetch-status` you write the reducer of a
-request that refuses the actions that make no sense in its current state.
+reducer can return `state` unchanged.
 
 ```exercise
-todos
-fix-mutation
 fetch-status
 ```

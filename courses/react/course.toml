@@ -22,7 +22,7 @@ remember = [
 title = "Effects and shared state"
 art = "effects"
 summary = "We run a timer and a request inside effects that clean up after themselves, drop an effect that only copied state, and stop a chat from reconnecting on every render. We write the reducer of a todo list and of a request status, fix a cart that never updates, build a debounce hook, and stop a context from rendering every reader on each click."
-lessons = ["effects", "reducers", "hooks-and-context"]
+lessons = ["effects", "too-many-effects", "reducers", "hooks-and-context"]
 remember = [
   "Whatever an effect starts, its cleanup stops. For a request, the cleanup makes the effect ignore an answer that arrives too late.",
   "Use an effect only to reach outside React: a timer, a request, the page title. An object or function made during render, used as a dependency, reruns the effect every time.",

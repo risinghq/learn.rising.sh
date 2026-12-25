@@ -1,8 +1,13 @@
 # Effects
 
-Rendering must only compute what to show. Work that reaches outside the
-component, such as a timer or a request, belongs in an effect. This lesson
-covers `useEffect`, its dependencies and its cleanup.
+You click on Ada and, before the card has loaded, on Grace. The heading changes
+to Grace, the card shows Grace, and a second later it says Ada. At home you try
+it ten times, and it never happens. It only happens on the train.
+
+That card loads its user in an effect. Rendering must only compute what to show,
+so work that reaches outside the component, such as a timer or a request, goes
+in an effect that runs afterwards. This lesson starts with a page title and ends
+with that card, once you have what it takes to explain it.
 
 ## useEffect
 
@@ -85,6 +90,18 @@ export default function App() {
 }
 ```
 
+```exercise
+ticker
+```
+
+## Effects run twice in development
+
+In Strict Mode, React runs every effect, its cleanup and the effect again when
+the component first appears. It does this only in development, to show you a
+missing cleanup. A timer without one ticks at double speed. If an effect breaks
+when React runs it twice, the cleanup is wrong, and users would hit the same bug
+the first time the component leaves and comes back.
+
 ## Loading data
 
 A request is the same pattern: start it in the effect, and make the cleanup
@@ -117,88 +134,15 @@ request-race
 Without the cleanup the last answer to land wins, whichever user it belongs to.
 With it only the answer for the current `id` can reach the state.
 
+So the card that went back to Ada had no cleanup. The answer for Ada was slow,
+landed after the one for Grace and replaced it. At home both answers take a few
+milliseconds and arrive in the order you clicked, so you never saw it.
+
 A real app also wants errors, retries and a cache, so that going back to a user
 does not load it again. Use your framework's data loading for that, or a library
 such as TanStack Query. They solve this same race for you, and now you know what
 they do.
 
-## You might not need an effect
-
-An effect runs after React has written a render to the page. A value that
-depends only on props or state does not need one; compute it while rendering:
-
-```jsx
-function Results({ items, query }) {
-  const shown = items.filter((item) => item.includes(query));
-  return <List items={shown} />;
-}
-```
-
-The version with an effect keeps a copy in state and syncs it:
-
-```jsx
-const [shown, setShown] = useState(items);
-useEffect(() => {
-  setShown(items.filter((item) => item.includes(query)));
-}, [items, query]);
-```
-
-It looks harmless, but every change of `query` now costs two renders: one with
-the new `query` and the old `shown`, then a second when the effect sets `shown`.
-We measured it with a filter over 1,000 rows, React 19 in production, on a 2017
-laptop CPU. Computed during render, each keystroke took one commit and about
-0.65 ms of rendering. Through the effect it took two commits and about 0.9 ms.
-The worse cost is the first of the two renders. For a moment `query` and `shown`
-disagree, and any code that reads both sees a list that does not match the
-query.
-
-Use an effect only to reach outside React: a timer, a subscription, a request,
-the page title. If you can compute it from what you already have, compute it.
-
-## Effects run twice in development
-
-In Strict Mode, React runs every effect, its cleanup and the effect again when
-the component first appears. It does this only in development, to show you a
-missing cleanup. A timer without one ticks at double speed; a request fires
-twice, and without the `current` guard both answers land. If an effect breaks
-when React runs it twice, the cleanup is wrong, and users would hit the same bug
-the first time the component leaves and comes back.
-
-## Dependencies that change every render
-
-React compares each dependency with `Object.is`. An object or a function made
-during render is new on every render, so an effect that depends on one runs
-after every render:
-
-```jsx
-function Chat({ room }) {
-  const options = { room, retries: 3 };
-  useEffect(() => {
-    const connection = connect(options);
-    return () => connection.close();
-  }, [options]);
-}
-```
-
-Each render closes the connection and opens another, even when `room` did not
-change. Make the object inside the effect and depend on the plain values it
-reads:
-
-```jsx
-useEffect(() => {
-  const connection = connect({ room, retries: 3 });
-  return () => connection.close();
-}, [room]);
-```
-
-`ticker` counts on a timer you can change. `user-card` loads a user and ignores
-answers that arrive late. `fix-derived-effect` removes an effect that only
-copies state, and `fix-reconnect` stops a chat from reconnecting on every
-render.
-
 ```exercise
-ticker
 user-card
-fix-derived-effect
-fix-reconnect
 ```

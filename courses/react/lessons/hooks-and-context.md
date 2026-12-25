@@ -32,6 +32,10 @@ The rules of hooks: call them at the top level of a component or another hook,
 never inside a condition or a loop. React matches each call to its state by
 order.
 
+```exercise
+use-debounced
+```
+
 ## Initial state from a function
 
 `useState(read())` calls `read` on every render and throws the result away after
@@ -41,6 +45,10 @@ the first. Pass the function itself and React calls it once:
 const [saved, setSaved] = useState(() =>
   JSON.parse(localStorage.getItem("saved")),
 );
+```
+
+```exercise
+use-local-storage
 ```
 
 ## Context
@@ -95,6 +103,10 @@ export default function App() {
     </NameContext>
   );
 }
+```
+
+```exercise
+theme
 ```
 
 ## Every reader renders when the value changes
@@ -152,6 +164,10 @@ React Compiler, a build step you can add to a project, writes this kind of
 memoization for you. Check whether your project has it before you add `useMemo`
 by hand. The exercises run without it, so you see what it does.
 
+```exercise
+fix-context-value
+```
+
 ## Props first
 
 Context hides where a value comes from. Passing a prop through two levels is
@@ -175,18 +191,3 @@ function Layout({ sidebar, children }) {
 
 `Layout` never sees `user`. Reach for context when many components at different
 depths read the same value: the theme, the signed-in user, the language.
-
-## Exercises
-
-In `use-local-storage` you write a hook that remembers its value. In
-`use-debounced` you write a hook that waits for a value to settle, with a timer
-that each new value cancels. In `theme` you write a provider and its hook. In
-`fix-context-value` a cart click renders every reader of the user, and you make
-it stop.
-
-```exercise
-use-local-storage
-use-debounced
-theme
-fix-context-value
-```
