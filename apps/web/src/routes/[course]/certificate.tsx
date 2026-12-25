@@ -41,7 +41,7 @@ export default function CertificateRoute(
     <>
       <PrivateHead title={`Certificate · ${course.outline.title}`} />
       <SiteHeader />
-      <main class={["page", styles.page]}>
+      <main id="main" class={["page", styles.page]}>
         <Loading>
           <Switch>
             <Match when={earned()}>

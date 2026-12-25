@@ -17,6 +17,15 @@ export type Editor = {
 const theme = EditorView.theme({
   "&": { height: "100%", background: "transparent", color: "var(--text)" },
   "&.cm-focused": { outline: "none" },
+  // The gutter is painted at z-index 200 and would cover an outline of the editor itself.
+  "&.cm-focused::after": {
+    content: '""',
+    position: "absolute",
+    inset: "0",
+    zIndex: "201",
+    border: "2px solid var(--accent)",
+    pointerEvents: "none",
+  },
   ".cm-scroller": { font: "inherit" },
   // The gutter stays in place while a long line scrolls under it.
   ".cm-gutters": {
@@ -93,6 +102,11 @@ export function createEditor(
             theme,
             syntaxHighlighting(highlight),
             language(name),
+            EditorView.contentAttributes.of({
+              "aria-label": `Code of ${name}`,
+              // The scroller takes no focus itself, so the text must be in the tab order.
+              tabindex: "0",
+            }),
             listener,
             runKey,
           ],

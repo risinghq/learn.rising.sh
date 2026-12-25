@@ -38,7 +38,7 @@ export function Catalog(props: {
   const rest = () =>
     props.cards.filter((card) => !props.standings?.[card.slug]?.done);
   return (
-    <main class={["page", styles.home]}>
+    <main id="main" class={["page", styles.home]}>
       <Show
         when={started().length > 0}
         fallback={

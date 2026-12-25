@@ -1,4 +1,11 @@
-import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  createUniqueId,
+  For,
+  onSettled,
+  Show,
+} from "solid-js";
 import {
   RUNNER,
   type Files,
@@ -6,7 +13,7 @@ import {
   type Report,
   type Request,
 } from "./protocol";
-import { Tabs, type Tab } from "./Tabs";
+import { tabId, Tabs, type Tab } from "./Tabs";
 import { PlayIcon } from "../components/Icons";
 import styles from "./Playground.module.css";
 
@@ -28,6 +35,8 @@ export function Preview(props: {
   files: Files;
   onReady: (run: () => void) => void;
 }) {
+  const tabs = createUniqueId();
+  const panel = (name: string) => `${tabId(tabs, name)}-panel`;
   const [output, setOutput] = createSignal<Output>("result");
   const [entries, setEntries] = createSignal<Entry[]>([]);
   let slot: HTMLElement | undefined;
@@ -87,13 +96,18 @@ export function Preview(props: {
     <>
       <div class={styles.bar}>
         <Tabs
+          id={tabs}
           label="Output"
           items={OUTPUTS}
           selected={output()}
           select={(name) => setOutput(name as Output)}
+          panel={panel}
           badge={(name) =>
             name === "console" && entries().length
-              ? entries().length
+              ? {
+                  count: entries().length,
+                  unit: entries().length === 1 ? "message" : "messages",
+                }
               : undefined
           }
         />
@@ -106,21 +120,34 @@ export function Preview(props: {
         <div
           ref={(node) => (slot = node)}
           class={styles.slot}
+          id={panel("result")}
+          role="tabpanel"
+          aria-labelledby={tabId(tabs, "result")}
           hidden={output() !== "result"}
         />
-        <Show when={output() === "result" && errors().length}>
-          <p class={styles.error} role="alert">
-            {errors().at(-1)?.text.split("\n")[0]}
-          </p>
-        </Show>
-        <ol class={styles.console} hidden={output() !== "console"}>
-          <For
-            each={entries()}
-            fallback={<li class={styles.empty}>Nothing logged yet.</li>}
-          >
-            {(entry) => <li data-level={entry.level}>{entry.text}</li>}
-          </For>
-        </ol>
+        {/* Polite, because half-typed code fails on every pause. */}
+        <div role="status">
+          <Show when={output() === "result" && errors().length}>
+            <p class={styles.error}>{errors().at(-1)?.text.split("\n")[0]}</p>
+          </Show>
+        </div>
+        <div
+          class={styles.console}
+          id={panel("console")}
+          role="tabpanel"
+          aria-labelledby={tabId(tabs, "console")}
+          tabindex="0"
+          hidden={output() !== "console"}
+        >
+          <ol>
+            <For
+              each={entries()}
+              fallback={<li class={styles.empty}>Nothing logged yet.</li>}
+            >
+              {(entry) => <li data-level={entry.level}>{entry.text}</li>}
+            </For>
+          </ol>
+        </div>
       </div>
     </>
   );

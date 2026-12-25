@@ -2,6 +2,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  createUniqueId,
   flush,
   For,
   onSettled,
@@ -14,7 +15,7 @@ import { Preview } from "./Preview";
 import type { Files } from "./protocol";
 import { PythonConsole } from "./PythonConsole";
 import { forgetShared, opening, save, shareUrl } from "./saved";
-import { Tabs } from "./Tabs";
+import { tabId, Tabs } from "./Tabs";
 import styles from "./Playground.module.css";
 
 const SHOWN_MS = 1500;
@@ -29,6 +30,8 @@ export function Playground(props: {
   original: Files;
   expected?: string;
 }) {
+  const tabs = createUniqueId();
+  const panel = `${tabs}-panel`;
   const names = () => Object.keys(props.original);
   const fileTabs = createMemo(() =>
     names().map((name) => ({ name, label: name })),
@@ -127,10 +130,12 @@ export function Playground(props: {
     <div class={styles.playground} style={{ "--split": `${split()}%` }}>
       <div class={styles.bar}>
         <Tabs
+          id={tabs}
           label="Files"
           items={fileTabs()}
           selected={file()}
           select={setFile}
+          panel={() => panel}
         />
         <div class={styles.actions}>
           <button type="button" class="button ghost" onClick={reset}>
@@ -141,10 +146,19 @@ export function Playground(props: {
               <CheckIcon size={16} /> Link copied
             </Show>
           </button>
+          <span class="visually-hidden" role="status">
+            {shared() ? "Link copied" : ""}
+          </span>
         </div>
       </div>
       <div class={styles.body}>
-        <div class={styles.editor} ref={setHost}>
+        <div
+          class={styles.editor}
+          id={panel}
+          role="tabpanel"
+          aria-labelledby={tabId(tabs, file())}
+          ref={setHost}
+        >
           <Show when={!editor()}>
             <For each={names()}>
               {(name) => (

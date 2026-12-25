@@ -16,18 +16,23 @@ export function CopyButton(props: { text: () => string }) {
   };
   const label = () => (done() ? "Copied" : "Copy");
   return (
-    <button
-      type="button"
-      class={styles.copy}
-      data-copied={done() ? "" : undefined}
-      aria-label={label()}
-      title={label()}
-      onClick={copy}
-    >
-      <Show when={done()} fallback={<CopyIcon />}>
-        <CheckIcon size={16} />
-      </Show>
-    </button>
+    <>
+      <button
+        type="button"
+        class={styles.copy}
+        data-copied={done() ? "" : undefined}
+        aria-label={label()}
+        title={label()}
+        onClick={copy}
+      >
+        <Show when={done()} fallback={<CopyIcon />}>
+          <CheckIcon size={16} />
+        </Show>
+      </button>
+      <span class="visually-hidden" role="status">
+        {done() ? "Copied" : ""}
+      </span>
+    </>
   );
 }
 

@@ -101,19 +101,21 @@ export function GitPlayground(props: { scene: string }) {
   return (
     <div class={styles.git}>
       <div class={styles.bar}>
-        <Show
-          when={reached()}
-          fallback={<span class={styles.where}>{where(repo())}</span>}
-        >
-          <span class={styles.reached}>
-            <CheckIcon size={16} /> Goal reached
-          </span>
-        </Show>
+        <div role="status">
+          <Show
+            when={reached()}
+            fallback={<span class={styles.where}>{where(repo())}</span>}
+          >
+            <span class={styles.reached}>
+              <CheckIcon size={16} /> Goal reached
+            </span>
+          </Show>
+        </div>
         <div class={styles.actions}>
           <button
             type="button"
             class="button ghost"
-            disabled={states().length < 2}
+            aria-disabled={states().length < 2 ? "true" : undefined}
             onClick={undo}
           >
             Undo
@@ -128,7 +130,7 @@ export function GitPlayground(props: { scene: string }) {
           class={styles.canvas}
           ref={setGraph}
           tabindex="0"
-          role="region"
+          role="group"
           aria-label="Commit graph"
         >
           <GitGraph
@@ -142,7 +144,12 @@ export function GitPlayground(props: { scene: string }) {
           {(goal) => (
             <div class={styles.goal}>
               <p class={styles.caption}>Goal</p>
-              <div class={styles.goalGraph}>
+              <div
+                class={styles.goalGraph}
+                tabindex="0"
+                role="group"
+                aria-label="Goal graph"
+              >
                 <GitGraph repo={goal()} label="Goal" />
               </div>
             </div>

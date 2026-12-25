@@ -7,6 +7,7 @@ import {
   untrack,
 } from "solid-js";
 import { useCourse } from "../lib/course-context";
+import { focusText } from "../lib/focus";
 import type { Note } from "../lib/saved";
 import { useShelf } from "../lib/shelf";
 import { HighlightIcon, NoteIcon } from "./Icons";
@@ -94,20 +95,27 @@ function floatAt(x: number, y: number, width: number, height: number) {
   };
 }
 
-/** Scrolls the lesson to a saved quote. */
-export function reveal(item: Note) {
+/** The paragraph, or other block of the lesson, that holds the start of a saved quote. */
+function blockOf(item: Note): HTMLElement | undefined {
   const root = document.querySelector<HTMLElement>("[data-annotatable]");
-  if (!root) return;
+  if (!root) return undefined;
   const flat = flatten(root);
   const start = locate(flat.text, item);
-  const range =
-    start === undefined
-      ? undefined
-      : rangeOf(flat, start, start + item.quote.length);
-  range?.startContainer.parentElement?.scrollIntoView({
-    block: "center",
-    behavior: "smooth",
-  });
+  if (start === undefined) return undefined;
+  const at = rangeOf(flat, start, start + item.quote.length)?.startContainer
+    .parentElement;
+  return (
+    at?.closest<HTMLElement>("p, li, h1, h2, h3, h4, td, th, pre") ??
+    at ??
+    undefined
+  );
+}
+
+/** Scrolls the lesson to a saved quote and moves the focus there. */
+export function reveal(item: Note) {
+  const block = blockOf(item);
+  focusText(block);
+  block?.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
 /**
@@ -253,6 +261,11 @@ export function Highlights(props: { lesson: string }) {
   };
 
   const current = () => mine().find((item) => item.id === editing()?.id);
+  /** The editor goes away, so the focus moves to the words the note is about. */
+  const leave = (note: Note) => {
+    focusText(blockOf(note));
+    setEditing(undefined);
+  };
 
   return (
     <div ref={setAnchor} class={styles.root} data-no-notes>
@@ -260,6 +273,8 @@ export function Highlights(props: { lesson: string }) {
         {(chosen) => (
           <div
             class={styles.popover}
+            role="group"
+            aria-label="Selected text"
             style={floatAt(chosen().x, chosen().y, 190, 52)}
             onMouseDown={(event) => event.preventDefault()}
           >
@@ -279,10 +294,11 @@ export function Highlights(props: { lesson: string }) {
             at={floatAt(editing()!.x, editing()!.y + 12, 300, 240)}
             onSave={(text) => shelf.editNote(note().id, text)}
             onRemove={() => {
-              shelf.removeNote(note().id);
-              setEditing(undefined);
+              const removed = note();
+              leave(removed);
+              shelf.removeNote(removed.id);
             }}
-            onClose={() => setEditing(undefined)}
+            onClose={() => leave(note())}
           />
         )}
       </Show>
@@ -300,12 +316,27 @@ function Editor(props: {
   const [text, setText] = createSignal(untrack(() => props.note.text));
   const [field, setField] = createSignal<HTMLTextAreaElement>();
   createEffect(field, (node) => node?.focus());
+  const save = () => {
+    props.onSave(text().trim());
+    props.onClose();
+  };
   return (
-    <div class={styles.editor} style={props.at} data-no-notes>
+    <div
+      class={styles.editor}
+      style={props.at}
+      role="dialog"
+      aria-label="Note"
+      data-no-notes
+      onKeyDown={(event) => {
+        // Escape keeps what was written, since nothing could bring it back.
+        if (event.key === "Escape") save();
+      }}
+    >
       <q class={styles.quote}>{props.note.quote}</q>
       <textarea
         ref={setField}
         rows="4"
+        aria-label="Your note"
         placeholder="Write a note"
         value={text()}
         onInput={(event) => setText(event.currentTarget.value)}
@@ -318,14 +349,7 @@ function Editor(props: {
         >
           Delete
         </button>
-        <button
-          type="button"
-          class={styles.save}
-          onClick={() => {
-            props.onSave(text().trim());
-            props.onClose();
-          }}
-        >
+        <button type="button" class={styles.save} onClick={save}>
           Save
         </button>
       </div>

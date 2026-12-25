@@ -15,7 +15,7 @@ export function NotFound(props: { back?: Back }) {
     <>
       <Title>Page not found · rising.sh / Learn</Title>
       <SiteHeader />
-      <main class={["page", styles.missing]}>
+      <main id="main" class={["page", styles.missing]}>
         <MissingText back={props.back ?? COURSES} />
       </main>
     </>

@@ -2,6 +2,16 @@
   border-bottom: 1px solid var(--line);
   background: var(--bg);
 }
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 40;
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
 .row {
   display: flex;
   align-items: center;
@@ -154,6 +164,11 @@
   background: transparent;
   font-size: 15px;
   text-align: left;
+}
+@media (pointer: coarse) {
+  .menu-item {
+    height: 44px;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .menu-item:hover {

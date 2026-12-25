@@ -12,7 +12,9 @@ test("the playground runs the code and prints into Output", async () => {
   await playground.locator(".cm-content").click();
   await page.keyboard.press("Control+End");
   await page.keyboard.type("\nprint('from the keyboard')");
-  await playground.getByRole("button", { name: "Run" }).waitFor();
+  await playground
+    .getByRole("button", { name: "Stop" })
+    .waitFor({ state: "detached" });
   await page.keyboard.press("Control+Enter");
   await printed
     .filter({ hasText: "from the keyboard" })

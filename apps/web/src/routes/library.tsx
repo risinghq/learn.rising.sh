@@ -1,10 +1,11 @@
 import { placeHref } from "@learn/course/home";
 import type { RouteDefinition } from "@solidjs/router";
-import { For, Loading, Show, createMemo } from "solid-js";
+import { For, Loading, Show, createMemo, flush } from "solid-js";
 import { PrivateHead } from "../components/PageHead";
 import { SiteHeader } from "../components/SiteHeader";
 import { getAccount } from "../lib/account";
 import { getOutline } from "../lib/courses";
+import { focusTitle } from "../lib/focus";
 import { savedCourses, useShelf } from "../lib/shelf";
 import styles from "./library.module.css";
 
@@ -20,7 +21,7 @@ export default function LibraryPage() {
     <>
       <PrivateHead title="Library" />
       <SiteHeader />
-      <main class={["page", styles.library]}>
+      <main id="main" class={["page", styles.library]}>
         <h1>Your library</h1>
         <p class={styles.lead}>
           <Loading>
@@ -47,6 +48,36 @@ export default function LibraryPage() {
   );
 }
 
+/** The button of one row. Its row goes away, so the focus moves to the button of the row that
+ * takes its place, or to the title after the last one. */
+function Remove(props: { word: string; what: string; remove: () => void }) {
+  const press = (event: MouseEvent) => {
+    const row = (event.currentTarget as HTMLElement).closest("li")!;
+    const list = row.parentElement!;
+    const at = [...list.children].indexOf(row);
+
+    props.remove();
+    flush();
+
+    const next = list.isConnected
+      ? (list.children[at] ?? list.lastElementChild)
+      : undefined;
+    const button = next?.querySelector("button");
+    if (button) button.focus();
+    else focusTitle();
+  };
+  return (
+    <button
+      type="button"
+      class={styles.remove}
+      aria-label={`${props.word} ${props.what}`}
+      onClick={press}
+    >
+      {props.word}
+    </button>
+  );
+}
+
 function Shelf(props: { slug: string }) {
   const outline = createMemo(() => getOutline(props.slug));
   const shelf = useShelf(() => outline() ?? { slug: props.slug, lessons: [] });
@@ -70,13 +101,11 @@ function Shelf(props: { slug: string }) {
                     <span>{title(answer.lesson)}</span>
                   </a>
                   <p>{answer.text}</p>
-                  <button
-                    type="button"
-                    class={styles.remove}
-                    onClick={() => shelf.removeAnswer(answer.question)}
-                  >
-                    Delete
-                  </button>
+                  <Remove
+                    word="Delete"
+                    what={`the answer in ${title(answer.lesson)}`}
+                    remove={() => shelf.removeAnswer(answer.question)}
+                  />
                 </li>
               )}
             </For>
@@ -94,13 +123,11 @@ function Shelf(props: { slug: string }) {
                       {(name) => <span> · {name()}</span>}
                     </Show>
                   </a>
-                  <button
-                    type="button"
-                    class={styles.remove}
-                    onClick={() => shelf.toggleBookmark(mark)}
-                  >
-                    Remove
-                  </button>
+                  <Remove
+                    word="Remove"
+                    what={`the bookmark on ${mark.exercise ?? title(mark.lesson)}`}
+                    remove={() => shelf.toggleBookmark(mark)}
+                  />
                 </li>
               )}
             </For>
@@ -119,13 +146,11 @@ function Shelf(props: { slug: string }) {
                   <Show when={note.text}>
                     <p>{note.text}</p>
                   </Show>
-                  <button
-                    type="button"
-                    class={styles.remove}
-                    onClick={() => shelf.removeNote(note.id)}
-                  >
-                    Delete
-                  </button>
+                  <Remove
+                    word="Delete"
+                    what={`the note on “${note.quote}”`}
+                    remove={() => shelf.removeNote(note.id)}
+                  />
                 </li>
               )}
             </For>

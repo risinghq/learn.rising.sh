@@ -148,10 +148,9 @@
   margin: 0;
   padding: 8px;
   overflow-y: auto;
-  list-style: none;
 }
 
-.hit a {
+.hit {
   display: grid;
   grid-template-columns: 72px 1fr;
   gap: 2px 12px;
@@ -162,8 +161,12 @@
   border-radius: var(--r-sm);
 }
 
-.hit[data-active] a {
+.hit[aria-selected="true"] {
   background: var(--accent-soft);
+}
+
+.hit[aria-selected="true"] :is(.kind, .place) {
+  color: var(--text2);
 }
 
 .kind {

@@ -1,7 +1,4 @@
 .answer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
   margin: 0 0 20px;
 }
 .row {
@@ -25,7 +22,9 @@
   font-family: var(--mono);
 }
 .area {
+  display: block;
   width: 100%;
+  margin-bottom: 12px;
   resize: vertical;
   line-height: 1.5;
 }
@@ -34,8 +33,8 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.area:disabled {
-  opacity: 0.75;
+.area:read-only {
+  background: var(--sunk);
 }
 .check,
 .again {
@@ -68,9 +67,15 @@
   padding: 4px 10px;
   font-size: 14px;
 }
+@media (pointer: coarse) {
+  .again {
+    min-height: 44px;
+  }
+}
 .verdict {
   display: grid;
   gap: 8px;
+  margin-top: 12px;
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);

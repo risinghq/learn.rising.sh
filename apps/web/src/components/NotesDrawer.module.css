@@ -1,45 +1,58 @@
-.scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 29;
-  background: rgb(22 22 40 / 0.28);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 200ms var(--ease);
-}
-.scrim[data-open] {
-  opacity: 1;
-  pointer-events: auto;
-}
-
+/* `display` and `overlay` change at the end of the slide, so the drawer is seen leaving. */
 .drawer {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-end: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  inset: 0 0 0 auto;
   width: min(380px, 100%);
+  max-width: none;
   height: 100vh;
   height: 100dvh;
-  padding: 12px;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: var(--surface);
+  color: var(--text);
   box-shadow:
     0 0 0 1px var(--line),
     -12px 0 40px rgb(22 22 40 / 0.16);
   overscroll-behavior: contain;
   overflow-y: auto;
   transform: translateX(100%);
-  visibility: hidden;
   transition:
     transform 220ms var(--ease),
-    visibility 0s 220ms;
+    display 220ms allow-discrete,
+    overlay 220ms allow-discrete;
 }
-.drawer[data-open] {
+.drawer[open] {
   transform: none;
-  visibility: visible;
-  transition: transform 220ms var(--ease);
+}
+.drawer::backdrop {
+  background: rgb(22 22 40 / 0.28);
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease),
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+.drawer[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .drawer[open] {
+    transform: translateX(100%);
+  }
+  .drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* It fills the dialog, so a press on the dialog itself is a press on the backdrop. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
 }
 
 .head {
@@ -80,6 +93,10 @@
 .empty a,
 .all {
   color: var(--accent);
+}
+.empty a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .list {
@@ -129,10 +146,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .drawer,
-  .drawer[data-open] {
-    transition: none;
-  }
-  .scrim {
+  .drawer::backdrop {
     transition: none;
   }
 }
