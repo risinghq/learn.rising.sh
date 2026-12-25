@@ -68,8 +68,8 @@ of 8 bytes each. Almost all of them are zero.
 
 </details>
 
-A grid of 100 000 points gives a dense matrix of 80 GB. The tridiagonal one
-needs two megabytes, and it solves in a blink:
+The tridiagonal type stores three diagonals and nothing else. It needs two
+megabytes, and it solves in a blink:
 
 ```julia
 n = 100_000
@@ -140,12 +140,13 @@ The true `x` is all ones. Here is what each method returned:
 
 Read the error columns against `cond`. The error stays below `cond × 1e-16`, and
 at `n = 12` the worst entry of `x` is 0.71 where it should be 1. No method can
-do better, because the matrix itself throws the digits away. The residual
-`‖Hx − b‖/‖b‖` is a different matter. The backslash keeps it at rounding level
-for every `n`: its `x` solves a matrix within rounding of `H`. The inverse loses
-residual digits as fast as error digits, so it is worse on both counts. It also
-costs about three times the work. Write `A \ b` and leave `inv` for when you
-need the entries of the inverse themselves.
+promise better in `Float64`: rounding the entries of `H` and `b` already moves
+`x` by that much. More digits help, and `BigFloat` carries about 77. The
+residual `‖Hx − b‖/‖b‖` is a different matter. The backslash keeps it at
+rounding level for every `n`: its `x` solves a matrix within rounding of `H`.
+The inverse loses residual digits as fast as error digits, so it is worse on
+both counts. It also costs about three times the work. Write `A \ b` and leave
+`inv` for when you need the entries of the inverse themselves.
 
 ## Frequencies from eigenvalues
 

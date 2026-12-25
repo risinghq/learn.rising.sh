@@ -62,9 +62,8 @@ Two. Add the value that enters the window and subtract the one that leaves.
 
 </details>
 
-Neighbouring windows share `w - 1` of their values. Each window is the one
-before it plus one value that enters and minus one that leaves, so a running
-total makes each output with two operations and not `w`.
+The count stays at two for any `w`. Slide the window and watch the total change
+only at its two ends:
 
 ```figure
 sliding-window
@@ -77,14 +76,13 @@ is in the algorithm.
 The running total has one cost. It keeps the rounding error of every value that
 passed through it. For a million values between 0 and 1 the means differ by
 about $10^(- 14)$ from the direct loop. After a value of $10^16$ enters and
-leaves, the digits it pushed out are lost, and every later mean is wrong.
+leaves, the digits it pushed out are lost, and every later mean is wrong. When
+your data has such jumps, add the window up afresh every few thousand outputs.
+That costs almost nothing and drops the old error.
 
-Compile before you time such a change, as in the first lesson. `escape-squared`
-times you against its compiled starter, and `moving-average` against plain
-Python.
-
-Two exercises. In `escape-squared` you speed up the escape-time loop. In
-`moving-average` you replace the repeated sums.
+In `escape-squared` you speed up the escape-time loop, timed against its
+compiled starter. In `moving-average` you replace the repeated sums, timed
+against plain Python.
 
 ```exercise
 escape-squared

@@ -148,6 +148,10 @@ A function you write yourself, such as a `rename` that trims its argument, is a
 new function on every render. Wrap it in `useCallback` and list it, or the
 object changes anyway.
 
+React Compiler, a build step you can add to a project, writes this kind of
+memoization for you. Check whether your project has it before you add `useMemo`
+by hand. The exercises run without it, so you see what it does.
+
 ## Props first
 
 Context hides where a value comes from. Passing a prop through two levels is

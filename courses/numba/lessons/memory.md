@@ -34,9 +34,10 @@ not in the cache waits for main memory, which is tens of times slower.
 
 A loop with the column index inside walks each line from start to end and uses
 all eight values it loaded. A loop with the row index inside reads one value
-from a line and jumps a whole row ahead. On a 2000-column array that jump is 16
-KB, and after 2000 rows of such jumps the cache has dropped the first line
-before the loop comes back to it.
+from a line and jumps a whole row ahead. On a 2000 by 2000 array that jump is 16
+KB, and one column touches 2000 different lines, 128 KB in all. The fastest
+cache holds about 32 to 48 KB, so it has dropped the first line before the loop
+comes back to it for the next column.
 
 ```figure
 cache-lines
@@ -112,15 +113,14 @@ is the slowest?
 <summary>Result</summary>
 
 NumPy slices, at about `0.047 s`. The loop down the columns takes about
-`0.025 s`, and the loop along the rows about `0.006 s`. Each slice operation
-fills a whole temporary array.
+`0.025 s`, and the loop along the rows about `0.006 s`.
 
 </details>
 
-The loop order matters here as well. On a 2000 by 2000 grid the row-first loop
-takes about `0.006 s` and the column-first loop about `0.025 s`. NumPy's slice
-version, `u[1:-1, 1:-1] + k * (u[2:, 1:-1] + ...)`, takes about `0.047 s`: each
-slice operation makes a full temporary array and walks memory again.
+The slice version is `u[1:-1, 1:-1] + k * (u[2:, 1:-1] + ...)`. Each `+` and `*`
+in it fills a full temporary array and walks memory again. The compiled loop
+does all the arithmetic for one point while its neighbours are still in the
+cache.
 
 Two exercises. In `column-sums` you reorder the loop. In `heat-step` you write
 one step of the stencil.

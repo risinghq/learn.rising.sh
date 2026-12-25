@@ -123,7 +123,8 @@ cost of its own. Rendering unchanged rows took these times on the same laptop:
 Moving the state skipped all of the work. `React.memo` skipped about half of it,
 and it breaks as soon as a parent passes a new object or function on each
 render. Move the state first, and reach for `memo` when a measurement says a
-render is still too slow.
+render is still too slow. In a project that builds with React Compiler, the
+compiler skips such renders by itself; these times are without it.
 
 ## One source of truth
 

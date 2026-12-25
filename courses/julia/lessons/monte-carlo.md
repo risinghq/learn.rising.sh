@@ -7,7 +7,8 @@ error bar.
 ## A generator you pass in
 
 `Random` provides generators as values. `Xoshiro(seed)` is the default one in
-Julia. The same seed gives the same numbers, so a result can be reproduced:
+Julia. On one version of Julia, the same seed gives the same numbers, so a
+result can be reproduced:
 
 ```julia
 using Random, Statistics
@@ -21,9 +22,13 @@ println(rand(Xoshiro(2024), 3))
 [0.10884245939837256, 0.7189031628453905, 0.5826662196960152]
 ```
 
-A function that calls `rand()` without a generator uses a global one, and its
-result cannot be reproduced or tested. Take `rng` as an argument and pass it to
-every `rand`.
+A function that calls `rand()` without a generator uses a global one. You can
+seed that one too, but any other code that draws from it changes your numbers.
+Take `rng` as an argument and pass it to every `rand`.
+
+A new version of Julia may change the numbers a seed gives. Write the version
+down next to the seed, and let a test check the estimate against its error bar,
+not against exact digits.
 
 ## Estimating π
 
@@ -47,8 +52,7 @@ end
 1000000 3.140072
 ```
 
-The estimate wanders, and a hundred times more points does not give a hundred
-times more digits. The next section says how much it gives.
+The estimate wanders toward π. The next section says how fast.
 
 ## The error bar
 
@@ -138,8 +142,9 @@ with the error bar from the last section:
 
 In the plane the grid is five times closer. In 6-d it misses by 5 % and Monte
 Carlo by 0.5 %. The Monte Carlo error bar depends on `n` and the spread of one
-draw, not on `d`, so past three or four dimensions it beats any grid of the same
-size.
+draw, not on `d`, so past three or four dimensions it beats this grid. The ball
+has a sharp edge, which is hard on a grid. For a smooth function a better grid
+rule holds out for a few more dimensions, and then loses in the same way.
 
 ## When the error bar lies
 

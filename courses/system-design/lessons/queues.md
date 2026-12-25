@@ -96,7 +96,8 @@ turns up near full too.
 A worker that writes each event to the database makes 12,000 writes a second at
 peak. A worker that adds up 1,000 events in memory and saves the totals in one
 batch makes 12 batch writes a second. Batching trades a delay of a few seconds
-for a load a thousand times lower.
+for a load a thousand times lower. Tell the queue the events are done only after
+the batch is saved, or a crash loses every event still in memory.
 
 ## At least once
 
@@ -110,7 +111,8 @@ Two ways to cope:
 - Make the work idempotent: running it twice gives the same result as once. "Set
   the total to 41" is idempotent; "add one" is not.
 - Give each event an id and keep the ids a worker has seen for the redelivery
-  window, so a repeat is dropped.
+  window, so a repeat is dropped. Save the id and the result in one transaction:
+  a crash between the two brings the problem back.
 
 For a click counter a rare double count may be fine. For a payment it never is.
 Say which one you are building.

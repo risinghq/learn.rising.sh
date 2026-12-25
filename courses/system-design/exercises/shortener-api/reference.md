@@ -49,6 +49,8 @@ The service writes with a condition, "insert only if this code is absent". When
 the write fails, it draws a new code and tries again; two failures in a row are
 rare enough to log.
 
-Random codes cannot be guessed in order, so nobody can walk the service to list
-every link. Six characters would give 5.7 × 10¹⁰ codes, which would be over 10%
-full by the end and collide on one creation in ten.
+Random codes have no order, so nobody can walk from one link to the next. They
+are not secrets: one random guess in 600 still opens a link, so the service
+limits how many misses one client may make. Six characters would give 5.7 × 10¹⁰
+codes, which would be over 10% full by the end and collide on one creation in
+ten.

@@ -88,8 +88,7 @@ def doubled(values):
 print(doubled(np.array([1.0, 2.0])))
 ```
 
-It prints `[2. 4.]`. The error shows up at the first call, not when the function
-is defined, because that is when Numba knows the argument types.
+It prints `[2. 4.]`.
 
 A list has one element type as well. A list that starts with a float cannot take
 a string later; the error then names the operation, here
@@ -104,6 +103,13 @@ a string later; the error then names the operation, here
 | `range`, `for`, `while`, `if`, `break` | lists or dictionaries mixing types |
 | tuples, and lists or dicts of one type | reading files                      |
 | `math` and `cmath` functions           | text made from a float with `str`  |
+
+Two of these have a way in. `numba.experimental.jitclass` compiles a class of
+your own when you declare the type of every field, and the separate
+`numba-scipy` package adds SciPy's special functions.
+
+`str` of a float is worse than an error: it compiles, and returns
+`<object type:float64>` in place of the digits.
 
 Keep the compiled function to the numeric core and do the rest, such as reading
 input and plotting, in plain Python around it. Pass arrays and numbers in, and

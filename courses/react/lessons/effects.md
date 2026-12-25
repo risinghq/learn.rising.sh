@@ -58,6 +58,33 @@ That is why the timer uses `setTicks((t) => t + 1)`. The effect runs once per
 `interval`, so a plain `setTicks(ticks + 1)` would read the `ticks` of the
 render that started it, and the count would stick at one.
 
+Try it. Press the button and the count speeds up, with one timer running. Then
+delete the `return` line and press it a few times: every old timer keeps
+counting.
+
+```jsx playground
+import { useEffect, useState } from "react";
+
+export default function App() {
+  const [ticks, setTicks] = useState(0);
+  const [delay, setDelay] = useState(1000);
+
+  useEffect(() => {
+    const id = setInterval(() => setTicks((t) => t + 1), delay);
+    return () => clearInterval(id);
+  }, [delay]);
+
+  return (
+    <>
+      <p>{ticks} ticks</p>
+      <button onClick={() => setDelay(delay === 1000 ? 250 : 1000)}>
+        Every {delay} ms
+      </button>
+    </>
+  );
+}
+```
+
 ## Loading data
 
 A request is the same pattern: start it in the effect, and make the cleanup
@@ -89,6 +116,11 @@ request-race
 
 Without the cleanup the last answer to land wins, whichever user it belongs to.
 With it only the answer for the current `id` can reach the state.
+
+A real app also wants errors, retries and a cache, so that going back to a user
+does not load it again. Use your framework's data loading for that, or a library
+such as TanStack Query. They solve this same race for you, and now you know what
+they do.
 
 ## You might not need an effect
 
@@ -159,28 +191,10 @@ useEffect(() => {
 }, [room]);
 ```
 
-Try it. The counter ticks while the effect is alive. Change the delay to `250`
-and the count speeds up without a second timer.
-
-```jsx playground
-import { useEffect, useState } from "react";
-
-export default function App() {
-  const [ticks, setTicks] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(() => setTicks((t) => t + 1), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  return <p>{ticks} ticks</p>;
-}
-```
-
-Now four exercises. `ticker` counts on a timer you can change. `user-card` loads
-a user and ignores answers that arrive late. `fix-derived-effect` removes an
-effect that only copies state, and `fix-reconnect` stops a chat from
-reconnecting on every render.
+`ticker` counts on a timer you can change. `user-card` loads a user and ignores
+answers that arrive late. `fix-derived-effect` removes an effect that only
+copies state, and `fix-reconnect` stops a chat from reconnecting on every
+render.
 
 ```exercise
 ticker

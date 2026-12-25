@@ -1,9 +1,9 @@
 # Fast code
 
 Julia compiles each function once for each combination of argument types. The
-compiled code is as fast as C when the compiler can tell the type of every
-variable from the types of the arguments. This lesson shows how to check that,
-and how to stop a hot loop from allocating memory.
+compiled code can run about as fast as C when the compiler can tell the type of
+every variable from the types of the arguments. This lesson shows how to check
+that, and how to stop a hot loop from allocating memory.
 
 ## Type stability
 
@@ -194,7 +194,8 @@ Summing ten million random floats on our test machine:
 
 `Real` is abstract, so a `Vector{Real}` boxes its elements just as `Vector{Any}`
 does. A global variable can change type at any time, so a loop that adds into
-one boxes twice per step: the value it reads and the value it writes.
+one boxes twice per step: the value it reads and the value it writes. Pass the
+value in as an argument, or give the global a fixed type, `s::Float64 = 0.0`.
 
 The last row is faster than the first. `@simd` lets the compiler add four
 numbers with one instruction, keeping four running sums and adding them at the
