@@ -79,8 +79,26 @@ git config --global diff.algorithm histogram
 git config --global fetch.prune true
 ```
 
-Look at the result with `cat ~/.gitconfig`. It is plain text. Git keeps no
-configuration in any other hidden place.
+Look at the result with `cat ~/.gitconfig`. It is plain text.
+
+`--global` means every repository of yours. Each repository also has its own
+`.git/config`, and a value there wins. That is how you use your work email in
+one project:
+
+```sh
+cd ~/lab/spectrum
+git config user.email "you@university.example"
+git config --show-origin --show-scope --get-all user.email
+```
+
+```text
+global	file:/home/you/.gitconfig	you@example.org
+local	file:.git/config	you@university.example
+```
+
+The last line is the one git uses. When git behaves differently in one
+repository, `git config --list --show-origin` shows which file each setting
+comes from.
 
 ## Connect to GitHub
 

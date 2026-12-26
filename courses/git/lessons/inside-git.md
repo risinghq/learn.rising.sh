@@ -100,7 +100,8 @@ git cat-file -p 68aba62e
 
 A tree maps names to blobs and to other trees. A commit points to a tree and to
 its parents, and records the author, the date and the message. The fourth type,
-`tag`, points to a commit and gives it a name and a signature.
+`tag`, points to a commit and records a name for it, who made the tag, the date
+and a message.
 
 ```exercise
 read-objects

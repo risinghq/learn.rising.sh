@@ -80,8 +80,8 @@ three-places
 
 - **`git restore file` and `git reset --hard`** overwrite the working tree.
   Changes you never added are not in `.git/objects`, so nothing can bring them
-  back. A version you staged once survives as a dangling blob ("Rescue a
-  project" shows how to find it).
+  back. A version you staged once survives as a dangling blob ("Undo and rescue"
+  shows how to find it).
 - **`git commit -a`** stages changes to files git already tracks. A new file
   stays out of the commit until you `git add` it.
 - **`git add .`** stages everything the `.gitignore` does not exclude: a `.env`
@@ -155,8 +155,8 @@ git push                  # upload your branch
 ```
 
 On GitHub the flow is: branch, commits, push, pull request, review, merge. The
-`main` branch always works. Try it once: push a repository of your own to GitHub
-as private, and open a pull request from a branch.
+`main` branch always works. "Remotes and GitHub" goes through each step, and
+shows what these three commands move.
 
 ## What stays out of the repository
 

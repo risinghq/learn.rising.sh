@@ -1,8 +1,11 @@
 # Undo and rescue
 
-Almost nothing gets lost in git. A commit stays in `.git/objects` even when no
-branch points to it, and the reflog remembers where each branch has been. This
-lesson teaches you to undo without fear and to rescue what you thought was gone.
+You ran `git reset --hard` on the wrong branch, and this morning's commits are
+gone from `git log`. They are still on your disk. A commit stays in
+`.git/objects` even when no branch points to it, and the reflog remembers where
+each branch has been. An edit you never added is another matter. This lesson
+shows how to undo each kind of mistake, and how to tell what you can still get
+back.
 
 ## What do you want to undo
 
@@ -13,8 +16,6 @@ lesson teaches you to undo without fear and to rescue what you thought was gone.
 | the last commit has a mistake and you have not pushed it | `git commit --amend`        |
 | you want to move the branch back to an earlier commit    | `git reset`                 |
 | a commit you already pushed introduced a bug             | `git revert COMMIT`         |
-| keep half-done changes while you switch branches         | `git stash`                 |
-| bring one commit over from another branch                | `git cherry-pick COMMIT`    |
 
 ```exercise
 restore-a-file
@@ -146,19 +147,6 @@ The history stays complete: the mistake and its fix.
 ```exercise
 revert
 ```
-
-## Stash
-
-```sh
-git stash push -m "half done: background fit"
-git switch main
-# ... fix something else ...
-git switch -
-git stash pop
-```
-
-A stash is a commit with two or three parents, stored in `refs/stash`. Check it
-with `git cat-file -p stash@{0}`.
 
 ## Where a rescue fails
 

@@ -1,8 +1,10 @@
 # Git in a research group
 
-The earlier lessons apply to any code. This one covers the problems of a lab or
-a simulation group: large data, notebooks, binaries, and the exact version of
-the code that produced a figure.
+A new student clones the group's repository. It takes twenty minutes, because
+someone once committed the raw data. Their first merge conflicts inside a
+notebook, in a line of base64. Then they ask which version of the script made
+figure 3, and nobody knows. No single command fixes this. This lesson covers the
+habits that prevent it, and how to repair the first problem when it is too late.
 
 ## Large data
 
@@ -152,7 +154,9 @@ git push origin paper-prd-2026
 ```
 
 An annotated tag is an object with an author, a date and a message. Look at it
-with `git cat-file -p paper-prd-2026`.
+with `git cat-file -p paper-prd-2026`. Without `-a` or `-m` you get a
+lightweight tag, which is only a name for a commit, and a plain `git describe`
+skips it. `git push` does not send tags, so push each one by name.
 
 Write the version into every result:
 

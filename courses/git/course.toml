@@ -59,10 +59,10 @@ remember = [
 [[units]]
 title = "Branches and merge"
 art = "branches"
-summary = "A branch is just a pointer, and that makes it cheap. We'll merge, rebase, resolve a conflict and share work through a remote."
-lessons = ["branches-and-merge", "rebase"]
+summary = "A branch is just a pointer, and that makes it cheap. We'll merge, share work through a remote and a fork, rebase, resolve conflicts and put half-done work aside."
+lessons = ["branches-and-merge", "remotes", "rebase", "interruptions"]
 remember = [
-  "`git commit` moves only the branch `HEAD` points to.",
+  "`origin/main` is your clone's note of where `main` was on the server. Only a fetch or a push updates it.",
   "A fast-forward moves a pointer. A real merge makes a commit with two parents.",
   "A merge conflicts only where both sides changed the same lines since their merge base. `git merge --abort` takes you back.",
   "Rebase copies your commits to new hashes, so don't rebase commits other people have.",
