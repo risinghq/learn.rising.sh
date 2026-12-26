@@ -1,9 +1,10 @@
 # Rebase
 
-A merge joins two branches with a new commit. A rebase moves your commits on top
-of the other branch instead, as if you had started from there. This lesson shows
-what happens to the old commits, how to push afterwards, and when to merge
-instead.
+Your branch is ready for review. Three of its five commits are called "wip", and
+`main` has moved on since you started. A rebase can turn that into two clean
+commits on top of today's `main`. It is also the command people blame when work
+disappears or a commit shows up twice. Both make sense once you know that a
+rebase never moves a commit. It makes a copy.
 
 ## Commits are copied
 
@@ -38,6 +39,65 @@ yours alone, rewrite it as much as you like.
 ```exercise
 rebase-a-branch
 clean-rebase
+```
+
+## Conflicts in a rebase
+
+Guess first. You are on `tuning` and run `git rebase main`. It stops with a
+conflict. Whose version is in the part marked `<<<<<<< HEAD`?
+
+1. Yours, because you are on `tuning`.
+2. The one from `main`.
+
+<details data-answer="2">
+<summary>Result</summary>
+
+The second. Git has checked out `main` and is putting your commits on top, one
+at a time. `HEAD` is `main` plus the commits it has already copied.
+
+</details>
+
+This is the reverse of a merge into your branch:
+
+```text
+<<<<<<< HEAD
+dt = 0.01  # s
+||||||| parent of 62691c2 (Halve the time step)
+dt = 0.01
+=======
+dt = 0.005
+>>>>>>> 62691c2 (Halve the time step)
+```
+
+The bottom part is your commit, and the middle is that commit's parent. So your
+commit changed `0.01` to `0.005`, and `main` added the unit. The line you want
+is `dt = 0.005  # s`. `--ours` and `--theirs` are reversed too:
+`git restore --theirs FILE` takes the version from your commit.
+
+Resolve only what this commit is about. The later commits have not been replayed
+yet, and each one can stop in its turn. `git status` shows where you are:
+
+```text
+Last command done (1 command done):
+   pick 62691c2 # Halve the time step
+Next commands to do (2 remaining commands):
+   pick 5360ccb # Double the number of steps
+   pick 7849bf2 # Compute the energy
+```
+
+From here there are three ways on:
+
+- `git add FILE`, then `git rebase --continue`, once the file is right. Git
+  commits it with the original message.
+- `git rebase --skip` leaves this commit out of the new branch.
+- `git rebase --abort` puts the branch back as it was before the rebase.
+
+If you keep only the `HEAD` side, your commit no longer changes anything, and
+git drops it without asking. When a rebase finishes with fewer commits than you
+had, look there first.
+
+```exercise
+rebase-conflict
 ```
 
 ## Push after a rebase

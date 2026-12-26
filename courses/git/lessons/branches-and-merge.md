@@ -1,7 +1,9 @@
 # Branches and merge
 
-In "Inside git" you saw that a branch is a file holding a hash. This lesson uses
-that fact to explain switch and merge. The next lesson does the same for rebase.
+You run `git merge`, and it finishes without a new commit. Next time the same
+command opens an editor. The time after that it stops with `CONFLICT`. Which one
+you get is not luck. It follows from what you saw in "Inside git", that a branch
+is a file holding a hash, and from where the two branches last met.
 
 ## A branch is a pointer
 
@@ -153,27 +155,6 @@ resolution.
 
 ```exercise
 conflict
-```
-
-## A second working tree
-
-You are halfway through a change when a colleague asks you to fix `main`. You
-could stash your work, or commit it half done. A linked working tree needs
-neither: it is a second folder with its own checkout that shares this
-repository's history.
-
-```sh
-git worktree add -b hotfix ../hotfix main
-cd ../hotfix                    # edit, commit and push here
-cd - && git worktree remove ../hotfix
-```
-
-Git refuses to check out one branch in two working trees, so two folders can
-never move the same branch. `.git` in the new folder is a file that points back
-to the main repository.
-
-```exercise
-worktree
 ```
 
 ## Where it goes wrong

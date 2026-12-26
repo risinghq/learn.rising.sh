@@ -1,8 +1,9 @@
 # Reading the git source
 
-When the documentation runs out, the code answers. Git is written in C, with
-good names and long comments. You do not need to understand all of it. You need
-to find the function that answers your question.
+Git prints a message, and the manual page does not say what triggers it. Three
+answers online disagree. The source settles it, because the source is what ran.
+Git is written in C, with good names and long comments. You do not need to
+understand all of it. You need to find the function that answers your question.
 
 Use your clone from the setup:
 

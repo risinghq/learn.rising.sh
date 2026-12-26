@@ -15,6 +15,9 @@ This guide is for whoever runs the course. Participants read the lessons and run
   slide and a timer. Put the other window on the projector. The
   [keys](https://github.com/risinghq/talks.rising.sh/blob/master/docs/presenting.md)
   work in both windows.
+- The remotes and interruptions lessons have no deck. Show them in a terminal. A
+  bare repository in a folder stands in for GitHub, so the room needs no
+  network.
 - Clone git v2.53.0 for the reading-git-source lesson and its exercise:
   `git clone --depth 1 --branch v2.53.0 https://github.com/git/git ~/git-source`.
 
@@ -28,34 +31,34 @@ done in class become homework.
 
 ### Session 1
 
-| Time | Block                                                                                        | Material                                       |
-| ---- | -------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| 0:00 | Check the setup; everyone runs `rising list git`                                             | setup                                          |
-| 0:15 | Three places, add -p, messages, pull requests                                                | everyday-git                                   |
-| 0:45 | Exercises                                                                                    | three-places to gitignore                      |
-| 1:10 | Open `.git`: blob, tree, commit, refs, with live Python                                      | inside-git                                     |
-| 1:55 | Break                                                                                        |                                                |
-| 2:05 | Exercises                                                                                    | read-objects to branch-by-hand                 |
-| 2:20 | Harder one: commit-by-hand in pairs                                                          | commit-by-hand                                 |
-| 2:50 | Branches as files, merge, conflicts with zdiff3                                              | branches-and-merge, rebase                     |
-| 3:25 | Exercises                                                                                    | fast-forward, merge-commit and rebase-a-branch |
-| 3:50 | Wrap-up; homework: split-commits, object-in-python, conflict, clean-rebase and shared-remote |                                                |
+| Time | Block                                                                                                      | Material                                       |
+| ---- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| 0:00 | Check the setup; everyone runs `rising list git`                                                           | setup                                          |
+| 0:15 | Three places, add -p, messages, pull requests                                                              | everyday-git                                   |
+| 0:45 | Exercises                                                                                                  | three-places to gitignore                      |
+| 1:10 | Open `.git`: blob, tree, commit, refs, with live Python                                                    | inside-git                                     |
+| 1:55 | Break                                                                                                      |                                                |
+| 2:05 | Exercises                                                                                                  | read-objects to branch-by-hand                 |
+| 2:20 | Harder one: commit-by-hand in pairs                                                                        | commit-by-hand                                 |
+| 2:50 | Branches as files, merge, conflicts with zdiff3, what a fetch moves                                        | branches-and-merge, remotes, rebase            |
+| 3:25 | Exercises                                                                                                  | fast-forward, merge-commit and rebase-a-branch |
+| 3:50 | Wrap-up; homework: split-commits, object-in-python, conflict, first-remote, clean-rebase and shared-remote |                                                |
 
 ### Session 2
 
-| Time | Block                                                                        | Material                            |
-| ---- | ---------------------------------------------------------------------------- | ----------------------------------- |
-| 0:00 | Review conflict, clean-rebase and shared-remote; rebase and force-with-lease | rebase                              |
-| 0:30 | reset read in `builtin/reset.c`, reflog, fsck, bisect                        | undo-and-rescue, bisect             |
-| 1:10 | Exercises                                                                    | squash-with-reset to restore-a-file |
-| 1:30 | Harder one: reflog-rescue                                                    | reflog-rescue                       |
-| 1:55 | Break                                                                        |                                     |
-| 2:05 | Large data, notebooks, tags for papers                                       | git-in-a-research-group             |
-| 2:35 | Exercises                                                                    | tag-a-release and which-version     |
-| 2:45 | Harder one: large-data                                                       | large-data                          |
-| 3:10 | From a command to its C function, GIT_TRACE, git grep                        | reading-git-source                  |
-| 3:35 | Harder one: read-the-source, trace-a-pull                                    | read-the-source and trace-a-pull    |
-| 3:55 | Wrap-up; homework: bisect                                                    |                                     |
+| Time | Block                                                                                                    | Material                            |
+| ---- | -------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| 0:00 | Review conflict, clean-rebase and shared-remote; rebase and force-with-lease                             | rebase                              |
+| 0:30 | reset read in `builtin/reset.c`, reflog, fsck, bisect                                                    | undo-and-rescue, bisect             |
+| 1:10 | Exercises                                                                                                | squash-with-reset to restore-a-file |
+| 1:30 | Harder one: reflog-rescue                                                                                | reflog-rescue                       |
+| 1:55 | Break                                                                                                    |                                     |
+| 2:05 | Large data, notebooks, tags for papers                                                                   | git-in-a-research-group             |
+| 2:35 | Exercises                                                                                                | tag-a-release and which-version     |
+| 2:45 | Harder one: large-data                                                                                   | large-data                          |
+| 3:10 | From a command to its C function, GIT_TRACE, git grep                                                    | reading-git-source                  |
+| 3:35 | Harder one: read-the-source, trace-a-pull                                                                | read-the-source and trace-a-pull    |
+| 3:55 | Wrap-up; homework: bisect, rebase-conflict, sync-a-fork, and the interruptions lesson with its exercises | interruptions                       |
 
 ## In the room
 
@@ -195,6 +198,41 @@ Usual mistakes:
   `--force`. Her commit is gone from the server.
 
 Ask: "Which commits does the server have that your clone has not seen yet?"
+
+### sync-a-fork
+
+Usual mistakes:
+
+- Creating `add-me` before `main` is up to date. The branch then starts from the
+  fork's old `main`.
+- Updating `main` in the clone and forgetting the fork, which only changes when
+  they push to it.
+- Pushing to `upstream`. Here it works, because the original is a folder. On
+  GitHub it would be refused.
+
+Ask: "There are three copies of `main`. Which of them have you moved?"
+
+### rebase-conflict
+
+Usual mistakes:
+
+- Putting the final values in at the first stop. The first commit then also
+  doubles the steps, and the second has nothing left to do.
+- Reading `HEAD` as their own version and keeping it, which drops the commit.
+- Running `git commit --amend` at a stop. It changes the commit before the one
+  that conflicts.
+
+Ask: "Which commit is being replayed now, and what did it change?"
+
+### stash-and-return
+
+Usual mistakes:
+
+- `git stash` without `-u`. `tail.py` follows them to `main`, and `git add .`
+  commits it with the fix.
+- `git stash apply` instead of `pop`, which leaves the entry in the list.
+
+Ask: "After the stash, what does `git status` still show?"
 
 ### split-commits
 
