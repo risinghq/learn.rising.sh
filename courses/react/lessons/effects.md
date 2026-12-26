@@ -11,7 +11,9 @@ with that card, once you have what it takes to explain it.
 
 ## useEffect
 
-`useEffect` takes a function that React runs after the component is on screen:
+The tab of the browser should greet the person on the page. No JSX of yours
+reaches that far, since the title is outside the part of the page that React
+draws. So you set it yourself, once the component is on screen:
 
 ```jsx
 import { useEffect, useState } from "react";
@@ -25,15 +27,30 @@ function Title({ name }) {
 }
 ```
 
-The array lists every value from the component that the effect reads. React runs
-the effect after the first render, and again after a render where one of those
-values changed. An empty array runs it once. No array runs it after every
-render.
+React runs that function after the first render. After later ones it looks at
+the array, which lists every value from the component that the effect reads, and
+runs the effect again when one of them changed. With an empty array it runs
+once. Without an array it runs after every render.
 
 ## Cleanup
 
-An effect can return a function. React calls it before the next run of the
-effect and when the component leaves the screen:
+A counter goes up once per `interval`, and a button makes the interval shorter.
+You press it, and the counter speeds up. You press it again to slow it down, and
+it gets faster still:
+
+```jsx
+useEffect(() => {
+  setInterval(() => setTicks((t) => t + 1), interval);
+}, [interval]);
+```
+
+Each press changes `interval`, so the effect runs again and starts a timer. The
+timers from before are still there, and all of them count. Nobody told the
+browser to stop them.
+
+An effect can say how to undo what it did. Return a function, and React calls it
+before the next run of the effect, and also when the component leaves the
+screen:
 
 ```jsx
 useEffect(() => {
@@ -42,8 +59,7 @@ useEffect(() => {
 }, [interval]);
 ```
 
-Without the cleanup, each change of `interval` would start another timer and
-leave the old one running. Whatever an effect starts, its cleanup stops.
+Whatever an effect starts, its cleanup stops.
 
 Guess first. You replace `setTicks((t) => t + 1)` with `setTicks(ticks + 1)` and
 change nothing else. What does the counter do?
@@ -96,11 +112,16 @@ ticker
 
 ## Effects run twice in development
 
-In Strict Mode, React runs every effect, its cleanup and the effect again when
-the component first appears. It does this only in development, to show you a
-missing cleanup. A timer without one ticks at double speed. If an effect breaks
-when React runs it twice, the cleanup is wrong, and users would hit the same bug
-the first time the component leaves and comes back.
+You put a `console.log` in an effect, and it prints two lines. The array is
+empty, so it should run once. You look for a second copy of the component and
+find none.
+
+This is React, and it does it on purpose. In Strict Mode, which a new project
+turns on, a component that appears gets its effect, then the cleanup, then the
+effect again. It happens only in development. With a good cleanup you see no
+difference, apart from the extra line. Without one, a timer ticks at double
+speed from the first second, and you find out before your users do. They would
+meet the same bug the first time the component leaves and comes back.
 
 ## Loading data
 

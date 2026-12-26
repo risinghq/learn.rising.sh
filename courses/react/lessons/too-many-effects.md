@@ -99,17 +99,9 @@ array gets shorter by itself.
 
 ## You might not need an effect
 
-An effect runs after React has written a render to the page. A value that
-depends only on props or state does not need one; compute it while rendering:
-
-```jsx
-function Results({ items, query }) {
-  const shown = items.filter((item) => item.includes(query));
-  return <List items={shown} />;
-}
-```
-
-The version with an effect keeps a copy in state and syncs it:
+A search page says "3 results for tea" and lists coffee under it. It lasts for
+one render, too short to read, but a test that looked at every render caught it.
+The list is kept in state, and an effect brings it up to date:
 
 ```jsx
 const [shown, setShown] = useState(items);
@@ -118,14 +110,26 @@ useEffect(() => {
 }, [items, query]);
 ```
 
-It looks harmless, but every change of `query` now costs two renders: one with
-the new `query` and the old `shown`, then a second when the effect sets `shown`.
+An effect runs after React has written a render to the page. So every change of
+`query` costs two renders: one with the new `query` and the old `shown`, then a
+second when the effect sets `shown`.
+
+The list depends only on `items` and `query`, and both are there while the
+component renders. Compute it on the spot, and there is no copy that can be
+late:
+
+```jsx
+function Results({ items, query }) {
+  const shown = items.filter((item) => item.includes(query));
+  return <List items={shown} />;
+}
+```
+
 We measured it with a filter over 1,000 rows, React 19 in production, on a 2017
 laptop CPU. Computed during render, each keystroke took one commit and about
 0.65 ms of rendering. Through the effect it took two commits and about 0.9 ms.
-The worse cost is the first of the two renders. For a moment `query` and `shown`
-disagree, and any code that reads both sees a list that does not match the
-query.
+The time is the smaller cost. The larger one is the page that says tea and shows
+coffee.
 
 A click needs no effect either. When a user presses Send, send the message in
 the click's handler. An effect that waits for a `sent` flag to turn true runs

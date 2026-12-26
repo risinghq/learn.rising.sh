@@ -34,11 +34,11 @@ remember = [
 
 [[units]]
 title = "Forms and shared parts"
-summary = "We take a form back from the browser, turn its text into numbers and move the cursor with a ref. Then we write the parts other people build with: a field whose label finds it, a star rating the page can control, tabs that follow the arrow keys, a dialog that asks before it deletes, and messages that wait while you read them. We fix a stopwatch that would not stop, a button that lost its click, and a form that adds expenses nobody added."
-lessons = ["forms-and-refs", "reusable-components", "dialogs-and-toasts"]
+summary = "We take a form back from the browser, turn its text into numbers and move the cursor with a ref. Then we write the parts other people build with: a field whose label finds it, a star rating the page can control, tabs that follow the arrow keys, a dialog that asks before it deletes, messages that wait while you read them, and a packing list whose rows travel to their new place. We fix a stopwatch that would not stop, a button that lost its click, a form that adds expenses nobody added, and a note that would not leave."
+lessons = ["forms-and-refs", "reusable-components", "dialogs-and-toasts", "movement"]
 remember = [
-  "A form submits on a click and on Enter, and the browser then loads the page again. Handle `onSubmit` and call `event.preventDefault()`.",
-  "A field's value is always text. Convert it once, on submit, and check the number you got.",
+  "A form submits on a click and on Enter, and the browser then loads the page again, so call `event.preventDefault()`. Its values are always text: convert them once, on submit.",
+  "To show where a row went, put `ViewTransition` around it, with the key, and change the state in `startTransition`. Turn the movement off under `prefers-reduced-motion`.",
   "A ref keeps a value without rendering. Use it for a DOM element or a timer id. If the page shows a value, it belongs in state.",
   "The attribute that comes last wins. Put `{...rest}` after your defaults, and take out `className` and `onClick` by name when both yours and the page's should count.",
   "Open a dialog with `showModal()`, which holds the focus and closes on Escape. Listen to `onClose`, or your state still says it is open.",

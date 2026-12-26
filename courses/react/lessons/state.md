@@ -45,15 +45,29 @@ in as props.
 
 ## Events
 
-`onClick`, `onChange` and the other event props take a function. Pass the
-function; do not call it:
+Next you write a button that counts. It looks shorter without the arrow, so you
+leave it out:
+
+```jsx
+<button onClick={setCount(count + 1)}>+</button>
+```
+
+Nobody has clicked yet, and the page is already white:
+
+```text
+Too many re-renders. React limits the number of renders to prevent an infinite loop.
+```
+
+The brackets after `setCount` call it, there and then, while React is rendering.
+The new count asks for another render, which calls it again. `onClick` wanted a
+function to keep for later, and an arrow makes one:
 
 ```jsx
 <button onClick={() => setCount(count + 1)}>+</button>
 ```
 
-`onClick={setCount(count + 1)}` would call the setter during the render, which
-renders again, which calls it again.
+It is the same with `onChange` and every other event prop. A function that needs
+nothing from you goes in by its name, as in `onClick={handleClick}`.
 
 ## A render is a snapshot
 
@@ -132,13 +146,9 @@ fix-add-three
 
 ## Objects and arrays in state
 
-State can hold an object or an array. Treat it as read-only. To change it, make
-a new one and pass that to the setter.
-
-React decides whether anything changed by comparing the old and new values with
-`Object.is`. For an object, that asks whether both are the same object, not
-whether they hold the same data. So this handler changes the array and still
-shows nothing:
+You add "Buy milk" to a list of todos, and nothing happens. You add "Call Ana",
+and nothing happens. Then you click a button that has to do with something else,
+and both appear.
 
 ```jsx
 function add(text) {
@@ -147,13 +157,15 @@ function add(text) {
 }
 ```
 
-`todos` is the array React already holds. `Object.is(todos, todos)` is true, so
-React skips the render, and the new item stays hidden until something else
-renders the component. Worse, the snapshot from the earlier render now holds the
-new item too, so code that compares before and after sees no difference.
+So the array had them all along. What was missing is the render. When you call a
+setter, React compares the old value with the new one, using `Object.is`. For an
+object or an array, that asks whether both are the same one, not whether they
+hold the same data. `todos` is the array React already has, so it sees no change
+and does nothing. The other button caused a render, and that one read the full
+array.
 
-Build the next value instead. Each common change has a form that returns a new
-array and leaves the old one alone:
+Treat what is in state as read-only, then, and give the setter a new array. Each
+common change has a form that makes one and leaves the old one alone:
 
 - Add: `[...todos, item]`.
 - Remove: `todos.filter((t) => t.id !== id)`.
