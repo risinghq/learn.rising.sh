@@ -76,13 +76,15 @@ accordion
 
 ## Pushing state down
 
-Lifting has a cost. When state changes, React renders the component that owns it
-and every component inside it. State kept high renders a lot.
+After that, it is tempting to put all state in `App`, where everybody can have
+it. The shop page works like that. It has an email field and a list of 10,000
+products, and somebody with an old phone tells you that the letters of their
+address come late.
 
-Take a page with an email field and a list of 10,000 products. If `App` holds
-the email, each keystroke renders `App`, so it renders `ProductList` and every
-row, even though none of them reads the email. Switch where the state lives and
-type in the field:
+The products have nothing to do with the address. But when state changes, React
+renders the component that owns it and every component inside it. `App` owns the
+email, so each letter renders `App`, then `ProductList`, then every row. Switch
+where the state lives and type in the field:
 
 ```figure
 render-tree
@@ -128,10 +130,8 @@ compiler skips such renders by itself; these times are without it.
 
 ## One source of truth
 
-Each value should have one owner. A copy of it in a second place is a second
-owner, and the two drift apart.
-
-The common copy is a prop moved into state:
+Formatting a price takes a line, and `Price` would do it on every render. So
+somebody kept the result in state, to do it only once:
 
 ```jsx
 function Price({ usd, currency }) {
@@ -157,7 +157,8 @@ value.
 
 `useState` reads its argument on the first render only. Later renders return the
 stored value and ignore the argument. So the price shows the first currency
-forever, while the parent's select shows another.
+forever, while the parent's select shows another. The currency had two owners,
+the parent and the copy, and only one of them heard about the change.
 
 When a value can be computed from props or other state, compute it during the
 render, as the lists lesson did with the count of done items. Keep no state for
