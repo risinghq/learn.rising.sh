@@ -130,14 +130,26 @@ fix-early-return
 
 ## Initial state from a function
 
-`useState(read())` calls `read` on every render and throws the result away after
-the first. Pass the function itself and React calls it once:
+A page keeps the articles you saved in `localStorage`. After a year there are
+many, and the search field on the same page has become slow. The search looks
+guilty, so you take it out and leave an empty field. It is still slow. Then you
+put a `console.log` in `readSaved`, which reads the articles, and see a line for
+every key you press.
 
 ```jsx
-const [saved, setSaved] = useState(() =>
-  JSON.parse(localStorage.getItem("saved")),
-);
+const [saved, setSaved] = useState(readSaved());
 ```
+
+React uses the initial state once, in the first render. But `readSaved()` is an
+ordinary call, and JavaScript runs it before `useState` even starts. So each
+render reads and parses the whole list, and React throws the result away. Pass
+the function without calling it, and React calls it, the first time only:
+
+```jsx
+const [saved, setSaved] = useState(readSaved);
+```
+
+If it needs an argument, wrap it: `useState(() => readSaved("articles"))`.
 
 ```exercise
 use-local-storage

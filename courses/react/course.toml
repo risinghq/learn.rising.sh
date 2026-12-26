@@ -1,16 +1,16 @@
 title = "React"
 language = "react"
 level = "beginner"
-hours = 11
+hours = 14
 art = "cover"
 video = "22bbec4d7086"
 tagline = "Build interfaces from components that own their state."
-summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, render lists that filter as you type, and style what we build. Then we run effects that clean up, move state into reducers, and share it through hooks and context. We write forms, tabs, dialogs and messages that work with a keyboard and a screen reader, and we load and save data without making the reader wait. At the end we build an app of our own with Vite that splits the costs of a trip. Tests that click and type like a user check each step."
+summary = "A hands-on start in React for people who already write JavaScript. We write components that take props, keep state that survives a render, render lists that filter as you type, and style what we build. Then we run effects that clean up, move state into reducers, and share it through hooks and context. We write forms, tabs, dialogs and messages that work with a keyboard and a screen reader, and we load and save data without making the reader wait. We build three whole apps on the way: a number puzzle, a page that splits the costs of a trip, and a search in a real library, and we put them online. Tests that click and type like a user check each step."
 
 [[units]]
 title = "Components and state"
-summary = "We write a component that greets the reader from its props, a counter that keeps state between renders, a list that filters and sorts as you type, a playlist that changes without mutating, a theater where you pick your seats, and an accordion whose panels share one state. We fix a render that is not pure, a button that reads stale state, a kitchen screen where every order is red, a price copied from a prop and a message left in the wrong chat."
-lessons = ["components", "state", "lists", "styling", "sharing-state"]
+summary = "We write a component that greets the reader from its props, a counter that keeps state between renders, a list that filters and sorts as you type, a playlist that changes without mutating, a theater where you pick your seats, and an accordion whose panels share one state. At the end we put it together in a number puzzle with an Undo button. We fix a render that is not pure, a button that reads stale state, a kitchen screen where every order is red, a price copied from a prop and a message left in the wrong chat."
+lessons = ["components", "state", "lists", "styling", "sharing-state", "a-puzzle"]
 remember = [
   "A setter does not change the value in the current render. When the next state depends on the previous one, pass a function: `setCount((c) => c + 1)`.",
   "Never change state in place. After `todos.push(item)`, `setTodos(todos)` renders nothing, so pass a new array such as `[...todos, item]`.",
@@ -57,11 +57,13 @@ remember = [
 ]
 
 [[units]]
-title = "An app of your own"
-summary = "We start a project with Vite and build an app that splits the costs of a trip, checked by the same kind of tests."
-lessons = ["your-own-app"]
+title = "Apps of your own"
+summary = "We start a project with Vite, build an app that splits the costs of a trip, and put it online. Then we build one that searches a real library as you type and keeps a reading list, and see what goes wrong where a cache, a boundary and a transition meet."
+lessons = ["your-own-app", "an-app-that-asks"]
 remember = [
   "Before you write an app, list its state. Leave out everything you can compute from the rest.",
   "In development, `StrictMode` runs each effect twice, so an effect without a cleanup shows itself early.",
-  "`bun run build` writes plain files to `dist`. Any host that serves files can serve the app.",
+  "`bun run build` writes plain files to `dist`. If the app lives in a folder of a site, set `base` in Vite's config, or the page stays white.",
+  "A new `key` starts everything below it over, also a `Suspense`. Put the `Suspense` outside to keep the old content during a transition.",
+  "Ask for data when something happens, and keep the promise in state. A render that asks will ask again after a failure.",
 ]
