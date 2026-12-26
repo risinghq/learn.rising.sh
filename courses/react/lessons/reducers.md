@@ -45,22 +45,30 @@ calls it without rendering anything.
 
 ## An action says what happened
 
-Name an action after what the user did, not after the state you want. Compare
-two ways to send the same click:
+In a todo app, a click ticks a todo, and so does the space bar. One day you want
+to show when each one was finished, so you add a date where the click is
+handled. It works, until you see todos that are done and have no date. They were
+ticked with the space bar.
+
+There was a reducer, and it did not help. This is what both handlers sent to it:
 
 ```jsx
-dispatch({ type: "toggle", id: todo.id });
-
 dispatch({
   type: "set_todos",
   todos: todos.map((t) => (t.id === todo.id ? { ...t, done: !t.done } : t)),
 });
 ```
 
-The second one moves the rule back into the handler, and the reducer becomes a
-plain setter. Every handler that toggles a todo now repeats the `map`, and a
-test of the reducer tests nothing. With `toggle`, the rule lives in one place
-and the handler stays one line.
+What it means to tick a todo is written in the handler, so it is written twice,
+and you changed one of them. The reducer only stores what it is given. Send what
+the user did, and leave the meaning to the reducer:
+
+```jsx
+dispatch({ type: "toggle", id: todo.id });
+```
+
+The date now goes into the reducer, in one place, and both ways to tick a todo
+have it.
 
 ## Never change the old state
 

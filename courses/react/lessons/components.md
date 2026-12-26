@@ -83,8 +83,17 @@ greeting
 
 ## Children
 
-What you write between a component's tags arrives as one more prop, `children`.
-A component that places `children` inside its own markup can wrap anything:
+You write a `Card` with a title and a text. The next page needs a card with a
+button, so it gets a `buttonText`. Then one with a picture, and one with two
+buttons. Soon a card is used like this, and nobody can say what it looks like:
+
+```jsx
+<Card title="Inbox" text="3 unread" buttonText="Open" image={null} twoButtons />
+```
+
+Each prop is a guess about what a card may hold, and the next page always has
+something else. So let the page write it. What stands between a component's tags
+arrives as one more prop, `children`, and the card only decides where it goes:
 
 ```jsx
 function Card({ title, children }) {

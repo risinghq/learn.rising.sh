@@ -124,12 +124,39 @@ bun run build
 ```
 
 You get an HTML file, a JavaScript file and your styles, with the JSX already
-translated. Any host that serves files can serve that folder, and
-`bun run preview` shows it on your computer first.
+translated. `bun run preview` shows it on your computer. Look there before you
+publish, because this is the version that others get, and the dev server is not.
+
+Any host that serves files can serve that folder. The shortest way is
+[Netlify Drop](https://app.netlify.com/drop): drag the `dist` folder onto the
+page, and a moment later it has an address you can send to Ana. Sign in first,
+so that the site is yours to change. For the next version, build again and drag
+the new `dist` onto the Deploys page of the site.
+
+You will forget that step one day, and wonder why your fix is not there. When
+the project is in a Git repository, a host such as Netlify, Cloudflare or GitHub
+Pages can do it for you. It runs the build each time you push, and serves
+`dist`.
+
+GitHub Pages has a surprise, though. Your page is there, and it is white, like
+the one at the start of this lesson. The console says that the JavaScript file
+was not found. Look at the address: the app is not at the top of the site but in
+a folder, such as `ana.github.io/trip/`, and the page asks for
+`/assets/index.js`, without `/trip`. Tell Vite where the app will live, in
+`vite.config.js`:
+
+```jsx
+export default defineConfig({
+  base: "/trip/",
+  plugins: [react()],
+});
+```
+
+[Vite's guide](https://vite.dev/guide/static-deploy) has the steps for each
+host, with the workflow file that GitHub needs.
 
 The expenses stay in the browser that typed them. Luis will not see what Ana
-adds. For that the app needs a server, and a request in an effect or a library
-that does it for you.
+adds. For that the app has to ask a server, as the next one does.
 
 You now have a project that is yours. Change it. Let people join the trip, split
 an expense between two of them, or work out the fewest payments that settle

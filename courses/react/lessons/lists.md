@@ -121,14 +121,29 @@ and store it with the item.
 
 ## Controlled inputs
 
-An input whose value lives in state is controlled. Its `value` comes from state,
-and `onChange` writes every keystroke back:
+You add a search field above a list, and a button that clears the search:
 
 ```jsx
 const [query, setQuery] = useState("");
 
-<input value={query} onChange={(e) => setQuery(e.target.value)} />;
+<input onChange={(e) => setQuery(e.target.value)} />
+<button onClick={() => setQuery("")}>Clear</button>
 ```
+
+You type "ada" and one name is left. You press Clear. All the names are back,
+and the field still says "ada".
+
+The text exists twice. The browser keeps what is in the field, and your state
+has a copy. Typing changes both, and the button changes only the copy. Give the
+field its text from the state, and there is one:
+
+```jsx
+<input value={query} onChange={(e) => setQuery(e.target.value)} />
+```
+
+An input like this is called controlled. The field shows what the state says, so
+Clear empties it too. If you leave `onChange` out, the state never changes, and
+you cannot type.
 
 Wrap the input in a `<label>` so the text names the field for screen readers and
 for tests.
