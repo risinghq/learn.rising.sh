@@ -7,7 +7,11 @@ export default defineConfig({
     name: "learn",
     domains: ["learn.rising.sh"],
     workersDev: false,
-    observability: { enabled: true },
+    observability: {
+      enabled: true,
+      redactQueryString: true,
+      issues: { enabled: true },
+    },
     compatibilityDate: "2026-10-01",
     entrypoint: "./src/worker.ts",
     env: {
